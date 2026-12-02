@@ -1,0 +1,20 @@
+{
+  "repository": "parcival42/MediaDedupe",
+  "commit": "06f2fd2278a3aff915d93ff5b07dcaae589fba45",
+  "all17_source_hashes_reverified": true,
+  "prior_review": "docs/research/dedup-500/mediadedupe444-complete-source-review-20261021.json",
+  "original_controls": "docs/research/dedup-500/mediadedupe444-original-controls-20261103-v1.json",
+  "method": "Existing authored3control runner rerun with actual original engine/Pillow/imagehash/SQLite; only output path changed, no deletion/service/UI/video execution. Synthetic digestlabels explicitly separate from generated collisions.",
+  "native": {
+    "command": "cargo +1.98.1 test --offline -p rrrah-dedup --test exact_files repeated_exact_scan_rejects_stale_equality_after_rewrite_and_growth -j2",
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 52,
+    "scope": "Owned file scan before/after same-length restoredmtime rewrite and differinggrowth, normal and verified public APIs both refuse stale group.",
+    "source_sha256": "828fc749501d8ca7fc4e0ecb1fdd68640d37f0c6b2634ea667059b43da28c965"
+  },
+  "production_changes": false,
+  "limits": "Other18historical controls notrerun. No allformats/platform/performance/quality claim."
+}

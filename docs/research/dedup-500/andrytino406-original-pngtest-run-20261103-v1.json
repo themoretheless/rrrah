@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1419/pngtest",
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1419/owned-input.png",
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1419/owned-output.png"
+  ],
+  "exit_code": 0,
+  "stdout": "\n Testing libpng version 1.4.19\n   with zlib   version 1.2.8\n\nlibpng version 1.4.19 - December 17, 2015\nCopyright (c) 1998-2002,2004,2006-2015 Glenn Randers-Pehrson\nCopyright (c) 1996-1997 Andreas Dilger\nCopyright (c) 1995-1996 Guy Eric Schalnat, Group 42, Inc.\n library (10419): libpng version 1.4.19 - December 17, 2015\n\n pngtest (10419): libpng version 1.4.19 - December 17, 2015\n sizeof(png_struct)=1120, sizeof(png_info)=368\n\n Testing /Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1419/owned-input.png:\nFiles /Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1419/owned-input.png and /Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1419/owned-output.png are different\n   Was /Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1419/owned-input.png written with the same maximum IDAT chunk size (8192 bytes),\n   filtering heuristic (libpng default), compression level (zlib default),\n   and zlib version (1.2.8)?\n\n\n Pass 0: rwrwrwrwrwrwrwrwrwrwrwrwrw\nFiles /Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1419/owned-input.png and /Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1419/owned-output.png are different\n\nFiles /Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1419/owned-input.png and /Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1419/owned-output.png are different\n\n PASS (4 zero samples)\n Filter 1 was used 1 times\n Filter 4 was used 12 times\n libpng passes test\n Default limits:\n  width_max  = 1000000\n  height_max = 1000000\n  cache_max  = 32767\n  malloc_max = 8000000\n",
+  "stderr": "",
+  "input_sha256": "c6fde8eac78097255b17e5ec7aa7046379962fe330c9ab60a3ba29540bc414a0",
+  "output_sha256": "c059d6847adc771a827714941d33c6477388e4ff439279980dfa761373e1d7c2",
+  "byte_equal": false,
+  "independent_pillow_rgba_equal": true,
+  "source_unchanged": true,
+  "scope": "Original fullpngtest1.4.19 linked bundledlibpng1.4.19/zlib1.2.8 with recorded modernmacOS header adapters; owned17x13RGBfixture. Confirms PASS despite byte difference while pixels equal. One fixture, not original fullformat suite, crossplatform or pHash runtime."
+}

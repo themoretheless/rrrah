@@ -1,0 +1,30 @@
+{
+  "source": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/aetilius--pHash/remaining-pinned/third-party/CImg/CImg.h",
+  "source_sha256": "abdc3e469923fa6a4ade7a7bde1f553c3310a441ed2323d8cbaa720e9793cadb",
+  "method": "Verbatim original in2 and in2x2 macros; native C++11 compile/run with instrumented 4x4 accessor counting coordinates, never reading image memory; temporary files removed.",
+  "control_source": "#define cimg_for_in2(bound, i0, i1, i)                                \\\n    for (int i = (int)(i0) < 0 ? 0 : (int)(i0),                       \\\n             _n1##i = i + 1 >= (int)(bound) ? (int)(bound)-1 : i + 1; \\\n         i <= (int)(i1) && (_n1##i < (int)(bound) || i == --_n1##i);  \\\n         ++i, ++_n1##i)\n\n#define cimg_for_in2x2(img, x0, y0, x1, y1, x, y, z, c, I, T)                 \\\n    cimg_for_in2(                                                             \\\n        (img)._height, y0, y1,                                                \\\n        y) for (int x = (int)(x0) < 0 ? 0 : (int)(x0),                        \\\n                _n1##x = (int)((I[0] = (T)(img)(x, y, z, c)),                 \\\n                               (I[2] = (T)(img)(x, _n1##y, z, c)),            \\\n                               x + 1 >= (int)(img)._width ? (img).width() - 1 \\\n                                                          : x + 1);           \\\n                x <= (int)(x1) &&                                             \\\n                ((_n1##x < (img).width() &&                                   \\\n                  ((I[1] = (T)(img)(_n1##x, y, z, c)),                        \\\n                   (I[3] = (T)(img)(_n1##x, _n1##y, z, c)), 1)) ||            \\\n                 x == --_n1##x);                                              \\\n                I[0] = I[1], I[2] = I[3], ++x, ++_n1##x)\n\n#include <cstdio>\nstruct Img { int _width=4,_height=4,reads=0,invalid=0; int width() const{return _width;} int operator()(int x,int y,int,int){++reads;if(x<0||x>=_width||y<0||y>=_height)++invalid;return 0;} };\nint main(){for(int mode=0;mode<2;++mode){Img img;int I[4]={},body=0;int x0=mode?2:9,x1=mode?1:9;cimg_for_in2x2(img,x0,0,x1,0,x,y,0,0,I,int){++body;}std::printf(\"%d %d %d %d\\n\",mode,body,img.reads,img.invalid);}}\n",
+  "stdout": "0 1 4 2\n1 0 2 0\n",
+  "columns": [
+    "case",
+    "body_iterations",
+    "accessor_calls",
+    "invalid_coordinate_calls"
+  ],
+  "cases": [
+    {
+      "x0": 9,
+      "x1": 9,
+      "body_iterations": 1,
+      "accessor_calls": 4,
+      "invalid_coordinate_calls": 2
+    },
+    {
+      "x0": 2,
+      "x1": 1,
+      "body_iterations": 0,
+      "accessor_calls": 2,
+      "invalid_coordinate_calls": 0
+    }
+  ],
+  "scope": "Isolated macro controls only, no actual memory OOB, full CImg build or upstream tests."
+}

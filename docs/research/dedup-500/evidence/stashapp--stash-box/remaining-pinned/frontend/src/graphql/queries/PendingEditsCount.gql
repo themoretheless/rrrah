@@ -1,0 +1,7 @@
+query PendingEditsCount($type: TargetTypeEnum!, $id: ID!) {
+  queryEdits(
+    input: { target_type: $type, target_id: $id, status: PENDING, per_page: 1 }
+  ) {
+    count
+  }
+}

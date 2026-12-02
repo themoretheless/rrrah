@@ -1,0 +1,14 @@
+{
+  "build_exit_code": 0,
+  "build_log_sha256": "05005cc3ca9c584b3631c24713976053ae9f410156e7cbf8129f14b77337bea7",
+  "precontrol_refusal": "source drift before any inference",
+  "drift": [
+    {
+      "path": "crates/rrrah-vector/src/eps_vm.rs",
+      "before": "b3c772ab8c6967652ecb6c7d1315ae2d950bde2060f699dcd1b98f0e9d136b8a",
+      "after": "6ea97f2498d51a7b24c71d5088d5d8e14926a2f2c2c67ead17193da46c0ba7fa"
+    }
+  ],
+  "inference_executed": false,
+  "qualification": false
+}

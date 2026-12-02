@@ -1,0 +1,53 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "f612bacadf89dfbcd29d9ed2bed12b833fa2adfd56c2d52179dd3e8a2da8db6a",
+  "execution": "Unchanged original AST class bodies, actual CPU FAISS; explicit string-to-vector adapter only; no database metadata path exercised",
+  "controls": {
+    "threshold1": [
+      {
+        "id": "query",
+        "matches": [
+          {
+            "distance": 10.0,
+            "id": 0
+          }
+        ]
+      }
+    ],
+    "threshold0": [
+      {
+        "id": "query",
+        "matches": [
+          {
+            "distance": 10.0,
+            "id": 0
+          }
+        ]
+      }
+    ],
+    "threshold_function1": [
+      {
+        "id": "query",
+        "matches": []
+      }
+    ],
+    "k_exceeds_index_size": [
+      {
+        "id": "query",
+        "matches": [
+          {
+            "distance": 10.0,
+            "id": 0
+          },
+          {
+            "distance": 1.8446742974197924e+19,
+            "id": -1
+          }
+        ]
+      }
+    ]
+  },
+  "finding": "Explicit threshold is overwritten with infinity by second conditional else. FAISS missing-neighbor id -1 is published when k exceeds available neighbors.",
+  "upstream_suite_run": false
+}

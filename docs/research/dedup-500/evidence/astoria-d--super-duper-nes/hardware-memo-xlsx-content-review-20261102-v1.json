@@ -1,0 +1,33 @@
+{
+  "path": "doc/super-duper-nes-hardware-memo.xlsx",
+  "sha256": "3d9f2651ff23ed78facd6b1939fe6d40f9b5f865569c111948c1b1fbfb0cb9cc",
+  "extraction": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/remaining-xlsx-cells-20261102-v1/super-duper-nes-hardware-memo.json",
+  "extraction_sha256": "e732f8230e3a4ed3d4ab64ab65a5d8ca3a7595bad7650cd486ff4cca939a782a",
+  "populated_cells_read": 591,
+  "worksheet_count": 4,
+  "drawing_text_read": true,
+  "formulas_present": 0,
+  "embedded_images_pending": [
+    "xl/media/image14.png",
+    "xl/media/image13.png",
+    "xl/media/image12.png",
+    "xl/media/image11.png",
+    "xl/media/image9.png",
+    "xl/media/image4.png",
+    "xl/media/image3.png",
+    "xl/media/image2.png",
+    "xl/media/image1.jpeg",
+    "xl/media/image10.png",
+    "xl/media/image5.png",
+    "xl/media/image8.png",
+    "xl/media/image6.jpeg",
+    "xl/media/image7.png"
+  ],
+  "full_manual_review": false,
+  "findings": [
+    "Four worksheets contain NES/FPGA input/output threshold tables and voltage axes, JP1 header layout,60pin cartridge CPU/PPU/audio mapping, mask-ROM pinout and connector/board architecture labels. No file traversal, hash or duplicate grouping implementation.",
+    "Sheet2 C5 says32:??? N/C while G5 and repeated M87 describe M2 for pin32. Recorded source-note inconsistency, not current measured hardware diagnosis.",
+    "Sheet4 NES/FPGA voltage limits and mirroring/wiring instructions are historical source assertions. No voltages, electrical compatibility, pinouts or external URLs qualified; no commands executed.",
+    "14embedded images, rendered layout and binary printer settings remain outside manual review."
+  ]
+}

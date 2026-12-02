@@ -1,0 +1,22 @@
+{
+  "repository": "apaz-cli/Image-Hashing-Tools",
+  "commit": "b7d17d2d8bd27687c73db7b30996b26be6ebeb59",
+  "harness": {
+    "path": "docs/research/dedup-500/evidence/apaz-cli--Image-Hashing-Tools/PixelUtilityControls-20261103.java",
+    "sha256": "c85163fe63376b72ae4544a300894ad46c628a554e40fd53b9d9addcc1b7fabe"
+  },
+  "execution": {
+    "exit_code": 0,
+    "stdout": "transpose3x2_bounds_failure=true; proper1x1crop_rejected=true; safeMult_MIN_times_minus1=-2147483648; masked_insert_shifted_right=true; equal_area_mismatched_channel_shapes_accepted=true\n",
+    "stderr": ""
+  },
+  "observations": {
+    "transpose3x2_bounds_failure": true,
+    "valid1x1crop_from2x2_rejected": true,
+    "safeMult_MIN_times_minus1": -2147483648,
+    "masked_insert_shifted_right": true,
+    "equal_area_mismatched_ycbcr_channel_shapes_accepted": true
+  },
+  "scope": "Original full compiled library on JDK21, authored tiny byte arrays and grayscale channel objects. No stubs/network/external files or original suite. Arithmetic reference uses mathematical MIN*-1=2147483648 outside signed int range.",
+  "post_run_verified_git_blobs": 88
+}

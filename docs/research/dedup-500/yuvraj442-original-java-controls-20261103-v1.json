@@ -1,0 +1,38 @@
+{
+  "repository": "yuvraj0028/image-similarity",
+  "commit": "5bda10cd3fbaab4fb99b72274a9212005edb2afe",
+  "method": "All original Java sources compiled unchanged; authored owned-image and independent bit-by-bit exhaustive indexed retrieval controls.",
+  "logs": [
+    {
+      "command": [
+        "/opt/homebrew/opt/openjdk/bin/javac",
+        "-d",
+        ".dedup-work/yuvraj442-20261103/classes",
+        ".dedup-work/yuvraj442-20261103/src/main/java/io/github/yuvraj0028/bktree/BKTree.java",
+        ".dedup-work/yuvraj442-20261103/src/main/java/io/github/yuvraj0028/utils/ImageUtils.java",
+        ".dedup-work/yuvraj442-20261103/src/main/java/io/github/yuvraj0028/utils/Hamming.java",
+        ".dedup-work/yuvraj442-20261103/src/main/java/io/github/yuvraj0028/utils/HashUtils.java",
+        ".dedup-work/yuvraj442-20261103/src/main/java/io/github/yuvraj0028/models/HashType.java",
+        ".dedup-work/yuvraj442-20261103/src/main/java/io/github/yuvraj0028/service/ImageSimilarityService.java",
+        ".dedup-work/yuvraj442-20261103/Probe.java"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/opt/homebrew/opt/openjdk/bin/java",
+        "-Djava.awt.headless=true",
+        "-cp",
+        ".dedup-work/yuvraj442-20261103/classes",
+        "Probe"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"oracle_checks\":33280,\"large_radius_result_count\":1,\"expected_large_radius_count\":2,\"before_cache_clear\":[\"b.png\",\"b.png\"],\"after_cache_clear\":[\"b.png\"]}\n",
+      "stderr": ""
+    }
+  ],
+  "harness_sha256": "7a5b1c5d39c1f0db69b42d292fbd848222c6fcf03f185e58f78ae1973c875c4d",
+  "limits": "Finite512insert/query65radius index corpus and two identical ownedPNGfiles. No heldout image quality/performance/platform proof."
+}

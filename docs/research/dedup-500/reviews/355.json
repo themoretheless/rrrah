@@ -2,7 +2,7 @@
   "index": 355,
   "repository": "aetilius/pHash",
   "commit": "e5bdad184f88c6d0e43f188c634b5e2e10ab7779",
-  "review_scope": "selected pinned source excerpts and file/test inventory; not a full-file audit or executed test run",
+  "review_scope": "Partial pinned-source audit: CImg.h manually read lines1-42192 and42220-83431 to EOF; command-string helper42193-42219 deferred per user.165/169 blobs reviewed across distinct categories; three SUO streams remain pending. Source findings do not qualify full upstream runtime.",
   "decision": "reference",
   "finding": "Original pHash C++/audio implementation; GPL, keep algorithm reference separate from permissive wrapper licenses.",
   "available_source_evidence": [
@@ -68,7 +68,7 @@
     }
   ],
   "license_metadata": "GPL-3.0",
-  "license_scope": "screening metadata; nested licenses require checking before copying",
+  "license_scope": "Root COPYING fully read as GPL version 3 document; nested PHP license previously read separately. No project-wide compatibility or relicensing determination.",
   "tests_detected": 1,
   "upstream_tests_run": false,
   "tests_inventory_scope": "path-name detection only; not a validated test-count or test run",
@@ -104,5 +104,6 @@
       "source": false,
       "test": false
     }
-  ]
+  ],
+  "latest_source_review": "docs/research/dedup-500/phash355-source-review-v341-20261103.json"
 }

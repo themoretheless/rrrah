@@ -1,0 +1,20 @@
+{
+  "command": "cargo +1.98.1 test -p rrrah-dedup --no-default-features --test exact_resources -j 2",
+  "exit_code": 0,
+  "passed": 1,
+  "failed": 0,
+  "ignored": 0,
+  "filtered": 0,
+  "source_sha256": {
+    "crates/rrrah-dedup/tests/exact_resources.rs": "e787cf2fa0f78ceaa63f63e72843552542c1816f368940dab66a5a6dfa029a85",
+    "crates/rrrah-dedup/src/exact.rs": "51d326e34dc7373009843ee6ce996e726da950f731a46eb154151924664b030c",
+    "Cargo.lock": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b"
+  },
+  "coverage": [
+    "Descriptor observer positive control detects one intentionally held file, returns to baseline after drop.",
+    "32repeat cycles of equal/unequal/missing-file comparisons and ordinary/verified scans retaining healthy copies with a missing root.",
+    "Cancellation swept across every checkpoint observed in successful file comparison and ordinary/verified scan; each completed cancellation restores baseline descriptors."
+  ],
+  "scope": "Actual local macOS in-process descriptor count, no process-exit cleanup masking. Test is cfg-enabled for Linux but Linux runtime unexecuted. Does not qualify decode/model workers, arbitrary filesystem races, resource RSS or all library cases.",
+  "upstream_reference": "docs/research/dedup-500/imagehash359-stream-ownership-control-20261103-v1.json"
+}

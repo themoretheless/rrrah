@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "+1.98.1",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "imgdd",
+    "-j2"
+  ],
+  "exit_code": 0,
+  "stdout": "\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 7 tests\ntest tests::test_select_filter_type ... ok\ntest tests::test_select_algo ... ok\ntest tests::test_dupes_with_invalid_path ... ok\ntest tests::test_hash_with_invalid_path ... ok\ntest tests::test_hash_with_valid_inputs ... ok\ntest tests::test_dupes_with_valid_inputs ... ok\ntest tests::test_hash_with_sorting ... ok\n\ntest result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s\n\n\nrunning 2 tests\ntest crates/imgdd/src/lib.rs - hash (line 74) ... ok\ntest crates/imgdd/src/lib.rs - dupes (line 125) ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s\n\n",
+  "stderr": "   Compiling imgdd v0.1.3 (/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/imgdd408-runtime-20261103/source/crates/imgdd)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s\n     Running unittests src/lib.rs (/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/imgdd408-runtime-20261103/target/debug/deps/imgdd-4c083cfddc78ccab)\n     Running tests/rust_tests.rs (/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/imgdd408-runtime-20261103/target/debug/deps/rust_tests-3006b777dafdccc7)\n   Doc-tests imgdd\n",
+  "scope": "OriginalpinnedRustwrapper tests/doc-tests inownedcopy, noPythonbinding/benchmark/fullworkspacequalification.",
+  "source_sha256": {
+    "crates/imgdd/src/lib.rs": "b036d183a1af4d6b82d9ec1cd88ae12adf1072a6e8585a1fd1bed087a829669d",
+    "crates/imgdd/tests/rust_tests.rs": "581d673b860912c8267b453956b6daafb17d191916da09f171fb68eb5673106f",
+    "Cargo.lock": "ce8e0641008c558c2b16d21f613491c7e70a38f152fde35b00e4d5759edb44ac"
+  }
+}

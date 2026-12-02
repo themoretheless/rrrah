@@ -1,0 +1,219 @@
+{
+  "exit_code": 0,
+  "passed": [
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/dinov2",
+      "test": "TestCubicKernel"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/dinov2",
+      "test": "TestInterpolatePosEmbed_LengthAndCLS"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/dinov2",
+      "test": "TestInterpolatePosEmbed_ConstantInput"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/dinov2",
+      "test": "TestImageToTensor_KnownRGBPixel"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/dinov2",
+      "test": "TestImageToTensor_Length"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/dinov2",
+      "test": "TestImageToTensor_NCHWLayout"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/dinov2",
+      "test": "TestParseSafetensors_RoundTrip"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/dinov2",
+      "test": "TestParseSafetensors_RejectsNonF32"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/dinov2",
+      "test": "TestParseSafetensors_TooSmall"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestAttention_IdentityQKVProj"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestAttention_BiasApplied"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestPatchEmbed_SingleChannelIdentityWeight"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestPatchEmbed_BiasApplied"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestGELU_KnownValues"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestGELU_AsymptoteHigh"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestGELU_AsymptoteLow"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestLayerNorm_ZeroMeanUnitVar"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestLayerNorm_GammaBeta"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestLayerNorm_KnownValues"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestGemm"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestGemmNT"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestAddRowBias"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestSoftmaxRow_BasicSum"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestSoftmaxRow_NumericalStability"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestScaleRows"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestAddInPlace"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestMLP_IdentityNoOpBias"
+    },
+    {
+      "package": "github.com/ajdnik/imghash/v2/internal/vit",
+      "test": "TestMLP_BiasApplied"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "go.mod",
+      "sha256": "e155ca7b213c76b13193f85a6ce94d4ba92ded37540c479cd1321a9a98a3d8f0"
+    },
+    {
+      "path": "internal/imgproc/resize.go",
+      "sha256": "4683d07ec3527def507817121ab77ed5b2f40748a6f6edccadde3e3ca23b9641"
+    },
+    {
+      "path": "internal/dinov2/preprocess.go",
+      "sha256": "2d6311fddad8342a947fe003c9b2b6adf842e9ab6661634fcc8896e20a8aeb93"
+    },
+    {
+      "path": "internal/dinov2/tensor.go",
+      "sha256": "fa9faef5e945dd4eb217f68cb0bb891461723ca694eeac98defe2e8395f3a7dd"
+    },
+    {
+      "path": "internal/dinov2/safetensors.go",
+      "sha256": "a6c4167dd20d91047e3d75e390c3a30e17d2297acfcc903bc916c1eb49c91780"
+    },
+    {
+      "path": "internal/dinov2/model.go",
+      "sha256": "2e1524e87089766a7993687cbe5f06acb12c7f430ff8d2e2a83e02f7ab245f75"
+    },
+    {
+      "path": "internal/vit/block.go",
+      "sha256": "3bfc2f60b0d71d040470abc427e053ab4ab84e2221cf0acb5447b32d86b4518f"
+    },
+    {
+      "path": "internal/vit/mlp.go",
+      "sha256": "eab568e41e86c389ca6120f80680b68a5e36868b6e9e959bb0cdfca4d43cfff8"
+    },
+    {
+      "path": "internal/vit/model.go",
+      "sha256": "071905fdb939101b62967e81dd09be292daca12220cd5a82609463f538d245b5"
+    },
+    {
+      "path": "internal/vit/attention.go",
+      "sha256": "2679828c1aba1ee99857d99d24053375dd7d1a75797dac6cb507d5c94ee9050e"
+    },
+    {
+      "path": "internal/vit/embed.go",
+      "sha256": "6353685804d0702158146b5add9430995c57efa12fb8cd1fcea2d3af079f1531"
+    },
+    {
+      "path": "internal/vit/gelu.go",
+      "sha256": "89208f1a1b93158a80b091863fea97b62c7fb566c9454882e691dfc76215a864"
+    },
+    {
+      "path": "internal/vit/layernorm.go",
+      "sha256": "46d9ee00babe80439e31fb08296d5d5bcfc13f852113fc46abb48c97834680bd"
+    },
+    {
+      "path": "internal/vit/matmul.go",
+      "sha256": "64236b0d326174b5d5c13c40cc504918b75a9a2315e9c14001e9e0738a79bb64"
+    },
+    {
+      "path": "internal/vit/gelu_test.go",
+      "sha256": "658206fc5c8954b0c9cb878154b136f4dc9f08d7f80086e513c123a95af8d061"
+    },
+    {
+      "path": "internal/vit/layernorm_test.go",
+      "sha256": "4d35422aee5bcc02bacbfa4d37be66c84644101d2b27bd7f679c40ddb82646a0"
+    },
+    {
+      "path": "internal/vit/matmul_test.go",
+      "sha256": "b0f92ddbe5567d4161cd63a83dd7631412d94eda1f4f2d6088226e8d399a96ca"
+    },
+    {
+      "path": "internal/vit/attention_test.go",
+      "sha256": "cf7235370d5bbb19d110ddad5958374ad9006a3cf80a6357a7927959881031f0"
+    },
+    {
+      "path": "internal/vit/embed_test.go",
+      "sha256": "c90e5817c29db5353930e081ee959c78eb7f95cfd8728e17f224be11be1ef487"
+    },
+    {
+      "path": "internal/vit/mlp_test.go",
+      "sha256": "0379e49bd358fc930d66618af246b1e8e5c19df43824f1dbeec83aef04781bdc"
+    },
+    {
+      "path": "internal/dinov2/bicubic.go",
+      "sha256": "229db9d9aff3fd43ee4f7d2461da5b2e9242237118c92c8801f2496cf8f13b8a"
+    },
+    {
+      "path": "internal/dinov2/bicubic_test.go",
+      "sha256": "56e8ef92208cbd992243d8cf4405909ee33dc94e11e9965c7130ddd6da07ae8f"
+    },
+    {
+      "path": "internal/dinov2/preprocess_test.go",
+      "sha256": "b1fbc5c48599a9b53a737b4a15a465b3c7b1caeb69eda784a2cbc204329d8264"
+    },
+    {
+      "path": "internal/dinov2/safetensors_test.go",
+      "sha256": "8b6135c88d2c1bf8ebfcda9963a4ae6eb2e7bdc74446035c5c14d7b6500778f6"
+    }
+  ],
+  "scope": "All original tests of internal/dinov2 and internal/vit, unchanged. Go1.25 darwin arm64, GOWORKoff. No model weights or root DINOHash inference/reference parity.",
+  "log": ".dedup-work/imghash371-dino-package-tests-20261103.log",
+  "log_sha256": "126a024d26635bcfdca1e245a344bf285b9f0a81628a619d844508aad1301cf0",
+  "generated_go_sum_sha256": "9a74d55c71b49d7537dc84e4d409bc00c00b7894abf18c7bbfa9170fe54359ff"
+}

@@ -1,0 +1,15 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "execution": "Original complete local-descriptor module, actual OpenCV SIFT/pandas and two pinned chair images; list and one-shot generator differ only by iterable type. No fake descriptor adapter.",
+  "source_sha256": "c2750d14e3a20961b6f1f3b6578e92a4d6119e5991bd09fc437049e070294495",
+  "controls": {
+    "list_result_rows": 2,
+    "generator_error": {
+      "type": "ValueError",
+      "message": "All arrays must be of the same length"
+    }
+  },
+  "finding": "build_reference_df consumes filepaths while extracting then reuses exhausted generator for DataFrame; declared Iterable API fails with one-shot generator.",
+  "upstream_suite_run": false
+}

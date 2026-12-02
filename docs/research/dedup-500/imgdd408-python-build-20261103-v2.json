@@ -1,0 +1,23 @@
+{
+  "command": [
+    "cargo",
+    "+1.98.1",
+    "rustc",
+    "--locked",
+    "--offline",
+    "-p",
+    "imgddpy",
+    "--lib",
+    "-j2",
+    "--",
+    "-C",
+    "link-arg=-undefined",
+    "-C",
+    "link-arg=dynamic_lookup"
+  ],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "   Compiling imgddpy v0.1.5 (/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/imgdd408-runtime-20261103/source/crates/imgddpy)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.75s\n",
+  "adapter": "ExplicitmacOSextensionlinker undefined/dynamic_lookup arguments onfinalcdylib only; nooriginalsource/dependencychange.",
+  "scope": "Compileonly until Python import/unitcontrols; macOS/Python3.12.14 only."
+}

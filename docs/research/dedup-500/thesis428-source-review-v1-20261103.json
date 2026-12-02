@@ -1,0 +1,31 @@
+{
+  "repository": "mgaillard/MasterThesis",
+  "commit": "1a21331387370c64fa188aa60eb51271cd2e8780",
+  "tracked_blob_count": 61,
+  "tree_truncated": false,
+  "reads": [
+    {
+      "path": "HashingDimensionalityReduction.tex",
+      "local": "docs/research/dedup-500/evidence/mgaillard--MasterThesis/03-HashingDimensionalityReduction.tex",
+      "sha256": "77c8dc89b129b38e8c4fe514d18c126ffa5262d915a29fe8fb9b11e9fb714e90",
+      "git_blob_sha1": "3a8c3f0edf213b5dd97f0263741694c64b7fbdc7",
+      "whole_file_read": true
+    },
+    {
+      "path": "ImplementationDCTPerceptualHash.tex",
+      "local": "docs/research/dedup-500/evidence/mgaillard--MasterThesis/04-ImplementationDCTPerceptualHash.tex",
+      "sha256": "d53911da20b2aa6abc626ba8d773cd3d4174ab5b026beff2b43ebf65a3bac873",
+      "git_blob_sha1": "803dbe976dbf023c59729412a935e2221a791b47",
+      "whole_file_read": true
+    }
+  ],
+  "remaining_blob_count": 59,
+  "review_complete_by_declared_methods": false,
+  "upstream_tests_run": false,
+  "findings": [
+    "DCT appendix full85lines read: imread/grayscale,7x7meanblur,32x32resize,floatDCT,coefficient block rows1..8 cols1..8 (excludes entire zero row/column),evenmedian uses indices32and31,MSBfirst threshold>=. Distinct recipe from common top-left8x8withDCremoved; cannot mix wire hashes without explicit recipe.",
+    "Read-error sentinel0 is valid uint64code and aliases possible valid hashes. Snippet uses cerr/endl without qualifying std or iostream include; no compilation attempted, not wholeOpenCVruntime failure claim. Retrieval/speed equivalence claims not independently accepted.",
+    "Dimensionality-reduction chapter full150lines read. Survey semantic class retrieval/metric-preservation objectives differ from exact file/pixel identity. Train/test labels/metric/threshold and independent evaluation required before adopting ranking claims. Cited experiment figures/papers not yet viewed/verified; no training/runtime executed.",
+    "Two whole text artifacts pinnedverified; remaining tracked materials not yet reviewed this pass; no production adoption."
+  ]
+}

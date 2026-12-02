@@ -1,0 +1,408 @@
+{
+  "repository": "stashapp/stash-box",
+  "commit": "bad1b8d69f2d1ac49b540f582ce555dc8007427f",
+  "source_review": "docs/research/dedup-500/stashbox357-source-review-v15-20261103.json",
+  "tracked_blobs": 943,
+  "whole_file_reads": 79,
+  "remaining_tracked": 864,
+  "exact_disjoint_partition": true,
+  "all_read_sha256_and_git_blobs_verified": true,
+  "checks": [
+    {
+      "path": "internal/api/fingerprint_filter.go",
+      "sha256": "a393e8f898c8341df05ff0eedd6c9f5a290feb585d8d8fb2f4ef04e682a1f19a",
+      "git_blob_sha1": "fef8f82d1d67e48dee48ec15b39484ce7619bcfa"
+    },
+    {
+      "path": "internal/api/resolver_query_fingerprint_cluster.go",
+      "sha256": "e0928159fbc7c4c44deee2d4cce5e0739245cf4e9d9b58529d427a787f4b2e65",
+      "git_blob_sha1": "d606495743a3e42c875a140d72cc553c32c1e7de"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "0522d5e488ef005b733d8b41109a25115ec1c778abf04993c5cac6a678c9520f",
+      "git_blob_sha1": "670410f749661c7326e9f49161c2679021e0fe4d"
+    },
+    {
+      "path": "README.md",
+      "sha256": "2738fbce9eee39852145c646848e71044bb9d6c568a03cd79259457474085f8f",
+      "git_blob_sha1": "16e50732b9fd0fa711f38101f5da0a13a597ec4e"
+    },
+    {
+      "path": "internal/service/fingerprint/cluster.go",
+      "sha256": "21ab4edbb2ded0b0f43fb9130a82b892efcab3496e86d5bbe4aa4ee22f10e3e5",
+      "git_blob_sha1": "7a9d83a1dc12ff429badc0b1c65ee689876e79f4"
+    },
+    {
+      "path": "internal/service/fingerprint/cluster_test.go",
+      "sha256": "3f47ac97c6f4440d3f71cf81be7085a9d39f358ca793addf44c006c96aa548e9",
+      "git_blob_sha1": "c4d6d2532624267dbbb2fa114c20a201d193a5fa"
+    },
+    {
+      "path": "internal/queries/sql/fingerprint.sql",
+      "sha256": "56ea7e02a6bf14e63ea7f23a00b5b5657e63b35b17f15b2d31981e816696cbd7",
+      "git_blob_sha1": "38185e1e15223c306ed2567a8109d65077d1826c"
+    },
+    {
+      "path": "graphql/schema/types/fingerprint_cluster.graphql",
+      "sha256": "a34c50ad9f02ea59c132fdbba28746248a2825a976a706f82f162c4b7d41576d",
+      "git_blob_sha1": "7e00291ca8beed8466566c41ea5f23f2d10680da"
+    },
+    {
+      "path": "internal/models/model_cluster.go",
+      "sha256": "f53427b1425120323c8ae7bf63699a904db003a93f30b6a462d73ca03d016bca",
+      "git_blob_sha1": "b5cba36eb8ee7802d1a7e16c2357481b45df9fc1"
+    },
+    {
+      "path": "internal/api/resolver_model_cluster.go",
+      "sha256": "55db989875cf6c62d8257eef0ae76e3d1e0e08d5f0e4c2d54a3c2dc80436dd3d",
+      "git_blob_sha1": "2bd06f26bab479bc7fcc1a60c2e416a03ca33938"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/hooks/useActiveCluster.ts",
+      "sha256": "7c14a4fe4c5da1901ed776dc45b7468df29fea9f0d53de0626448af0872b3f9b",
+      "git_blob_sha1": "fa5aef03b6b2b4f499b60f65afc39fe0887adcac"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/hooks/useClusterDistance.ts",
+      "sha256": "c14d386e8c1e972b05754cc7fd60e01ed7ab15d3eac2c97d3970b992c53ca513",
+      "git_blob_sha1": "6a8a3e2d98ec0a498597d1661eb460d04f43e048"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/hooks/useClusterSelection.ts",
+      "sha256": "5881ef3a2de78fbf8251efea7e87c649ed90d62e639fd262b1e2025d53608497",
+      "git_blob_sha1": "9aa599a872210687d87e93eeeb66e5791133e865"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/hooks/useExpandedRows.ts",
+      "sha256": "449ec013a265a46f376e342824a8bc46d7dfadef97081375094240e2610a214f",
+      "git_blob_sha1": "21ba8710106d32e720e35c1b282fcc676900e5e4"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/hooks/usePalette.ts",
+      "sha256": "24bf0a778a15b888fa0626ba150d940b6325177f893e7e90939da8918589c1aa",
+      "git_blob_sha1": "97e6d1555cc9f91c6880031d6b7736291207f21c"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/__tests__/useActiveCluster.test.ts",
+      "sha256": "28e24d45d77422d9e82cddf334af6997a5d7cc75a1e4f7afe3bbdecdbf1cacb3",
+      "git_blob_sha1": "0b198907394442860aeafc184f5cd569c901c59b"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/__tests__/useClusterDistance.test.ts",
+      "sha256": "23fc00968e07ea176a15e5e28730e8f942fd71ad76369b8e3767ded5c08e439a",
+      "git_blob_sha1": "59c4b3137a7f213c444b4139a84230860a7a9c77"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/__tests__/useClusterSelection.test.ts",
+      "sha256": "158b03b3c1123d3b603aed9905b83abec22467075ed48e060ae2cb8e8a67fb24",
+      "git_blob_sha1": "13d536c5c622d6315ab00c704a7e3ba534da6c19"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/__tests__/useExpandedRows.test.ts",
+      "sha256": "13350fa5447f690f630499a3eddd7b4f44e994c2d980ae66441b67c1e38f4e6b",
+      "git_blob_sha1": "cae5138f85ed3dc3255760c1387aa85e71cba4f1"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/__tests__/usePalette.test.ts",
+      "sha256": "ef524a78622e469a0ef82874e21827949d5d8e7efc5c614c316d6e2614ff19aa",
+      "git_blob_sha1": "3ef562dbb84656c4384eac49fab4ce16de8e6aa1"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/ClusterPageContext.tsx",
+      "sha256": "a2192c85bdfa193779088e1d9d4e28436e6588451145dde84f80c34559a28f7f",
+      "git_blob_sha1": "5216640513da31b86fead855ec875d49288be488"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/SceneFingerprintClustersPage.tsx",
+      "sha256": "68f2a6279dcdd70200d1618c62eb651fe4c52357f2d114c6e1021fa64ebcceb2",
+      "git_blob_sha1": "f58e72f3b8bb8f37064217b0c04df19381bd4164"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/utils.ts",
+      "sha256": "8de8d3b42521d569022ec8308ace362608b328bee8f2ec8151d0a2e590b7335c",
+      "git_blob_sha1": "55386ef01e4bd5a52b41fd83e6c307de43e50ca7"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/__tests__/utils.test.ts",
+      "sha256": "be659572de2c1ae1960a279083df2985178fadfb0c65e12ceb79e1978b6eb569",
+      "git_blob_sha1": "0b99077a6b1439ec756aa2ae5a7953b968510c44"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/clusterLayout.ts",
+      "sha256": "e51d32a038b2059f353e85acacb12759abf376ee7e39683d87c0e5025a8f0555",
+      "git_blob_sha1": "4a8b0fb4fe702b325d443550a59307881cf74791"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/types.ts",
+      "sha256": "ee78111babe52c111695238b98c66b6c66a6a14abaf682b1128a2c219c42b48a",
+      "git_blob_sha1": "96071ffb3ff1a9dae93c0cc74d6d1aee2e2564df"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/hooks/useClusterMove.ts",
+      "sha256": "3a813eb1dbc3c740d0a1113930e548bb6d8553a9aba1ba45cb846ab1d963410c",
+      "git_blob_sha1": "dd5914a0a64f6406ac377fbdcf357af0dfed5378"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/components/ClusterCanvas.tsx",
+      "sha256": "931c96365b0ad328cfe1f785130a8c0450684db44280a6a2478f9ffc860ab493",
+      "git_blob_sha1": "d6f1a146dd1cf687eecdfd378418f4a2695de7cb"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/components/ClusterList.tsx",
+      "sha256": "f4c2ad2bcade7aae1edc4bc111df703c7c1083a73515fafd564dac9908a0651d",
+      "git_blob_sha1": "cd5f7d06d5a14a1bc6978dce887634088d5b898b"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/components/ClusterActionBar.tsx",
+      "sha256": "b57701e0df1e321912808f7d3abb309316eb31738542ec0baba80bc32dd405e5",
+      "git_blob_sha1": "226c24991cf548627df9524639f9e24383878e19"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/components/ActiveClusterCard.tsx",
+      "sha256": "9eea5a8bd913f0f9de9df7d0dce763be0c473a1438caf371ab7c3e278153ed99",
+      "git_blob_sha1": "d724a8b112776e6bdcdf394a87c646207d9c5288"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/components/ClusterDistanceCard.tsx",
+      "sha256": "c25c35aeb7ab9e9d96316b964aa742188aae3010bff0cf4047744f12a0f1cb82",
+      "git_blob_sha1": "31a0897c61411353bfaf53d807dee6fffdfab8f9"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/components/ClusterPickerCard.tsx",
+      "sha256": "69fbf512a22a0be3b99c9201a59c0b5ecfdbecf17858cc1342f590dd358a7ac7",
+      "git_blob_sha1": "c71b86e396707ec30e83e028792a9003ab9559d2"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/components/SceneChip.tsx",
+      "sha256": "5b9b0896dbc869a66d42c991e6d63783e0425cce25fef80b7031ddcdcd642b62",
+      "git_blob_sha1": "c7e09d48786e06fdf95b36b3a557d1f95a17b543"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/components/ClusterMoveModal.tsx",
+      "sha256": "ce05260406df865c0a4472f2a5e1599630708658d3afa68948bda2aa6e609666",
+      "git_blob_sha1": "7f44a6fafc28e52e5fb35e6246fd39d79e0c0391"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/components/ClusterMembersTable.tsx",
+      "sha256": "7c6b5f89c9553ffe167eae7dead9f5604292356e22a9556982f049c35abf471a",
+      "git_blob_sha1": "0d3a9150fb847f659c26ae069c9c2dee59b6989c"
+    },
+    {
+      "path": "frontend/src/pages/scenes/fingerprintClusters/_styles.scss",
+      "sha256": "7dbfbbb721dc96c9b074bad2f7071032b6409837ace099d71f38d57f8993deec",
+      "git_blob_sha1": "fe5fa51418efbc1d6c6ed569e4c421a7c5517ef3"
+    },
+    {
+      "path": "internal/database/migrations/postgres/15_scene_fingerprint_submissions.up.sql",
+      "sha256": "d8064f9e424a4937e6442d76349a8db8cabd2d0032a014fca5c34602777d3579",
+      "git_blob_sha1": "c64afe30414489e3a36b98d54eabf4b1e8c11979"
+    },
+    {
+      "path": "internal/database/migrations/postgres/18_fingerprint_user.up.sql",
+      "sha256": "3e2f4448f2fbe19bc8bf3c820577765de335b763c9e292389f1350ab58d2d221",
+      "git_blob_sha1": "73ec14541368e532494f19829673709a8cbbc809"
+    },
+    {
+      "path": "internal/database/migrations/postgres/29_scene_edit_fingerprint_index.up.sql",
+      "sha256": "70fef8c58d9310fbbdef2f19e1c15e051f1ac37e5bb0ff0cbe7288bf8871ff26",
+      "git_blob_sha1": "ed9082f12a80d543476d401213ec836180bf727c"
+    },
+    {
+      "path": "internal/database/migrations/postgres/34_fingerprints.up.sql",
+      "sha256": "882c8382fc9b19a10e6a81c417363f275c68ffd5a2e31f0ccbddda5cc04145a0",
+      "git_blob_sha1": "059a355873f18539198df73de6a7c2e85a306927"
+    },
+    {
+      "path": "internal/database/migrations/postgres/40_fingerprint_vote.up.sql",
+      "sha256": "e1f99ef6dcf973c837d19dddeaa303be72fd945cc1015e77f325ccee55ba0312",
+      "git_blob_sha1": "cf67bad510ed9d809f7dcec2e97096afa7cf3b3b"
+    },
+    {
+      "path": "internal/database/migrations/postgres/48_fingerprinted_scene_edit_notification.up.sql",
+      "sha256": "c9dcbe74c2d0e895a8f21e0135b97f234ecfb21aaf67d4727966ae37278d9ecd",
+      "git_blob_sha1": "948814f93794e164f0a2907446291b8d386d236a"
+    },
+    {
+      "path": "internal/database/migrations/postgres/52_fingerprint_hash_bigint.up.sql",
+      "sha256": "89708ce6e7bf82f10bba18af301815649c731d4a65bcb701f561cdf83dccf684",
+      "git_blob_sha1": "d12573485ca0d41ad3670902e68a36e81b284824"
+    },
+    {
+      "path": "internal/database/migrations/postgres/62_cleanup_orphan_fingerprints.up.sql",
+      "sha256": "d360235dbe04188e14d9a4df05f21c20a142804ee4cab2b3129f1476162014cd",
+      "git_blob_sha1": "51f2a9d49767b8e03112bf7d732e6f3d8ecb2542"
+    },
+    {
+      "path": "internal/database/migrations/postgres/64_scene_fingerprints_user_id_statistics.up.sql",
+      "sha256": "655b41aea2a9404b29cf43c5043cd1356a84f189a415ed076b68cb4bf79712b3",
+      "git_blob_sha1": "4e5b28fa81aaeb0fe2d7620c15d8042afaaf9390"
+    },
+    {
+      "path": "internal/database/migrations/postgres/70_fingerprint_moved_notification.up.sql",
+      "sha256": "7cfbfb89ddae2c98c5c21efc2cb8796b992fd438589945730743b488408b8599",
+      "git_blob_sha1": "18d420032d4e37cb9ebf259f5591cf8cc3970293"
+    },
+    {
+      "path": "internal/models/scalars.go",
+      "sha256": "6f135631a9930279db8f028af87c66f9984943b332bf4d87f87abbf2936dec8b",
+      "git_blob_sha1": "f1e6f5bd0aa6a3fe47ed77a681789d1e6bd365a1"
+    },
+    {
+      "path": "frontend/src/graphql/scalars.d.ts",
+      "sha256": "f5df0928cc6494afdbd0349e937cd1fc7e1a342c64c1089b0c468f32074a2a5e",
+      "git_blob_sha1": "25a5cab65a9028cb28a82629f0c441d8afb389d9"
+    },
+    {
+      "path": "internal/dataloader/fingerprintsloader_gen.go",
+      "sha256": "53498cdefd9fc5d2e040f564001c64e0a488dccca7fa5ef28fed8e73cc481a8f",
+      "git_blob_sha1": "6943ae70aba7c19bfdad701ec15e0a45005ba097"
+    },
+    {
+      "path": "internal/dataloader/submittedfingerprintsloader_gen.go",
+      "sha256": "ac6f14a0a68f7e3eb5bb822a8894fbd727cea82923eab02dc8b8e4315bd07c83",
+      "git_blob_sha1": "6c2e2d326c7009cb548c94a9a960e05a9a61a8ce"
+    },
+    {
+      "path": "internal/dataloader/loaders.go",
+      "sha256": "2223e36e323c93054ad1472f6255ae40a6fce664c4b20516d5abf5743e0cba9b",
+      "git_blob_sha1": "b9bfad34c6782f616e6deb6049143a1090494520"
+    },
+    {
+      "path": "internal/queries/fingerprint.sql.go",
+      "sha256": "a3971f2471b05c5ed97faa5e4aeefc9ea2dca86349e6e48a28895bea36456ad5",
+      "git_blob_sha1": "9180e910f5f150e64ceb61fdb1a5711f2dec2be7"
+    },
+    {
+      "path": "frontend/src/graphql/fragments/FingerprintFragment.gql",
+      "sha256": "e59c49a3248e9eefc736114fcae51fba574d1fe32ace651979e1eec44e203aa7",
+      "git_blob_sha1": "e6247bb6c4da4eba504e27e7edbbef66012c3edb"
+    },
+    {
+      "path": "frontend/src/graphql/queries/FingerprintClusters.gql",
+      "sha256": "17a605ee761d13e0f48c245c83f9fa60f4953c18733a555658c6b0e85bdab037",
+      "git_blob_sha1": "485aea78676b714b838409ec279a8f2ff6b5b951"
+    },
+    {
+      "path": "frontend/src/graphql/queries/ScenesWithFingerprints.gql",
+      "sha256": "1d5384105dd6976dbfaab9865acc718ed4c422619b69b0f7d097b083db1b174e",
+      "git_blob_sha1": "06210f208dc999786eb5f9fdc7af433744a08ef8"
+    },
+    {
+      "path": "frontend/src/graphql/mutations/MoveFingerprintSubmissions.gql",
+      "sha256": "b87fdcade6b2106a0499743527aec2e0a1a9a6e1f778fc08ac1d8744fab7d0c1",
+      "git_blob_sha1": "d8b4962ec8bc7f71b402cefa3912a44517b55bab"
+    },
+    {
+      "path": "frontend/src/graphql/mutations/DeleteFingerprintSubmissions.gql",
+      "sha256": "86d80b2c2802cc69de49704337a9bde47131a3c9dbc7d10a2bd4784811129bd5",
+      "git_blob_sha1": "5c2058a07fb547f0c0ed84ac9eba00228ed7b06f"
+    },
+    {
+      "path": "frontend/src/graphql/mutations/UnmatchFingerprint.gql",
+      "sha256": "1916a83e42dcfd5691761d9c471bddb016b3bb543f88e76c39f0abe44795064d",
+      "git_blob_sha1": "4ba98a5eb4d968c5f86e7cfe5f6ef20c2fad5996"
+    },
+    {
+      "path": "e2e/tests/entities/scene-fingerprints.spec.ts",
+      "sha256": "23f641eb10acaf31c06954e441648516c8cc561e331932785812c22290368987",
+      "git_blob_sha1": "f0559c475e210ae8b1284491718a1253d671e06b"
+    },
+    {
+      "path": "internal/models/model_scene.go",
+      "sha256": "0e6e6f58820390bc1465fb8d041bc62bc87509ea7e65a3de935ba633cdaf5f77",
+      "git_blob_sha1": "44f1962b9047a23878e5ad0a593324108b4e8d5f"
+    },
+    {
+      "path": "pkg/utils/slice_compare_test.go",
+      "sha256": "e77b92160c8156c84d9db9bf32301fadef35c8f857bc50b12469fc9c3209e1be",
+      "git_blob_sha1": "cf2847c23865e7071813c6bc7eae476b9866ba56"
+    },
+    {
+      "path": "frontend/src/pages/notifications/FingerprintMovedNotification.tsx",
+      "sha256": "555a3d922cf964ea517c7f3d52927c1ba0c5f8860a336786d29f3847b364d916",
+      "git_blob_sha1": "a2f44e637f9c21001e37b284ff7e6d9b6a6ce792"
+    },
+    {
+      "path": "frontend/src/pages/users/UserFingerprints.tsx",
+      "sha256": "9d78c3dcea9725baa87eba55a8915934f720b2e793a949cadcfd6116239c5f9d",
+      "git_blob_sha1": "79db08aff20dd3a8944aa0e8bd117340a4626763"
+    },
+    {
+      "path": "internal/api/resolver_mutation_scene.go",
+      "sha256": "4ab71af8552375594f7c55cad4ce8afc66996ecb8d78108345d620e76d0da168",
+      "git_blob_sha1": "fbe19efc2cc0a60aeb89ecd667f314d674471e6f"
+    },
+    {
+      "path": "internal/service/scene/service.go",
+      "sha256": "6aa08050132cd3051df52810ef3bfe8ea3f1440ad7a023f1cdf7b3f76fca4dc7",
+      "git_blob_sha1": "c10c85f7dbd0f9534be57c54fdff835e79ab5b21"
+    },
+    {
+      "path": "internal/database/database.go",
+      "sha256": "0d9d5789d77ab94970b0c1953dd88a4f41d9e5bdab3b1969f9d18ff9a110b87c",
+      "git_blob_sha1": "f225ee546c854ed7b53a505f8f4ceec0555d2903"
+    },
+    {
+      "path": "internal/database/testutil/testutil.go",
+      "sha256": "8cbc0e34d49877a1984a80b02aa10572a3951f4d456438b7109ef66d1805e26f",
+      "git_blob_sha1": "968bbcd8c2fb270c4f847846dc06f88280e32d25"
+    },
+    {
+      "path": "internal/queries/db.go",
+      "sha256": "cd39ed7286b1b50deb4345112d9ffc45ed20679939eef81aefede1b9e12b4867",
+      "git_blob_sha1": "44814ef70810fa64fbd30161ef3a711d7d1be25c"
+    },
+    {
+      "path": "internal/service/loadutil/results.go",
+      "sha256": "ef3c1c9df514117ea3dc997df6807333149e291f59be85638c39de8038ac701e",
+      "git_blob_sha1": "ba8987bafa0c48203b8b8d18af8e77a4e8342955"
+    },
+    {
+      "path": "internal/service/loadutil/results_test.go",
+      "sha256": "a3a7e8374c5530d7305464b08061747d0dce0c0cc941cd1fea0a0efed81396e4",
+      "git_blob_sha1": "0fe8a57830e72f4430ac2ffe2a41e58a69ac574e"
+    },
+    {
+      "path": "internal/queries/helpers.go",
+      "sha256": "e024d9c6e5df67b34abfcc2cafd9969a5aedc2e868a8bab499fc6b76091e5810",
+      "git_blob_sha1": "b337c9478e7c715189c5ab1d873a60ce574c4322"
+    },
+    {
+      "path": "internal/queries/types.go",
+      "sha256": "16a0b184d134d7ccc53d12693c6fb04ed25a25255a3c39a407be3e926d56303a",
+      "git_blob_sha1": "f88c261de39caeeb4b106385b80f8513ac72c7dc"
+    },
+    {
+      "path": "internal/service/factory.go",
+      "sha256": "99ca7da42393e621e1e505d6c55f49a873195f73e067403bf3426e35b43c8721",
+      "git_blob_sha1": "8fd9194849c02ccab2f9a3de1c9683fa10507bc3"
+    },
+    {
+      "path": "internal/service/interface.go",
+      "sha256": "92f4297375a6cb8446151749226bec5ee4d56438ec44601451e6b5aa15b37773",
+      "git_blob_sha1": "3fbe79cf0aba7aceb745011ae138c42747a6f6d5"
+    },
+    {
+      "path": "internal/queries/sql/scene.sql",
+      "sha256": "c46c4eefce6545f6693c79de1fecfd62415b87410a0879a9c5a9ab6dcc498cfa",
+      "git_blob_sha1": "0c0d771f99bedca51a76012ab20037a58808faeb"
+    },
+    {
+      "path": "internal/api/resolver_query_scene.go",
+      "sha256": "2911bcf97dd4b158549c178df981ff4072b893e9502409baff762a572a60a6f4",
+      "git_blob_sha1": "ec55a6184411ba2aa6f316f0039f99a5f12d31ae"
+    },
+    {
+      "path": "internal/service/scene/query.go",
+      "sha256": "3c6018e11ca0a833c41d5ad04cb3618a3bd24a4f2957dfb00aefd4728fe98dc7",
+      "git_blob_sha1": "db2ad3ee07f5f8b34a64217814752dd9367a5843"
+    },
+    {
+      "path": "internal/queries/copyfrom.go",
+      "sha256": "e415ff2075ec6292202f504d9b9d546e758865939678d68adb7770da8f9ddbe5",
+      "git_blob_sha1": "dcb57112894739face9ed7609471a8a57de3b111"
+    }
+  ],
+  "scope": "Local integrity/inventory audit, not upstream runtime or completeness qualification."
+}

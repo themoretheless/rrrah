@@ -1,0 +1,29 @@
+{
+  "regular_receipt": {
+    "path": "docs/research/dedup-500/andrytino406-native-decode-unit-full-20261103-v1.json",
+    "sha256": "5ca358c47497cf01c65f654645a3524fbfc648d95ca12d9ed95016bfe24d7dd5"
+  },
+  "manual_receipt": {
+    "path": "docs/research/dedup-500/andrytino406-native-decode-ignored-followup-20261103-v1.json",
+    "sha256": "0d96df428ae86992e71773340962aa31512179a1fb73ad73154496f4985af4a6"
+  },
+  "regular_passed": 295,
+  "manual_passed": 8,
+  "total_distinct_executed": 303,
+  "failed": 0,
+  "remaining_unexecuted": 1,
+  "manual_tests": [
+    "qoi_bounds::tests::large_qoi_framing_cost",
+    "raster::bmp_rle::tests::paired_native_rle_decode_cpu",
+    "raster::tests::profiled_psd_36mp_public_color_uses_output_profile_and_row_credit",
+    "raster::tests::raw_psd_36mp_public_file_uses_source_plus_rgba_peak_without_plane_copy",
+    "raster::tiff_fax::cursor_decode_benchmark::native_group4_cursor_alternating_benchmark",
+    "raster::tiff_fax::mixed::tests::bit_window_alternating_microbenchmark",
+    "raster::tiff_fax::mixed::tests::dense_group4_reference_cursor_alternating_benchmark",
+    "sun::tests::large_rle_image_uses_source_output_and_one_row_budget"
+  ],
+  "remaining_test": "image_router::tests::unqualified_mef_refuses_public_view_without_preview_fallback_or_leak",
+  "mef_env_present": false,
+  "mef_env_file_exists": false,
+  "scope": "Currentnative macOS unit-test inventory304,303executedacrossdisjointregularandignoredruns. No wholelibrarygoal/fullworkspace/allplatform/generalRSS/speedup qualification. MEF source test remainsunexecuted."
+}

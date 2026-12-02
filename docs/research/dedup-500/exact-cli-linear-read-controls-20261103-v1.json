@@ -1,0 +1,38 @@
+{
+  "scope": "Actual existing scan_folder native CLI using verified scan on local macOS, equal distinct physical files, three finite sizes. Confirms read accounting linear for this path only; not elapsed-time/RSS/million-file/general collision partition or exhaustive pair API qualification.",
+  "binary": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/examples/scan_folder",
+  "binary_sha256": "c8ce68e146adbee69c8de42e9b038d276189b4e395409950d98bbadc44343f64",
+  "source_sha256": {
+    "crates/rrrah-dedup/src/exact.rs": "51d326e34dc7373009843ee6ce996e726da950f731a46eb154151924664b030c",
+    "crates/rrrah-dedup/examples/scan_folder.rs": "a0a3df0ced4bb52c9d63d04a5d8db658a7356c8d5e60261cfebc60654ca5b3c0"
+  },
+  "formula": "(6*n-2)*file_bytes for these stable equal fixtures",
+  "cases": [
+    {
+      "files": 8,
+      "bytes_per_file": 65536,
+      "bytes_read": 3014656,
+      "expected_bytes_read": 3014656,
+      "exit": 0,
+      "stderr": "Scan complete: 8 files observed, 1 duplicate groups, 3014656 bytes read, 0 diagnostics\n"
+    },
+    {
+      "files": 32,
+      "bytes_per_file": 65536,
+      "bytes_read": 12451840,
+      "expected_bytes_read": 12451840,
+      "exit": 0,
+      "stderr": "Scan complete: 32 files observed, 1 duplicate groups, 12451840 bytes read, 0 diagnostics\n"
+    },
+    {
+      "files": 64,
+      "bytes_per_file": 65536,
+      "bytes_read": 25034752,
+      "expected_bytes_read": 25034752,
+      "exit": 0,
+      "stderr": "Scan complete: 64 files observed, 1 duplicate groups, 25034752 bytes read, 0 diagnostics\n"
+    }
+  ],
+  "fixture_bytes_preserved": true,
+  "temporary_directory_removed": true
+}

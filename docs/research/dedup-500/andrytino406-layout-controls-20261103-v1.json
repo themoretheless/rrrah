@@ -1,0 +1,37 @@
+{
+  "managed_command": [
+    "dotnet",
+    "run",
+    "--no-build",
+    "--project",
+    ".dedup-work/andrytino406-runtime-20261103/Layout.csproj",
+    "--configuration",
+    "Release"
+  ],
+  "managed_exit_code": 0,
+  "managed_stdout": "managed_size=32\nid=0\nhash=8\npath=16\nhash_length=24\nhash_type=26\n",
+  "native": {
+    "exit_code": 0,
+    "stdout": "native_size=32\nhash_length=24\nhash_type=28\n",
+    "scope": "Exact original DP typedef extracted from pinned header; isolated native layout only, not whole library build"
+  },
+  "managed_source": "docs/research/dedup-500/evidence/andry-tino--phash/03-PHash.cs",
+  "managed_source_sha256": "0f69cc031fbc63576127a3f37ead0e56064e853585a5ea827cc34a1164e3768a",
+  "native_header": "docs/research/dedup-500/evidence/andry-tino--phash/05-phash.h",
+  "native_header_sha256": "ebe5c77663e3eec3df1c878014318d4ba65c4d707efc57111dfb288469dff064",
+  "result": "DP hash_type offset26 managed versus28 native; both sizes32. Native is isolated exact typedef extraction, managed uses unmodified original PHash.cs. No native DLL calls and no full upstream test run.",
+  "harness_files": [
+    {
+      "path": "docs/research/dedup-500/evidence/andry-tino--phash/layout-control-Program.cs",
+      "sha256": "b3a1e85b907d220fc2ddc58ad5ddca35174cd51ad7e3be485a03a5485839fbcb"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/andry-tino--phash/layout-control-Layout.csproj",
+      "sha256": "7e0389b8e3452756d89bb3819be923cb646e1dd4b51548248fc63362e125dd46"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/andry-tino--phash/layout-control-layout.c",
+      "sha256": "4f7ad48848deff88691c005d3bcb64cc1b462349b9b1b784fbbd88403d8bda92"
+    }
+  ]
+}

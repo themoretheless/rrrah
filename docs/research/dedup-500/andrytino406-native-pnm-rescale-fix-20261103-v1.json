@@ -1,0 +1,42 @@
+{
+  "initial_command": "cargo +1.98.1 test --offline -p rrrah-decode --lib pnm_u16_rescaling -j2",
+  "initial_exit_code": 101,
+  "initial_observation": "MAXVAL1000 sample857 producedRGBA16 RGB56164, nearest mathematical output56163. Test failed at first discrepancy; no claim remaining maxima executed before fix.",
+  "fix": "Replace f32 scaling with integer product plus half-divisor rounding; checked sample bounds maintained. Explicit PBM nonzero->255 normalization preserves ASCII-expanded and binarybit encodings. No allocations added.",
+  "validation_command": "cargo +1.98.1 test --offline -p rrrah-decode --lib pnm_ -j2",
+  "exit_code": 0,
+  "passed": 6,
+  "failed": 0,
+  "ignored": 0,
+  "filtered_out": 296,
+  "exact_oracle": {
+    "maxima": [
+      1000,
+      1023,
+      10000,
+      32767,
+      65534
+    ],
+    "all_samples_each_maximum": true,
+    "sample_count": 110329,
+    "oracle": "u64 quotient and remainder, increment when2*remainder>=MAXVAL; compare fullRGBA16 with opaquealpha",
+    "inputs": "BinaryP5 full0..MAXVAL ramps; generated deterministically by test"
+  },
+  "other_controls": "Existing P1-P6 BT709 display behavior, lowbit/RGB16precision, max1000endpoints/PAMalpha, out-of-range and truncated PNM tests all pass.",
+  "sources": [
+    {
+      "path": "crates/rrrah-decode/src/raster.rs",
+      "sha256": "1f3116d3f36e126e4e09d8f5620c34540bcdc78386e3ebaee584e5e13b040ee6"
+    },
+    {
+      "path": "vendor/image/src/codecs/pnm/decoder.rs",
+      "sha256": "cba5be41fac16933a017d0751f53c85bf4605e1f8e7c583e727d53e5d20707b0"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b"
+    }
+  ],
+  "diff_check": "git diff --check for both changed source files exits0",
+  "scope": "Five selected valid16bit maxima exhaustively sampled; not everyMAXVAL, all8bit rounding, PAMformats, nativefullsuite or Windows."
+}

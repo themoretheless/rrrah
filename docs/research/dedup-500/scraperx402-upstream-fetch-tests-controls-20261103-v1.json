@@ -1,0 +1,39 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "test_campaigns": [
+    {
+      "modules": [
+        "tests/test_fetch.py",
+        "tests/test_fetch_adaptive.py"
+      ],
+      "passed": 29,
+      "exit_code": 0,
+      "output": "29 passed in 0.08s"
+    },
+    {
+      "modules": [
+        "tests/test_fetch_event_loop.py"
+      ],
+      "passed": 8,
+      "exit_code": 0,
+      "output": "8 passed in 0.05s"
+    }
+  ],
+  "runner": "Pinned root on PYTHONPATH; perception361 Python 3.12.14; pytest -q -p no:cacheprovider. Original modules unmodified.",
+  "isolation": "Additional outer unittest.mock.patch on socket.getaddrinfo: literal IPs returned unchanged, localhost to 127.0.0.1, other hosts to authored public 93.184.216.34. Event-loop campaign uses this public address for example.com. Upstream tests mock all fetch legs; conftest isolates telemetry. No DNS, HTTP or browser execution.",
+  "authored_control": {
+    "scope": "Real original fetch cache and temporary SQLite; injected cached Markdown; no transport execution.",
+    "cached_source_mode": "jina",
+    "cached_content": "AUTHORED MARKDOWN",
+    "requested_mode": "urllib",
+    "strict": true,
+    "returned_mode": "cache",
+    "was_cached": true,
+    "content": "AUTHORED MARKDOWN",
+    "assertions_passed": true,
+    "interpretation": "Cache key omits representation/recipe: strict urllib request accepts prior jina representation."
+  },
+  "post_run_verified_git_blobs": 152,
+  "limits": "Passing mocks do not qualify live transport, browser teardown under hangs, end-to-end deadlines, bounded memory or native duplicate quality."
+}

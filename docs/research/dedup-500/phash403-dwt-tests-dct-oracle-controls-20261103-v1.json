@@ -1,0 +1,46 @@
+{
+  "repository": "nihas101/pHash",
+  "commit": "e98831e34240417a8d5f9006407dc2ea43c906b8",
+  "runtime": {
+    "java": "Temurin 21.0.13+9 retained isolated JDK",
+    "clojure": "1.10.0",
+    "dependencies": [
+      {
+        "path": ".dedup-work/phash403-runtime-20261103/clojure-1.10.0.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/clojure/clojure/1.10.0/clojure-1.10.0.jar",
+        "sha256": "5014094a58c0576edf82cbd64de2536511b2f70e9c17ac78c1121524eabbae38",
+        "maven_sha1_verified": true
+      },
+      {
+        "path": ".dedup-work/phash403-runtime-20261103/spec.alpha-0.2.176.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/clojure/spec.alpha/0.2.176/spec.alpha-0.2.176.jar",
+        "sha256": "fc4e96ecff34ddd2ab7fd050e74ae1379342ee09daa6028da52024c5de836cc4",
+        "maven_sha1_verified": true
+      },
+      {
+        "path": ".dedup-work/phash403-runtime-20261103/core.specs.alpha-0.2.44.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/clojure/core.specs.alpha/0.2.44/core.specs.alpha-0.2.44.jar",
+        "sha256": "3b1ec4d6f0e8e41bf76842709083beb3b56adf3c82f9a4f174c3da74774b381c",
+        "maven_sha1_verified": true
+      }
+    ]
+  },
+  "upstream_tests": {
+    "namespace": "de.nihas101.phash.dwt-test",
+    "tests": 6,
+    "assertions": 6,
+    "failures": 0,
+    "errors": 0,
+    "exit_code": 0,
+    "scope": "Original complete dwt source and test namespace loaded directly from pinned source/test classpath, unmodified. No imagez dependency needed."
+  },
+  "authored_controls": {
+    "scope": "Original close-to-equal defn- read with Clojure reader from pinned dct_test.clj and evaluated alone; no copied/reimplemented comparator. Full DCT namespace tests not run.",
+    "empty_reference_vs_nonempty_actual": true,
+    "equal_prefix_ignores_extra_actual": true,
+    "ordinary_differing_pair_rejected": true,
+    "assertions_passed": true
+  },
+  "post_run_verified_git_blobs": 114,
+  "limits": "Does not qualify image preprocessing, 2D numerical reference accuracy, complete upstream suite, Java8 runtime or native rrrah parity."
+}

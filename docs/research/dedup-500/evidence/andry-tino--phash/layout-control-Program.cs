@@ -1,0 +1,1 @@
+using System; using System.Runtime.InteropServices; using Hashing.Perceptual; class Program { static void Main() { Console.WriteLine("managed_size="+Marshal.SizeOf<PHash.DP>()); foreach(var n in new[]{"id","hash","path","hash_length","hash_type"}) Console.WriteLine(n+"="+Marshal.OffsetOf<PHash.DP>(n)); }}

@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "url": "http://example.org/foo/bar?id=69#top",
+      "expected": "http://example.org/foo/bar",
+      "actual": "http://example.org/foo/bar"
+    },
+    {
+      "url": "https://sub.example.org/foo?id=1",
+      "expected": "https://sub.example.org/foo",
+      "actual": "https://sub.example.org/foosub"
+    }
+  ],
+  "invalid_regex_error": "SyntaxError",
+  "scope": "Original cleanURL function with TypeScript annotations stripped; Node execution only",
+  "source": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/frontend/src/utils/url.ts",
+  "source_sha256": "1399706b0802660571a32c254e18e7961c7d4f3a7be8c682cd5f504508b36a4c",
+  "harness_sha256": "960c831f789b3d64e21d130ada8c6f807c2562fe9e4b07b7e8e4071983df30ed",
+  "node_version": "v22.23.4",
+  "upstream_tests_run": false,
+  "browser_run": false,
+  "harness": "docs/research/dedup-500/stashbox357-url-clean-control-20261103-v1.cjs",
+  "previous_receipt": "docs/research/dedup-500/stashbox357-url-clean-control-20261103-v1.json"
+}

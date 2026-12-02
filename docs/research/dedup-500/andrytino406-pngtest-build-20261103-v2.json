@@ -1,0 +1,105 @@
+{
+  "compile_command": [
+    "clang",
+    "-include",
+    "math.h",
+    "-D__MATH_H__=1",
+    "-std=gnu89",
+    "-Wno-deprecated-non-prototype",
+    "-Dfdopen=fdopen",
+    "-I",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419",
+    "-I",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/png.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngerror.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngget.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngmem.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngpread.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngread.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngrio.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngrtran.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngrutil.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngset.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngtrans.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngwio.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngwrite.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngwtran.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngwutil.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngtest.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/zlib128-example/libz128.dylib",
+    "-lm",
+    "-o",
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1419/pngtest"
+  ],
+  "compile_exit_code": 1,
+  "compile_stderr": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngrtran.c:559:9: error: implicitly declaring library function 'fabs' with type 'double (double)' [-Werror,-Wimplicit-function-declaration]\n  559 |    if ((fabs(scrn_gamma * file_gamma - 1.0) > PNG_GAMMA_THRESHOLD) ||\n      |         ^\n/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngrtran.c:559:9: note: include the header <math.h> or explicitly provide a declaration for 'fabs'\n/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngrtran.c:981:41: error: implicitly declaring library function 'pow' with type 'double (double, double)' [-Werror,-Wimplicit-function-declaration]\n  981 |                   back.red = (png_byte)(pow(\n      |                                         ^\n/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngrtran.c:981:41: note: include the header <math.h> or explicitly provide a declaration for 'pow'\n2 errors generated.\n",
+  "sources": [
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/png.c",
+      "sha256": "19ccaa96e7612aa3961033767e806f6707b0f6d93677773081a53be67653aac5"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngerror.c",
+      "sha256": "d43e77f457c3f88120af3a00e4bcbefc616af0a92d9435338c697dbc2f575d46"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngget.c",
+      "sha256": "8183f73a286d423931846faeec2d8ddca028bc9f2509a60461879231b019c53d"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngmem.c",
+      "sha256": "cb4607980a97b4f5f71fccdb016c1f953ba7adeb43f574aa74cc86edb1bf1697"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngpread.c",
+      "sha256": "982725e2246f7a5cc5741ee12e763a6e2c2cf2a9d55c2b4d907451b52369dc1e"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngread.c",
+      "sha256": "7f6d19c8d460d61c42928de788a8c7e4093c0a1a274e5b6266419968eb88c84b"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngrio.c",
+      "sha256": "23354c9273e6c0e052f43a2889aa8c81ad04969aca13a7ea27dbc13816cef920"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngrtran.c",
+      "sha256": "28c7b7cf05e838af0b95c38b347857e143072d44ab70e72aac2b33fe8d670f59"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngrutil.c",
+      "sha256": "97398501090516fd8cc208e2ec07ece36bbd638fd45aa8d630b5db86bbb64e94"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngset.c",
+      "sha256": "6fc2c96ecb6c766e932623dba4639f1234d9e4e2e1ae804125235a354c2d6345"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngtrans.c",
+      "sha256": "7b0f13686ebd857041525dcf139c1d7aedadcbb0759dfd127e774a1796da3a95"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngwio.c",
+      "sha256": "ef794f250c68d71df53ca6c6da35a875507df107f106bbed80fcb96d3adad713"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngwrite.c",
+      "sha256": "62127300f9980567658c611f2a1cb654ea9364c97763d733447e474754f482fe"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngwtran.c",
+      "sha256": "31a194876222b43df8fdc19d85baffdbec1297b0aa8c6e674992d9092d3e00a9"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngwutil.c",
+      "sha256": "4f913675d4844afa44f3d5256564382d2436627cc14a311cce454709dc46da35"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/pngtest.c",
+      "sha256": "57a2d9b056d5d9e2870713409ed95c60d6b17172bd906f10aedf9b5dbd286fdf"
+    }
+  ],
+  "scope": "Bundled original libpng1.4.19 sources unchanged, explicitly linked previously built bundled zlib1.2.8 with recorded macOS fdopen build adapter; not nativeWindows project or full pHash library.",
+  "math_adapter": "Preinclude modernSDK math.h and define legacy guard __MATH_H__ to avoid obsolete missingfp.h in bundled MACOS branch; original sources unchanged."
+}

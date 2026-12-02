@@ -1,0 +1,31 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "command": "OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 .venv/bin/python -m pytest tests/ -ra --junitxml=<receipt>",
+  "environment_receipt": "docs/research/dedup-500/perception361-frozen-environment-20261103-v1.json",
+  "exit_code": 1,
+  "total_cases": 59,
+  "passed": 57,
+  "failed": 2,
+  "skipped": 0,
+  "failures": [
+    {
+      "class": "tests.test_tools",
+      "name": "test_ffmpeg_video",
+      "message": "ValueError: Error parsing video:  Error splitting the argument list: Option not found"
+    },
+    {
+      "class": "tests.test_tools",
+      "name": "test_videos_with_extra_channels",
+      "message": "ValueError: Error parsing video:  Error splitting the argument list: Option not found"
+    }
+  ],
+  "source_blobs_unchanged_after_tests": 94,
+  "xml": ".dedup-work/perception361-frozen-upstream-tests-20261103.xml",
+  "xml_sha256": "429c350e2d685af5ae69c830f0150dea4cb711f8193066debf478c394dc75dc3",
+  "log": ".dedup-work/perception361-frozen-upstream-tests-20261103.log",
+  "log_sha256": "289eb7adc33240a76c81a5eb88edbdfa182a08dbe0c0ebcee51b35aef504e1eb",
+  "upstream_full_suite_run": true,
+  "upstream_full_suite_passed": false,
+  "scope": "MacPython3.12frozenall-extras,systemFFmpeg9.0.2. No other platform/runtime, installed-wheel or nativeRust qualification. Known static Cython out-of-bounds observation remains unresolved despite ordinary tests passing."
+}

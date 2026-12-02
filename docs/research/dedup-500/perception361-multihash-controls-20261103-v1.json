@@ -1,0 +1,21 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "f3f99b0da4e56ede2bdd16e2bcd2ef1a7336d6ac2c30bb9fb04bf93432c3f022",
+  "execution": "Original deduplicate function with explicit hasher/output-capture adapter; original deduplicate_hashes with actual NumPy arrays, before distance execution. No service/network calls.",
+  "controls": {
+    "captured_file_hash_assignments": [
+      [
+        "A",
+        "ha"
+      ],
+      [
+        "A",
+        "hb"
+      ]
+    ],
+    "same_id_numpy_vectors_sort_error": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+  },
+  "finding": "returns_multiple path repeats each filepath8 times regardless of actual hash count; one hash each for A/B gets both assignedA. Sorting tuples with equal IDs compares NumPy arrays and fails for multi-element vectors.",
+  "upstream_suite_run": false
+}

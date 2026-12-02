@@ -1,0 +1,30 @@
+{
+  "initial_command": "cargo +1.98.1 test --offline -p rrrah-decode --lib pnm_samples_above_declared -j2",
+  "initial_exit_code": 101,
+  "initial_failure": "pnm_samples_above_declared_maxval_are_errors:range-ascii.pgm accepted sample4 with MAXVAL3; test stopped at first case, other cases not claimed reproduced before fix.",
+  "fix": "Validate original non-PBM sample values against declaredMAXVAL before scaling, widening private SampleOutOfBounds payload to16bits. No allocation added. PBM excluded because ASCII samples already expanded to255.",
+  "validation_command": "cargo +1.98.1 test --offline -p rrrah-decode --lib pnm_ -j2",
+  "exit_code": 0,
+  "passed": 5,
+  "failed": 0,
+  "ignored": 0,
+  "filtered_out": 296,
+  "positive_controls": "P2lowbit exactRGBA8; P6RGB16lowbit exactRGBA16; max1000gray endpoints; max3PAMgray-alpha85/170; existing six P1-P6 BT709 display tests.",
+  "negative_controls": "P2/P5 sample4 max3 and1001 max1000 all rejected; previous three truncated PNM cases remain rejected.",
+  "other_check": "cargo test --offline -p image --lib codecs::pnm -j2 refused because image is not workspace member and requires dev-dependencies; upstream package suite not run.",
+  "sources": [
+    {
+      "path": "crates/rrrah-decode/src/raster.rs",
+      "sha256": "96d8d81918ec2c310eb9f9f0e4e4755a8547cf90abb0d616cb725f5009680a92"
+    },
+    {
+      "path": "vendor/image/src/codecs/pnm/decoder.rs",
+      "sha256": "3727785af48c6ed43e0b222cf21adb6a8bfabf110fb4d6481e5e37e1ff60eb70"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b"
+    }
+  ],
+  "scope": "Selected current native macOS raster decode tests. Not complete PNMsuite/PAMtuple matrix, all malformed sources, RSS, Windows, or end-to-end dedup. User changes in other files preserved."
+}

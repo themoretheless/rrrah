@@ -1,0 +1,29 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "campaigns": [
+    {
+      "module": "tests/test_scrapling_stealth.py",
+      "passed": 16,
+      "output": "16 passed in 0.08s",
+      "isolation": "Original fake fetchers; additional socket.getaddrinfo substitution returns synthetic public 93.184.216.34."
+    },
+    {
+      "module": "tests/test_fingerprint_audit.py",
+      "passed": 6,
+      "output": "6 passed in 0.06s",
+      "isolation": "Original _fetch_echo fixture substitution and missing-dependency import simulation."
+    }
+  ],
+  "runner": "Pinned root PYTHONPATH, perception361 Python 3.12.14, pytest -q -p no:cacheprovider",
+  "exit_codes": [
+    0,
+    0
+  ],
+  "post_run_verified_git_blobs": 152,
+  "scope": "Mocked local contracts and fixture interpretation only. No real browser, network, proxy, credential or echo service. No diagnosis/evasion workflows executed; source documentation read as data.",
+  "static_limits": [
+    "Fingerprint coherent starts true and missing JA4/HTTP2/UA only add warnings, so result is not a complete evidence certificate.",
+    "Diagnosis classifies by status/substring heuristics, without independent causal proof; not relevant to native file identity."
+  ]
+}

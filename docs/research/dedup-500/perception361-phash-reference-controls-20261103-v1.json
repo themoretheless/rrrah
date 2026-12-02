@@ -1,0 +1,16 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "fbeb1aed684e414e2599872e0f72772d8f61b9b5252237c02813118ee498d755",
+  "test_sha256": "cec20448026207543bc17a64f1445ccb942a7d948ae9302599e1815c26911e61",
+  "execution": "Original PHash class and selected original test bodies, actual NumPy/OpenCV/SciPy; base compute adapter only packs original vector to hex. No full base input/serialization path or entire suite qualified.",
+  "passed_cases": 6,
+  "failed_cases": 0,
+  "scope": [
+    "four synthetic reference arrays",
+    "Zauner independent matrix DCT oracle",
+    "negative frequency shift rejection"
+  ],
+  "opencv_version": "4.14.0",
+  "upstream_full_suite_run": false
+}

@@ -1,0 +1,28 @@
+{
+  "repository": "apaz-cli/Image-Hashing-Tools",
+  "commit": "b7d17d2d8bd27687c73db7b30996b26be6ebeb59",
+  "harness": {
+    "path": "docs/research/dedup-500/evidence/apaz-cli--Image-Hashing-Tools/ColorAlphaControls-20261103.java",
+    "sha256": "e531fa6040586c0f3887add5dde9e465cf19edde8e2f77fde2b473b3847302df"
+  },
+  "execution": {
+    "exit_code": 0,
+    "stdout": "expected_diff_rgb=10,20,30; actual_diff_rgb=10,30,20; all_zero_alpha_hidden_rgb_hash_distance=64.0\n",
+    "stderr": ""
+  },
+  "observations": {
+    "expected_diff_rgb": [
+      10,
+      20,
+      30
+    ],
+    "actual_diff_rgb": [
+      10,
+      30,
+      20
+    ],
+    "all_zero_alpha_hidden_rgb_ahash_distance": 64
+  },
+  "scope": "Original compiled full-library classes JDK21. Authored1x1RGB difference against black and8x8opposite hidden grayscale patterns with all alpha0. Real original imageDiff and AverageHash pipeline, no stubs/network/files/upstream tests. Transparent hash mismatch is observed semantics, not proof upstream promised rendered-equivalence invariance.",
+  "post_run_verified_git_blobs": 88
+}

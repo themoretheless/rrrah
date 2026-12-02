@@ -1,0 +1,23 @@
+{
+  "source_sha256": "abdc3e469923fa6a4ade7a7bde1f553c3310a441ed2323d8cbaa720e9793cadb",
+  "method": "Evaluate integer maxima and binary64 comparison used by original cut(double) upper-bound branch. Do not execute out-of-range floating-to-integer conversion.",
+  "cases": [
+    {
+      "type": "uint64",
+      "integer_max": 18446744073709551615,
+      "rounded_double_max": 1.8446744073709552e+19,
+      "input": 1.8446744073709552e+19,
+      "upper_clamp_predicate": false,
+      "input_exceeds_integer_max": true
+    },
+    {
+      "type": "int64",
+      "integer_max": 9223372036854775807,
+      "rounded_double_max": 9.223372036854776e+18,
+      "input": 9.223372036854776e+18,
+      "upper_clamp_predicate": false,
+      "input_exceeds_integer_max": true
+    }
+  ],
+  "scope": "Scalar boundary analysis of comparison only; not CImg runtime, sanitizer, ABI or pHash test."
+}

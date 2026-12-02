@@ -1,0 +1,8 @@
+{
+  "source_sha256": "abdc3e469923fa6a4ade7a7bde1f553c3310a441ed2323d8cbaa720e9793cadb",
+  "control_source": "#include <cstdio>\nnamespace cimg {\ninline char lowercase(const char x) {\n    return (char)((x < 'A' || x > 'Z') ? x : x - 'A' + 'a');\n}\ninline int strncasecmp(const char* const str1, const char* const str2,\n                       const int l) {\n    if (!l) return 0;\n    if (!str1) return str2 ? -1 : 0;\n    const char *nstr1 = str1, *nstr2 = str2;\n    int k, diff = 0;\n    for (k = 0; k < l && !(diff = lowercase(*nstr1) - lowercase(*nstr2)); ++k) {\n        ++nstr1;\n        ++nstr2;\n    }\n    return k != l ? diff : 0;\n}\n}\nint main(){char a[]={'A',0,'x',0},b[]={'a',0,'y',0};int r=cimg::strncasecmp(a,b,3);std::printf(\"equal_strings_padded_tail_result=%d\\n\",r);return r==-1?0:1;}\n",
+  "stdout": "equal_strings_padded_tail_result=-1\n",
+  "method": "Original lowercase(char) and strncasecmp copied verbatim; valid padded4-byte arrays contain equal NUL-terminated strings but differing accessible bytes after terminator; length3. Native C++11; no out-of-bounds memory access; temp files removed.",
+  "result": "Returns-1 instead of equality0 because comparison continues beyond terminator.",
+  "scope": "Isolated bounded string helper, not full CImg/pHash or upstream suite."
+}

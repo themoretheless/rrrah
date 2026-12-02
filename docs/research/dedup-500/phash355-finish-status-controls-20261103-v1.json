@@ -1,0 +1,25 @@
+{
+  "repository": "aetilius/pHash",
+  "commit": "e5bdad184f88c6d0e43f188c634b5e2e10ab7779",
+  "source": "bindings/php/ltmain.sh",
+  "source_sha256": "022fb1f35aa2a0a0c10d5165f176002fd35955deb83c1d6eef5e0da9220e2b01",
+  "extracted_function_sha256": "66781552544865e89d730c87e6e74669ad57d03b603069725bb63471ea4bdf0d",
+  "scope": "Unchanged func_mode_finish run in /bin/sh with minimal variables and literal false administrative command. No build/install, no generated full-script execution. Function reads host /etc/ld.so.conf existence only.",
+  "cases": [
+    {
+      "silent": false,
+      "finish_eval": "false",
+      "exit_code": 0,
+      "stdout": "----------------------------------------------------------------------\nLibraries have been installed in:\n   /synthetic/lib\n\nIf you ever happen to want to link against installed libraries\nin a given directory, LIBDIR, you must either use libtool, and\nspecify the full pathname of the library, or use the `-LLIBDIR'\nflag during linking and do at least one of the following:\n   - have your system administrator run these commands:\n       false\n\nSee any operating system documentation about shared libraries for\nmore information, such as the ld(1) and ld.so(8) manual pages.\n----------------------------------------------------------------------\n",
+      "stderr": ""
+    },
+    {
+      "silent": true,
+      "finish_eval": "false",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "result": "Both normal and silent mode exit 0 after false finish_eval; normal mode reports failed command as administrator advisory."
+}

@@ -1,0 +1,35 @@
+{
+  "command": "cargo +1.98.1 test -p rrrah-dedup --no-default-features --test pixels --test sequence -j2",
+  "exit_code": 0,
+  "results": {
+    "pixels": {
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0
+    },
+    "sequence": {
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0
+    }
+  },
+  "source_sha256_post_run": {
+    "crates/rrrah-dedup/src/pixels.rs": "89b074f4bf205a42e51e4406090c43705c3ab4fa8a4b4494afd27e705bc2dfc1",
+    "crates/rrrah-dedup/src/sequence.rs": "49972d81af47e72fb42451e50c67bed7f3eec3dfbfdac896014c55b89f98c7eb",
+    "crates/rrrah-dedup/src/linear.rs": "9ba055f4a73063eed2d757e47cbd6d0b1b53b9f1fed6c1cbd777d3106141e059",
+    "crates/rrrah-dedup/tests/pixels.rs": "c8f8f9f2421daec95af85c15e61bff5573e298169679d76c916367c6d7efbe37",
+    "crates/rrrah-dedup/tests/sequence.rs": "7f74b6e933df2c503644c97c24e9a05c44e6e2477c954b48576239fd4937e487"
+  },
+  "verified_cases": [
+    "Uniform hashes do not establish informative similarity or exact pixel identity.",
+    "Tiny and thin images retain nonempty resampling support.",
+    "Incomplete and ordered subset frame sequences do not establish complete sequence identity.",
+    "Animation timing uses rational durations and rejects overflow explicitly.",
+    "Timeline comparison checked against independent discrete presentation oracle."
+  ],
+  "limitations": [
+    "Focused existing tests only; no full decoder, audio, learned model, Windows ABI or all-case qualification.",
+    "Source hashes captured after execution only; not a before/after immutability proof.",
+    "No production implementation changed in this follow-up."
+  ]
+}

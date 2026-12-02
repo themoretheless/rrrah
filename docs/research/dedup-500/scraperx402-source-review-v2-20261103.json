@@ -1,0 +1,39 @@
+{
+  "index": 402,
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "tracked_blob_count": 152,
+  "tree_truncated": false,
+  "reads": [
+    {
+      "path": "scraperx/avatar_matcher.py",
+      "local": "docs/research/dedup-500/evidence/prezis--scraperx/02-avatar_matcher.py",
+      "git_blob_sha1": "a5c33bd615797afdb9ffd1f8e4525e776bd9ba7d",
+      "sha256": "491907c898214a70d769acff89677b9a88633dab09a970c8e2d30fae78727a3f",
+      "whole_file_read": true,
+      "read_line_ranges": [
+        [
+          1,
+          220
+        ],
+        [
+          221,
+          390
+        ]
+      ]
+    }
+  ],
+  "control_receipt": "docs/research/dedup-500/scraperx402-hash-boundary-controls-20261103-v1.json",
+  "full_manual_review": false,
+  "upstream_tests_run": false,
+  "findings": [
+    "Hash routine accepts unequal width hexadecimal strings and distances above64, violating its documented 0..64 contract; five original AST control observations confirm this and missing-hash acceptance at threshold64. Default threshold10 does reject missing hashes.",
+    "Cache phash has no algorithm/recipe tag; 256bit SHA256 fallback values can survive into a later imagehash-enabled process, where they are compared as pHash. Source-only persistence-mode finding; no real dependency switch test.",
+    "Registry primary key(handle,recorded_at) uses integer-second time, so distinct recordings within one second replace each other. Source-only, no database runtime yet.",
+    "Candidate threshold10 is avatar-specific and does not prove exact bytes or general photo identity. Only this390line file is credited; rest of repository pending.",
+    "Original registry methods exercised against real in-memory SQLite with fixed clock confirm two different hashes recorded within one second leave only one record. Distinct-second trimming correctly retains last5.",
+    "Original check_impersonation accepts absent claimed handle with no own history at threshold64, returning(True,64,handle) from initial sentinel before cross-history check. Synthetic hash strings, no imagehash/network.",
+    "rrrah native visual11/cache19 formal test events pass; explicit errors and recipe/content/frame separation already have regressions, so no implementation change was needed for these foreign findings."
+  ],
+  "sqlite_controls": "docs/research/dedup-500/scraperx402-sqlite-controls-20261103-v1.json"
+}

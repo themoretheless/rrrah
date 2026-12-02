@@ -1,0 +1,31 @@
+{
+  "scope": "Real existing native scan_folder CLI, macOS, default no-follow-symlink policy. Three finite alias/cycle/root-overlap controls, no Windows qualification. Binary/source unchanged versus prior build receipt.",
+  "binary": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/examples/scan_folder",
+  "binary_sha256": "c8ce68e146adbee69c8de42e9b038d276189b4e395409950d98bbadc44343f64",
+  "source_sha256": {
+    "crates/rrrah-dedup/src/exact.rs": "51d326e34dc7373009843ee6ce996e726da950f731a46eb154151924664b030c",
+    "crates/rrrah-dedup/examples/scan_folder.rs": "a0a3df0ced4bb52c9d63d04a5d8db658a7356c8d5e60261cfebc60654ca5b3c0"
+  },
+  "cases": [
+    {
+      "case": "one-physical-file-two-paths-and-cycle",
+      "exit": 0,
+      "stdout": "Same physical file (aliases, not separate copies): [\"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/hardlink\", \"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/original\"]\n",
+      "stderr": "Diagnostic: \"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/cycle\": SymlinkSkipped\nScan complete: 1 files observed, 0 duplicate groups, 69 bytes read, 1 diagnostics\n"
+    },
+    {
+      "case": "independent-copy-plus-hardlink-and-cycle",
+      "exit": 0,
+      "stdout": "Group 1: 2 files, 23 bytes each\n  \"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/hardlink\"\n  \"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/independent-copy\"\nSame physical file (aliases, not separate copies): [\"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/hardlink\", \"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/original\"]\n",
+      "stderr": "Diagnostic: \"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/cycle\": SymlinkSkipped\nScan complete: 2 files observed, 1 duplicate groups, 230 bytes read, 1 diagnostics\n"
+    },
+    {
+      "case": "overlapping-repeated-roots-plus-cycle",
+      "exit": 0,
+      "stdout": "Group 1: 2 files, 23 bytes each\n  \"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/hardlink\"\n  \"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/independent-copy\"\nSame physical file (aliases, not separate copies): [\"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/hardlink\", \"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/original\"]\n",
+      "stderr": "Diagnostic: \"/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-cli-alias-cycle-vqjaziet/cycle\": SymlinkSkipped\nScan complete: 2 files observed, 1 duplicate groups, 230 bytes read, 1 diagnostics\n"
+    }
+  ],
+  "fixture_contents_and_link_identity_preserved": true,
+  "temporary_directory_removed": true
+}

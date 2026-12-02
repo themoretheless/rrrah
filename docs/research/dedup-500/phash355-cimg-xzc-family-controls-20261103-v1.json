@@ -1,0 +1,49 @@
+{
+  "source_sha256": "abdc3e469923fa6a4ade7a7bde1f553c3310a441ed2323d8cbaa720e9793cadb",
+  "macro_slice_sha256": "b6dbc52ce8f660d81e8a1c1648b4804832583ccfc9d37b0faaf6cfe0a4a63360",
+  "scope": "Seven syntax-only compile controls using unchanged extracted complete macro definitions and synthetic dimensions; no full CImg build. Workspace text search outside CImg.h returned no uses in locally materialized pHash evidence; search is not proof of absence in unmaterialized/generated/external code.",
+  "cases": [
+    {
+      "macro": "cimg_for_in3XZC",
+      "compile_exit": 1,
+      "diagnostics": "<owned-temp>/test3.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in3XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test3.cpp:26:59: note: expanded from macro 'cimg_for_in3XZC'\n   26 |     cimg_for_in3C(img, c0, c1, c) cimg_for_in3XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n<owned-temp>/test3.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in3XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test3.cpp:26:59: note: expanded from macro 'cimg_for_in3XZC'\n   26 |     cimg_for_in3C(img, c0, c1, c) cimg_for_in3XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n2 errors generated.\n",
+      "fixture": "struct Img {int _width=4,_height=4,_depth=4,_spectrum=3;};\nint main(){Img img;int total=0;cimg_for_in3XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n"
+    },
+    {
+      "macro": "cimg_for_in4XZC",
+      "compile_exit": 1,
+      "diagnostics": "<owned-temp>/test4.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in4XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test4.cpp:82:59: note: expanded from macro 'cimg_for_in4XZC'\n   82 |     cimg_for_in4C(img, c0, c1, c) cimg_for_in4XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n<owned-temp>/test4.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in4XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test4.cpp:82:59: note: expanded from macro 'cimg_for_in4XZC'\n   82 |     cimg_for_in4C(img, c0, c1, c) cimg_for_in4XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n2 errors generated.\n",
+      "fixture": "struct Img {int _width=4,_height=4,_depth=4,_spectrum=3;};\nint main(){Img img;int total=0;cimg_for_in4XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n"
+    },
+    {
+      "macro": "cimg_for_in5XZC",
+      "compile_exit": 1,
+      "diagnostics": "<owned-temp>/test5.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in5XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test5.cpp:139:59: note: expanded from macro 'cimg_for_in5XZC'\n  139 |     cimg_for_in5C(img, c0, c1, c) cimg_for_in5XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n<owned-temp>/test5.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in5XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test5.cpp:139:59: note: expanded from macro 'cimg_for_in5XZC'\n  139 |     cimg_for_in5C(img, c0, c1, c) cimg_for_in5XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n2 errors generated.\n",
+      "fixture": "struct Img {int _width=4,_height=4,_depth=4,_spectrum=3;};\nint main(){Img img;int total=0;cimg_for_in5XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n"
+    },
+    {
+      "macro": "cimg_for_in6XZC",
+      "compile_exit": 1,
+      "diagnostics": "<owned-temp>/test6.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in6XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test6.cpp:199:59: note: expanded from macro 'cimg_for_in6XZC'\n  199 |     cimg_for_in6C(img, c0, c1, c) cimg_for_in6XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n<owned-temp>/test6.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in6XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test6.cpp:199:59: note: expanded from macro 'cimg_for_in6XZC'\n  199 |     cimg_for_in6C(img, c0, c1, c) cimg_for_in6XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n2 errors generated.\n",
+      "fixture": "struct Img {int _width=4,_height=4,_depth=4,_spectrum=3;};\nint main(){Img img;int total=0;cimg_for_in6XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n"
+    },
+    {
+      "macro": "cimg_for_in7XZC",
+      "compile_exit": 1,
+      "diagnostics": "<owned-temp>/test7.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in7XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test7.cpp:262:59: note: expanded from macro 'cimg_for_in7XZC'\n  262 |     cimg_for_in7C(img, c0, c1, c) cimg_for_in7XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n<owned-temp>/test7.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in7XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test7.cpp:262:59: note: expanded from macro 'cimg_for_in7XZC'\n  262 |     cimg_for_in7C(img, c0, c1, c) cimg_for_in7XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n2 errors generated.\n",
+      "fixture": "struct Img {int _width=4,_height=4,_depth=4,_spectrum=3;};\nint main(){Img img;int total=0;cimg_for_in7XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n"
+    },
+    {
+      "macro": "cimg_for_in8XZC",
+      "compile_exit": 1,
+      "diagnostics": "<owned-temp>/test8.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in8XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test8.cpp:327:59: note: expanded from macro 'cimg_for_in8XZC'\n  327 |     cimg_for_in8C(img, c0, c1, c) cimg_for_in8XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n<owned-temp>/test8.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in8XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test8.cpp:327:59: note: expanded from macro 'cimg_for_in8XZC'\n  327 |     cimg_for_in8C(img, c0, c1, c) cimg_for_in8XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n2 errors generated.\n",
+      "fixture": "struct Img {int _width=4,_height=4,_depth=4,_spectrum=3;};\nint main(){Img img;int total=0;cimg_for_in8XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n"
+    },
+    {
+      "macro": "cimg_for_in9XZC",
+      "compile_exit": 1,
+      "diagnostics": "<owned-temp>/test9.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in9XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test9.cpp:392:59: note: expanded from macro 'cimg_for_in9XZC'\n  392 |     cimg_for_in9C(img, c0, c1, c) cimg_for_in9XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n<owned-temp>/test9.cpp:401:32: error: use of undeclared identifier 'y0'\n  401 | int main(){Img img;int total=0;cimg_for_in9XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/test9.cpp:392:59: note: expanded from macro 'cimg_for_in9XZC'\n  392 |     cimg_for_in9C(img, c0, c1, c) cimg_for_in9XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n2 errors generated.\n",
+      "fixture": "struct Img {int _width=4,_height=4,_depth=4,_spectrum=3;};\nint main(){Img img;int total=0;cimg_for_in9XZC(img,0,1,0,1,2,2,x,z,c){++total;}return total;}\n"
+    }
+  ]
+}

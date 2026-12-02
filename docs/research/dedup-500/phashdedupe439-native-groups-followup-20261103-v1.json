@@ -1,0 +1,18 @@
+{
+  "command": "cargo +1.98.1 test --offline -p rrrah-dedup --test groups -j2",
+  "exit_code": 0,
+  "passed": 7,
+  "failed": 0,
+  "ignored": 0,
+  "sources": [
+    {
+      "path": "crates/rrrah-dedup/src/groups.rs",
+      "sha256": "c5c5e0c1ba00a7ee1864caa8c484ff497bb9fa1236589c6ff38a1b8d05b6af03"
+    },
+    {
+      "path": "crates/rrrah-dedup/tests/groups.rs",
+      "sha256": "553d43f7df0f859b32a145e6c3326b3835684539f07db63474d826a82007c751"
+    }
+  ],
+  "scope": "Current whole native groups integration target. Nontransitive chains, complete small-graph pair evidence, independent six-node selection oracle, budget/cancellation and large sparse inputs. Not image retrieval quality or all-platform proof."
+}

@@ -1,0 +1,60 @@
+{
+  "repository": "stashapp/stash-box",
+  "commit": "bad1b8d69f2d1ac49b540f582ce555dc8007427f",
+  "source": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/frontend/src/pages/performers/performerForm/merge.ts",
+  "source_sha256": "3fac5489a1be63065e339e34a7836b6ba3f86e1619a347a12ba5e781c3afc494",
+  "harness": "docs/research/dedup-500/stashbox357-bodymod-key-control-20261103-v1.cjs",
+  "harness_sha256": "00e1c1bc525dfc02268759b59a7bd2d55403c3c6af4046836e3222e9d178412f",
+  "excerpt_sha256": "ce8dc16663fd57d87bd3d7530ffe1a5b5d5357fed6167e5e46e99da38fd5fefc",
+  "node_version": "v22.23.4",
+  "scope": "Original bodyModKey expression executed with only parameter type removed. Full buildPerformerMerge, lodash uniqBy, React and upstream suites were not executed.",
+  "results": [
+    {
+      "input": {
+        "location": "a-b",
+        "description": "c"
+      },
+      "actual_key": "a-b-c",
+      "tuple_key": "[\"a-b\",\"c\"]"
+    },
+    {
+      "input": {
+        "location": "a",
+        "description": "b-c"
+      },
+      "actual_key": "a-b-c",
+      "tuple_key": "[\"a\",\"b-c\"]"
+    },
+    {
+      "input": {
+        "location": "arm",
+        "description": null
+      },
+      "actual_key": "arm-",
+      "tuple_key": "[\"arm\",null]"
+    },
+    {
+      "input": {
+        "location": "arm",
+        "description": ""
+      },
+      "actual_key": "arm-",
+      "tuple_key": "[\"arm\",\"\"]"
+    },
+    {
+      "input": {
+        "location": "arm",
+        "description": "rose"
+      },
+      "actual_key": "arm-rose",
+      "tuple_key": "[\"arm\",\"rose\"]"
+    }
+  ],
+  "distinct_tuple_collision_reproduced": true,
+  "upstream_tests_run": false,
+  "command": [
+    "node",
+    "docs/research/dedup-500/stashbox357-bodymod-key-control-20261103-v1.cjs"
+  ],
+  "exit_code": 0
+}

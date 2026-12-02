@@ -1,0 +1,45 @@
+{
+  "repository": "mattpodolak/advhash",
+  "commit": "cbb922741546dc7d7d9cbe500f80ffd25b79e13d",
+  "tracked_blob_count": 37,
+  "tree_truncated": false,
+  "reads": [
+    {
+      "path": "advhash/hashes.py",
+      "local": "docs/research/dedup-500/evidence/mattpodolak--advhash/02-hashes.py",
+      "sha256": "eb8f566d933bb9cb0c13a3f4be276083c7d835913f3d57f863eea7be25a0654e",
+      "git_blob_sha1": "fa49453160375b21299669bf3320342c51d825f0",
+      "whole_file_read": true
+    },
+    {
+      "path": "advhash/hash/dhash.py",
+      "local": "docs/research/dedup-500/evidence/mattpodolak--advhash/03-dhash.py",
+      "sha256": "b155009ff7214f11584a30670174ec17174fa2b0c7312b66c9597c06b7be3e09",
+      "git_blob_sha1": "4e185eb52d2d5f3b2efd908f5a22311622b8723d",
+      "whole_file_read": true
+    },
+    {
+      "path": "advhash/utils/compare.py",
+      "local": "docs/research/dedup-500/evidence/mattpodolak--advhash/04-compare.py",
+      "sha256": "ddf99cd6bda0d57bb8cd69789415c1129b37d70c5c7ff7e921116a033214c040",
+      "git_blob_sha1": "40485317b35c0b6100282cf2722265ffd3e27fd5",
+      "whole_file_read": true
+    },
+    {
+      "path": "test/test_hashes.py",
+      "local": "docs/research/dedup-500/evidence/mattpodolak--advhash/05-test_hashes.py",
+      "sha256": "b1b889e23c9d42b685df7729612128c57442d4e32375862f1b4db241c292bedf",
+      "git_blob_sha1": "cd08d7bad396bf835e8fb12fe908dfe16339eeb8",
+      "whole_file_read": true
+    }
+  ],
+  "remaining_blob_count": 33,
+  "review_complete_by_declared_methods": false,
+  "upstream_tests_run": false,
+  "findings": [
+    "DHash source uses ordered luma/resize/horizontal-gradient stages, threshold >0 float32 output; split_point can return intermediate real values, not binary signature. Full input/shape/device contract pending base.py/resize review.",
+    "hamming_dist sums absolute tensor differences without explicit equal-shape/binary-value validation. Broadcasting/multibatch/nonbinary semantics unqualified; no runtime reproduction yet. avg_diff divides by original values without zero guard, finite behavior unqualified.",
+    "hashes.deserialize mutates caller class_name to lowercase; tests compare config dicts including torch.device rather than actual JSON serialization. Source-only persistence observation.",
+    "Four complete text files read/Gitverified; no model/optimization/dependency/runtime executed or production adoption. Remaining33tracked artifacts still pending."
+  ]
+}

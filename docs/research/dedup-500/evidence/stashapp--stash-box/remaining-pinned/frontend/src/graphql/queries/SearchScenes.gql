@@ -1,0 +1,32 @@
+#import "../fragments/ImageFragment.gql"
+query SearchScenes($term: String!, $page: Int, $per_page: Int) {
+  searchScenes(term: $term, page: $page, per_page: $per_page) {
+    count
+    scenes {
+      id
+      release_date
+      title
+      deleted
+      duration
+      code
+      images {
+        ...ImageFragment
+      }
+      studio {
+        id
+        name
+      }
+      performers {
+        as
+        performer {
+          id
+          name
+          disambiguation
+          gender
+          aliases
+          deleted
+        }
+      }
+    }
+  }
+}

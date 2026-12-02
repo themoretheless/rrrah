@@ -1,0 +1,115 @@
+{
+  "entries": [
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminus/makefile.std",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminus/makefile.std",
+      "git_blob_sha1": "080a44c1c38c40fb1580670e976970884b8c20b2",
+      "sha256": "44f473bd77a40e0898c4e8605de631c7ee065f936aee6a8a213ffb69bb51028b",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminus/makefile.std",
+      "reference_sha256": "ac8a9792d0b0744582e709038dd6397d41bf7d3b105dfcf0cc8ecb0d6b025e15",
+      "method": "Full unified line diff against whole-read reference; all changes inspected",
+      "diff": "--- PHash/lpng1623/lpng1623/contrib/pngminus/makefile.std\n+++ PHash/libpng-1419/lpng1419/contrib/pngminus/makefile.std\n@@ -8,9 +8,9 @@\n RM=rm -f\n \n #PNGPATH = /usr/local\n-#PNGINC = -I$(PNGPATH)/include/libpng16\n-#PNGLIB = -L$(PNGPATH)/lib -lpng16\n-#PNGLIBS = $(PNGPATH)/lib/libpng16.a\n+#PNGINC = -I$(PNGPATH)/include/libpng14\n+#PNGLIB = -L$(PNGPATH)/lib -lpng14\n+#PNGLIBS = $(PNGPATH)/lib/libpng14.a\n PNGINC = -I../..\n PNGLIB = -L../.. -lpng\n PNGLIBS = ../../libpng.a\n@@ -23,8 +23,7 @@\n ZLIB = -L../../../zlib -lz\n ZLIBS = ../../../zlib/libz.a\n \n-CPPFLAGS=$(PNGINC) $(ZINC)\n-CFLAGS=\n+CFLAGS=$(PNGINC) $(ZINC)\n LDLIBS=$(PNGLIB) $(ZLIB)\n LDLIBSS=$(PNGLIBS) $(ZLIBS)\n C=.c\n@@ -38,7 +37,7 @@\n all: png2pnm$(E) pnm2png$(E) png2pnm-static$(E) pnm2png-static$(E)\n \n png2pnm$(O): png2pnm$(C)\n-\t$(CC) -c $(CPPFLAGS) $(CFLAGS) png2pnm$(C)\n+\t$(CC) -c $(CFLAGS) png2pnm$(C)\n \n png2pnm$(E): png2pnm$(O)\n \t$(LD) $(LDFLAGS) -o png2pnm$(E) png2pnm$(O) $(LDLIBS) -lm\n@@ -47,7 +46,7 @@\n \t$(LD) $(LDFLAGS) -o png2pnm-static$(E) png2pnm$(O) $(LDLIBSS) -lm\n \n pnm2png$(O): pnm2png$(C)\n-\t$(CC) -c $(CPPFLAGS) $(CFLAGS) pnm2png$(C)\n+\t$(CC) -c $(CFLAGS) pnm2png$(C)\n \n pnm2png$(E): pnm2png$(O)\n \t$(LD) $(LDFLAGS) -o pnm2png$(E) pnm2png$(O) $(LDLIBS) -lm\n"
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminus/makefile.tc3",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminus/makefile.tc3",
+      "git_blob_sha1": "404f18d5b15656c948297fbbcb672027995c0869",
+      "sha256": "ebcb396761bf8360747fe21b85fab8309e5fc6ad48340a6193644ad8e2d80f2f",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminus/makefile.tc3",
+      "reference_sha256": "b586cdff632750bdf8f0df3500d18dce08438fd5a0085b9202590955b98de601",
+      "method": "Full unified line diff against whole-read reference; all changes inspected",
+      "diff": "--- PHash/lpng1623/lpng1623/contrib/pngminus/makefile.tc3\n+++ PHash/libpng-1419/lpng1419/contrib/pngminus/makefile.tc3\n@@ -7,8 +7,7 @@\n RM=del\n CP=copy\n MODEL=l\n-CPPFLAGS=-I..\\libpng -I..\\zlib\n-CFLAGS=-O -m$(MODEL)\n+CCFLAGS=-O -m$(MODEL) -I..\\libpng -I..\\zlib\n LDFLAGS=-m$(MODEL) -L..\\libpng -L..\\zlib\n C=.c\n O=.obj\n@@ -20,13 +19,13 @@\n all: png2pnm$(E) pnm2png$(E)\n \n png2pnm$(O): png2pnm$(C)\n-        $(CC) -c $(CPPFLAGS) $(CFLAGS) png2pnm$(C)\n+        $(CC) -c $(CCFLAGS) png2pnm$(C)\n \n png2pnm$(E): png2pnm$(O)\n         $(LD) $(LDFLAGS) png2pnm$(O) libpng$(L) zlib$(L)\n \n pnm2png$(O): pnm2png$(C)\n-        $(CC) -c $(CPPFLAGS) $(CFLAGS) pnm2png$(C)\n+        $(CC) -c $(CCFLAGS) pnm2png$(C)\n \n pnm2png$(E): pnm2png$(O)\n         $(LD) $(LDFLAGS) pnm2png$(O) libpng$(L) zlib$(L)\n@@ -36,3 +35,4 @@\n         $(RM) *$(E)\n \n # End of makefile for png2pnm / pnm2png\n+\n"
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminus/makevms.com",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminus/makevms.com",
+      "git_blob_sha1": "00561bcd0d79507125109a5986c6c5f258e79756",
+      "sha256": "ea54c1a96ac21fbb66849c3fc14cd8ebe539db977878941faa0df8bc875e3260",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminus/makevms.com",
+      "reference_sha256": "ea54c1a96ac21fbb66849c3fc14cd8ebe539db977878941faa0df8bc875e3260",
+      "method": "Exact byte equality to whole-read reference",
+      "diff": ""
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminus/png2pnm.bat",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminus/png2pnm.bat",
+      "git_blob_sha1": "449cf36750bc5199cc208d16fd9949e79302e31c",
+      "sha256": "a25582259ef8e9da1d23a093db79e6e81ad63b2e1ab8547de4f379e9e460b98b",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminus/png2pnm.bat",
+      "reference_sha256": "a25582259ef8e9da1d23a093db79e6e81ad63b2e1ab8547de4f379e9e460b98b",
+      "method": "Exact byte equality to whole-read reference",
+      "diff": ""
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminus/png2pnm.sh",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminus/png2pnm.sh",
+      "git_blob_sha1": "b1c05370dff42195fcccfbf9e786aef97903c0c1",
+      "sha256": "fff92ef66f90743fbb0829ac0039f133cf8fabdf07585ca293dc19a71bdc7483",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminus/png2pnm.sh",
+      "reference_sha256": "fff92ef66f90743fbb0829ac0039f133cf8fabdf07585ca293dc19a71bdc7483",
+      "method": "Exact byte equality to whole-read reference",
+      "diff": ""
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminus/pngminus.bat",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminus/pngminus.bat",
+      "git_blob_sha1": "911bb8dff9ef127ab677487b6c2b8e57f35ff753",
+      "sha256": "0db9d1804ff504bcfa784fa0bb14c668752d123f595675e24a5e313c65cead7c",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminus/pngminus.bat",
+      "reference_sha256": "0db9d1804ff504bcfa784fa0bb14c668752d123f595675e24a5e313c65cead7c",
+      "method": "Exact byte equality to whole-read reference",
+      "diff": ""
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminus/pngminus.sh",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminus/pngminus.sh",
+      "git_blob_sha1": "2a0a9d8fbba2f862cd9bed864bf234ca4cd3b702",
+      "sha256": "23389b618ae097173f9b7e219c139fa76cb266a3f5a193ddd71c62bcb4fe31d3",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminus/pngminus.sh",
+      "reference_sha256": "23389b618ae097173f9b7e219c139fa76cb266a3f5a193ddd71c62bcb4fe31d3",
+      "method": "Exact byte equality to whole-read reference",
+      "diff": ""
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminus/pnm2png.bat",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminus/pnm2png.bat",
+      "git_blob_sha1": "f756cb84de463f4e2c9261cdeb4eb6dc91ce7445",
+      "sha256": "2ee74bd3185c3c9b73fcba0703cbef42e08f2656c2e433b76bec784a0c2ad6fb",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminus/pnm2png.bat",
+      "reference_sha256": "2ee74bd3185c3c9b73fcba0703cbef42e08f2656c2e433b76bec784a0c2ad6fb",
+      "method": "Exact byte equality to whole-read reference",
+      "diff": ""
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminus/pnm2png.sh",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminus/pnm2png.sh",
+      "git_blob_sha1": "d79df2fae08b8de4d9a7ad93576e7f6120a4f483",
+      "sha256": "83a9ffe982836d1eef6b259b2e94fdfdf2bd9b4e24a314771cd73fe63da79657",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminus/pnm2png.sh",
+      "reference_sha256": "83a9ffe982836d1eef6b259b2e94fdfdf2bd9b4e24a314771cd73fe63da79657",
+      "method": "Exact byte equality to whole-read reference",
+      "diff": ""
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminus/pnm2png.c",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminus/pnm2png.c",
+      "git_blob_sha1": "8fa64cd1faf70cca9b635775f1da527aecf1d769",
+      "sha256": "85504b47a9ee1795088376ebd54398b329b8364552e19815a15da015200413ba",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminus/pnm2png.c",
+      "reference_sha256": "85504b47a9ee1795088376ebd54398b329b8364552e19815a15da015200413ba",
+      "method": "Exact byte equality to whole-read reference",
+      "diff": ""
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminus/png2pnm.c",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminus/png2pnm.c",
+      "git_blob_sha1": "b1b9fd3ea4b073e570368b2801a9ed8e2910e4b5",
+      "sha256": "4dab28deafded23d64ab05f487391120cd47f864880250af812e2bf185c2e594",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminus/png2pnm.c",
+      "reference_sha256": "c32980d2ff5b296a961aba348ad8a7972b2fe0132ac307a11c22eb7fa1ee9b62",
+      "method": "Full unified line diff against whole-read reference; all changes inspected",
+      "diff": "--- PHash/lpng1623/lpng1623/contrib/pngminus/png2pnm.c\n+++ PHash/libpng-1419/lpng1419/contrib/pngminus/png2pnm.c\n@@ -18,7 +18,6 @@\n #include <mem.h>\n #include <fcntl.h>\n #endif\n-#include <zlib.h>\n \n #ifndef BOOL\n #define BOOL unsigned char\n@@ -52,8 +51,7 @@\n \n int  main (int argc, char *argv[]);\n void usage ();\n-BOOL png2pnm (FILE *png_file, FILE *pnm_file, FILE *alpha_file, BOOL raw,\n-   BOOL alpha);\n+BOOL png2pnm (FILE *png_file, FILE *pnm_file, FILE *alpha_file, BOOL raw, BOOL alpha);\n \n /*\n  *  main\n@@ -86,8 +84,7 @@\n           if ((fp_al = fopen (argv[argi], \"wb\")) == NULL)\n           {\n             fprintf (stderr, \"PNM2PNG\\n\");\n-            fprintf (stderr, \"Error:  can not create alpha-channel file %s\\n\",\n-               argv[argi]);\n+            fprintf (stderr, \"Error:  can not create alpha-channel file %s\\n\", argv[argi]);\n             exit (1);\n           }\n           break;\n@@ -147,7 +144,7 @@\n   if (png2pnm (fp_rd, fp_wr, fp_al, raw, alpha) == FALSE)\n   {\n     fprintf (stderr, \"PNG2PNM\\n\");\n-    fprintf (stderr, \"Error:  unsuccessful conversion of PNG-image\\n\");\n+    fprintf (stderr, \"Error:  unsuccessful convertion of PNG-image\\n\");\n     exit(1);\n   }\n \n@@ -178,11 +175,9 @@\n   fprintf (stderr, \"Usage:  png2pnm [options] <file>.png [<file>.pnm]\\n\");\n   fprintf (stderr, \"   or:  ... | png2pnm [options]\\n\");\n   fprintf (stderr, \"Options:\\n\");\n-  fprintf (stderr,\n-     \"   -r[aw]   write pnm-file in binary format (P4/P5/P6) (default)\\n\");\n+  fprintf (stderr, \"   -r[aw]   write pnm-file in binary format (P4/P5/P6) (default)\\n\");\n   fprintf (stderr, \"   -n[oraw] write pnm-file in ascii format (P1/P2/P3)\\n\");\n-  fprintf (stderr,\n-     \"   -a[lpha] <file>.pgm write PNG alpha channel as pgm-file\\n\");\n+  fprintf (stderr, \"   -a[lpha] <file>.pgm write PNG alpha channel as pgm-file\\n\");\n   fprintf (stderr, \"   -h | -?  print this help-information\\n\");\n }\n \n@@ -190,11 +185,10 @@\n  *  png2pnm\n  */\n \n-BOOL png2pnm (FILE *png_file, FILE *pnm_file, FILE *alpha_file,\n-    volatile BOOL raw, BOOL alpha)\n+BOOL png2pnm (FILE *png_file, FILE *pnm_file, FILE *alpha_file, BOOL raw, BOOL alpha)\n {\n   png_struct    *png_ptr = NULL;\n-  png_info        *info_ptr = NULL;\n+  png_info\t*info_ptr = NULL;\n   png_byte      buf[8];\n   png_byte      *png_pixels = NULL;\n   png_byte      **row_pointers = NULL;\n@@ -223,7 +217,7 @@\n \n   /* create png and info structures */\n \n-  png_ptr = png_create_read_struct (png_get_libpng_ver(NULL),\n+  png_ptr = png_create_read_struct (PNG_LIBPNG_VER_STRING,\n     NULL, NULL, NULL);\n   if (!png_ptr)\n     return FALSE;   /* out of memory */\n@@ -266,7 +260,7 @@\n     png_set_expand (png_ptr);\n \n #ifdef NJET\n-  /* downgrade 16-bit images to 8-bit */\n+  /* downgrade 16-bit images to 8 bit */\n   if (bit_depth == 16)\n     png_set_strip_16 (png_ptr);\n   /* transform grayscale images into full-color */\n@@ -320,14 +314,12 @@\n   /* row_bytes is the width x number of channels x (bit-depth / 8) */\n   row_bytes = png_get_rowbytes (png_ptr, info_ptr);\n \n-  if ((png_pixels = (png_byte *)\n-     malloc (row_bytes * height * sizeof (png_byte))) == NULL) {\n+  if ((png_pixels = (png_byte *) malloc (row_bytes * height * sizeof (png_byte))) == NULL) {\n     png_destroy_read_struct (&png_ptr, &info_ptr, NULL);\n     return FALSE;\n   }\n \n-  if ((row_pointers = (png_byte **)\n-     malloc (height * sizeof (png_bytep))) == NULL)\n+  if ((row_pointers = (png_byte **) malloc (height * sizeof (png_bytep))) == NULL)\n   {\n     png_destroy_read_struct (&png_ptr, &info_ptr, NULL);\n     free (png_pixels);\n@@ -336,7 +328,7 @@\n   }\n \n   /* set the individual row_pointers to point at the correct offsets */\n-  for (i = 0; i < ((int) height); i++)\n+  for (i = 0; i < (height); i++)\n     row_pointers[i] = png_pixels + i * row_bytes;\n \n   /* now we can go ahead and just read the whole image */\n@@ -379,9 +371,9 @@\n   /* write data to PNM file */\n   pix_ptr = png_pixels;\n \n-  for (row = 0; row < (int) height; row++)\n-  {\n-    for (col = 0; col < (int) width; col++)\n+  for (row = 0; row < height; row++)\n+  {\n+    for (col = 0; col < width; col++)\n     {\n       for (i = 0; i < (channels - alpha_present); i++)\n       {\n@@ -389,7 +381,7 @@\n           fputc ((int) *pix_ptr++ , pnm_file);\n         else\n           if (bit_depth == 16){\n-            dep_16 = (long) *pix_ptr++;\n+\t    dep_16 = (long) *pix_ptr++;\n             fprintf (pnm_file, \"%ld \", (dep_16 << 8) + ((long) *pix_ptr++));\n           }\n           else\n@@ -409,9 +401,9 @@\n             fputc ((int) *pix_ptr++ , alpha_file);\n           else\n             if (bit_depth == 16){\n-              dep_16 = (long) *pix_ptr++;\n+\t      dep_16 = (long) *pix_ptr++;\n               fprintf (alpha_file, \"%ld \", (dep_16 << 8) + (long) *pix_ptr++);\n-            }\n+\t    }\n             else\n               fprintf (alpha_file, \"%ld \", (long) *pix_ptr++);\n         }\n"
+    }
+  ],
+  "scope": "All eleven comparisons independently Git-blob verified; source equality does not imply ABI/config/runtime equality."
+}

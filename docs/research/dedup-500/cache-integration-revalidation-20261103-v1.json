@@ -1,0 +1,16 @@
+{
+  "command": "cargo +1.98.1 test -p rrrah-dedup --no-default-features --tests -j 2",
+  "scope": "Completed cache integration target extracted from still-running broader test campaign;19passed0failed0ignored. Local macOS only; feature-gated decode cache interpretations not exercised. Broader run still incomplete.",
+  "source_sha256": {
+    "crates/rrrah-dedup/src/cache.rs": "aa9e54f0dfe6a6f62ec7374f391f0d1c6516c5da430d257592ecffb222ecf601",
+    "crates/rrrah-dedup/tests/cache.rs": "a54d4c31cc27ea6dac88ef953a2784f368fbb259ef04ad8a70370d9d0886c5a2",
+    "Cargo.lock": "a020e36e00203badaca46653a7f4a9d1285f48800abdd730692a49fecc139b0f"
+  },
+  "binary": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/cache-9b7ca22f8421d728",
+  "binary_sha256": "75c35ae5f1b5f277235a853bca6c0bc563d3bdc98c26d9ddfa279017e4e2bf79",
+  "target_log": "     Running tests/cache.rs (target/debug/deps/cache-9b7ca22f8421d728)\n\nrunning 19 tests\ntest cache_publication_child ... ok\ntest checksummed_wire_rejects_invalid_statistics_and_duplicate_keys ... ok\ntest cancellation_during_repeated_interruption_is_observed_at_every_cache_byte ... ok\ntest every_cache_truncation_is_unexpected_eof_and_complete_stream_retries ... ok\ntest disk_persistence_is_deterministic_and_rejects_invalid_values ... ok\ntest repeated_interruption_at_cache_end_remains_cancellable ... ok\ntest interrupted_reads_at_every_wire_boundary_retry_without_accepting_trailing_bytes ... ok\ntest every_serialized_bit_corruption_is_rejected ... ok\ntest interrupted_writes_retry_or_cancel_at_every_wire_byte ... ok\ntest every_content_recipe_and_frame_key_bit_survives_persistence ... ok\ntest cache_preserves_every_bit_of_all_transform_hash_channels ... ok\ntest roundtrip_requires_content_recipe_and_frame_identity ... ok\ntest zero_budget_and_owned_values_preserve_previous_entry ... ok\ntest atomic_replacement_and_cancel_preserve_previous_cache ... ok\ntest file_size_limit_during_temp_write_preserves_previous_cache_and_retry ... ok\ntest unwritable_parent_refuses_before_publication_and_preserves_retry ... ok\ntest process_exit_during_temp_write_preserves_previous_publication_and_retry ... ok\ntest concurrent_process_writers_publish_only_complete_single_writer_caches ... ok\ntest concurrent_threads_publish_only_complete_single_writer_caches ... ok\n\ntest result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.05s\n",
+  "target_log_sha256": "530a0216521c6747911492ac88fe3779511acc914ba3701822599f481965d74d",
+  "passed": 19,
+  "failed": 0,
+  "ignored": 0
+}

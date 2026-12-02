@@ -1,0 +1,17 @@
+{
+  "scope": "Exact original align/coalesce/allocate/free functions with authored MemoryRegion/manager declarations and owned1024byte host pool. No actual CUDA memory. Allocate0 then16, free0, allocate16: check overlapping live positive allocations. Does not qualify GPU allocator/lifecycle.",
+  "source": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/CudapHash/src/memory_manager.cu",
+  "sha256": "94dfdb2ce62041cac1bda5f1b2ddd5ed53b448266ba658c14dd650cbccf51487",
+  "harness_sha256": "ff931c0d31b0587a5662219f28d526b26d9f4a50be2f88561b2a5ea8d2bba5f7",
+  "command": [
+    "clang++",
+    "-std=c++17",
+    "-pthread",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/allocator-zero-controls-20261103.cpp",
+    "-o",
+    ".dedup-work/cuda412-runtime-20261103/allocator-zero-controls"
+  ],
+  "build_exit_code": 0,
+  "run_exit_code": 0,
+  "stdout": "zero_alias 1 live_positive_allocations_overlap 1\n"
+}

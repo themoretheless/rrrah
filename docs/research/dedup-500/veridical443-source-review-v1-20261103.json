@@ -1,0 +1,74 @@
+{
+  "repository": "imhmdb/veridical",
+  "commit": "286966f0e060c3b2fb33a9496a0624aa7d401fef",
+  "tracked_blob_count": 55,
+  "reads": [
+    {
+      "path": "LICENSE",
+      "local": "docs/research/dedup-500/evidence/imhmdb--veridical/remaining-pinned/LICENSE",
+      "sha256": "c4ff33b7357db96c11dbc544c5d5112a33fd419c8a1269e2d88be61aad0c2e92",
+      "git_blob_sha1": "1fbca44bb0906d64585d5941215ccbdc00d5388f",
+      "whole_file_read": true
+    },
+    {
+      "path": "Pipfile",
+      "local": "docs/research/dedup-500/evidence/imhmdb--veridical/remaining-pinned/Pipfile",
+      "sha256": "aedb1a2efe0efaac777a09748b91a179e7bb5ad3caf939e9aa62c37f7e3fefe1",
+      "git_blob_sha1": "cd5aa1141b88cc98bad76b39d0de0a13f84b1e45",
+      "whole_file_read": true
+    },
+    {
+      "path": "README.md",
+      "local": "docs/research/dedup-500/evidence/imhmdb--veridical/remaining-pinned/README.md",
+      "sha256": "6c4de8f8223a36e23848af4f51ef3b73352fa4c83e5da0f5ffc6f6eb3708a3f0",
+      "git_blob_sha1": "7e237fac68c316bf9629a93fba5ba17445485737",
+      "whole_file_read": true
+    },
+    {
+      "path": "rumors/managers.py",
+      "local": "docs/research/dedup-500/evidence/imhmdb--veridical/remaining-pinned/rumors/managers.py",
+      "sha256": "c2f8584c08090ce4f10f77c0ea8629c263b4f1b9eaeb6f54f9b9bb8c85de2d13",
+      "git_blob_sha1": "807cbc2e634bf63b1766ec97e8ac0cbfd164a8c1",
+      "whole_file_read": true
+    },
+    {
+      "path": "rumors/models.py",
+      "local": "docs/research/dedup-500/evidence/imhmdb--veridical/remaining-pinned/rumors/models.py",
+      "sha256": "77e26419a525bbec70d992398c926ba7b8cae82601f1f8bee28d3c64a621b0e7",
+      "git_blob_sha1": "231968f8cde0653f94f3682fc369b098822c1a88",
+      "whole_file_read": true
+    },
+    {
+      "path": "rumors/serializers.py",
+      "local": "docs/research/dedup-500/evidence/imhmdb--veridical/remaining-pinned/rumors/serializers.py",
+      "sha256": "00843c0f96381dfeccd097b005ae4b5d0fe859afb6ffe49f0d02962a026a1d05",
+      "git_blob_sha1": "43124d8ae63989403fd16e18b4a431ea549a73a8",
+      "whole_file_read": true
+    },
+    {
+      "path": "rumors/tests.py",
+      "local": "docs/research/dedup-500/evidence/imhmdb--veridical/remaining-pinned/rumors/tests.py",
+      "sha256": "9ab6c6191360e63c1b4c9b5659aef348a743c9e078be68190917369e4e9563e8",
+      "git_blob_sha1": "7ce503c2dd97ba78597f6ff6e4393132753573f6",
+      "whole_file_read": true
+    },
+    {
+      "path": "rumors/utils.py",
+      "local": "docs/research/dedup-500/evidence/imhmdb--veridical/remaining-pinned/rumors/utils.py",
+      "sha256": "d98786f20143cd538d7252c63dae27f099b858db6a5035bb697f239b65d77d64",
+      "git_blob_sha1": "d2b22c731ce4615ce32e0611ded1e974010d7f4b",
+      "whole_file_read": true
+    }
+  ],
+  "remaining_blob_count": 47,
+  "review_complete_by_declared_methods": false,
+  "upstream_tests_run": false,
+  "controls": "docs/research/dedup-500/veridical443-original-controls-20261103-v1.json",
+  "findings": [
+    "Own256bitpHash integration and candidate prefilter found; prior selected-source reject-domain assessment too broad. No source adoption.",
+    "Original final similar accepts2bit changes across2quarters, while3of4exactquarter prefilter rejects them under authoredQadapter. Candidate recall does not cover final criterion.",
+    "Final similar counts hex character mismatches, ignores unmatched suffixes and accepts empty versus nonempty. It is not fixedwidth binary Hamming.",
+    "FirstOrCreateMixin filter-then-create has no transaction/unique imagehash constraint; source-only concurrency risk.",
+    "Rumors tests.py is empty scaffold; service/bot/DB/quality not executed."
+  ]
+}

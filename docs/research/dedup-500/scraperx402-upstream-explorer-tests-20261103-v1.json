@@ -1,0 +1,14 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "modules": [
+    "tests/test_explorer_label.py",
+    "tests/test_explorer_chips.py"
+  ],
+  "command": "PYTHONPATH=<pinned-root> .dedup-work/perception361-runtime-20261103/bin/python -m pytest <pinned-root>/tests/test_explorer_label.py <pinned-root>/tests/test_explorer_chips.py -q -p no:cacheprovider",
+  "exit_code": 0,
+  "passed": 46,
+  "output": "46 passed in 0.10s",
+  "scope": "Original tests with upstream mocked HTTP and browser fetchers; local fixtures only. No live explorer, identity validation or native duplicate-search qualification.",
+  "post_run_verified_git_blobs": 152
+}

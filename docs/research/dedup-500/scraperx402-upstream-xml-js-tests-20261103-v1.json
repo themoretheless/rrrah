@@ -1,0 +1,10 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "command": "PYTHONPATH=<isolated deps>:<pinned repo> <Python3.12 venv> -m pytest <pinned repo>/tests/test_safe_xml.py <pinned repo>/tests/test_js_state.py -q -p no:cacheprovider",
+  "passed": 22,
+  "failed": 0,
+  "exit_code": 0,
+  "post_run_verified_git_blobs": 152,
+  "scope": "Original unmodified selected tests; XML rejection, size and malformed controls; JS state tests use page stubs, not live browser. No general parser completeness/resource/platform proof."
+}

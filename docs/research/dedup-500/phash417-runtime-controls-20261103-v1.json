@@ -1,0 +1,17 @@
+{
+  "commit": "744c64418a0bf3367a95ce85a6fee6a8ce8bd6b9",
+  "runtime": "Homebrew OpenJDK27.0.1.0.3, direct /opt/homebrew/opt/openjdk/bin/java; java_home does not locate it",
+  "source_sha256": "dd4f1443cedd715d900aae154e259d3c43a22ae9fd7a2776185c95f40a687e05",
+  "harness_path": ".dedup-work/phash417-runtime-20261103/Control.java",
+  "harness_sha256": "2f99ee0f3494d30c92e1fc1aff81200a7f6c0e638bb309889c9f635256507485",
+  "compile": "Unmodified source copied to required public class filename PHash64.java; javac -d owned runtime directory with authored harness",
+  "initial_compile_failure": "Evidence filename01-PHash64.java rejected by javac public-class filename rule; corrected via byte-identical copy",
+  "returncode": 0,
+  "observed": {
+    "black8x8_png_hash": 0,
+    "white8x8_png_hash": 0,
+    "hamming_0_vs_allones": 64,
+    "unsupported_payload_exception": "java.lang.NullPointerException"
+  },
+  "scope": "Actual original ImageIO/resize/hash functions on owned generated PNGs and owned invalid file; headless JVM. Harness cleans temporary payloads. No independent Java decoder/resizer parity, fixture ranking, performance or stream leak qualification."
+}

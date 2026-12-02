@@ -1,0 +1,44 @@
+
+Testing de.nihas101.phash.core-test
+
+Testing de.nihas101.phash.dct-test
+{:result true, :num-tests 20, :seed 1793698445462, :time-elapsed-ms 1441, :test-var "discrete-cosine-transform-oracle-test"}
+
+Testing de.nihas101.phash.a-hash-test
+{:result true, :num-tests 10, :seed 1793698447036, :time-elapsed-ms 5, :test-var "noise-image-a-hash-prop-test"}
+{:result true, :num-tests 10, :seed 1793698447050, :time-elapsed-ms 4, :test-var "a-hash-size-prop-test"}
+{:result true, :num-tests 10, :seed 1793698447055, :time-elapsed-ms 4, :test-var "blur-image-a-hash-prop-test"}
+{:result true, :num-tests 10, :seed 1793698447060, :time-elapsed-ms 1, :test-var "same-image-a-hash-prop-test"}
+{:result true, :num-tests 10, :seed 1793698447061, :time-elapsed-ms 2, :test-var "grayscale-image-a-hash-prop-test"}
+
+Testing de.nihas101.phash.p-hash-test
+{:result true, :num-tests 10, :seed 1793698447073, :time-elapsed-ms 25, :test-var "p-hash-size-prop-test"}
+{:result true, :num-tests 5, :seed 1793698447099, :time-elapsed-ms 60, :test-var "noise-image-p-hash-prop-test"}
+{:result true, :num-tests 5, :seed 1793698447159, :time-elapsed-ms 77, :test-var "same-image-p-hash-prop-test"}
+{:result true, :num-tests 5, :seed 1793698447238, :time-elapsed-ms 81, :test-var "grayscale-image-p-hash-prop-test"}
+{:result true, :num-tests 5, :seed 1793698447456, :time-elapsed-ms 61, :test-var "blur-image-p-hash-prop-test"}
+
+Testing de.nihas101.phash.dwt-test
+
+Testing de.nihas101.phash.d-hash-test
+{:result true, :num-tests 10, :seed 1793698447518, :time-elapsed-ms 2, :test-var "same-image-d-hash-prop-test"}
+{:result true, :num-tests 10, :seed 1793698447520, :time-elapsed-ms 1, :test-var "d-hash-size-prop-test"}
+{:result true, :num-tests 10, :seed 1793698447524, :time-elapsed-ms 2, :test-var "grayscale-image-d-hash-prop-test"}
+{:result true, :num-tests 10, :seed 1793698447526, :time-elapsed-ms 2, :test-var "blur-image-d-hash-prop-test"}
+{:result true, :num-tests 10, :seed 1793698447529, :time-elapsed-ms 1, :test-var "noise-image-d-hash-prop-test"}
+
+Testing de.nihas101.phash.utils-test
+{:result true, :num-tests 100, :seed 1793698447531, :time-elapsed-ms 2, :test-var "idx-2d->idx-lin-prop-test"}
+{:result true, :num-tests 100, :seed 1793698447534, :time-elapsed-ms 5, :test-var "hamming-distance-prop-test"}
+{:result true, :num-tests 100, :seed 1793698447541, :time-elapsed-ms 1, :test-var "idx-lin->idx-2d-prop-test"}
+
+Testing de.nihas101.phash.w-hash-test
+{:result true, :num-tests 10, :seed 1793698447542, :time-elapsed-ms 5, :test-var "same-image-w-hash-prop-test"}
+{:result true, :num-tests 5, :seed 1793698447548, :time-elapsed-ms 1, :test-var "blur-image-w-hash-prop-test"}
+{:result true, :num-tests 5, :seed 1793698447549, :time-elapsed-ms 2, :test-var "noise-image-w-hash-prop-test"}
+{:result true, :num-tests 5, :seed 1793698447551, :time-elapsed-ms 2, :test-var "grayscale-image-w-hash-prop-test"}
+{:result true, :num-tests 10, :seed 1793698447560, :time-elapsed-ms 1, :test-var "w-hash-size-prop-test"}
+
+Ran 123 tests containing 1024 assertions.
+0 failures, 0 errors.
+FINAL-SUMMARY {:test 123, :pass 1024, :fail 0, :error 0, :type :summary}

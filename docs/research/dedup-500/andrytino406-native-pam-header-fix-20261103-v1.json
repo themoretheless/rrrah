@@ -1,0 +1,33 @@
+{
+  "initial_command": "cargo +1.98.1 test --offline -p rrrah-decode --lib pnm_pam_ -j2",
+  "initial_exit_code": 101,
+  "initial_failures": [
+    "Untyped PAM depth1 MAXVAL65535 decoded8bit, failing exactprecision test; loopstopped atdepth1, other depths not claimed baselineexecuted.",
+    "PAM MAXVAL65536 accepted; invalidheader test stopped atfirstcase, zeroMAXVAL/depth not claimed baselineexecuted."
+  ],
+  "fix": "Choose8/16bit untypedPAM tuple from MAXVAL for depths1..4; rejectMAXVAL>65535 globally; namedGRAYSCALE requiresdepth1 ratherthan<=1.",
+  "validation_command": "cargo +1.98.1 test --offline -p rrrah-decode --lib pnm_ -j2",
+  "exit_code": 0,
+  "passed": 8,
+  "failed": 0,
+  "ignored": 0,
+  "filtered_out": 296,
+  "new_positive_controls": "ExactRGBA16 values for untypedPAM depths1/2/3/4, gray/RGB and implicit/explicit alpha.",
+  "new_negative_controls": "UntypedPAM MAXVAL65536 and0; namedGRAYSCALE DEPTH0 all rejected.",
+  "other_controls": "All previous six PNMtests pass incl110329exactrescale samples, ASCII/binary truncations, range checks, PBM and sixvariantBT709display preparation.",
+  "sources": [
+    {
+      "path": "crates/rrrah-decode/src/raster.rs",
+      "sha256": "455809feed9bb391cd48c1bf375e13c09cc86e5fa90c606f351ad6c6456906f1"
+    },
+    {
+      "path": "vendor/image/src/codecs/pnm/decoder.rs",
+      "sha256": "ea9e9ea002d92670d603f8bb716d776950283acb22ff0ecd0a40924ef8836151"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b"
+    }
+  ],
+  "scope": "SelectedcurrentmacOS PNM/PAM rastertests; no fulltuple/MAXVALmatrix or dedupendtoend/globalcoverage claim. gitdiff--check passed forchangedfiles."
+}

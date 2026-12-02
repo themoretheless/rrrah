@@ -1,0 +1,30 @@
+{
+  "repository": "ClaudiuCeia/dhash",
+  "commit": "9ae9b1daea9591d9cd477b0de58609059e5f1fab",
+  "all55_pinned_SHA256_and_git_blobs_reverified": true,
+  "prior_review": "docs/research/dedup-500/dhash440-complete-source-review-20261021.json",
+  "cwd": ".dedup-work/dhash440-20261021",
+  "runs": [
+    {
+      "command": "deno test --cached-only --config deno.test.json --allow-read --allow-write --allow-ffi --allow-env tests",
+      "exit_code": 0,
+      "passed": 16,
+      "failed": 0
+    },
+    {
+      "command": "deno test --cached-only --config deno.test.json --allow-read --allow-write --allow-ffi --allow-env examples",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "command": "deno test --cached-only --frozen --config docs/deno.json --allow-read --allow-ffi --allow-env docs",
+      "exit_code": 1,
+      "tests_executed": 0,
+      "reason": "JSR @std/assert meta.json absent from local cache; dependency resolution failure before tests, not a reproduced demo product failure."
+    }
+  ],
+  "current_original_tests_passed": 17,
+  "limits": "Prior8demo tests and packedNode consumer are historical only. Current actual Sharp0.35.4 library tests cover finite fixtures; no browser/deployment/all-format/quality/performance qualification.",
+  "production_changes": false
+}

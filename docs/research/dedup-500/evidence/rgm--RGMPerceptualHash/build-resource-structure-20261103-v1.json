@@ -1,0 +1,1787 @@
+{
+  "files": [
+    {
+      "path": "Lagrangian/Lagrangian.xcodeproj/project.pbxproj",
+      "sha256": "9cd8c78cd9bfe82f6a30a125131ea8bbac0def5ce84abc68451b0a6e2016748a",
+      "object_count": 152,
+      "types": {
+        "PBXFileReference": 55,
+        "PBXContainerItemProxy": 2,
+        "XCBuildConfiguration": 15,
+        "PBXBuildFile": 41,
+        "PBXFrameworksBuildPhase": 3,
+        "PBXSourcesBuildPhase": 3,
+        "PBXGroup": 14,
+        "PBXVariantGroup": 3,
+        "PBXShellScriptBuildPhase": 1,
+        "PBXNativeTarget": 4,
+        "XCConfigurationList": 5,
+        "PBXResourcesBuildPhase": 1,
+        "PBXHeadersBuildPhase": 1,
+        "PBXTargetDependency": 2,
+        "PBXCopyFilesBuildPhase": 1,
+        "PBXProject": 1
+      },
+      "targets": [
+        {
+          "buildConfigurationList": "D4BC3A90164D54FB003AD167",
+          "productReference": "D4BC3A7B164D54FB003AD167",
+          "productType": "com.apple.product-type.application",
+          "productName": "Lagrangian Test App",
+          "isa": "PBXNativeTarget",
+          "buildPhases": [
+            "D4BC3A77164D54FB003AD167",
+            "D4BC3A78164D54FB003AD167",
+            "D4BC3A79164D54FB003AD167",
+            "D431EA74165965ED0033BCC8"
+          ],
+          "dependencies": [
+            "D4BC3A95164D552A003AD167"
+          ],
+          "name": "Lagrangian Test App",
+          "buildRules": []
+        },
+        {
+          "buildConfigurationList": "D4AC43231648B5D300C0A25B",
+          "productReference": "D4AC43121648B5D300C0A25B",
+          "productType": "com.apple.product-type.library.dynamic",
+          "productName": "Lagrangian",
+          "isa": "PBXNativeTarget",
+          "buildPhases": [
+            "D4AC430E1648B5D300C0A25B",
+            "D4AC430F1648B5D300C0A25B",
+            "D4AC43101648B5D300C0A25B"
+          ],
+          "dependencies": [],
+          "name": "Lagrangian",
+          "buildRules": []
+        },
+        {
+          "buildConfigurationList": "D43D8B731654C27000E6DE07",
+          "productReference": "D43D8B721654C27000E6DE07",
+          "productType": "com.apple.product-type.bundle",
+          "productName": "Lagrangian",
+          "isa": "PBXNativeTarget",
+          "buildPhases": [],
+          "dependencies": [],
+          "name": "Lagrangian",
+          "buildRules": []
+        },
+        {
+          "buildConfigurationList": "D4A5B2CC164B4FAF00338EB4",
+          "productReference": "D4A5B2C1164B4FAF00338EB4",
+          "productType": "com.apple.product-type.tool",
+          "productName": "lagrangian",
+          "isa": "PBXNativeTarget",
+          "buildPhases": [
+            "D4A5B2BD164B4FAF00338EB4",
+            "D4A5B2BE164B4FAF00338EB4",
+            "D4A5B2BF164B4FAF00338EB4"
+          ],
+          "dependencies": [
+            "D4A5B2D0164B4FBA00338EB4"
+          ],
+          "name": "lagrangian",
+          "buildRules": []
+        }
+      ],
+      "configurations": [
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "WRAPPER_EXTENSION": "octest",
+            "PRODUCT_NAME": "$(TARGET_NAME)",
+            "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Lagrangian Test App.app/Contents/MacOS/Lagrangian Test App"
+          },
+          "name": "Release"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_WARN_ABOUT_RETURN_TYPE": "YES",
+            "GCC_PREPROCESSOR_DEFINITIONS": [
+              "L3_TESTS=1",
+              "DEBUG=1",
+              "$(inherited)"
+            ],
+            "ONLY_ACTIVE_ARCH": "YES",
+            "GCC_SYMBOLS_PRIVATE_EXTERN": "NO",
+            "GCC_WARN_UNINITIALIZED_AUTOS": "YES",
+            "CLANG_CXX_LANGUAGE_STANDARD": "gnu++0x",
+            "MACOSX_DEPLOYMENT_TARGET": "10.8",
+            "GCC_OPTIMIZATION_LEVEL": "0",
+            "GCC_C_LANGUAGE_STANDARD": "gnu99",
+            "CLANG_WARN__DUPLICATE_METHOD_MATCH": "YES",
+            "CLANG_WARN_EMPTY_BODY": "YES",
+            "GCC_WARN_64_TO_32_BIT_CONVERSION": "YES",
+            "ALWAYS_SEARCH_USER_PATHS": "NO",
+            "COPY_PHASE_STRIP": "NO",
+            "CLANG_ENABLE_OBJC_ARC": "YES",
+            "SDKROOT": "macosx",
+            "GCC_DYNAMIC_NO_PIC": "NO",
+            "ARCHS": "$(ARCHS_STANDARD_64_BIT)",
+            "GCC_ENABLE_OBJC_EXCEPTIONS": "YES",
+            "CLANG_CXX_LIBRARY": "libc++",
+            "GCC_WARN_UNUSED_VARIABLE": "YES"
+          },
+          "name": "Test"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_WARN_ABOUT_RETURN_TYPE": "YES",
+            "GCC_PREPROCESSOR_DEFINITIONS": [
+              "DEBUG=1",
+              "$(inherited)"
+            ],
+            "ONLY_ACTIVE_ARCH": "YES",
+            "GCC_SYMBOLS_PRIVATE_EXTERN": "NO",
+            "GCC_WARN_UNINITIALIZED_AUTOS": "YES",
+            "CLANG_CXX_LANGUAGE_STANDARD": "gnu++0x",
+            "MACOSX_DEPLOYMENT_TARGET": "10.8",
+            "GCC_OPTIMIZATION_LEVEL": "0",
+            "GCC_C_LANGUAGE_STANDARD": "gnu99",
+            "CLANG_WARN__DUPLICATE_METHOD_MATCH": "YES",
+            "CLANG_WARN_EMPTY_BODY": "YES",
+            "GCC_WARN_64_TO_32_BIT_CONVERSION": "YES",
+            "ALWAYS_SEARCH_USER_PATHS": "NO",
+            "COPY_PHASE_STRIP": "NO",
+            "CLANG_ENABLE_OBJC_ARC": "YES",
+            "SDKROOT": "macosx",
+            "GCC_DYNAMIC_NO_PIC": "NO",
+            "ARCHS": "$(ARCHS_STANDARD_64_BIT)",
+            "GCC_ENABLE_OBJC_EXCEPTIONS": "YES",
+            "CLANG_CXX_LIBRARY": "libc++",
+            "GCC_WARN_UNUSED_VARIABLE": "YES"
+          },
+          "name": "Debug"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "WRAPPER_EXTENSION": "octest",
+            "PRODUCT_NAME": "$(TARGET_NAME)",
+            "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Lagrangian Test App.app/Contents/MacOS/Lagrangian Test App"
+          },
+          "name": "Debug"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "WRAPPER_EXTENSION": "octest",
+            "PRODUCT_NAME": "$(TARGET_NAME)",
+            "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Lagrangian Test App.app/Contents/MacOS/Lagrangian Test App"
+          },
+          "name": "Test"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "PRODUCT_NAME": "$(TARGET_NAME)",
+            "GCC_PREFIX_HEADER": "lagrangian/lagrangian-Prefix.pch"
+          },
+          "name": "Release"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "PRODUCT_NAME": "$(TARGET_NAME)",
+            "GCC_PREFIX_HEADER": "lagrangian/lagrangian-Prefix.pch"
+          },
+          "name": "Debug"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "INFOPLIST_FILE": "Lagrangian Test App/Lagrangian Test App-Info.plist",
+            "COMBINE_HIDPI_IMAGES": "YES",
+            "GCC_PREFIX_HEADER": "Lagrangian Test App/Lagrangian Test App-Prefix.pch",
+            "WRAPPER_EXTENSION": "app",
+            "PRODUCT_NAME": "$(TARGET_NAME)"
+          },
+          "name": "Test"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "INFOPLIST_FILE": "Lagrangian Test App/Lagrangian Test App-Info.plist",
+            "COMBINE_HIDPI_IMAGES": "YES",
+            "GCC_PREFIX_HEADER": "Lagrangian Test App/Lagrangian Test App-Prefix.pch",
+            "WRAPPER_EXTENSION": "app",
+            "PRODUCT_NAME": "$(TARGET_NAME)"
+          },
+          "name": "Release"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "DYLIB_CURRENT_VERSION": "1",
+            "DYLIB_COMPATIBILITY_VERSION": "1",
+            "GCC_PREFIX_HEADER": "Lagrangian/Lagrangian-Prefix.pch",
+            "PRODUCT_NAME": "$(TARGET_NAME)"
+          },
+          "name": "Debug"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "DYLIB_CURRENT_VERSION": "1",
+            "DYLIB_COMPATIBILITY_VERSION": "1",
+            "GCC_PREFIX_HEADER": "Lagrangian/Lagrangian-Prefix.pch",
+            "PRODUCT_NAME": "$(TARGET_NAME)"
+          },
+          "name": "Release"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "DYLIB_CURRENT_VERSION": "1",
+            "DYLIB_COMPATIBILITY_VERSION": "1",
+            "GCC_PREFIX_HEADER": "Lagrangian/Lagrangian-Prefix.pch",
+            "PRODUCT_NAME": "$(TARGET_NAME)"
+          },
+          "name": "Test"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "PRODUCT_NAME": "$(TARGET_NAME)",
+            "GCC_PREFIX_HEADER": "lagrangian/lagrangian-Prefix.pch"
+          },
+          "name": "Test"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "INFOPLIST_FILE": "Lagrangian Test App/Lagrangian Test App-Info.plist",
+            "COMBINE_HIDPI_IMAGES": "YES",
+            "GCC_PREFIX_HEADER": "Lagrangian Test App/Lagrangian Test App-Prefix.pch",
+            "WRAPPER_EXTENSION": "app",
+            "PRODUCT_NAME": "$(TARGET_NAME)"
+          },
+          "name": "Debug"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "CLANG_CXX_LIBRARY": "libc++",
+            "DEBUG_INFORMATION_FORMAT": "dwarf-with-dsym",
+            "GCC_WARN_UNUSED_VARIABLE": "YES",
+            "GCC_C_LANGUAGE_STANDARD": "gnu99",
+            "GCC_ENABLE_OBJC_EXCEPTIONS": "YES",
+            "GCC_WARN_UNINITIALIZED_AUTOS": "YES",
+            "MACOSX_DEPLOYMENT_TARGET": "10.8",
+            "CLANG_WARN__DUPLICATE_METHOD_MATCH": "YES",
+            "CLANG_CXX_LANGUAGE_STANDARD": "gnu++0x",
+            "GCC_WARN_64_TO_32_BIT_CONVERSION": "YES",
+            "CLANG_WARN_EMPTY_BODY": "YES",
+            "ALWAYS_SEARCH_USER_PATHS": "NO",
+            "ARCHS": "$(ARCHS_STANDARD_64_BIT)",
+            "SDKROOT": "macosx",
+            "GCC_WARN_ABOUT_RETURN_TYPE": "YES",
+            "CLANG_ENABLE_OBJC_ARC": "YES",
+            "COPY_PHASE_STRIP": "YES"
+          },
+          "name": "Release"
+        }
+      ],
+      "file_references": [
+        {
+          "path": "L3Assertions.h",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3TAAppDelegate.h",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3TAAppDelegate.m",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.objc",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3SourceReference.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "L3PreprocessorUtilities.h",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3TestStep.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "L3TestState.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "L3TestState.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "Lagrangian-Prefix.pch",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3TestRunner.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "L3TestRunner.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "L3Collection.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "Lagrangian Test App-Info.plist",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "text.plist.xml",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "Lagrangian.dylib",
+          "isa": "PBXFileReference",
+          "includeInIndex": "0",
+          "explicitFileType": "compiled.mach-o.dylib",
+          "sourceTree": "BUILT_PRODUCTS_DIR"
+        },
+        {
+          "path": "L3TestResult.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "L3TestResult.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "Lagrangian Test App.app",
+          "isa": "PBXFileReference",
+          "includeInIndex": "0",
+          "explicitFileType": "wrapper.application",
+          "sourceTree": "BUILT_PRODUCTS_DIR"
+        },
+        {
+          "path": "L3TestStep.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "L3TestResultFormatter.h",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "System/Library/Frameworks/Foundation.framework",
+          "isa": "PBXFileReference",
+          "name": "Foundation.framework",
+          "lastKnownFileType": "wrapper.framework",
+          "sourceTree": "SDKROOT"
+        },
+        {
+          "path": "en.lproj/Credits.rtf",
+          "isa": "PBXFileReference",
+          "name": "en",
+          "lastKnownFileType": "text.rtf",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3TestResultBuilder.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "L3TestResultBuilder.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "L3Collection.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "L3TestCase.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "System/Library/Frameworks/CoreData.framework",
+          "isa": "PBXFileReference",
+          "name": "CoreData.framework",
+          "lastKnownFileType": "wrapper.framework",
+          "sourceTree": "SDKROOT"
+        },
+        {
+          "path": "lagrangian-tool.m",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.objc",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3TestSuite.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "L3StringInflections.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "L3Stack.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "Lagrangian.octest",
+          "isa": "PBXFileReference",
+          "includeInIndex": "0",
+          "explicitFileType": "wrapper.cfbundle",
+          "sourceTree": "BUILT_PRODUCTS_DIR"
+        },
+        {
+          "path": "L3Types.h",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3Test.h",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "Lagrangian Test App-Prefix.pch",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3TestCase.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "System/Library/Frameworks/AppKit.framework",
+          "isa": "PBXFileReference",
+          "name": "AppKit.framework",
+          "lastKnownFileType": "wrapper.framework",
+          "sourceTree": "SDKROOT"
+        },
+        {
+          "path": "System/Library/Frameworks/Foundation.framework",
+          "isa": "PBXFileReference",
+          "name": "Foundation.framework",
+          "lastKnownFileType": "wrapper.framework",
+          "sourceTree": "SDKROOT"
+        },
+        {
+          "path": "L3TestSuite.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "L3SourceReference.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "L3StringInflections.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "en.lproj/MainMenu.xib",
+          "isa": "PBXFileReference",
+          "name": "en",
+          "lastKnownFileType": "file.xib",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3Stack.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "Lagrangian.h",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "Lagrangian.m",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.objc",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3OCUnitTestResultFormatter.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "L3OCUnitTestResultFormatter.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "lagrangian.1",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "text.man",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3EventObserver.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "en.lproj/InfoPlist.strings",
+          "isa": "PBXFileReference",
+          "name": "en",
+          "lastKnownFileType": "text.plist.strings",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "main.m",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.objc",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "L3FunctionalUtilities.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "L3FunctionalUtilities.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "lagrangian-Prefix.pch",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "System/Library/Frameworks/Cocoa.framework",
+          "isa": "PBXFileReference",
+          "name": "Cocoa.framework",
+          "lastKnownFileType": "wrapper.framework",
+          "sourceTree": "SDKROOT"
+        },
+        {
+          "path": "lagrangian",
+          "isa": "PBXFileReference",
+          "includeInIndex": "0",
+          "explicitFileType": "compiled.mach-o.executable",
+          "sourceTree": "BUILT_PRODUCTS_DIR"
+        }
+      ],
+      "shell_phases": [
+        {
+          "inputPaths": [],
+          "buildActionMask": "2147483647",
+          "shellPath": "/bin/bash",
+          "showEnvVarsInLog": "0",
+          "isa": "PBXShellScriptBuildPhase",
+          "runOnlyForDeploymentPostprocessing": "0",
+          "outputPaths": [],
+          "shellScript": "if [ \"${CONFIGURATION}\" = \"Release\" ]; then\n    echo \"note: Release build; not including test XPC service\"\nelse\n    echo \"note: Test-compatible build; including test XPC service\"\nfi\n",
+          "files": [],
+          "name": "Include test communicator XPC service"
+        }
+      ]
+    },
+    {
+      "path": "perceptualhash.xcodeproj/project.pbxproj",
+      "sha256": "af41ba0480b74344c030ef16bbce5aefff9b796c8d3b58beca2e541a017a833f",
+      "object_count": 101,
+      "types": {
+        "PBXSourcesBuildPhase": 2,
+        "XCConfigurationList": 4,
+        "PBXFileReference": 37,
+        "PBXBuildFile": 27,
+        "PBXGroup": 9,
+        "PBXProject": 1,
+        "PBXShellScriptBuildPhase": 1,
+        "PBXNativeTarget": 3,
+        "PBXVariantGroup": 1,
+        "XCBuildConfiguration": 12,
+        "PBXFrameworksBuildPhase": 2,
+        "PBXResourcesBuildPhase": 1,
+        "PBXCopyFilesBuildPhase": 1
+      },
+      "targets": [
+        {
+          "buildConfigurationList": "E1384976167BACD800F45403",
+          "productReference": "E1384966167BACD800F45403",
+          "productType": "com.apple.product-type.bundle",
+          "productName": "vanillatest",
+          "isa": "PBXNativeTarget",
+          "buildPhases": [
+            "E1384961167BACD800F45403",
+            "E1384962167BACD800F45403",
+            "E1384963167BACD800F45403",
+            "E1384964167BACD800F45403"
+          ],
+          "dependencies": [],
+          "name": "vanillatest",
+          "buildRules": []
+        },
+        {
+          "buildConfigurationList": "E1C37B691648297A00F1976D",
+          "productReference": "E1C37B5A1648297A00F1976D",
+          "productType": "com.apple.product-type.tool",
+          "productName": "perceptualhash",
+          "isa": "PBXNativeTarget",
+          "buildPhases": [
+            "E1C37B561648297A00F1976D",
+            "E1C37B571648297A00F1976D",
+            "E1C37B581648297A00F1976D"
+          ],
+          "dependencies": [],
+          "name": "phash",
+          "buildRules": []
+        },
+        {
+          "buildConfigurationList": "E161B1F61672708A00F72A3C",
+          "productReference": "E161B1F51672708A00F72A3C",
+          "productType": "com.apple.product-type.bundle",
+          "productName": "perceptualhash",
+          "isa": "PBXNativeTarget",
+          "buildPhases": [],
+          "dependencies": [],
+          "name": "lagrangian",
+          "buildRules": []
+        }
+      ],
+      "configurations": [
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_WARN_ABOUT_RETURN_TYPE": "YES",
+            "GCC_PREPROCESSOR_DEFINITIONS": [
+              "DEBUG=1",
+              "$(inherited)"
+            ],
+            "ONLY_ACTIVE_ARCH": "YES",
+            "GCC_SYMBOLS_PRIVATE_EXTERN": "NO",
+            "GCC_WARN_UNINITIALIZED_AUTOS": "YES",
+            "CLANG_CXX_LANGUAGE_STANDARD": "gnu++0x",
+            "MACOSX_DEPLOYMENT_TARGET": "10.8",
+            "GCC_OPTIMIZATION_LEVEL": "0",
+            "HEADER_SEARCH_PATHS[arch=*]": "$(SRCROOT)/Lagrangian",
+            "GCC_C_LANGUAGE_STANDARD": "gnu99",
+            "CLANG_WARN__DUPLICATE_METHOD_MATCH": "YES",
+            "CLANG_WARN_EMPTY_BODY": "YES",
+            "GCC_WARN_64_TO_32_BIT_CONVERSION": "YES",
+            "ALWAYS_SEARCH_USER_PATHS": "NO",
+            "COPY_PHASE_STRIP": "NO",
+            "CLANG_ENABLE_OBJC_ARC": "YES",
+            "SDKROOT": "macosx",
+            "GCC_DYNAMIC_NO_PIC": "NO",
+            "ARCHS": "$(ARCHS_STANDARD_64_BIT)",
+            "GCC_ENABLE_OBJC_EXCEPTIONS": "YES",
+            "CLANG_CXX_LIBRARY": "libc++",
+            "GCC_WARN_UNUSED_VARIABLE": "YES"
+          },
+          "name": "Debug"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "CLANG_CXX_LIBRARY": "libc++",
+            "DEBUG_INFORMATION_FORMAT": "dwarf-with-dsym",
+            "GCC_WARN_UNUSED_VARIABLE": "YES",
+            "GCC_C_LANGUAGE_STANDARD": "gnu99",
+            "GCC_ENABLE_OBJC_EXCEPTIONS": "YES",
+            "GCC_WARN_UNINITIALIZED_AUTOS": "YES",
+            "MACOSX_DEPLOYMENT_TARGET": "10.8",
+            "CLANG_WARN__DUPLICATE_METHOD_MATCH": "YES",
+            "CLANG_CXX_LANGUAGE_STANDARD": "gnu++0x",
+            "GCC_WARN_64_TO_32_BIT_CONVERSION": "YES",
+            "CLANG_WARN_EMPTY_BODY": "YES",
+            "ALWAYS_SEARCH_USER_PATHS": "NO",
+            "ARCHS": "$(ARCHS_STANDARD_64_BIT)",
+            "SDKROOT": "macosx",
+            "GCC_WARN_ABOUT_RETURN_TYPE": "YES",
+            "CLANG_ENABLE_OBJC_ARC": "YES",
+            "COPY_PHASE_STRIP": "YES"
+          },
+          "name": "Release"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "WRAPPER_EXTENSION": "octest",
+            "PRODUCT_NAME": "$(TARGET_NAME)",
+            "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/phash.app/Contents/MacOS/phash"
+          },
+          "name": "Debug"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "WRAPPER_EXTENSION": "octest",
+            "PRODUCT_NAME": "$(TARGET_NAME)",
+            "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/phash.app/Contents/MacOS/phash"
+          },
+          "name": "Release"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "INSTALL_PATH": "",
+            "GCC_PREPROCESSOR_DEFINITIONS": "$(inherited)",
+            "LIBRARY_SEARCH_PATHS": [
+              "$(inherited)",
+              "\"$(SRCROOT)/Lagrangian/DerivedData/Lagrangian/Build/Products/Debug\""
+            ],
+            "GCC_PREFIX_HEADER": "perceptualhash/perceptualhash-Prefix.pch",
+            "PRODUCT_NAME": "$(TARGET_NAME)"
+          },
+          "name": "Debug"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "LIBRARY_SEARCH_PATHS": [
+              "$(inherited)",
+              "\"$(SRCROOT)/Lagrangian/DerivedData/Lagrangian/Build/Products/Debug\""
+            ],
+            "GCC_PREFIX_HEADER": "perceptualhash/perceptualhash-Prefix.pch",
+            "PRODUCT_NAME": "$(TARGET_NAME)"
+          },
+          "name": "Release"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "WRAPPER_EXTENSION": "octest",
+            "COMBINE_HIDPI_IMAGES": "YES",
+            "FRAMEWORK_SEARCH_PATHS": "\"$(DEVELOPER_LIBRARY_DIR)/Frameworks\"",
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "INFOPLIST_FILE": "vanillatest/vanillatest-Info.plist",
+            "GCC_PREFIX_HEADER": "vanillatest/vanillatest-Prefix.pch",
+            "PRODUCT_NAME": "$(TARGET_NAME)"
+          },
+          "name": "Test"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "WRAPPER_EXTENSION": "octest",
+            "COMBINE_HIDPI_IMAGES": "YES",
+            "FRAMEWORK_SEARCH_PATHS": "\"$(DEVELOPER_LIBRARY_DIR)/Frameworks\"",
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "INFOPLIST_FILE": "vanillatest/vanillatest-Info.plist",
+            "GCC_PREFIX_HEADER": "vanillatest/vanillatest-Prefix.pch",
+            "PRODUCT_NAME": "$(TARGET_NAME)"
+          },
+          "name": "Release"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "INSTALL_PATH": "",
+            "LIBRARY_SEARCH_PATHS": [
+              "$(inherited)",
+              "\"$(SRCROOT)/Lagrangian/DerivedData/Lagrangian/Build/Products/Debug\""
+            ],
+            "GCC_PREFIX_HEADER": "perceptualhash/perceptualhash-Prefix.pch",
+            "PRODUCT_NAME": "$(TARGET_NAME)"
+          },
+          "name": "Test"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "WRAPPER_EXTENSION": "octest",
+            "PRODUCT_NAME": "$(TARGET_NAME)",
+            "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/phash.app/Contents/MacOS/phash"
+          },
+          "name": "Test"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "WRAPPER_EXTENSION": "octest",
+            "COMBINE_HIDPI_IMAGES": "YES",
+            "FRAMEWORK_SEARCH_PATHS": "\"$(DEVELOPER_LIBRARY_DIR)/Frameworks\"",
+            "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
+            "INFOPLIST_FILE": "vanillatest/vanillatest-Info.plist",
+            "GCC_PREFIX_HEADER": "vanillatest/vanillatest-Prefix.pch",
+            "PRODUCT_NAME": "$(TARGET_NAME)"
+          },
+          "name": "Debug"
+        },
+        {
+          "isa": "XCBuildConfiguration",
+          "buildSettings": {
+            "GCC_WARN_ABOUT_RETURN_TYPE": "YES",
+            "GCC_PREPROCESSOR_DEFINITIONS": [
+              "L3_TESTS=1",
+              "DEBUG=1",
+              "$(inherited)"
+            ],
+            "ONLY_ACTIVE_ARCH": "YES",
+            "GCC_SYMBOLS_PRIVATE_EXTERN": "NO",
+            "GCC_WARN_UNINITIALIZED_AUTOS": "YES",
+            "CLANG_CXX_LANGUAGE_STANDARD": "gnu++0x",
+            "MACOSX_DEPLOYMENT_TARGET": "10.8",
+            "GCC_OPTIMIZATION_LEVEL": "0",
+            "HEADER_SEARCH_PATHS[arch=*]": "$(SRCROOT)/Lagrangian",
+            "GCC_C_LANGUAGE_STANDARD": "gnu99",
+            "CLANG_WARN__DUPLICATE_METHOD_MATCH": "YES",
+            "CLANG_WARN_EMPTY_BODY": "YES",
+            "GCC_WARN_64_TO_32_BIT_CONVERSION": "YES",
+            "ALWAYS_SEARCH_USER_PATHS": "NO",
+            "COPY_PHASE_STRIP": "NO",
+            "CLANG_ENABLE_OBJC_ARC": "YES",
+            "SDKROOT": "macosx",
+            "GCC_DYNAMIC_NO_PIC": "NO",
+            "ARCHS": "$(ARCHS_STANDARD_64_BIT)",
+            "GCC_ENABLE_OBJC_EXCEPTIONS": "YES",
+            "CLANG_CXX_LIBRARY": "libc++",
+            "GCC_WARN_UNUSED_VARIABLE": "YES"
+          },
+          "name": "Test"
+        }
+      ],
+      "file_references": [
+        {
+          "path": "PHHamming.h",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "PHNormalizedImage.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "Lagrangian/DerivedData/Lagrangian/Build/Products/Debug/Lagrangian.dylib",
+          "isa": "PBXFileReference",
+          "name": "Lagrangian.dylib",
+          "lastKnownFileType": "compiled.mach-o.dylib",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "vanillatest.m",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.objc",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "TestHammingDistance.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "vanillatest.octest",
+          "isa": "PBXFileReference",
+          "includeInIndex": "0",
+          "explicitFileType": "wrapper.cfbundle",
+          "sourceTree": "BUILT_PRODUCTS_DIR"
+        },
+        {
+          "path": "phash",
+          "isa": "PBXFileReference",
+          "includeInIndex": "0",
+          "explicitFileType": "compiled.mach-o.executable",
+          "sourceTree": "BUILT_PRODUCTS_DIR"
+        },
+        {
+          "path": "en.lproj/InfoPlist.strings",
+          "isa": "PBXFileReference",
+          "name": "en",
+          "lastKnownFileType": "text.plist.strings",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "PHHamming.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "Library/Frameworks/SenTestingKit.framework",
+          "isa": "PBXFileReference",
+          "name": "SenTestingKit.framework",
+          "lastKnownFileType": "wrapper.framework",
+          "sourceTree": "DEVELOPER_DIR"
+        },
+        {
+          "path": "PHHasher.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "PHHasher.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "test/corpus/original.jpg",
+          "isa": "PBXFileReference",
+          "name": "original.jpg",
+          "lastKnownFileType": "image.jpeg",
+          "sourceTree": "SOURCE_ROOT"
+        },
+        {
+          "path": "vanillatest-Info.plist",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "text.plist.xml",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "test/corpus/white.png",
+          "isa": "PBXFileReference",
+          "name": "white.png",
+          "lastKnownFileType": "image.png",
+          "sourceTree": "SOURCE_ROOT"
+        },
+        {
+          "path": "phash.1",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "text.man",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "test/corpus/equalized.jpg",
+          "isa": "PBXFileReference",
+          "name": "equalized.jpg",
+          "lastKnownFileType": "image.jpeg",
+          "sourceTree": "SOURCE_ROOT"
+        },
+        {
+          "path": "test/corpus/midgrey.png",
+          "isa": "PBXFileReference",
+          "name": "midgrey.png",
+          "lastKnownFileType": "image.png",
+          "sourceTree": "SOURCE_ROOT"
+        },
+        {
+          "path": "RGMTestHelpers.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "test/corpus/normalized.jpg",
+          "isa": "PBXFileReference",
+          "name": "normalized.jpg",
+          "lastKnownFileType": "image.jpeg",
+          "sourceTree": "SOURCE_ROOT"
+        },
+        {
+          "path": "PHUtility.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "perceptualhash-Prefix.pch",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "System/Library/Frameworks/Foundation.framework",
+          "isa": "PBXFileReference",
+          "name": "Foundation.framework",
+          "lastKnownFileType": "wrapper.framework",
+          "sourceTree": "SDKROOT"
+        },
+        {
+          "path": "test/corpus/3K1W.png",
+          "isa": "PBXFileReference",
+          "name": "3K1W.png",
+          "lastKnownFileType": "image.png",
+          "sourceTree": "SOURCE_ROOT"
+        },
+        {
+          "path": "RGMTestHelpers.h",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.h"
+        },
+        {
+          "path": "test/corpus/black.png",
+          "isa": "PBXFileReference",
+          "name": "black.png",
+          "lastKnownFileType": "image.png",
+          "sourceTree": "SOURCE_ROOT"
+        },
+        {
+          "path": "System/Library/Frameworks/AppKit.framework",
+          "isa": "PBXFileReference",
+          "name": "AppKit.framework",
+          "lastKnownFileType": "wrapper.framework",
+          "sourceTree": "SDKROOT"
+        },
+        {
+          "path": "main.m",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.objc",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "System/Library/Frameworks/CoreData.framework",
+          "isa": "PBXFileReference",
+          "name": "CoreData.framework",
+          "lastKnownFileType": "wrapper.framework",
+          "sourceTree": "SDKROOT"
+        },
+        {
+          "path": "System/Library/Frameworks/QuartzCore.framework",
+          "isa": "PBXFileReference",
+          "name": "QuartzCore.framework",
+          "lastKnownFileType": "wrapper.framework",
+          "sourceTree": "SDKROOT"
+        },
+        {
+          "path": "lagrangian.octest",
+          "isa": "PBXFileReference",
+          "includeInIndex": "0",
+          "name": "perceptualhash.octest",
+          "explicitFileType": "wrapper.cfbundle",
+          "sourceTree": "BUILT_PRODUCTS_DIR"
+        },
+        {
+          "path": "README",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "text",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "PHNormalizedImage.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "TestNormalizedImage.m",
+          "isa": "PBXFileReference",
+          "sourceTree": "<group>",
+          "fileEncoding": "4",
+          "lastKnownFileType": "sourcecode.c.objc"
+        },
+        {
+          "path": "System/Library/Frameworks/Cocoa.framework",
+          "isa": "PBXFileReference",
+          "name": "Cocoa.framework",
+          "lastKnownFileType": "wrapper.framework",
+          "sourceTree": "SDKROOT"
+        },
+        {
+          "path": "PHUtility.h",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        },
+        {
+          "path": "vanillatest-Prefix.pch",
+          "isa": "PBXFileReference",
+          "lastKnownFileType": "sourcecode.c.h",
+          "sourceTree": "<group>"
+        }
+      ],
+      "shell_phases": [
+        {
+          "inputPaths": [],
+          "shellPath": "/bin/sh",
+          "buildActionMask": "2147483647",
+          "isa": "PBXShellScriptBuildPhase",
+          "outputPaths": [],
+          "runOnlyForDeploymentPostprocessing": "0",
+          "shellScript": "# Run the unit tests in this test bundle.\n\"${SYSTEM_DEVELOPER_DIR}/Tools/RunUnitTests\"\n",
+          "files": []
+        }
+      ]
+    },
+    {
+      "path": "Lagrangian/Lagrangian Test App/en.lproj/MainMenu.xib",
+      "sha256": "6fa8ebed8fa6db0202d5e4a66b947c5d94516a03b3252b18cae4ee7f32ddc284",
+      "elements": 3755,
+      "tags": {
+        "archive": 1,
+        "data": 1,
+        "int": 457,
+        "string": 1345,
+        "object": 785,
+        "array": 69,
+        "integer": 2,
+        "reference": 990,
+        "bool": 41,
+        "nil": 6,
+        "dictionary": 58
+      },
+      "ui_strings": [
+        {
+          "key": "NSName",
+          "text": "_NSServicesMenu"
+        },
+        {
+          "key": "NSName",
+          "text": "_NSAppleMenu"
+        },
+        {
+          "key": "NSName",
+          "text": "_NSRecentDocumentsMenu"
+        },
+        {
+          "key": "NSName",
+          "text": "_NSFontMenu"
+        },
+        {
+          "key": "NSName",
+          "text": "_NSWindowsMenu"
+        },
+        {
+          "key": "NSName",
+          "text": "_NSHelpMenu"
+        },
+        {
+          "key": "NSName",
+          "text": "_NSMainMenu"
+        },
+        {
+          "key": "NSWindowTitle",
+          "text": "Lagrangian Test App"
+        },
+        {
+          "key": "label",
+          "text": "terminate:"
+        },
+        {
+          "key": "label",
+          "text": "orderFrontStandardAboutPanel:"
+        },
+        {
+          "key": "label",
+          "text": "delegate"
+        },
+        {
+          "key": "label",
+          "text": "performMiniaturize:"
+        },
+        {
+          "key": "label",
+          "text": "arrangeInFront:"
+        },
+        {
+          "key": "label",
+          "text": "print:"
+        },
+        {
+          "key": "label",
+          "text": "runPageLayout:"
+        },
+        {
+          "key": "label",
+          "text": "clearRecentDocuments:"
+        },
+        {
+          "key": "label",
+          "text": "performClose:"
+        },
+        {
+          "key": "label",
+          "text": "toggleContinuousSpellChecking:"
+        },
+        {
+          "key": "label",
+          "text": "undo:"
+        },
+        {
+          "key": "label",
+          "text": "copy:"
+        },
+        {
+          "key": "label",
+          "text": "checkSpelling:"
+        },
+        {
+          "key": "label",
+          "text": "paste:"
+        },
+        {
+          "key": "label",
+          "text": "stopSpeaking:"
+        },
+        {
+          "key": "label",
+          "text": "cut:"
+        },
+        {
+          "key": "label",
+          "text": "showGuessPanel:"
+        },
+        {
+          "key": "label",
+          "text": "redo:"
+        },
+        {
+          "key": "label",
+          "text": "selectAll:"
+        },
+        {
+          "key": "label",
+          "text": "startSpeaking:"
+        },
+        {
+          "key": "label",
+          "text": "delete:"
+        },
+        {
+          "key": "label",
+          "text": "performZoom:"
+        },
+        {
+          "key": "label",
+          "text": "performFindPanelAction:"
+        },
+        {
+          "key": "label",
+          "text": "centerSelectionInVisibleArea:"
+        },
+        {
+          "key": "label",
+          "text": "toggleGrammarChecking:"
+        },
+        {
+          "key": "label",
+          "text": "toggleSmartInsertDelete:"
+        },
+        {
+          "key": "label",
+          "text": "toggleAutomaticQuoteSubstitution:"
+        },
+        {
+          "key": "label",
+          "text": "toggleAutomaticLinkDetection:"
+        },
+        {
+          "key": "label",
+          "text": "saveDocument:"
+        },
+        {
+          "key": "label",
+          "text": "revertDocumentToSaved:"
+        },
+        {
+          "key": "label",
+          "text": "runToolbarCustomizationPalette:"
+        },
+        {
+          "key": "label",
+          "text": "toggleToolbarShown:"
+        },
+        {
+          "key": "label",
+          "text": "hide:"
+        },
+        {
+          "key": "label",
+          "text": "hideOtherApplications:"
+        },
+        {
+          "key": "label",
+          "text": "unhideAllApplications:"
+        },
+        {
+          "key": "label",
+          "text": "newDocument:"
+        },
+        {
+          "key": "label",
+          "text": "openDocument:"
+        },
+        {
+          "key": "label",
+          "text": "raiseBaseline:"
+        },
+        {
+          "key": "label",
+          "text": "lowerBaseline:"
+        },
+        {
+          "key": "label",
+          "text": "copyFont:"
+        },
+        {
+          "key": "label",
+          "text": "subscript:"
+        },
+        {
+          "key": "label",
+          "text": "superscript:"
+        },
+        {
+          "key": "label",
+          "text": "tightenKerning:"
+        },
+        {
+          "key": "label",
+          "text": "underline:"
+        },
+        {
+          "key": "label",
+          "text": "orderFrontColorPanel:"
+        },
+        {
+          "key": "label",
+          "text": "useAllLigatures:"
+        },
+        {
+          "key": "label",
+          "text": "loosenKerning:"
+        },
+        {
+          "key": "label",
+          "text": "pasteFont:"
+        },
+        {
+          "key": "label",
+          "text": "unscript:"
+        },
+        {
+          "key": "label",
+          "text": "useStandardKerning:"
+        },
+        {
+          "key": "label",
+          "text": "useStandardLigatures:"
+        },
+        {
+          "key": "label",
+          "text": "turnOffLigatures:"
+        },
+        {
+          "key": "label",
+          "text": "turnOffKerning:"
+        },
+        {
+          "key": "label",
+          "text": "toggleAutomaticSpellingCorrection:"
+        },
+        {
+          "key": "label",
+          "text": "orderFrontSubstitutionsPanel:"
+        },
+        {
+          "key": "label",
+          "text": "toggleAutomaticDashSubstitution:"
+        },
+        {
+          "key": "label",
+          "text": "toggleAutomaticTextReplacement:"
+        },
+        {
+          "key": "label",
+          "text": "uppercaseWord:"
+        },
+        {
+          "key": "label",
+          "text": "capitalizeWord:"
+        },
+        {
+          "key": "label",
+          "text": "lowercaseWord:"
+        },
+        {
+          "key": "label",
+          "text": "pasteAsPlainText:"
+        },
+        {
+          "key": "label",
+          "text": "performFindPanelAction:"
+        },
+        {
+          "key": "label",
+          "text": "performFindPanelAction:"
+        },
+        {
+          "key": "label",
+          "text": "performFindPanelAction:"
+        },
+        {
+          "key": "label",
+          "text": "showHelp:"
+        },
+        {
+          "key": "label",
+          "text": "alignCenter:"
+        },
+        {
+          "key": "label",
+          "text": "pasteRuler:"
+        },
+        {
+          "key": "label",
+          "text": "toggleRuler:"
+        },
+        {
+          "key": "label",
+          "text": "alignRight:"
+        },
+        {
+          "key": "label",
+          "text": "copyRuler:"
+        },
+        {
+          "key": "label",
+          "text": "alignJustified:"
+        },
+        {
+          "key": "label",
+          "text": "alignLeft:"
+        },
+        {
+          "key": "label",
+          "text": "makeBaseWritingDirectionNatural:"
+        },
+        {
+          "key": "label",
+          "text": "makeBaseWritingDirectionLeftToRight:"
+        },
+        {
+          "key": "label",
+          "text": "makeBaseWritingDirectionRightToLeft:"
+        },
+        {
+          "key": "label",
+          "text": "makeTextWritingDirectionNatural:"
+        },
+        {
+          "key": "label",
+          "text": "makeTextWritingDirectionLeftToRight:"
+        },
+        {
+          "key": "label",
+          "text": "makeTextWritingDirectionRightToLeft:"
+        },
+        {
+          "key": "label",
+          "text": "performFindPanelAction:"
+        },
+        {
+          "key": "label",
+          "text": "addFontTrait:"
+        },
+        {
+          "key": "label",
+          "text": "addFontTrait:"
+        },
+        {
+          "key": "label",
+          "text": "modifyFont:"
+        },
+        {
+          "key": "label",
+          "text": "orderFrontFontPanel:"
+        },
+        {
+          "key": "label",
+          "text": "modifyFont:"
+        },
+        {
+          "key": "label",
+          "text": "window"
+        },
+        {
+          "key": "className",
+          "text": "ABCardController"
+        },
+        {
+          "key": "className",
+          "text": "ABCardView"
+        },
+        {
+          "key": "className",
+          "text": "ABImageView"
+        },
+        {
+          "key": "className",
+          "text": "DVTBorderedView"
+        },
+        {
+          "key": "className",
+          "text": "DVTDelayedMenuButton"
+        },
+        {
+          "key": "className",
+          "text": "DVTGradientImageButton"
+        },
+        {
+          "key": "className",
+          "text": "DVTImageAndTextCell"
+        },
+        {
+          "key": "className",
+          "text": "DVTImageAndTextColumn"
+        },
+        {
+          "key": "className",
+          "text": "DVTLayoutView_ML"
+        },
+        {
+          "key": "className",
+          "text": "DVTOutlineView"
+        },
+        {
+          "key": "className",
+          "text": "DVTSplitView"
+        },
+        {
+          "key": "className",
+          "text": "DVTStackView_ML"
+        },
+        {
+          "key": "className",
+          "text": "DVTTableView"
+        },
+        {
+          "key": "className",
+          "text": "DVTViewController"
+        },
+        {
+          "key": "className",
+          "text": "HFController"
+        },
+        {
+          "key": "className",
+          "text": "HFRepresenterTextView"
+        },
+        {
+          "key": "className",
+          "text": "IBEditor"
+        },
+        {
+          "key": "className",
+          "text": "IDECapsuleListView"
+        },
+        {
+          "key": "className",
+          "text": "IDEDMArrayController"
+        },
+        {
+          "key": "className",
+          "text": "IDEDMEditor"
+        },
+        {
+          "key": "className",
+          "text": "IDEDMEditorController"
+        },
+        {
+          "key": "className",
+          "text": "IDEDMEditorSourceListController"
+        },
+        {
+          "key": "className",
+          "text": "IDEDMHighlightImageAndTextCell"
+        },
+        {
+          "key": "className",
+          "text": "IDEDataModelBrowserEditor"
+        },
+        {
+          "key": "className",
+          "text": "IDEDataModelConfigurationEditor"
+        },
+        {
+          "key": "className",
+          "text": "IDEDataModelConfigurationTableController"
+        },
+        {
+          "key": "className",
+          "text": "IDEDataModelDiagramEditor"
+        },
+        {
+          "key": "className",
+          "text": "IDEDataModelEditor"
+        },
+        {
+          "key": "className",
+          "text": "IDEDataModelEntityContentsEditor"
+        },
+        {
+          "key": "className",
+          "text": "IDEDataModelFetchRequestEditor"
+        },
+        {
+          "key": "className",
+          "text": "IDEDataModelPropertiesTableController"
+        },
+        {
+          "key": "className",
+          "text": "IDEDocDownloadsTableViewController"
+        },
+        {
+          "key": "className",
+          "text": "IDEDocSetOutlineView"
+        },
+        {
+          "key": "className",
+          "text": "IDEDocSetOutlineViewController"
+        },
+        {
+          "key": "className",
+          "text": "IDEDocViewingPrefPaneController"
+        },
+        {
+          "key": "className",
+          "text": "IDEEditor"
+        },
+        {
+          "key": "className",
+          "text": "IDEViewController"
+        },
+        {
+          "key": "className",
+          "text": "IKImageView"
+        },
+        {
+          "key": "className",
+          "text": "NSDocument"
+        },
+        {
+          "key": "className",
+          "text": "NSResponder"
+        },
+        {
+          "key": "className",
+          "text": "QLPreviewBubble"
+        },
+        {
+          "key": "className",
+          "text": "QTMovieView"
+        },
+        {
+          "key": "className",
+          "text": "WebView"
+        },
+        {
+          "key": "className",
+          "text": "XDDiagramView"
+        },
+        {
+          "key": "className",
+          "text": "XDTableView"
+        },
+        {
+          "key": "className",
+          "text": "L3TAAppDelegate"
+        }
+      ],
+      "scope": "Complete XML parsed and elements inventoried, selected visible labels/classes extracted; no rendered application or manual full XML review."
+    }
+  ],
+  "scope": "Full parsed structure inventory, build configurations/targets/file references inspected. No xcodebuild, scripts, GUI launch or publishing executed."
+}

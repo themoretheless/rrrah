@@ -1,0 +1,24 @@
+{
+  "repository": "stashapp/stash-box",
+  "commit": "bad1b8d69f2d1ac49b540f582ce555dc8007427f",
+  "source": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/internal/api/performer_integration_test.go",
+  "sha256": "06a8fd942cbdf00b64a62ede87db3f20b56be83208b19c266c0a6558b57fedf4",
+  "read_line_ranges": [
+    [
+      1,
+      700
+    ]
+  ],
+  "total_lines": 1736,
+  "whole_file_read": false,
+  "upstream_tests_run": false,
+  "findings": [
+    "Create test populates broad scalar/relationship fields and verifies returned model plus resolver-loaded aliases/URLs/body modifications, but those resolver errors are discarded in verification helper. No original execution.",
+    "Update test explicitly supplies every relationship list being checked and mocked input-field context, so it cannot demonstrate preservation for omitted relations; helper expects lists equal input, including nil.",
+    "Most scalar create assertions compare returned model directly, not independent reread. Find test rereads name only. Nonfatal assertions followed by dereference can obscure fixture failures. Destroy test begins in range but not fully read, so no completed-case conclusion.",
+    "Range301-700 completes destroy: FindPerformer nil asserted, scene preservation explicitly TODO. General query expects generated fixtures within first25 unfiltered rows, dependent on shared fixture population/sort.",
+    "Birthdate EQUALS/GT/LT/NE tests verify expected IDs present and mismatched fixtures absent within returned first100, not full universe or count exactness; no boundary equality for strict GT/LT, partial/null/leap-date cases in this range.",
+    "Measurement tests use unique name prefix, exact count and selected IDs for equality/null/not-null across height/band/waist/hip. Stronger isolation than unfiltered query; still nonfatal length assertions before indexing. Career test only begins by700, no conclusion."
+  ],
+  "previous_audit": "docs/research/dedup-500/stashbox357-performer-integration-partial-20261103-v1.json"
+}

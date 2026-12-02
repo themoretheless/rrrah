@@ -1,0 +1,5 @@
+import pipeline.sources.*;import java.nio.file.*;import java.util.*;
+public class LoaderControls {public static void main(String[] args)throws Exception{
+ Path root=Paths.get(args[0]);ImageLoader loader=new ImageLoader(root.resolve("images"));int indexed=loader.getRemainingItems().size(),loaded=0;while(loader.next()!=null)loaded++;System.out.println("nested_fixture_expected=2; indexed="+indexed+"; loaded="+loaded+"; failed="+loader.getFailedLoads().size());
+ Path list=root.resolve("badurls.txt");Files.write(list,Arrays.asList("not-a-url"));URLDownloader down=new URLDownloader(list.toFile());boolean nullFailure=false;try{down.next();}catch(NullPointerException e){nullFailure=true;}if(!nullFailure)throw new AssertionError("expected malformed URL failure");System.out.println("malformed_url_queued_then_NPE=true");
+}}

@@ -1,0 +1,21 @@
+{
+  "command": "cargo +1.98.1 test --offline -p rrrah-decode --lib pnm_ -j2",
+  "exit_code": 0,
+  "passed": 3,
+  "failed": 0,
+  "ignored": 0,
+  "filtered_out": 296,
+  "new_tests": [
+    "raster::tests::pnm_low_bit_gray_and_binary_u16_preserve_samples",
+    "raster::tests::pnm_missing_samples_are_errors"
+  ],
+  "existing_test": "raster::output_budget_tests::standard_pnm_variants_prepare_bt709_without_srgb_assumption",
+  "controls": "P2 max3 gray0/1/2/3 exactRGBA8; binaryP6 RGB16 two pixels differ at each lowbit exactRGBA16; truncated P5/P2/P6 all errors. Existing six PNM variants BT709 display preparation test also passed.",
+  "initial_attempt": "Compile exit101: tests initially in output_budget_tests but private decode_fixture in tests. Moved new tests into tests module, second build succeeds.",
+  "source_sha256": {
+    "crates/rrrah-decode/src/raster.rs": "d44b4639f42c015a7740c7f988f1bc9fdf98a81cf9e677153b35ed694e5bbc49",
+    "vendor/image/src/codecs/pnm/decoder.rs": "5ed1656183662b94f06a387d9f821aea5536da6bfe9606dcabaef5a1e64a662a",
+    "Cargo.lock": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b"
+  },
+  "scope": "Current native macOS PNM selected decode regressions only. No production logic changed;37lines test additions. No claim all PNM variants/maxvals, dedup scan end-to-end, arbitrary malformed input, global coverage or Windows qualification."
+}

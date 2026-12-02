@@ -1,0 +1,80 @@
+{
+  "repository": "bsmi021/pil-agent-plugin",
+  "commit": "2c97fc3586d02b438cc6d6a774f3b77c0ca8878f",
+  "tracked_blob_count": 181,
+  "tree_truncated": false,
+  "reads": [
+    {
+      "path": "LICENSE",
+      "local": "docs/research/dedup-500/evidence/bsmi021--pil-agent-plugin/remaining-pinned/LICENSE",
+      "sha256": "e3f0f2429ea6ca5329956ee6ef7a3be5dfe52df32084e25e21f0d3c89e3f4d85",
+      "git_blob_sha1": "033c7eea03bbe828e567b03f3c28d0a13bde0cb2",
+      "whole_file_read": true
+    },
+    {
+      "path": "calibration/alpha_truth.py",
+      "local": "docs/research/dedup-500/evidence/bsmi021--pil-agent-plugin/remaining-pinned/calibration/alpha_truth.py",
+      "sha256": "4addf4b00d70ab0e018f85ce46ad804e315a5560e63434a1c877c99e3e85e5df",
+      "git_blob_sha1": "c8354dc1a81094b48a72170158efce5498cb48ef",
+      "whole_file_read": true
+    },
+    {
+      "path": "tests/conftest.py",
+      "local": "docs/research/dedup-500/evidence/bsmi021--pil-agent-plugin/remaining-pinned/tests/conftest.py",
+      "sha256": "569cbe0cdb8b7394f09c1888e1d1e7c2f5fcc7f8fefb68751f3d386bcb8d322a",
+      "git_blob_sha1": "db39bcf9fc0765c2ada88c424e05d8327301c40f",
+      "whole_file_read": true
+    },
+    {
+      "path": "tests/test_alpha_weighting.py",
+      "local": "docs/research/dedup-500/evidence/bsmi021--pil-agent-plugin/remaining-pinned/tests/test_alpha_weighting.py",
+      "sha256": "f6ccf15cd6dde5b8d27e3cb361ae681b957c6d7ed6523020a3bedd7132386510",
+      "git_blob_sha1": "cd81c4c3a2486d55f2bd5359e0882f51d2bc395d",
+      "whole_file_read": true
+    },
+    {
+      "path": "calibration/alignment_gate.py",
+      "local": "docs/research/dedup-500/evidence/bsmi021--pil-agent-plugin/remaining-pinned/calibration/alignment_gate.py",
+      "sha256": "82335c0db0afffbb506b1c620226d59d79c8cde65ef7a46a61d8c04706cc701e",
+      "git_blob_sha1": "defad74102a2265469e8fb0c98df92e6cbfef5ec",
+      "whole_file_read": true
+    }
+  ],
+  "remaining_blob_count": 176,
+  "review_complete_by_declared_methods": false,
+  "selected_upstream_tests": {
+    "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PIL_AGENT_REFERENCE_IMAGE=/nonexistent/rrrah445-owned-reference .dedup-work/perception361-runtime-20261103/bin/python -m pytest docs/research/dedup-500/evidence/bsmi021--pil-agent-plugin/remaining-pinned/tests/test_alpha_weighting.py -k working_resolution_membership_matches_resize_mask -q",
+    "exit_code": 0,
+    "passed": 57,
+    "deselected": 39,
+    "scope": "Original parametrized test, original scenes and original resize_mask/resize_coverage, existing Pillow13/NumPy runtime. Synthetic fixtures only; optional private reference forcibly absent; no CLI or external packages invoked."
+  },
+  "findings": [
+    "Alpha truth uses straight storedRGB weighted by coverage with inclusive alpha>=8, separate from matte-composited fullframe measurements. It is a declared measurement convention, not universal image identity.",
+    "tool_path/bias intentionally describe historical pre0.4unweightedblackcomposite behavior; do not misreport these inventory numbers as current tool regression.",
+    "Tight tests use absolute literal tolerance not regenerated calibration thresholds. SharedPillow luminance/HSV/accent primitives mean reference shares color conversion, independent only for selected weighting/compositing differences.",
+    "All181blobs acquired/Gitverified; only4wholefiles read sofar. Original57mask/coverage membership cases pass across19scenes/3working sizes; other39selectedfile cases notrun. Otherdependencyfiles imported are not credited as read.",
+    "Externalpalette.py provenance is upstream documented claim, not verified local external source. No code adoption or allformats/color/quality claim.",
+    "Alignmentgate whole-read:160no-opnoise measurements and32translation checks planned by source loops; actual gate not executed. Translation records excluded from noise floor, profileempty readings excluded and nreported; tolerance ceilCIupper and demoted above8px.",
+    "Alignment translation accuracy only published alongside noise gate; build_bundle demotion depends on noiseCI/missingCI, not translation success. Thus low noise threshold alone does not verify sensitivity/accuracy; no runtime failure claim.",
+    "Gate calls no-op controls only under chosen synthetic perturbations/scenes/seeds; future realimage falsepositive/generalization remains unverified. Source documents CLI subprocess boundary rather than library-only calibration."
+  ],
+  "production_changes": false,
+  "full_runtime_qualified": false,
+  "additional_selected_upstream_tests": {
+    "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PIL_AGENT_REFERENCE_IMAGE=/nonexistent/rrrah445-owned-reference .dedup-work/perception361-runtime-20261103/bin/python -m pytest docs/research/dedup-500/evidence/bsmi021--pil-agent-plugin/remaining-pinned/tests/test_alpha_weighting.py -k \"not working_resolution_membership_matches_resize_mask\" -q",
+    "exit_code": 0,
+    "passed": 39,
+    "deselected": 57,
+    "seconds": 9.51,
+    "scope": "All previously deselected cases in same original file. Real CLI subprocess output, tight weighted-luminance/saturation/accent checks, palette color, phase placement, floor sweep, source mismatch and stdout determinism. Owned generated images; optional private reference absent."
+  },
+  "current_test_file_completion": {
+    "path": "tests/test_alpha_weighting.py",
+    "distinct_cases": 96,
+    "runs": 2,
+    "passed": 96,
+    "failed": 0,
+    "scope": "Two complementary selectors,57membership plus39remaining; no allrepository/fullcalibration claim."
+  }
+}

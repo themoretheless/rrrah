@@ -1,0 +1,68 @@
+{
+  "compile_command": [
+    "clang",
+    "-std=gnu99",
+    "-DTEST",
+    "-fsanitize=address",
+    "-g",
+    "-O1",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/contrib/puff/puff.c",
+    "-o",
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/puff/puff21-asan"
+  ],
+  "compile_exit_code": 0,
+  "compile_stderr": "",
+  "source_sha256": "6d95b8ebff7947a92154a9b2784389bc3879d06a9390d266e597839985ec40f9",
+  "runs": [
+    {
+      "case": "stored",
+      "payload_hex": "6f776e65642d66697865642d636f6e74726f6c",
+      "raw_deflate_hex": "011300ecff6f776e65642d66697865642d636f6e74726f6c",
+      "first_block_type": 0,
+      "exit_code": 0,
+      "output_matches_payload": true,
+      "stdout_hex": "6f776e65642d66697865642d636f6e74726f6c",
+      "stderr": "puff() succeeded uncompressing 19 bytes\n"
+    },
+    {
+      "case": "fixed",
+      "payload_hex": "6f776e65642d66697865642d636f6e74726f6c",
+      "raw_deflate_hex": "cb2fcf4b4dd14dcbac0092c9f9792545f93900",
+      "first_block_type": 1,
+      "exit_code": 1,
+      "output_matches_payload": false,
+      "stdout_hex": "",
+      "stderr": "AddressSanitizer:DEADLYSIGNAL\n=================================================================\n==55638==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x00018832e140 bp 0x00016d8f4c10 sp 0x00016d8f4be0 T0)\n==55638==The signal is caused by a WRITE memory access.\n==55638==Hint: address points to the zero page.\n    #0 0x00018832e140 in _platform_memset+0xb0 (libsystem_platform.dylib:arm64e+0x3140)\n    #1 0x000102508e20 in construct puff.c:336\n    #2 0x000102508e20 in fixed puff.c:537\n    #3 0x000102508e20 in puff puff.c:799\n    #4 0x00010250a808 in main puff.c:929\n    #5 0x000187f594e0 in start+0x1b4c (dyld:arm64e+0x204e0)\n\n==55638==Register values:\n x[0] = 0x0000000000000000   x[1] = 0x0000000000000000   x[2] = 0x0000000000000018   x[3] = 0x0000000000000000  \n x[4] = 0x000000018832c280   x[5] = 0x000000018832c280   x[6] = 0x000000016d0fc000   x[7] = 0x0000000000000001  \n x[8] = 0x0000007000020003   x[9] = 0x000000000000001f  x[10] = 0x0000007000020000  x[11] = 0x0000000000000000  \nx[12] = 0x0000000000000003  x[13] = 0x0000000000000000  x[14] = 0x0000000000000000  x[15] = 0x0000000000000000  \nx[16] = 0x000000018832e090  x[17] = 0x0000000102e0d008  x[18] = 0x0000000000000000  x[19] = 0x00000000000000cb  \nx[20] = 0x00000000f8f8f8f8  x[21] = 0x000000016d8f55c0  x[22] = 0x000000016d8f4e60  x[23] = 0x0000007000020000  \nx[24] = 0x000000016d8f55c0  x[25] = 0x0000000000000000  x[26] = 0x0000000000000000  x[27] = 0x000000702db3e9b8  \nx[28] = 0x000000016d8f4ea0     fp = 0x000000016d8f4c10     lr = 0x0000000102d9ae60     sp = 0x000000016d8f4be0  \nAddressSanitizer can not provide additional info.\nSUMMARY: AddressSanitizer: SEGV (libsystem_platform.dylib:arm64e+0x3140) in _platform_memset+0xb0\n==55638==ABORTING\n"
+    }
+  ],
+  "scope": "Originaloldpuff2.1embeddedTEST executable inisolatedprocess, ASan instrumentation, twoownedvalidrawDEFLATEstreams. Notmalformedinputfuzzing, concurrenttest oralloldbranches qualification. Leakcheckerdisabled tofocusinvalidaccess; sourceunchanged. Newpuff2.3 implementation/driver ASanbuild also tested onthe same twoownedstreams andbothpassed.",
+  "new_build": {
+    "command": [
+      "clang",
+      "-std=gnu99",
+      "-fsanitize=address",
+      "-g",
+      "-O1",
+      "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/contrib/puff/puff.c",
+      "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/contrib/puff/pufftest.c",
+      "-o",
+      "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/puff/puff23-asan"
+    ],
+    "exit_code": 0,
+    "stderr": ""
+  },
+  "new_controls": [
+    {
+      "case": "stored",
+      "exit_code": 0,
+      "output_matches_payload": true,
+      "stderr": "puff() succeeded uncompressing 19 bytes\n"
+    },
+    {
+      "case": "fixed",
+      "exit_code": 0,
+      "output_matches_payload": true,
+      "stderr": "puff() succeeded uncompressing 19 bytes\n"
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "repository": "nihas101/pHash",
+  "commit": "e98831e34240417a8d5f9006407dc2ea43c906b8",
+  "dct": {
+    "reference": "scipy.fft.dctn(type=2,norm=ortho)",
+    "scipy_version": "1.18.1",
+    "input": "authored32x32 nonconstant integer matrix",
+    "observed_scale_vs_orthonormal": 0.5,
+    "max_abs_error_after_scale": 4.010292098399759e-12,
+    "scope": "All1024 coefficients of one authored matrix; scale difference is a convention, not by itself an algorithm error."
+  },
+  "corpus": {
+    "ahash": {
+      "positive_pairs": 138,
+      "negative_pairs": 4048,
+      "positive_distance_range": [
+        0,
+        15
+      ],
+      "negative_distance_range": [
+        7,
+        52
+      ],
+      "original_vs_rotd_distances": [
+        2,
+        6,
+        3,
+        7,
+        7,
+        1,
+        1,
+        5,
+        7,
+        3,
+        7,
+        6,
+        15,
+        2,
+        4,
+        11,
+        3,
+        14,
+        4,
+        8,
+        11,
+        4,
+        6
+      ],
+      "zero_distance_negative_count": 0,
+      "zero_distance_negative_examples": [],
+      "strict_thresholds": {
+        "1": {
+          "positive_accepted": 22,
+          "negative_accepted": 0
+        },
+        "3": {
+          "positive_accepted": 63,
+          "negative_accepted": 0
+        },
+        "7": {
+          "positive_accepted": 110,
+          "negative_accepted": 0
+        },
+        "12": {
+          "positive_accepted": 131,
+          "negative_accepted": 34
+        }
+      }
+    },
+    "dhash": {
+      "positive_pairs": 138,
+      "negative_pairs": 4048,
+      "positive_distance_range": [
+        0,
+        24
+      ],
+      "negative_distance_range": [
+        9,
+        48
+      ],
+      "original_vs_rotd_distances": [
+        4,
+        15,
+        13,
+        8,
+        12,
+        11,
+        1,
+        16,
+        10,
+        7,
+        9,
+        10,
+        20,
+        24,
+        16,
+        11,
+        22,
+        14,
+        11,
+        6,
+        18,
+        22,
+        6
+      ],
+      "zero_distance_negative_count": 0,
+      "zero_distance_negative_examples": [],
+      "strict_thresholds": {
+        "1": {
+          "positive_accepted": 10,
+          "negative_accepted": 0
+        },
+        "3": {
+          "positive_accepted": 28,
+          "negative_accepted": 0
+        },
+        "7": {
+          "positive_accepted": 65,
+          "negative_accepted": 0
+        },
+        "12": {
+          "positive_accepted": 104,
+          "negative_accepted": 3
+        }
+      }
+    },
+    "phash": {
+      "positive_pairs": 138,
+      "negative_pairs": 4048,
+      "positive_distance_range": [
+        0,
+        18
+      ],
+      "negative_distance_range": [
+        5,
+        43
+      ],
+      "original_vs_rotd_distances": [
+        6,
+        1,
+        5,
+        2,
+        9,
+        3,
+        7,
+        7,
+        6,
+        4,
+        6,
+        3,
+        18,
+        4,
+        5,
+        5,
+        6,
+        9,
+        4,
+        6,
+        0,
+        9,
+        3
+      ],
+      "zero_distance_negative_count": 0,
+      "zero_distance_negative_examples": [],
+      "strict_thresholds": {
+        "1": {
+          "positive_accepted": 39,
+          "negative_accepted": 0
+        },
+        "3": {
+          "positive_accepted": 74,
+          "negative_accepted": 0
+        },
+        "7": {
+          "positive_accepted": 120,
+          "negative_accepted": 12
+        },
+        "12": {
+          "positive_accepted": 135,
+          "negative_accepted": 175
+        }
+      }
+    },
+    "whash": {
+      "positive_pairs": 138,
+      "negative_pairs": 4048,
+      "positive_distance_range": [
+        0,
+        3
+      ],
+      "negative_distance_range": [
+        0,
+        7
+      ],
+      "original_vs_rotd_distances": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        2,
+        0,
+        1,
+        3,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "zero_distance_negative_count": 649,
+      "zero_distance_negative_examples": [
+        [
+          "Chang_PermanentMidnightintheChairofJasperJohns_large",
+          "blur",
+          "Hhirst_BGE",
+          "blur"
+        ],
+        [
+          "Chang_PermanentMidnightintheChairofJasperJohns_large",
+          "blur",
+          "Tower-Bridge-at-night--London--England_web",
+          "blur"
+        ],
+        [
+          "Chang_PermanentMidnightintheChairofJasperJohns_large",
+          "blur",
+          "architecture1",
+          "blur"
+        ],
+        [
+          "Chang_PermanentMidnightintheChairofJasperJohns_large",
+          "blur",
+          "damien_hirst_does_fashion_week",
+          "blur"
+        ],
+        [
+          "Chang_PermanentMidnightintheChairofJasperJohns_large",
+          "blur",
+          "damien_hirst_virgin_mother",
+          "blur"
+        ],
+        [
+          "Chang_PermanentMidnightintheChairofJasperJohns_large",
+          "blur",
+          "england",
+          "blur"
+        ],
+        [
+          "Chang_PermanentMidnightintheChairofJasperJohns_large",
+          "blur",
+          "jasper_johns",
+          "blur"
+        ],
+        [
+          "Chang_PermanentMidnightintheChairofJasperJohns_large",
+          "blur",
+          "wallacestevens",
+          "blur"
+        ]
+      ],
+      "strict_thresholds": {
+        "1": {
+          "positive_accepted": 97,
+          "negative_accepted": 649
+        },
+        "3": {
+          "positive_accepted": 134,
+          "negative_accepted": 2361
+        },
+        "7": {
+          "positive_accepted": 138,
+          "negative_accepted": 4026
+        },
+        "12": {
+          "positive_accepted": 138,
+          "negative_accepted": 4048
+        }
+      }
+    }
+  },
+  "scope": "Original four algorithms on all92 pinned fixtures; all4186 unordered image pairs per algorithm. Positive means same filename stem across variants; negative means different stem. These are operational labels, not independent semantic ground truth. Thresholds strict(<), exploratory only, not recommended or calibrated. No rrrah/native parity qualified.",
+  "process": {
+    "command": [
+      "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/hiho098-runtime-20261024/jdk-21.0.13+9/Contents/Home/bin/java",
+      "-Xmx1024m",
+      "-Djava.awt.headless=true",
+      "-cp",
+      "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/phash403-runtime-20261103/*:/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/nihas101--pHash/remaining-pinned/src",
+      "clojure.main",
+      "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/phash403-runtime-20261103/corpus_controls.clj",
+      "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/phash403-corpus-hashes-20261103-v1.csv",
+      "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/phash403-dct-coefficients-20261103-v1.json"
+    ],
+    "cwd": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/nihas101--pHash/remaining-pinned",
+    "exit_code": 0,
+    "elapsed_seconds": 1.6729750633239746,
+    "stdout": "Exported original corpus hashes and DCT coefficients\n",
+    "stderr": ""
+  },
+  "artifacts": [
+    {
+      "path": "docs/research/dedup-500/evidence/nihas101--pHash/corpus-controls-20261103.clj",
+      "sha256": "16c95691e0adb1d8a7597aa2c22c9416d7147a5bc549a2f8682a5e9f9c5e692a"
+    },
+    {
+      "path": "docs/research/dedup-500/phash403-corpus-hashes-20261103-v1.csv",
+      "sha256": "43b120f478e11cc66de7e807343c4f39c9b7c1ca8d6327d9e4eb677cee7217ae"
+    },
+    {
+      "path": "docs/research/dedup-500/phash403-dct-coefficients-20261103-v1.json",
+      "sha256": "09319a7a2c4471a274b2f44e63977f90d88dadd10531d948a15a9a8664d2b607"
+    }
+  ],
+  "post_run_verified_git_blobs": 114
+}

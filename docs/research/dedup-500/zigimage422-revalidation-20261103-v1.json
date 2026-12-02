@@ -1,0 +1,28 @@
+{
+  "repository": "galactixx/imagehash",
+  "commit": "33cffb1063124d1cec5e961439f216b698f36cdf",
+  "prior_review": "docs/research/dedup-500/zigimage422-complete-source-review-20261021.json",
+  "verified_pinned_files": [
+    ".gitattributes",
+    ".github/workflows/zig-test.yml",
+    ".gitignore",
+    "LICENSE",
+    "README.md",
+    "build.zig",
+    "build.zig.zon",
+    "c_src/stb_impl.c",
+    "docs/logo.png",
+    "include/stb_image.h",
+    "include/stb_image_resize.h",
+    "src/imagehash.zig",
+    "src/lib.zig",
+    "testdata/checkerboard.png",
+    "testdata/gradient.png",
+    "testdata/noise.png"
+  ],
+  "scope": "Prior12whole text including bothSTBheaders+4PNGvisualoverviews reused; all16local SHA256/GitblobSHA1 freshly verified",
+  "runtime_inventory": "zig not on PATH and no zig Homebrew opt entry in bounded inventory",
+  "original_zig_tests_run": false,
+  "historical_controls_reused": "Stored authored C backend controls, including PNG integrity acceptance and first-frame GIF observations; not rerun now",
+  "limits": "Whole source review does not qualify Zig build/package/wrapper,allformats,SIMD,quality or performance. No production adoption."
+}

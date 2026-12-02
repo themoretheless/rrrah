@@ -1,0 +1,55 @@
+{
+  "repository": "starkdg/phash",
+  "commit": "1386cec19d67238536d54499613446eacc72c7ab",
+  "pins": [
+    {
+      "path": "src/ph_fft.cpp",
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/src/ph_fft.cpp",
+      "sha256": "d134112154a67139df54ca37f906821a21d3ad72dbd574fea004ff5d254365b2",
+      "git_blob_sha1": "a1c4244972682c5d9306c921b4e14324fd0772c0",
+      "read_line_ranges": [
+        [
+          1,
+          69
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "src/ph_fft.h",
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/src/ph_fft.h",
+      "sha256": "2a193f1092614a134634b1fb1228915555497c59921aa61905c525ddd0b038ec",
+      "git_blob_sha1": "059748b693c834e78f1c52a8fc84fa27f75d4875",
+      "read_line_ranges": [
+        [
+          1,
+          33
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "tests/fft-test.cpp",
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/tests/fft-test.cpp",
+      "sha256": "d1fa1455c1bac9fe2220323db5e2a9af1816966e30cb713aca5864be2b1d7c4c",
+      "git_blob_sha1": "baa6bf4a9d210e292321e6f6d9a20321226fa93a",
+      "read_line_ranges": [
+        [
+          1,
+          45
+        ]
+      ],
+      "whole_file_read": true
+    }
+  ],
+  "strict_clang_cxx17_compile": "failed: constexpr pi calls nonconstexpr std::atan",
+  "adapted_flags": [
+    "-std=c++17",
+    "-Wno-invalid-constexpr",
+    "-UNDEBUG"
+  ],
+  "adapted_compile_exit_code": 0,
+  "original_test_exit_code": 0,
+  "original_test_cases": "two4sample expected complexFFT outputs withassertsactive",
+  "scope": "Original unchanged FFT translationunit/header/upstreamtest, compilerdiagnostic disabled. VLAextension warning remains. Not fullpHash CMake/runtime/platform qualification."
+}

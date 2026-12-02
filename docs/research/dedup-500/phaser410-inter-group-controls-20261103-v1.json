@@ -1,0 +1,72 @@
+{
+  "source": "docs/research/dedup-500/evidence/AabyWan--PHASER/remaining-pinned/phaser/similarities/_helpers.py",
+  "sha256": "0f43e5e60d448c7153f01e4a6dc4da204724b9a29a8efd4091bab8552c881751",
+  "scope": "Original AST InterDistance with actual pandas/scipy; minimal label/progress adapters and NumPy row_stack alias. Both transformations have identical hashes per file. Original group order reversed only for transformation1. Not full upstream environment.",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0"
+  },
+  "reversed_transform_rows": [
+    {
+      "fileA": 1,
+      "fileB": 2,
+      "algo": 0,
+      "metric": 0,
+      "class": 0,
+      "orig": 1.0,
+      "transform": 0.0
+    },
+    {
+      "fileA": 1,
+      "fileB": 3,
+      "algo": 0,
+      "metric": 0,
+      "class": 0,
+      "orig": 0.0,
+      "transform": 0.0
+    },
+    {
+      "fileA": 2,
+      "fileB": 3,
+      "algo": 0,
+      "metric": 0,
+      "class": 0,
+      "orig": 0.0,
+      "transform": 1.0
+    }
+  ],
+  "sorted_control": [
+    {
+      "fileA": 1,
+      "fileB": 2,
+      "algo": 0,
+      "metric": 0,
+      "class": 0,
+      "orig": 1.0,
+      "transform": 1.0
+    },
+    {
+      "fileA": 1,
+      "fileB": 3,
+      "algo": 0,
+      "metric": 0,
+      "class": 0,
+      "orig": 0.0,
+      "transform": 0.0
+    },
+    {
+      "fileA": 2,
+      "fileB": 3,
+      "algo": 0,
+      "metric": 0,
+      "class": 0,
+      "orig": 0.0,
+      "transform": 0.0
+    }
+  ],
+  "expected_similarity_by_pair": {
+    "1,2": 1,
+    "1,3": 0,
+    "2,3": 0
+  }
+}

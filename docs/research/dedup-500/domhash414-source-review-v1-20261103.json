@@ -1,0 +1,54 @@
+{
+  "repository": "iocium/domhash",
+  "commit": "f4bcf38cff67403dc40dd52f4e213da967e6a29c",
+  "reads": [
+    {
+      "path": "src/core/hasher.ts",
+      "local": "docs/research/dedup-500/evidence/iocium--domhash/02-hasher.ts",
+      "sha256": "4dfea517dd001a9c4192190f89371be8537cd65b49bb45a4e11baec54d57f2f1",
+      "git_blob_sha1": "1bd7f99ef74bf79ba6f09e132b968cb89d92badd",
+      "whole_file_read": true
+    },
+    {
+      "path": "src/compare/metrics.ts",
+      "local": "docs/research/dedup-500/evidence/iocium--domhash/03-metrics.ts",
+      "sha256": "be63221c34c39192022f0e00647654eea81e124bf7be7c12f2e21a0c081a9b98",
+      "git_blob_sha1": "e1f4161b1d6ab027d8d12f273de10050d108e247",
+      "whole_file_read": true
+    },
+    {
+      "path": "test/core/hasher.test.ts",
+      "local": "docs/research/dedup-500/evidence/iocium--domhash/05-hasher.test.ts",
+      "sha256": "72efea39fadf81800bdcefa0f9181def95ec39b74536916efec4ecb85a54583b",
+      "git_blob_sha1": "1a1d85b7f617c24b4f52aeeaa5030a964de3521c",
+      "whole_file_read": true
+    },
+    {
+      "path": "src/core/canonicalizer.ts",
+      "local": "docs/research/dedup-500/evidence/iocium--domhash/06-canonicalizer.ts",
+      "sha256": "ab3d7df3c79527b7e4ca15059f141f13b490e45db3e995d339afd4261701e1ea",
+      "git_blob_sha1": "ee805204abaa8bd80ed5ac2f32905e50ecaddf37",
+      "whole_file_read": true
+    },
+    {
+      "path": "LICENSE",
+      "local": "docs/research/dedup-500/evidence/iocium--domhash/01-LICENSE",
+      "sha256": "816d443a48722ebc7f96e0d3166821573865f12344c8c19c14bdfb57681603a8",
+      "git_blob_sha1": "eacda9fda106aa2d259d055b437fd317718f6315",
+      "whole_file_read": true
+    }
+  ],
+  "tracked_blob_count": 69,
+  "tree_truncated": false,
+  "review_complete_by_declared_methods": false,
+  "upstream_tests_run": false,
+  "runtime_receipt": "docs/research/dedup-500/domhash414-metrics-controls-20261103-v1.json",
+  "findings": [
+    "Original metrics TED compares comma-joined character strings but divides by tag count, observed -5 for div vs section despite documented0..1. Cosine empty/nonempty observed1, Jaccard0.",
+    "Canonicalizer records attribute names but not values; retains nonblank text, drops whitespace-only nodes. Shape run compression discards parent edges; not tree identity. No DOM runtime control this turn.",
+    "minhash short input produces Math.min over empty Set => Infinity by source; large spread resource behavior unqualified. simhash character bag loses order.",
+    "Hasher tests reproduce implementation formulas for simhash/minhash; Node crypto cached at module import means test named WebCrypto path does not force actual browser branch. Static coverage concern only.",
+    "Root MIT notice read; no production code adopted. DOM semantics remain distinct from decoded image/file identity."
+  ],
+  "remaining": "README/CLI and remaining tracked files not yet whole-read this pass; no full repository completion."
+}

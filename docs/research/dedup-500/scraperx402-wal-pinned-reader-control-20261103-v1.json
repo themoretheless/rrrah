@@ -1,0 +1,20 @@
+{
+  "sqlite_version": "3.53.1",
+  "journal_size_limit": 67108864,
+  "committed_payloads": 70,
+  "payload_bytes": 1048576,
+  "wal_bytes_with_pinned_reader": 74506112,
+  "wal_exceeds_configured_limit": true,
+  "checkpoint_after_reader_release": [
+    0,
+    0,
+    0
+  ],
+  "wal_bytes_after_truncate": 0,
+  "scope": "Original apply_pragmas with real SQLite and owned temporary database; a held read snapshot plus 70 one-MiB committed payloads. No user database, all files cleaned. Finite counterexample to hard WAL bound, not a general throughput or RSS qualification.",
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "source_sha256": "8cc64cfd3724401c0d87604e23389b7a328b280616f5a023dff2341bfc2081a9",
+  "post_run_verified_git_blobs": 152,
+  "assertions_passed": true
+}

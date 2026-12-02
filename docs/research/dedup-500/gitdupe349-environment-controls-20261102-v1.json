@@ -1,0 +1,8 @@
+{
+  "scope": "Original unchanged pure environment transformation module only; no child Git process or process environment mutation",
+  "source_sha256": "6af9eee221764d2a13e103aa7427b06bf8750d86b1f1d2a3e475681e00ba6901",
+  "build_exit": 0,
+  "test_exit": 0,
+  "stdout": "\nrunning 12 tests\ntest tests::a_private_run_sets_the_locations_where_the_caller_set_none ... ok\ntest tests::a_public_run_makes_relative_locations_absolute_and_changes_nothing_else ... ok\ntest tests::a_private_run_of_git_dupes_own_paths_drops_the_pathspec_variables ... ok\ntest tests::a_config_run_of_either_kind_drops_git_config ... ok\ntest tests::a_private_run_names_the_private_repository_whatever_the_caller_set ... ok\ntest tests::a_relative_location_without_a_user_directory_is_a_failure ... ok\ntest tests::absolute_locations_need_no_directory_and_are_kept_as_bytes ... ok\ntest tests::a_public_listing_of_git_dupes_own_paths_reads_the_public_index ... ok\ntest tests::a_public_check_ignore_keeps_the_index_variable_it_does_not_read ... ok\ntest tests::the_listing_in_the_users_index_keeps_it_and_a_private_run_never_does ... ok\ntest tests::where_the_locate_named_only_a_git_directory_the_run_has_no_working_tree ... ok\ntest tests::a_run_whose_command_word_is_the_users_takes_no_rule_from_that_word ... ok\n\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+  "temporary_directory_removed": true
+}

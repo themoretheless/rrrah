@@ -1,0 +1,19 @@
+{
+  "source": "docs/research/dedup-500/evidence/aetilius--pHash/remaining-pinned/third-party/CImg/CImg.h",
+  "source_sha256": "abdc3e469923fa6a4ade7a7bde1f553c3310a441ed2323d8cbaa720e9793cadb",
+  "method": "Original is_key_sequence method extracted unchanged into a minimal fixed-buffer harness",
+  "control_source": "#include <cstring>\n#include <cstdio>\nstruct Display { unsigned int _keys[128] = {};\n    bool is_key_sequence(const unsigned int* const keycodes_sequence,\n                         const unsigned int length,\n                         const bool remove_sequence = false) {\n        if (keycodes_sequence && length) {\n            const unsigned int *const ps_end = keycodes_sequence + length - 1,\n                                      *const pk_end = (unsigned int*)_keys + 1 +\n                                                      128 - length,\n                                      k = *ps_end;\n            for (unsigned int* pk = (unsigned int*)_keys; pk < pk_end;) {\n                if (*(pk++) == k) {\n                    bool res = true;\n                    const unsigned int *ps = ps_end, *pk2 = pk;\n                    for (unsigned int i = 1; i < length; ++i)\n                        res = (*(--ps) == *(pk2++));\n                    if (res) {\n                        if (remove_sequence)\n                            std::memset((void*)(pk - 1), 0,\n                                        sizeof(unsigned int) * length);\n                        return true;\n                    }\n                }\n            }\n        }\n        return false;\n    }\n\n};\nint main(){ unsigned int sequence[]={11,22,33}; Display d; d._keys[0]=33; d._keys[1]=99; d._keys[2]=11; bool mismatch=d.is_key_sequence(sequence,3); d._keys[1]=22; bool exact=d.is_key_sequence(sequence,3); bool removed=d.is_key_sequence(sequence,3,true); bool cleared=d._keys[0]==0 && d._keys[1]==0 && d._keys[2]==0; std::printf(\"interior_mismatch=%d exact=%d removed=%d cleared=%d\\n\",mismatch,exact,removed,cleared); return !(mismatch && exact && removed && cleared); }\n",
+  "compile_command": [
+    "clang++",
+    "-std=c++11",
+    "-O2",
+    "control.cpp",
+    "-o",
+    "control"
+  ],
+  "compile_stderr": "",
+  "exit_code": 0,
+  "stdout": "interior_mismatch=1 exact=1 removed=1 cleared=1\n",
+  "finding": "Three-key sequence with mismatching interior key incorrectly accepted; exact match and removal controls also exercised",
+  "scope": "Isolated native method test, no oversized length, GUI runtime or full upstream test qualification"
+}

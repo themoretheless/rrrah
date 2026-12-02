@@ -1,0 +1,38 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "dd770bcffbdd8fd71d0de3a05abb61e9784c960211fdea6e2d86603b1472633d",
+  "networkx_version": "3.7",
+  "execution": "unchanged original graph backend module; original optional importer; lightweight package namespace avoids unrelated package initialization",
+  "controls": {
+    "complete_graph_batch4": [
+      [
+        0,
+        1,
+        2,
+        3
+      ]
+    ],
+    "complete_graph_batch2": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "chain_connected_component": [
+      [
+        0,
+        1,
+        2
+      ]
+    ],
+    "zero_batch_size": "ValueError"
+  },
+  "finding": "Batch partition can split a complete clique; returned groups remain cliques but do not enumerate all maximal cliques of original graph. Connected components need not be pairwise adjacent.",
+  "upstream_suite_run": false,
+  "networkit_executed": false
+}

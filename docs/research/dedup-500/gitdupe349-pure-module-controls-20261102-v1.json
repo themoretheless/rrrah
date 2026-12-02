@@ -1,0 +1,23 @@
+{
+  "source_pins": {
+    "docs/research/dedup-500/evidence/BrianWeiHaoMa--git-dupe/remaining-pinned/src/guards/operand.rs": "ce96f915d53848d03e14a0ecf0b30f57655da04aec6e90496e0b2711b5b7fe68",
+    "docs/research/dedup-500/evidence/BrianWeiHaoMa--git-dupe/remaining-pinned/src/runner/records.rs": "0b3bfa92336002140dc5536d9df55803e6550abcbd12e86030a8e16e7f7a8d6a"
+  },
+  "compile_command": [
+    "rustc",
+    "+1.98.1",
+    "--edition=2024",
+    "--test",
+    "/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-gitdupe-pure-qgqtdrvg/controls.rs",
+    "-o",
+    "/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rrrah-gitdupe-pure-qgqtdrvg/controls"
+  ],
+  "compile_exit_code": 0,
+  "compile_stderr": "",
+  "test_exit_code": 0,
+  "stdout": "\nrunning 20 tests\ntest operand::tests::a_relative_operand_is_joined_to_the_prefix_and_cleaned ... ok\ntest operand::tests::a_set_holds_a_path_at_or_below_another_by_whole_components ... ok\ntest operand::tests::a_word_beginning_with_colon_slash_is_a_literal_path_from_the_root ... ok\ntest operand::tests::a_word_holding_a_pattern_byte_or_beginning_with_a_colon_is_not_literal ... ok\ntest operand::tests::an_absolute_operand_is_cleaned_then_made_relative_to_the_root ... ok\ntest operand::tests::an_absolute_path_is_cleaned_the_same_way_and_dot_dot_at_the_top_is_the_top ... ok\ntest operand::tests::an_ancestor_is_a_whole_leading_component_path_and_the_root_is_none ... ok\ntest operand::tests::dots_and_repeated_and_trailing_slashes_are_removed ... ok\ntest operand::tests::every_other_byte_is_part_of_the_path ... ok\ntest operand::tests::the_root_and_what_lies_outside_it_are_told_apart ... ok\ntest records::tests::a_command_list_is_one_name_per_line ... ok\ntest records::tests::a_get_answer_is_the_value_before_its_nul ... ok\ntest records::tests::a_listing_is_its_nul_terminated_paths_each_once ... ok\ntest records::tests::a_listing_of_another_shape_is_no_answer ... ok\ntest records::tests::a_question_writes_each_path_from_the_root_and_its_records_answer_it_in_order ... ok\ntest records::tests::a_record_is_a_key_then_its_value_and_a_newline_in_the_value_is_kept ... ok\ntest records::tests::a_worktree_listing_is_its_roots_one_per_record ... ok\ntest records::tests::records_that_do_not_answer_the_paths_asked_are_no_answer ... ok\ntest records::tests::the_branch_is_the_name_below_refs_heads ... ok\ntest records::tests::the_default_branch_is_the_branch_of_the_ref_line_for_head_alone ... ok\n\ntest result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+  "stderr": "",
+  "scope": "Original unmodified operand.rs and records.rs compiled as two isolated modules with their original unit tests. Pure byte-path/protocol controls only; no Git subprocesses or keeper mutations, no complete upstream suite or Linux/runtime qualification.",
+  "source_unchanged": true,
+  "temporary_harness_removed": true
+}

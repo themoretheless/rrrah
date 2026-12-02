@@ -1,0 +1,17 @@
+{
+  "repository": "Fl1s/turron",
+  "commit": "c29206a56756309d721c930dde8e829c72b39d56",
+  "execution": "Actual OpenJDK17headlessJava2D, complete original PHash class with only unused Lombok imports/annotations removed. All method bodies unchanged; not declaredJava21/fullservicebuild.",
+  "source_sha256": "5511e48e123809d64b6072cf5520dc6112c3c86cc8c6736f5fcdacdbcde3c26c",
+  "adapted_source_sha256": "26d10b0e5bd2d5e6374aed4a549aac6b25000ced070db35d26974e2c90499c4d",
+  "harness_sha256": "4f2b9d3468082d08f2c250a8f8cfd42b8e6c0a4a8bff2c3e34b4281b2c0aa4ed",
+  "results": {
+    "black": "000000000000000000000000000000000000000000000000000000000000000",
+    "transparent_hidden_red": "000000000000000000000000000000000000000000000000000000000000000",
+    "white": "001011111100010111000100110010110111000001001000111000110011011",
+    "null_rejected": "true"
+  },
+  "black_vs_white_hamming": 31,
+  "finding": "63bits confirmed; transparent hidden red composites to same hash as opaque black. Uniformwhite gets nonzero AC threshold pattern despite mathematically DC-only image, consistent with floating residuals; no low-information guard exposed. No exact-alpha identity or invariant flat-image similarity proof.",
+  "upstream_tests_run": false
+}

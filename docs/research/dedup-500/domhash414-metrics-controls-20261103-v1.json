@@ -1,0 +1,37 @@
+{
+  "method": "Node22.23.4 --experimental-strip-types imports original unmodified src/compare/metrics.ts evidence copy; no dependency installation/adapters",
+  "source_sha256": "be63221c34c39192022f0e00647654eea81e124bf7be7c12f2e21a0c081a9b98",
+  "observed": {
+    "ted_distinct_single_tags": -5,
+    "cosine_empty_nonempty": 1,
+    "jaccard_empty_nonempty": 0,
+    "structures_equal": 1
+  },
+  "inputs": {
+    "ted": [
+      [
+        "div"
+      ],
+      [
+        "section"
+      ]
+    ],
+    "cosine": [
+      [],
+      [
+        "div"
+      ]
+    ],
+    "jaccard": [
+      [],
+      [
+        "div"
+      ]
+    ],
+    "structures": [
+      "div",
+      "div"
+    ]
+  },
+  "limits": "Selected metric controls only, not upstream tests, DOM parsing or full application."
+}

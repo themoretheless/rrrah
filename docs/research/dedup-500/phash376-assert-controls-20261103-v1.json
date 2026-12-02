@@ -1,0 +1,27 @@
+{
+  "repository": "starkdg/phash",
+  "commit": "1386cec19d67238536d54499613446eacc72c7ab",
+  "source": {
+    "path": "tests/dct-imagehash-test.cpp",
+    "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/tests/dct-imagehash-test.cpp",
+    "sha256": "203b68f74c5e8a2ac7c5650b2d25efb3042629e91f3087d2f4fcacb4c87acbeb",
+    "git_blob_sha1": "d6f5954e959a2c099ccc4e5b6921cd7bae10da80",
+    "read_line_ranges": [
+      [
+        1,
+        33
+      ]
+    ],
+    "whole_file_read": true
+  },
+  "stub_header": ".dedup-work/phash376-assert-controls-20261103/pHash.h",
+  "stub_header_sha256": "f8b027387aa4fdec5b99da0104caf83a5020dc4f61524da3f34b5a25ab0f7f39",
+  "compiler": "clang++",
+  "flags": [
+    "-DNDEBUG"
+  ],
+  "expected_argument": 17,
+  "stub_actual_distance": 0,
+  "exit_code": 0,
+  "scope": "Original upstream DCT test compiled unchanged with explicit NDEBUG and synthetic header stubbing hash APIs. Proves test assertions disappear, NOT execution or correctness of realpHash implementation or actualcmakebuild."
+}

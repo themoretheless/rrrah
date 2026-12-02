@@ -1,0 +1,18 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "f612bacadf89dfbcd29d9ed2bed12b833fa2adfd56c2d52179dd3e8a2da8db6a",
+  "execution": "Original tune method with explicit deterministic index/database adapters; actual NumPy/pandas; no real-index recall qualification",
+  "expected_ids": [
+    1,
+    2
+  ],
+  "actual_ids": [
+    2,
+    1
+  ],
+  "correct_rowwise_recall_percent": 0,
+  "reported_recall_percent": 100.0,
+  "finding": "Broadcast comparison reports100 percent when both query results are wrong.",
+  "upstream_suite_run": false
+}

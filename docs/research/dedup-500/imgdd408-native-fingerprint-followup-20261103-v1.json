@@ -1,0 +1,29 @@
+{
+  "command": "cargo +1.98.1 test --offline -p rrrah-dedup --no-default-features --test pixels -j2",
+  "exit_code": 0,
+  "passed": 13,
+  "failed": 0,
+  "ignored": 0,
+  "filtered_out": 0,
+  "source_inspection": "decode.rs fingerprint_file -> raster.view().fingerprint -> linear.rs fingerprint_from_linear -> pixels.rs areaaveragedlinearblack/white grids -> neighbor difference_hash. No median/select_nth inthisfingerprintpath; notentireapp/allalgorithmsabsenceclaim.",
+  "controls": "13existingpixeltests including informativezero-distancebutdifferentpixels,256opaquegraylevels exactidentity separatefromhashcollisions, alpha,thin/tinyimages,cancellation,areaoverlaporacle.",
+  "scope": "Currentnative macOS pixeladapter tests; nofilenamefolder/fulldecode/Windows/globalcoverageproof. No nativechangeforthisforeignmedianbug.",
+  "sources": [
+    {
+      "path": "crates/rrrah-dedup/src/decode.rs",
+      "sha256": "2dece99dda3f49ab424b9090082430f480ae355305d751c20887098cba1df5fa"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/linear.rs",
+      "sha256": "9ba055f4a73063eed2d757e47cbd6d0b1b53b9f1fed6c1cbd777d3106141e059"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/pixels.rs",
+      "sha256": "89b074f4bf205a42e51e4406090c43705c3ab4fa8a4b4494afd27e705bc2dfc1"
+    },
+    {
+      "path": "crates/rrrah-dedup/tests/pixels.rs",
+      "sha256": "c8f8f9f2421daec95af85c15e61bff5573e298169679d76c916367c6d7efbe37"
+    }
+  ]
+}

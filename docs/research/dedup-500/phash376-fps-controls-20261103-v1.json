@@ -1,0 +1,26 @@
+{
+  "repository": "starkdg/phash",
+  "commit": "1386cec19d67238536d54499613446eacc72c7ab",
+  "source": {
+    "path": "src/cimgffmpeg.cpp",
+    "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/src/cimgffmpeg.cpp",
+    "sha256": "fa837f0df52f57f3fe03e5ee9eb5cbac9d04e399c42c7a3f43ba24c85e4d290a",
+    "git_blob_sha1": "5d3327492f7b80e7c930b5ddc46326a74b1b7d7d",
+    "read_line_ranges": [
+      [
+        1,
+        440
+      ]
+    ],
+    "whole_file_read": true
+  },
+  "harness": ".dedup-work/phash376-fps-controls-20261103/control.cpp",
+  "harness_sha256": "163f23ab7f9478eefc6d43b331e89168f504b893af24e5eedd90ca554df9b61d",
+  "exit_code": 0,
+  "results": {
+    "30000/1001": 29,
+    "24000/1001": 23,
+    "1/2": 0
+  },
+  "scope": "Exact originalfps function with tiny synthetic FFmpeg metadata/API stubs; ClangC++17. Demonstrates integerdivision only; not realFFmpeg decode or fullruntime."
+}

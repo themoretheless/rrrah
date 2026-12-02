@@ -1,0 +1,75 @@
+{
+  "status": "two_controls_verified_one_pending",
+  "results": [
+    {
+      "label": "known_table_copy",
+      "command": [
+        "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/current-loftr-trace-controls-v4-frozen-20261103/native-controls-frozen",
+        "/Users/themoretheless/.codex/tmp/rrrah-dedup-copydays/original-resolution-strong-all/211901.jpg",
+        "/Users/themoretheless/.codex/tmp/rrrah-dedup-copydays/original-resolution-negative-200201/211900.jpg",
+        "/Users/themoretheless/.codex/tmp/rrrah-dedup-copydays/learned-matching-models/loftr-outdoor-native-20261010.safetensors",
+        "640",
+        "0.5",
+        "1000000",
+        "8.0",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 128.7030108750041,
+      "stdout_sha256": "ec344fc25e19619ea6b4df469607e9876a5aef023d854de4b04fc1c5e7767aa8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": {
+        "forward_model_attempted": false,
+        "forward_support": true,
+        "forward_trace": "NativeBankRecoveryTrace { support: Some(true), model_attempted: false, native_miss: Some(InsufficientAnchorGeometry(Native)), opposite_insufficient: Some(false), model_attempts: None, model_diagnostics: None }",
+        "managed_peak": 329062128,
+        "managed_used": 0,
+        "reverse_model_attempted": false,
+        "reverse_support": true,
+        "reverse_trace": "NativeBankRecoveryTrace { support: Some(true), model_attempted: false, native_miss: None, opposite_insufficient: None, model_attempts: None, model_diagnostics: None }",
+        "scope": "Actual operation-atomic two-direction CPU native/opposite/25bank consensus. Seed173 once per operation, two threads, source interpretation linear sRGB explicit. Development controls only; no universal precision/recall or hard RSS cap.",
+        "support": true
+      },
+      "control_passed": true,
+      "negative_rejection_proven": false
+    },
+    {
+      "label": "table_vs_fence_false",
+      "command": [
+        "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/current-loftr-trace-controls-v4-frozen-20261103/native-controls-frozen",
+        "/Users/themoretheless/.codex/tmp/rrrah-dedup-copydays/original-resolution-strong-all/211901.jpg",
+        "/Users/themoretheless/.codex/tmp/rrrah-dedup-copydays/original-resolution-negative-200201/207400.jpg",
+        "/Users/themoretheless/.codex/tmp/rrrah-dedup-copydays/learned-matching-models/loftr-outdoor-native-20261010.safetensors",
+        "640",
+        "1.0",
+        "1000000",
+        "4.0",
+        "false"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 268.58897595797316,
+      "stdout_sha256": "c784701000acc92d088af09fcfa94d094644b5debab09aecadac66837237e3bd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": {
+        "forward_model_attempted": true,
+        "forward_support": null,
+        "forward_trace": "NativeBankRecoveryTrace { support: None, model_attempted: true, native_miss: Some(Native { recipes: 6, candidates: 14 }), opposite_insufficient: Some(true), model_attempts: Some(25), model_diagnostics: Some(ModelBankDiagnostics { geometry_candidates: 0, pixel_geometry_refusals: 0, pixel_rejections: 0 }) }",
+        "managed_peak": 225857808,
+        "managed_used": 0,
+        "reverse_model_attempted": true,
+        "reverse_support": null,
+        "reverse_trace": "NativeBankRecoveryTrace { support: None, model_attempted: true, native_miss: Some(Native { recipes: 6, candidates: 7 }), opposite_insufficient: Some(true), model_attempts: Some(25), model_diagnostics: Some(ModelBankDiagnostics { geometry_candidates: 0, pixel_geometry_refusals: 0, pixel_rejections: 0 }) }",
+        "scope": "Actual operation-atomic two-direction CPU native/opposite/25bank consensus. Seed173 once per operation, two threads, source interpretation linear sRGB explicit. Development controls only; no universal precision/recall or hard RSS cap.",
+        "support": null
+      },
+      "control_passed": true,
+      "negative_rejection_proven": false
+    }
+  ],
+  "binary_sha256": "acdf6d8295e7e333d0de9b9126e40f4a15405c2293fd8384f97bfb2c712a5ef7",
+  "source_pin_inventory_sha256": "d2b13c11ca2e45cb1f2922559e7097f64e3c6f681ea66fb33cbe8366ee2d9540",
+  "source_drift": [],
+  "input_drift": [],
+  "runtime_drift": [],
+  "scope": "Known copy supported; table/fence pair unknown, not a proven rejection. Third portrait pair running in session88389. No broad precision/recall or current moving-root qualification."
+}

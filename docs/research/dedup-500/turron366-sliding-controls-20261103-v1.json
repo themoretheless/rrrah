@@ -1,0 +1,17 @@
+{
+  "repository": "Fl1s/turron",
+  "commit": "c29206a56756309d721c930dde8e829c72b39d56",
+  "execution": "Actual Java17, unchanged extracted private sliding method body; original scoring body with explicit static modifier replacing Lombok utility transformation; Hamming adapter identical XOR/Long.bitCount body. No Spring/cache/DB runtime.",
+  "harness_sha256": "28eaf7158f2f927e4506689c79b2ebacd5e063c85bee9836858d583ec0270c94",
+  "score_adapted_sha256": "7b5f25a740db375321343e2a1943a872b9c657dbac92e688626ddf30974cd11b",
+  "control": {
+    "fragment_hashes": 20,
+    "initial_bad_frames": 4,
+    "initial_hamming_distance": 63,
+    "remaining_hamming_distance": 0,
+    "original_early_exit_result": "Double.MAX_VALUE",
+    "exhaustive_same_window_trimmed_mean": 7.875
+  },
+  "finding": "Early prefix mean>20 is not lower bound for eventual trimmed mean; discards promising alignment.",
+  "upstream_tests_run": false
+}

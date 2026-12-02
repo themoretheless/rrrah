@@ -1,0 +1,22 @@
+{
+  "historical_receipt": "docs/research/dedup-native-trace-three-audit-20261019.json",
+  "historical_receipt_sha256": "fbd1be19452a0c22889632761516a778dc83f60ba813ec80dc4d6bec7a8364c0",
+  "observed_historical_outcomes": [
+    {
+      "label": "known_table_copy",
+      "support": true
+    },
+    {
+      "label": "table_vs_fence_false",
+      "support": null
+    },
+    {
+      "label": "portrait_false",
+      "support": null
+    }
+  ],
+  "conclusion": "Historical two negative pairs were unknown, not rejected; no current precision guarantee inferred. Current focused API semantics run launched separately and not yet terminal.",
+  "current_process_handle": 46381,
+  "current_log": "docs/research/dedup-500/consensus-current-api-revalidation-20261102-v1.log",
+  "scope": "Evidence interpretation and live-test launch only. No new actual LoFTR control or corpus-quality result."
+}

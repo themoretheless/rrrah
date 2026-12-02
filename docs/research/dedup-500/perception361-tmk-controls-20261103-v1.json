@@ -1,0 +1,17 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "c4d3adfcc0304967545800c965d9c4ceab75442c4edc04619afb9a73eeecaa13",
+  "execution": "Original TMK class bodies, actual NumPy/SciPy, explicit two-dimensional frame-hasher adapter; no video decoding or upstream golden parity",
+  "controls": {
+    "l1_reversed_sequence_same_hash": true,
+    "l1_zero_vector_nonfinite": true,
+    "zero_vector_warnings": [
+      "invalid value encountered in divide"
+    ],
+    "l2_empty_state_zero_hash_length": 512,
+    "l2_reversed_sequence_different_hash": true
+  },
+  "finding": "L1 averaging discards temporal order and zero-norm normalization yields NaN. L2 preserves timestamp association in this control but retains all frame features before aggregation; no bounded-memory claim.",
+  "upstream_suite_run": false
+}

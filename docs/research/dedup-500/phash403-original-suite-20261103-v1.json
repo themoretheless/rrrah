@@ -1,0 +1,112 @@
+{
+  "repository": "nihas101/pHash",
+  "commit": "e98831e34240417a8d5f9006407dc2ea43c906b8",
+  "process": {
+    "command": [
+      "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/hiho098-runtime-20261024/jdk-21.0.13+9/Contents/Home/bin/java",
+      "-Xmx1024m",
+      "-Djava.awt.headless=true",
+      "-cp",
+      "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/phash403-runtime-20261103/*:/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/nihas101--pHash/remaining-pinned/src:/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/nihas101--pHash/remaining-pinned/test",
+      "clojure.main",
+      "-e",
+      "(require 'clojure.test) (doseq [n '[de.nihas101.phash.a-hash-test de.nihas101.phash.d-hash-test de.nihas101.phash.p-hash-test de.nihas101.phash.w-hash-test de.nihas101.phash.core-test de.nihas101.phash.dct-test de.nihas101.phash.dwt-test de.nihas101.phash.utils-test]] (require n)) (let [r (clojure.test/run-all-tests #\"de\\.nihas101\\.phash\\..*-test\")] (println \"FINAL-SUMMARY\" (pr-str r)) (when (pos? (+ (:fail r) (:error r))) (System/exit 1)))"
+    ],
+    "cwd": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/nihas101--pHash/remaining-pinned",
+    "exit_code": 0,
+    "elapsed_seconds": 8.524904251098633,
+    "log": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/phash403-original-suite-20261103-v1.log"
+  },
+  "log_sha256": "cb895734f1e07dcfdc0056b2f85933d01db8094032616d3d6164c4ecd80c292b",
+  "tests": 123,
+  "assertions": 1024,
+  "failures": 0,
+  "errors": 0,
+  "runtime": "Original project Clojure1.10.0 with retained Temurin21.0.13+9; java.awt.headless=true; max heap1024MiB.",
+  "dependencies": [
+    {
+      "coordinate": "net.mikera:imagez:0.12.0",
+      "url": "https://repo.clojars.org/net/mikera/imagez/0.12.0/imagez-0.12.0.jar",
+      "path": ".dedup-work/phash403-runtime-20261103/imagez-0.12.0.jar",
+      "sha256": "bd29e74b79066bebc2419c5787f30aceb85d92000fd86a0d4a14342f71ebd052",
+      "published_sha1_verified": true
+    },
+    {
+      "coordinate": "org.clojure:test.check:1.1.0",
+      "url": "https://repo.maven.apache.org/maven2/org/clojure/test.check/1.1.0/test.check-1.1.0.jar",
+      "path": ".dedup-work/phash403-runtime-20261103/test.check-1.1.0.jar",
+      "sha256": "9dc265332baf86206dea86083f618d53ba0fb2a56d66369d522a0d7643188811",
+      "published_sha1_verified": true
+    },
+    {
+      "coordinate": "net.mikera:clojure-utils:0.7.1",
+      "url": "https://repo.clojars.org/net/mikera/clojure-utils/0.7.1/clojure-utils-0.7.1.jar",
+      "path": ".dedup-work/phash403-runtime-20261103/clojure-utils-0.7.1.jar",
+      "sha256": "a783800297d7f0795eac54fcf2ff6040321777de738dbcf4dadb1464a14ffb8b",
+      "published_sha1_verified": true
+    },
+    {
+      "coordinate": "org.imgscalr:imgscalr-lib:4.2",
+      "url": "https://repo.maven.apache.org/maven2/org/imgscalr/imgscalr-lib/4.2/imgscalr-lib-4.2.jar",
+      "path": ".dedup-work/phash403-runtime-20261103/imgscalr-lib-4.2.jar",
+      "sha256": "6f128a71c5e87a16f810513a73ad3c77d0ee0bb622ee0ce1ead115bccbc76d0a",
+      "published_sha1_verified": true
+    },
+    {
+      "coordinate": "net.mikera:mathz:0.3.0",
+      "url": "https://repo.maven.apache.org/maven2/net/mikera/mathz/0.3.0/mathz-0.3.0.jar",
+      "path": ".dedup-work/phash403-runtime-20261103/mathz-0.3.0.jar",
+      "sha256": "38c08cef0b0b578b947c1245d402a37d31ac4810b262fdcd40e7b27947970ca3",
+      "published_sha1_verified": true
+    },
+    {
+      "coordinate": "net.mikera:mikera-gui:0.3.1",
+      "url": "https://repo.clojars.org/net/mikera/mikera-gui/0.3.1/mikera-gui-0.3.1.jar",
+      "path": ".dedup-work/phash403-runtime-20261103/mikera-gui-0.3.1.jar",
+      "sha256": "4bd0d92e3abdbb058f0ce8b4e77c3db4170059fff9d58dbff6558f444247d87a",
+      "published_sha1_verified": true
+    },
+    {
+      "coordinate": "net.mikera:randomz:0.3.0",
+      "url": "https://repo.maven.apache.org/maven2/net/mikera/randomz/0.3.0/randomz-0.3.0.jar",
+      "path": ".dedup-work/phash403-runtime-20261103/randomz-0.3.0.jar",
+      "sha256": "ec11f6109d122960de7e7d3e62ef50fb2438cc9937f57a6010a7b21b53ee3dae",
+      "published_sha1_verified": true
+    },
+    {
+      "coordinate": "com.jhlabs:filters:2.0.235-1",
+      "url": "https://repo.maven.apache.org/maven2/com/jhlabs/filters/2.0.235-1/filters-2.0.235-1.jar",
+      "path": ".dedup-work/phash403-runtime-20261103/filters-2.0.235-1.jar",
+      "sha256": "a37202f03eae99ab1faf2a89eeaee3665c8489f45b1aeb0d5926d78a54c613bf",
+      "published_sha1_verified": true
+    }
+  ],
+  "runtime_jars": [
+    {
+      "path": ".dedup-work/phash403-runtime-20261103/clojure-1.10.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/clojure/clojure/1.10.0/clojure-1.10.0.jar",
+      "sha256": "5014094a58c0576edf82cbd64de2536511b2f70e9c17ac78c1121524eabbae38",
+      "maven_sha1_verified": true
+    },
+    {
+      "path": ".dedup-work/phash403-runtime-20261103/spec.alpha-0.2.176.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/clojure/spec.alpha/0.2.176/spec.alpha-0.2.176.jar",
+      "sha256": "fc4e96ecff34ddd2ab7fd050e74ae1379342ee09daa6028da52024c5de836cc4",
+      "maven_sha1_verified": true
+    },
+    {
+      "path": ".dedup-work/phash403-runtime-20261103/core.specs.alpha-0.2.44.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/clojure/core.specs.alpha/0.2.44/core.specs.alpha-0.2.44.jar",
+      "sha256": "3b1ec4d6f0e8e41bf76842709083beb3b56adf3c82f9a4f174c3da74774b381c",
+      "maven_sha1_verified": true
+    }
+  ],
+  "scope": "All eight tracked *_test.clj namespaces loaded from complete unmodified pinned source/test paths and run with clojure.test/run-all-tests. Original imagez0.12.0 and test.check1.1.0 plus direct declared compile dependencies, downloaded to isolated runtime; published jar SHA1 checked. Source project not changed; Leiningen build/publish not invoked.",
+  "post_run_verified_git_blobs": 114,
+  "limitations": [
+    "Property seeds recorded in log; no random seed reproducibility claim beyond this run.",
+    "Original DCT empty-reference oracle flaw remains present; green suite does not establish independent mathematical accuracy.",
+    "Original rotd self-comparisons do not establish original-vs-geometric-variant quality.",
+    "JDK21 macOS execution only; not Java8/platform/native rrrah or universal file-type coverage."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "b0c2a42b3360c7b408c0dfb9013dd57dad02a071bdfea3a86a742e6fd2795667",
+  "execution": "Original visualization function AST, actual OpenCV BFMatcher, synthetic one-descriptor arrays; no real image or visual-output quality assessed",
+  "single_train_descriptor_error": "not enough values to unpack (expected 2, got 1)",
+  "finding": "knnMatch with k2 can yield one neighbor; unconditional two-element unpack raises ValueError. This affects debug visualization, not final duplicate decision.",
+  "upstream_suite_run": false
+}

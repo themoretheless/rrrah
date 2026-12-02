@@ -1,0 +1,44 @@
+{
+  "files": [
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminus/README",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminus/README",
+      "git_blob_sha1": "bbe7407ecce6fdab6565142a0ec8a5464e44d14d",
+      "sha256": "a6be196ae61cbace82523cf4ac71e68c57eff785d6bfeb739193a1d44566dfd2",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminus/README",
+      "reference_sha256": "a6be196ae61cbace82523cf4ac71e68c57eff785d6bfeb739193a1d44566dfd2",
+      "method": "Exact byte equality",
+      "diff": ""
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminim/encoder/README",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminim/encoder/README",
+      "git_blob_sha1": "d8d9a6466e2590c42f8e75d7c54c52faa9c71310",
+      "sha256": "246b10d6643875424f24ec090c2118d488950cf1c73beaf959cdcdd70bca3f9c",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminim/encoder/README",
+      "reference_sha256": "246b10d6643875424f24ec090c2118d488950cf1c73beaf959cdcdd70bca3f9c",
+      "method": "Exact byte equality",
+      "diff": ""
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminim/decoder/README",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminim/decoder/README",
+      "git_blob_sha1": "a656e0b9306aba7e864a8070ae045d4e3b0f3789",
+      "sha256": "68d00fb3bf8143c94a8851790e4dfce396d1e26d7d2ad74048d1b8192f468aec",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminim/decoder/README",
+      "reference_sha256": "19040552cc84806d87ecc58ec948a6c45d8fc2909061e3f478744f238bf7a110",
+      "method": "Complete line diff; every changed hunk inspected",
+      "diff": "--- PHash/lpng1623/lpng1623/contrib/pngminim/decoder/README\n+++ PHash/libpng-1419/lpng1419/contrib/pngminim/decoder/README\n@@ -1,10 +1,9 @@\n-This demonstrates the use of PNG_USER_CONFIG, pngusr.h and pngusr.dfa\n+This demonstrates the use of PNG_USER_CONFIG and pngusr.h\n \n-The makefile builds a minimal read-only decoder with embedded libpng\n-and zlib.\n+To build a minimal read-only decoder with embedded libpng and zlib, run\n \n-Specify the location of the zlib source (1.2.1 or later) as ZLIBSRC\n-on the make command line.\n+    gather.sh  # to collect needed files from pngminus, libpng, and zlib\n+    make\n \n If you prefer to use the shared libraries, go to contrib/pngminus\n-and build the png2pnm application there.\n+and build the png2pnm application there. \n"
+    },
+    {
+      "path": "PHash/libpng-1419/lpng1419/contrib/pngminim/preader/README",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/lpng1419/contrib/pngminim/preader/README",
+      "git_blob_sha1": "377d641addb8e5894dc6013894e3d5ea88ebfa89",
+      "sha256": "5053d691c7c62d354fc8c3c3d5114f26522c6fecb55df4337e202d4ba626a731",
+      "reference_path": "PHash/lpng1623/lpng1623/contrib/pngminim/preader/README",
+      "reference_sha256": "fc821f87cd6c6ab8e49e957ec493b6fb3b51663b0a438e7747664ea289e9113e",
+      "method": "Complete line diff; every changed hunk inspected",
+      "diff": "--- PHash/lpng1623/lpng1623/contrib/pngminim/preader/README\n+++ PHash/libpng-1419/lpng1419/contrib/pngminim/preader/README\n@@ -1,15 +1,14 @@\n This demonstrates the use of PNG_USER_CONFIG and pngusr.h\n \n-The makefile builds a minimal read-only progressive decoder with\n-embedded libpng, zlib and your system's X library.\n+To build a minimal read-only progressive decoder embedded libpng and\n+zlib and with your system's X library, run\n \n-Specify the location of the zlib source (1.2.1 or later) as ZLIBSRC\n-on the make command line.\n+    gather.sh # to collect needed files from gregbook, libpng, and zlib\n \n Edit makefile if required, to find your X library and include files,\n then\n-\n-    make ZLIBSRC=directory\n-\n+    \n+    make\n+ \n If you prefer to use the shared libraries, go to contrib/gregbook\n-and build the rpng2-x application there.\n+and build the rpng2-x application there. \n"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "repository": "stashapp/stash-box",
+  "commit": "bad1b8d69f2d1ac49b540f582ce555dc8007427f",
+  "source": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/internal/api/performer_integration_test.go",
+  "sha256": "06a8fd942cbdf00b64a62ede87db3f20b56be83208b19c266c0a6558b57fedf4",
+  "read_line_ranges": [
+    [
+      1,
+      1500
+    ]
+  ],
+  "total_lines": 1736,
+  "whole_file_read": false,
+  "upstream_tests_run": false,
+  "findings": [
+    "Create test populates broad scalar/relationship fields and verifies returned model plus resolver-loaded aliases/URLs/body modifications, but those resolver errors are discarded in verification helper. No original execution.",
+    "Update test explicitly supplies every relationship list being checked and mocked input-field context, so it cannot demonstrate preservation for omitted relations; helper expects lists equal input, including nil.",
+    "Most scalar create assertions compare returned model directly, not independent reread. Find test rereads name only. Nonfatal assertions followed by dereference can obscure fixture failures. Destroy test begins in range but not fully read, so no completed-case conclusion.",
+    "Range301-700 completes destroy: FindPerformer nil asserted, scene preservation explicitly TODO. General query expects generated fixtures within first25 unfiltered rows, dependent on shared fixture population/sort.",
+    "Birthdate EQUALS/GT/LT/NE tests verify expected IDs present and mismatched fixtures absent within returned first100, not full universe or count exactness; no boundary equality for strict GT/LT, partial/null/leap-date cases in this range.",
+    "Measurement tests use unique name prefix, exact count and selected IDs for equality/null/not-null across height/band/waist/hip. Stronger isolation than unfiltered query; still nonfatal length assertions before indexing. Career test only begins by700, no conclusion.",
+    "Lines701-1100: career-start/end year equality and null filters use prefix-scoped exact counts and expected IDs. Enum eye/hair/breast filters cover equality/null and selected inequality cases; hair and breast NOT_NULL check counts only. Cup-size comparisons normalize whitespace/case and exclude null from inequality.",
+    "Lines1101-1260: cup-size ordering explicitly places AAA and AA below A; LESS_THAN C and NOT_NULL verify fixture identities. GREATER_THAN A checks count and excluded smaller fixtures rather than all expected IDs. These are source assertions, not executed results.",
+    "Age/birth-year tests use time.Now with January 1 births and an April death date. They exercise living versus age-at-death selection but do not cover birthday boundaries, leap-year day-of-year discrepancies, or a frozen clock. Unscoped first100 queries and lower-bound counts depend on shared database population.",
+    "Scene-count sorting test creates zero-scene and one-scene performers and checks relative ordering and inclusion in first100 DESC results; ASC branch is only partially read by1500. No full ordering, tie stability, pagination, or multi-scene multiplicity conclusion is established."
+  ],
+  "previous_audit": "docs/research/dedup-500/stashbox357-performer-integration-partial-20261103-v2.json"
+}

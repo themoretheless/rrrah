@@ -1,0 +1,481 @@
+                                                参考資料                        TC74LCXR163245FT
+                        東芝CMOSデジタル集積回路 シリコン                              モノリシック
+
+
+                       TC74LCXR163245FT
+16-Bit Dual Supply Bus Transceiver with Series Resistor
+
+
+ TC74LCXR163245FT は､電源電圧 3.3 V 系システムと 5 V 系シス
+テムとの 2 システム間のインタフェースを可能とした高速 CMOS 16
+回路入り双方向性バスバッファです。
+ すべての入出力にはトレラント機能が付加されており､パワーダ
+ウン時に 5.5 V までの電圧印加ができます (パワーダウンプロテク
+ション機能)。
+ 電源は 3.3 V 系の VCCB と 5 V 系 VCCA の 2 電源方式です。伝送
+方向切り替え入力 DIR と､イネーブル入力 OE は TTL 入力となって
+います。また､これらは 8 ビット単位で共通であり､デュアル 8 ビッ
+ト構成､シングル 16 ビット構成のいずれでも使用することができま
+                                              質量: 0.25 g (標準)
+す。
+ 入出力は B バスが 3.3 V 系､A バスが 5 V 系となっています。
+ DIR を “H” にすると A バスが入力､B バスが出力となり､DIR を “L” にすると B バスが入力､A バスが出力となりま
+す。イネーブル入力 OE を “H” にすると､A バス､B バスともにフローティング (高インピーダンス) 状態になります。
+ すべての出力には 26 Ω の直列抵抗が付加されており､これにより外付け抵抗なしで反射などによるノイズを抑えるこ
+とができます。
+ また､すべての入力には､静電破壊から素子を保護するための保護回路が付加されています。
+
+
+特     長 (注 1)
+•   5-3 V 双方向インタフェース
+•   出力に 26 Ω の抵抗が付加されています。
+•   高速動作     : tpd = 8.5 ns (最大)
+              (VCCB = 3.3 ± 0.3 V / VCCA = 5 ± 0.5 V, Ta = −40 ~ 85°C)
+•   低消費電流 : ICC = 80 μA (最大) (Ta = −40 ~ 85°C)
+•   高出力電流 : IOUTA = ±12 mA (最小)
+              IOUTB = ±12 mA (最小)
+              (VCCA = 4.5 V / VCCB = 3.0 V)
+•   パワーダウンプロテクション機能 (全入出力)
+•   A ポートおよび VCCA フローティングを許容 (OE = “H” 時)
+•   高ラッチアップ耐量 : −500 mA
+•   静電破壊耐量            : ±200 V 以上 (マシン・モデル方式) (注 2)
+•   パッケージ             : TSSOP
+
+
+    注 1: バス端子が出力モード時には､外部から信号を与えないでください。
+         バス端子がフローティング (高インピーダンス状態) のときには､外部抵抗などによる入力レベルの固定が必要
+         です。
+    注 2: 取り扱い上のご注意
+         この製品は人体放電モデル (MIL STD 方式) での静電気耐量が､一般的な標準 CMOS ロジック製品より低いた
+         め (±1 kV 以上)､製品を取り扱う際､静電気対策への配慮を施してください。
+
+
+
+
+                                                       1                            2008-04-14
+                                 参考資料                  TC74LCXR163245FT
+ピン接続図 (top view)                          論理図
+
+                                                48
+                                         1OE         G3
+       1DIR    1   48   1OE                      1
+                                         1DIR        3 EN1 (BA)
+        1B1    2   47   1A1                          3 EN2 (AB)
+                                                25
+                                         2OE         G6
+        1B2    3   46   1A2                     24
+                                         2DIR        6 EN4 (BA)
+                                                     6 EN5 (AB)
+       GND     4   45   GND
+                                                47                       2
+        1B3    5   44   1A3              1A1             1                    1B1
+                                                                  2
+        1B4    6   43   1A4                     46                        3   1B2
+                                         1A2
+                                                44                        5   1B3
+(3.3 V) VCCB   7   42   VCCA (5 V)       1A3
+                                                43                        6   1B4
+                                         1A4
+                                                41                        8   1B5
+        1B5    8   41   1A5              1A5
+                                                40                        9   1B6
+                                         1A6
+        1B6    9   40   1A6                     38                       11   1B7
+                                         1A7
+                                                37                       12   1B8
+       GND 10      39   GND              1A8
+                                                36                       13   2B1
+                                         2A1             4
+        1B7 11     38   1A7                                       5
+                                                35                       14   2B2
+                                         2A2
+        1B8 12     37   1A8                     33                       16   2B3
+                                         2A3
+                                                32                       17   2B4
+        2B1 13     36   2A1              2A4
+                                                30                       19   2B5
+                                         2A5
+                                                29                       20   2B6
+        2B2 14     35   2A2              2A6
+                                                27                       22   2B7
+                                         2A7
+       GND 15      34   GND                     26                       23
+                                         2A8                                  2B8
+
+        2B3 16     33   2A3
+
+        2B4 17     32   2A4
+
+(3.3 V) VCCB 18    31   VCCA (5 V)
+
+        2B5 19     30   2A5
+
+        2B6 20     29   2A6
+
+       GND 21      28   GND
+
+        2B7 22     27   2A7
+
+        2B8 23     26   2A8
+
+       2DIR 24     25   2OE
+
+
+
+
+                                     2                                2008-04-14
+                                                      参考資料       TC74LCXR163245FT
+真理値表
+          Inputs                   Function
+                            Bus             Bus        Outputs
+    1OE            1DIR
+                          1A1-1A8         1B1-1B8
+      L             L     Output              Input     A=B
+      L             H      Input          Output        B=A
+     H              X                 Z                    Z
+
+
+          Inputs                   Function
+                            Bus             Bus        Outputs
+    2OE            2DIR
+                          2A1-2A8         2B1-2B8
+      L             L     Output              Input     A=B
+      L             H      Input          Output        B=A
+     H              X                 Z                    Z
+
+ X: Don’t care
+
+ Z: High impedance
+
+
+
+
+                                                       3                 2008-04-14
+                        参考資料                   TC74LCXR163245FT
+ブロック図
+
+               VCCB                     VCCA
+
+
+
+
+        1DIR
+                              Logic
+                              level
+        1OE                 converter
+
+
+
+        1B1                                    1A1
+
+
+
+
+        1B8       Same as above block          1A8
+
+
+
+
+               VCCB                     VCCA
+
+
+
+
+        2DIR
+                              Logic
+                              level
+        2OE                 converter
+
+
+
+        2B1                                    2A1
+
+
+
+
+        2B8       Same as above block          2A8
+
+
+
+
+                               4                       2008-04-14
+                                                    参考資料                                 TC74LCXR163245FT
+絶対最大定格 (注 1)
+
+                  項           目             記   号           定         格             単位
+
+                                            VCCB        −0.5     ~    7.0
+ 電           源            電       圧 (注 2)                                           V
+                                            VCCA        −0.5     ~    7.0
+ 入                力           電        圧
+                                             VIN         −0.5 ~ 7.0                 V
+                  (DIR, OE )
+                                                        −0.5 ~ 7.0          (注 3)
+                                            VI/OB
+                                                     −0.5 ~ VCCB + 0.5(注 4)
+ 入      /         出       力       電    圧                                            V
+                                                        −0.5 ~ 7.0          (注 3)
+                                            VI/OA
+                                                     −0.5 ~ VCCA + 0.5(注 4)
+ 入 力 保 護 ダ イ オ ー ド 電 流                       IIK                −50                 mA
+ 入 / 出 力 ダ イ オ ー ド 電 流                      II/OK               ±50         (注 5)   mA
+                                            IOUTB               ±50
+ 出                力           電        流                                            mA
+                                            IOUTA               ±50
+ 電      源     /       G   N   D    電   流    ICCB            ±100
+                                                                                    mA
+ ( 1    電 源 端 子 当 た り )                     ICCA            ±100
+ 許                容           損        失     PD                 400                 mW
+ 保                存           温        度    Tstg         −65 ~ 150                  °C
+
+ 注 1:       絶対最大定格は､瞬時たりとも超えてはならない値であり､1 つの項目も超えてはなりません。
+            本製品の使用条件 (使用温度/電流/電圧等) が絶対最大定格/動作範囲以内での使用においても､高負荷 (高温お
+            よび大電流/高電圧印加､多大な温度変化等) で連続して使用される場合は､信頼性が著しく低下するおそれが
+            あります。
+            弊社半導体信頼性ハンドブック (取り扱い上のご注意とお願いおよびディレーティングの考え方と方法) およ
+            び個別信頼性情報 (信頼性試験レポート､推定故障率等) をご確認の上､適切な信頼性設計をお願いします。
+
+ 注 2:       VCCB が OFF､VCCA が ON の状態で使用しないでください。
+
+ 注 3:       出力オフ状態
+
+ 注 4:       “H” または “L” 状態､IOUT の絶対最大定格を超えないこと。
+
+ 注 5:       VOUT < GND, VOUT > VCC
+
+
+
+
+                                                        5                                        2008-04-14
+                                                     参考資料                             TC74LCXR163245FT
+動作範囲 (注 1)
+
+                 項           目               記   号        定        格           単位
+
+                                             VCCB         2.3 ~ 3.6
+ 電           源        電          圧 (注 2)                                        V
+                                             VCCA         4.5 ~ 5.5
+ 入               力           電           圧
+                                              VIN         0 ~ 5.5               V
+                 (DIR, OE )
+                                                          0 ~ 5.5      (注 3)
+                                             VI/OB
+                                                       0 ~ VCCB        (注 4)
+ 入       /       出       力       電       圧                                      V
+                                                          0 ~ 5.5      (注 3)
+                                             VI/OA
+                                                       0 ~ VCCA        (注 4)
+                                                           ±12         (注 5)
+                                             IOUTB
+ 出               力           電           流                    ±4       (注 6)   mA
+
+                                             IOUTA         ±12         (注 7)
+ 動               作           温           度   Topr         −40 ~ 85             °C
+ 入   力       上   昇   ､    下      降   時   間   dt/dv        0 ~ 10       (注 8)   ns/V
+
+ 注 1:    動作範囲は動作を保証するための条件です。
+         使用していない入力は､バス入力も含めて VCC､もしくは GND に接続してください。ファンクションによりバ
+         ス端子の入出力が切り替る場合､バス入力およびバス出力共に VCC もしくは GND に接続してください。この
+         場合､出力が短絡されない様にご注意ください。
+
+ 注 2:    VCCB > VCCA の状態で使用しないでください
+
+ 注 3:    出力オフ状態
+
+ 注 4:    “H” または “L” 状態
+
+ 注 5:    VCCB = 3.0 ~ 3.6 V
+
+ 注 6:    VCCB = 2.3 ~ 2.7 V
+
+ 注 7:    VCCA = 4.5 ~ 5.5 V
+
+ 注 8:    VINB = 0.8 ~ 2.0 V, VCCB = 3.0 V
+         VINA = 0.8 ~ 2.0 V, VCCA = 5.0 V
+
+
+
+
+                                                      6                                       2008-04-14
+                                                     参考資料                                  TC74LCXR163245FT
+電気的特性
+
+DC特性
+                                                                                                        Ta = −40 ~
+         項               目           記号               測 定 条 件                  VCCB (V) VCCA (V)          85°C        単位
+                                                                                                       最小      最大
+                                                                               2.5 ± 0.2   5.0 ± 0.5    1.7     ⎯
+                                     VIHB    DIR, OE , Bn
+ “ H ” レ ベ ル 入 力 電 圧                                                           3.3 ± 0.3   5.0 ± 0.5    2.0     ⎯     V
+
+                                     VIHA    An                                2.3 ~ 3.6   5.0 ± 0.5    2.0     ⎯
+                                                                               2.5 ± 0.2   5.0 ± 0.5    ⎯       0.7
+                                     VILB    DIR, OE , Bn
+ “ L ” レ ベ ル 入 力 電 圧                                                           3.3 ± 0.3   5.0 ± 0.5    ⎯       0.8   V
+
+                                     VILA    An                                2.3 ~ 3.6   5.0 ± 0.5    ⎯       0.8
+                                                                                                       VCCB
+                                                              IOHB = −100 μA   2.3 ~ 3.6   5.0 ± 0.5            ⎯
+                                                                                                       − 0.2
+                                     VOHB    VINA             IOHB = −12 mA      3.0       5.0 ± 0.5    2.2     ⎯
+                                             = VIHA or VILA
+ “ H ” レ ベ ル 出 力 電 圧                                          IOHB = − 4 mA      2.3       5.0 ± 0.5    1.8     ⎯     V
+                                             VINB
+                                             = VIHB or VILB                                            VCCA
+                                                              IOHA = −100 μA   2.3 ~ 3.6   5.0 ± 0.5            ⎯
+                                     VOHA                                                              − 0.2
+                                                              IOHA = −12 mA    2.3 ~ 3.6     4.5        3.7     ⎯
+
+                                                              IOLB = 100 μA    2.3 ~ 3.6   5.0 ± 0.5    ⎯       0.2
+                                     VOLB    VINA             IOLB = 12 mA       3.0       5.0 ± 0.5    ⎯       0.8
+                                             = VIHA or VILA
+ “ L ” レ ベ ル 出 力 電 圧                                          IOLB = 4 mA        2.3       5.0 ± 0.5    ⎯       0.6   V
+                                             VINB
+                                             = VIHB or VILB   IOLA = 100 μA    2.3 ~ 3.6   5.0 ± 0.5    ⎯       0.2
+                                     VOLA
+                                                              IOLA = 12 mA     2.3 ~ 3.6     4.5        ⎯       0.7
+                                             VIN = VIHB or VILB
+                                     IOZB                                      2.3 ~ 3.6   5.0 ± 0.5    ⎯      ±5.0
+ ス   リ   ー       ス   テ       ー   ト           VI/OB = VCCB or GND
+                                                                                                                      μA
+ オ   フ   リ       ー   ク       電   流           VIN = VIHB or VILB
+                                     IOZA                                      2.3 ~ 3.6   5.0 ± 0.5    ⎯      ±5.0
+                                             VI/OA = VCCA or GND
+ 入       力           電           流    IIN    VIN (DIR, OE ) = VCCB or GND        3.6         5.5        ⎯      ±5.0   μA
+ 電 源 オ フ リ ー ク 電 流                   IOFF    VINA/VINB = 0 ~ 5.5 V                0           0         ⎯       10    μA
+                                             VI/OA = Open, VCCA = Open
+                                     ICCB1                                       3.6        Open        ⎯       50
+                                             VOE = VCCB, DIR = GND
+                                             VINA = VCCA or GND
+                                     ICCB2                                       3.6         5.5        ⎯       50
+                                             VINB = VCCB or GND                                                       μA
+ 静   的       消       費       電   流
+                                             VINA = VCCA or GND
+                                     ICCA                                        3.6         5.5        ⎯       80
+                                             VINB = VCCB or GND
+                                     ICCTB   VINB = VCCB − 0.6 V per input       3.6       5.0 ± 0.5    ⎯      500
+                                     ICCTA   VINA = 3.4 V per input            2.3 ~ 3.6     5.5        ⎯       2.0   mA
+
+
+
+
+                                                              7                                                2008-04-14
+                                                   参考資料                           TC74LCXR163245FT
+AC特性 (Input: tr = tf = 2.5 ns, RL = 500 Ω)
+
+VCCB = 3.3 ± 0.3 V
+                                                                                              Ta = −40 ~
+           項           目           記号                  測 定 条 件         CL (pF)    VCCA (V)      85°C        単位
+                                                                                              最小    最大
+
+  伝    搬       遅   延       時   間   tpLH
+                                                                         50       5.0 ± 0.5   1.0    7.5
+           (Bn → An)               tpHL
+                                           Input: Bn
+  出 力 イ ネ ー ブ ル 時 間                tpZL
+                                           Output: An                    50       5.0 ± 0.5   1.0    9.5    ns
+           ( OE → An)              tpZH
+                                           (DIR = “L”)
+  出 力 デ ィ セ ー ブ ル 時 間              tpLZ
+                                                                         50       5.0 ± 0.5   1.0    9.5
+           ( OE → An)              tpHZ
+
+  伝    搬       遅   延       時   間   tpLH
+                                                                         50       5.0 ± 0.5   1.0    8.5
+           (An → Bn)               tpHL
+                                           Input: An
+  出 力 イ ネ ー ブ ル 時 間                tpZL
+                                           Output: Bn                    50       5.0 ± 0.5   1.0    9.5    ns
+           ( OE → Bn)              tpZH
+                                           (DIR = “H”)
+  出 力 デ ィ セ ー ブ ル 時 間              tpLZ
+                                                                         50       5.0 ± 0.5   1.0    9.5
+           ( OE → Bn)              tpHZ
+
+                                   tosLH
+  出 力 ピ ン 間 ス キ ュ ー                                              (注)     50       5.0 ± 0.5   ⎯      1.0    ns
+                                   tosHL
+
+  注:   tosLH および tosHL は､設計的に保証される項目です。
+       (tosLH = |tpLHm − tpLHn|, tosHL = |tpHLm − tpHLn|)
+
+
+VCCB = 2.5 ± 0.2 V
+                                                                                              Ta = −40 ~
+           項           目           記号                  測 定 条 件         CL (pF)    VCCA (V)      85°C        単位
+                                                                                              最小    最大
+
+  伝    搬       遅   延       時   間   tpLH
+                                                                         50       5.0 ± 0.5   1.0    9.0
+           (Bn → An)               tpHL
+                                           Input: Bn
+  出 力 イ ネ ー ブ ル 時 間                tpZL
+                                           Output: An                    50       5.0 ± 0.5   1.0    13.0   ns
+           ( OE → An)              tpZH
+                                           (DIR = “L”)
+  出 力 デ ィ セ ー ブ ル 時 間              tpLZ
+                                                                         50       5.0 ± 0.5   1.0    14.0
+           ( OE → An)              tpHZ
+
+  伝    搬       遅   延       時   間   tpLH
+                                                                         30       5.0 ± 0.5   1.0    9.5
+           (An → Bn)               tpHL
+                                           Input: An
+  出 力 イ ネ ー ブ ル 時 間                tpZL
+                                           Output: Bn                    30       5.0 ± 0.5   1.0    12.5   ns
+           ( OE → Bn)              tpZH
+                                           (DIR = “H”)
+  出 力 デ ィ セ ー ブ ル 時 間              tpLZ
+                                                                         30       5.0 ± 0.5   1.0    10.0
+           ( OE → Bn)              tpHZ
+
+                                   tosLH
+  出 力 ピ ン 間 ス キ ュ ー                                              (注)   30 or 50   5.0 ± 0.5   ⎯      1.0    ns
+                                   tosHL
+
+  注:   tosLH および tosHL は､設計的に保証される項目です。
+       (tosLH = |tpLHm − tpLHn|, tosHL = |tpHLm − tpHLn|)
+
+
+
+
+                                                         8                                          2008-04-14
+                                                参考資料                   TC74LCXR163245FT
+容量特性 (Ta = 25°C)
+
+VCCB = 2.5, 3.3 V
+
+                                            測定
+           項        目                記号                      測 定 条 件      VCCA (V)   標準    単位
+                                            回路
+
+  入        力           容        量    CIN    ⎯    DIR, OE                    5.0       7    pF
+  バ    ス       端   子       容    量    CI/O   ⎯    An, Bn                     5.0       8    pF
+                                                 A ⇒ B (DIR = “H”)          5.0       20
+                                     CPDA   ⎯                                              pF
+  等    価       内   部       容    量                B ⇒ A (DIR = “L”)          5.0       66
+                               (注)               A ⇒ B (DIR = “H”)          5.0       34
+                                     CPDB   ⎯                                              pF
+                                                 B ⇒ A (DIR = “L”)          5.0       4
+
+  注:   CPD は､動作消費電流から算出した IC 内部の等価容量です。
+       無負荷時の平均動作消費電流は､次式から求められます。
+        ICC (opr) = CPD･VCC･fIN + ICC / 16 (1 ビット当たり)
+
+
+
+
+                                                     9                               2008-04-14
+                  参考資料   TC74LCXR163245FT
+外形図
+
+
+
+
+質量: 0.25 g (標準)
+
+
+
+
+                   10            2008-04-14
+

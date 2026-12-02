@@ -1,0 +1,63 @@
+{
+  "repository": "AiLECS/netPDQContainer",
+  "commit": "52fb7a10bc785b55d505dba78b924e6c78e1cbf8",
+  "method": "Whole original BackgroundTaskQueue.cs compiled unchanged against .NET8. Authored async worker awaits original DequeueAsync; same list fill/Status!=Running removal expression as source service. No actual SearchService class, netMIH backend, HTTP service or PDQ executable execution.",
+  "command": "dotnet run --project .dedup-work/netpdq441-queue-20261103/Probe.csproj --configuration Release --verbosity quiet",
+  "exit_code": 0,
+  "observations": [
+    {
+      "tick": 0,
+      "tracked_before": 2,
+      "tracked_after": 0,
+      "incomplete": 2,
+      "statuses": [
+        "WaitingForActivation",
+        "WaitingForActivation"
+      ]
+    },
+    {
+      "tick": 1,
+      "tracked_before": 2,
+      "tracked_after": 0,
+      "incomplete": 4,
+      "statuses": [
+        "WaitingForActivation",
+        "WaitingForActivation"
+      ]
+    },
+    {
+      "tick": 2,
+      "tracked_before": 2,
+      "tracked_after": 0,
+      "incomplete": 6,
+      "statuses": [
+        "WaitingForActivation",
+        "WaitingForActivation"
+      ]
+    }
+  ],
+  "configured_workers": 2,
+  "created_incomplete_workers": 6,
+  "all6_cancelled_and_observed": true,
+  "original_queue_fifo_items": 4096,
+  "interpretation": "Removal predicate discards live suspended workers; list length does not enforce configured concurrency in this controlled schedule. Finite4096FIFO control is not a capacity/performance claim. Full service scheduling/shutdown remains unqualified.",
+  "evidence": [
+    {
+      "path": ".dedup-work/netpdq441-queue-20261103/Program.cs",
+      "sha256": "df2e74bb9c9b66fd3b0250992110076c699afd2e8f434ca8991ee4dc66505c2b"
+    },
+    {
+      "path": ".dedup-work/netpdq441-queue-20261103/Probe.csproj",
+      "sha256": "fe1ec8d338b9e81172ff0eda8c241614d92d2f77105c46397f16e4e4e75685f2"
+    },
+    {
+      "path": ".dedup-work/netpdq441-queue-20261103/NuGet.Config",
+      "sha256": "e55025a896f8fbe147f99d8f85afe2377f9dc0e65cd4527be17bb2850ac85fdc"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/AiLECS--netPDQContainer/remaining-pinned/collections/BackgroundTaskQueue.cs",
+      "sha256": "9f359410bb0f402a7b44ba670f4a533d75ef62cb51a93b6658efd52aedf9e7ed"
+    }
+  ],
+  "production_changes": false
+}

@@ -1,0 +1,103 @@
+{
+  "repository": "aetilius/pHash",
+  "commit": "e5bdad184f88c6d0e43f188c634b5e2e10ab7779",
+  "source_path": "bindings/php/run-tests.php",
+  "source_sha256": "585830c28c3864994633a7f9f53906739416106fefbec608c0c1ce11b6f4547c",
+  "method": "Independent Python scalar model of fully read PHP category ordering, first-result return and final FAILED-only gate; source fragments asserted present. Not PHP execution, not original test suite. XFAIL excluded from this finite model.",
+  "cases": [
+    {
+      "leak": false,
+      "warn": false,
+      "fail": false,
+      "recorded_categories": [],
+      "primary_summary_result": "PASSED",
+      "report_exit_status_1_exit_code": 0,
+      "unreported_failure": false
+    },
+    {
+      "leak": false,
+      "warn": false,
+      "fail": true,
+      "recorded_categories": [
+        "FAIL"
+      ],
+      "primary_summary_result": "FAILED",
+      "report_exit_status_1_exit_code": 1,
+      "unreported_failure": false
+    },
+    {
+      "leak": false,
+      "warn": true,
+      "fail": false,
+      "recorded_categories": [
+        "WARN"
+      ],
+      "primary_summary_result": "WARNED",
+      "report_exit_status_1_exit_code": 0,
+      "unreported_failure": false
+    },
+    {
+      "leak": false,
+      "warn": true,
+      "fail": true,
+      "recorded_categories": [
+        "WARN",
+        "FAIL"
+      ],
+      "primary_summary_result": "WARNED",
+      "report_exit_status_1_exit_code": 0,
+      "unreported_failure": true
+    },
+    {
+      "leak": true,
+      "warn": false,
+      "fail": false,
+      "recorded_categories": [
+        "LEAK"
+      ],
+      "primary_summary_result": "LEAKED",
+      "report_exit_status_1_exit_code": 0,
+      "unreported_failure": false
+    },
+    {
+      "leak": true,
+      "warn": false,
+      "fail": true,
+      "recorded_categories": [
+        "LEAK",
+        "FAIL"
+      ],
+      "primary_summary_result": "LEAKED",
+      "report_exit_status_1_exit_code": 0,
+      "unreported_failure": true
+    },
+    {
+      "leak": true,
+      "warn": true,
+      "fail": false,
+      "recorded_categories": [
+        "LEAK",
+        "WARN"
+      ],
+      "primary_summary_result": "LEAKED",
+      "report_exit_status_1_exit_code": 0,
+      "unreported_failure": false
+    },
+    {
+      "leak": true,
+      "warn": true,
+      "fail": true,
+      "recorded_categories": [
+        "LEAK",
+        "WARN",
+        "FAIL"
+      ],
+      "primary_summary_result": "LEAKED",
+      "report_exit_status_1_exit_code": 0,
+      "unreported_failure": true
+    }
+  ],
+  "case_count": 8,
+  "failure_cases_with_zero_exit": 3,
+  "conclusion": "Three of four FAIL-containing combinations select WARNED or LEAKED as sole summary result and yield zero at the general-suite FAILED-only gate even with REPORT_EXIT_STATUS=1."
+}

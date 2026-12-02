@@ -1,0 +1,33 @@
+{
+  "repository": "starkdg/phash",
+  "commit": "1386cec19d67238536d54499613446eacc72c7ab",
+  "source": {
+    "path": "examples/imghash.cpp",
+    "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/examples/imghash.cpp",
+    "sha256": "3df21478c3e5e4f2a20c87c3335a1424bc870ca374d3271a7112081bdac6a290",
+    "git_blob_sha1": "425fd1c455c81b7ff2a262b01172b8ad5732ebd0",
+    "read_line_ranges": [
+      [
+        1,
+        438
+      ]
+    ],
+    "whole_file_read": true
+  },
+  "harness": ".dedup-work/phash376-stat-controls-20261103/control.cpp",
+  "harness_sha256": "8c514e933b5e69f4bbb90b7b6e315b809b337ff675dd6c2a2cff2c262d05c2d9",
+  "exit_code": 0,
+  "results": {
+    "empty_mean_nan": true,
+    "singleton_stddev_nan": true,
+    "negative_max_wrong": true,
+    "empty_percentage_nan": true,
+    "valid_histogram": [
+      0.5,
+      0.5
+    ],
+    "max_value_bin": 2,
+    "nbins": 2
+  },
+  "scope": "Exact original extracted find_stats/find_pct/compute_histogram with bounded valid storage. Maxvalue bin arithmetic checked separately; outofrange vector write NOT executed. No fullBoostapplication/dataset qualification."
+}

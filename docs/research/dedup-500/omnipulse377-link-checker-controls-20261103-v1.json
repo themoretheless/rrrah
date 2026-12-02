@@ -1,0 +1,36 @@
+{
+  "repository": "samvardhan03/Omnipulse",
+  "commit": "40ea823bcfedafab8e219e3796bf078671e78cfd",
+  "method": "Original Node link checker against authored loopback HTTP server, external requests disabled. No real site/browser rendering.",
+  "source_sha256": "7e5c296e14c78cd595d731830268f7797c1955b4ba40d40b03e3b8e78c7b3005",
+  "cases": [
+    {
+      "case": "missing_route",
+      "html": "<a href=\"/missing\">missing</a>",
+      "exit_code": 0,
+      "stdout": "Checking links against http://127.0.0.1:59254\n\nSitemap: 1 URLs\n\nPass 1: sitemap pages\n  / ... OK\n\nPass 2: anchor ids\n\n\u2500\u2500\u2500 Summary \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nAll internal links and anchors OK.\n",
+      "stderr": ""
+    },
+    {
+      "case": "missing_bare_anchor",
+      "html": "<a href=\"#absent\">missing</a>",
+      "exit_code": 0,
+      "stdout": "Checking links against http://127.0.0.1:59263\n\nSitemap: 1 URLs\n\nPass 1: sitemap pages\n  / ... OK\n\nPass 2: anchor ids\n\n\u2500\u2500\u2500 Summary \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nAll internal links and anchors OK.\n",
+      "stderr": ""
+    },
+    {
+      "case": "missing_absolute_anchor",
+      "html": "<a href=\"/#absent\">missing</a>",
+      "exit_code": 1,
+      "stdout": "Checking links against http://127.0.0.1:59267\n\nSitemap: 1 URLs\n\nPass 1: sitemap pages\n  / ... OK\n\nPass 2: anchor ids\n  MISSING #absent on /  (linked from /)\n\n\u2500\u2500\u2500 Summary \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n1 internal error(s):\n  FAIL  /  \u2014  #absent not found on /\n",
+      "stderr": ""
+    },
+    {
+      "case": "empty_sitemap",
+      "html": "",
+      "exit_code": 0,
+      "stdout": "Checking links against http://127.0.0.1:59271\n\nSitemap: 0 URLs\n\nPass 1: sitemap pages\n\nPass 2: anchor ids\n\n\u2500\u2500\u2500 Summary \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nAll internal links and anchors OK.\n",
+      "stderr": ""
+    }
+  ]
+}

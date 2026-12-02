@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "path": "PHash/libpng-1419/zlib-1.2.5/inffast.c",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/inffast.c",
+      "git_blob_sha1": "2f1d60b43b8a9deacf22bb5526a979dcc219a68f",
+      "sha256": "f9439fbfad6112b155c1ede0b5c409a83c38096e741187f0ecb974f9babcac03",
+      "reference_path": "PHash/lpng1623/zlib-1.2.8/inffast.c",
+      "reference_sha256": "fd82c328b310f2f0ecc6a13475889e51c407dd4c5e8a931a36f18ad63f319c35",
+      "method": "Complete line diff; every changed hunk inspected",
+      "diff": "--- PHash/lpng1623/zlib-1.2.8/inffast.c\n+++ PHash/libpng-1419/zlib-1.2.5/inffast.c\n@@ -1,5 +1,5 @@\n /* inffast.c -- fast decoding\n- * Copyright (C) 1995-2008, 2010, 2013 Mark Adler\n+ * Copyright (C) 1995-2008, 2010 Mark Adler\n  * For conditions of distribution and use, see copyright notice in zlib.h\n  */\n \n@@ -69,8 +69,8 @@\n unsigned start;         /* inflate()'s starting value for strm->avail_out */\n {\n     struct inflate_state FAR *state;\n-    z_const unsigned char FAR *in;      /* local strm->next_in */\n-    z_const unsigned char FAR *last;    /* have enough input while in < last */\n+    unsigned char FAR *in;      /* local strm->next_in */\n+    unsigned char FAR *last;    /* while in < last, enough input available */\n     unsigned char FAR *out;     /* local strm->next_out */\n     unsigned char FAR *beg;     /* inflate()'s initial strm->next_out */\n     unsigned char FAR *end;     /* while out < end, enough space available */\n"
+    },
+    {
+      "path": "PHash/libpng-1419/zlib-1.2.5/inffast.h",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/inffast.h",
+      "git_blob_sha1": "e5c1aa4ca8cd5244423680865609c71ab68f9ab6",
+      "sha256": "7d8c1c873ce9bc346ad6005bb9d75cce5c6352aaf7395385be216a9452a34908",
+      "reference_path": "PHash/lpng1623/zlib-1.2.8/inffast.h",
+      "reference_sha256": "7d8c1c873ce9bc346ad6005bb9d75cce5c6352aaf7395385be216a9452a34908",
+      "method": "Exact byte equality",
+      "diff": ""
+    },
+    {
+      "path": "PHash/libpng-1419/zlib-1.2.5/inflate.h",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/inflate.h",
+      "git_blob_sha1": "95f4986d400223bad542e5b34a7e6284a039425e",
+      "sha256": "36e5300408aa55a175a7d9be6b2f25dc0c5f80d79b2115fe43a2fe531e84775d",
+      "reference_path": "PHash/lpng1623/zlib-1.2.8/inflate.h",
+      "reference_sha256": "36e5300408aa55a175a7d9be6b2f25dc0c5f80d79b2115fe43a2fe531e84775d",
+      "method": "Exact byte equality",
+      "diff": ""
+    }
+  ]
+}

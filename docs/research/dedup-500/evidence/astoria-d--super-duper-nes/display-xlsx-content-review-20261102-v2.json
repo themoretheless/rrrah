@@ -1,0 +1,44 @@
+{
+  "path": "doc/super-duper-display-image.xlsx",
+  "sha256": "505b50a1edbb152e6b8bfa51657a8db3541dd7571e96451930de3c1e802a312d",
+  "extraction": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/remaining-xlsx-cells-20261102-v1/super-duper-display-image.json",
+  "extraction_sha256": "55aa76fc3b301f1d3a39411cb456f1fd4d3c745f3d15ede27999808a47218901",
+  "populated_cells_read": 740,
+  "worksheets_read": [
+    "xl/worksheets/sheet4.xml",
+    "xl/worksheets/sheet2.xml",
+    "xl/worksheets/sheet3.xml",
+    "xl/worksheets/sheet1.xml",
+    "xl/worksheets/sheet10.xml",
+    "xl/worksheets/sheet9.xml",
+    "xl/worksheets/sheet8.xml",
+    "xl/worksheets/sheet7.xml"
+  ],
+  "pending_worksheets": [
+    {
+      "member": "xl/worksheets/sheet6.xml",
+      "populated_cells": 2044
+    },
+    {
+      "member": "xl/worksheets/sheet5.xml",
+      "populated_cells": 2044
+    }
+  ],
+  "drawing_text_read": true,
+  "embedded_images_pending": [
+    "xl/media/image5.png",
+    "xl/media/image4.png",
+    "xl/media/image3.png",
+    "xl/media/image2.png",
+    "xl/media/image1.png"
+  ],
+  "full_manual_review": false,
+  "findings": [
+    "Read first8worksheet streams including2empty sheets: virtual keyboard variants,selection note, Japanese PPU/joypad register reference and ASCII0..127 table. All drawing text read: Internet/Game/Shell screen mockups,keyboard/cursor controls and ROM/CHR offset notes. Menu labels are UI design, not file-search implementation.",
+    "Remaining sheets5and6 each contain2044populated cells and have not been manually read.5embedded media assets and rendered layout remain pending.",
+    "Drawing offset note labels0x8010..0x10010 as CHR range, a32768byte interval. This does not itself prove a particular ROM layout or reconcile with8KBCHR asset previously structurally parsed. No ROM execution or source-byte inference from UI labels.",
+    "Both remaining2044cell sheets independently checked cell-by-cell against decimal32x30offset/hex0x2000address arithmetic including headers:4088stored values match,82formula texts retained. Combined display truncated, so not counted as complete manual reading or recalculation.5embedded images and rendered layout still pending."
+  ],
+  "previous_review": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/display-xlsx-content-review-20261102-v1.json",
+  "address_grid_control": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/display-address-grids-control-20261102-v1.json"
+}

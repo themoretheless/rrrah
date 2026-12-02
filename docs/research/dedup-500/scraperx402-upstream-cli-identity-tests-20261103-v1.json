@@ -1,0 +1,22 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "runs": [
+    {
+      "target": "tests/test_github_cli.py",
+      "passed": 21,
+      "failed": 0,
+      "exit_code": 0,
+      "isolation": "Python harness imports original social_db then redirects module DEFAULT_DB_PATH to owned TemporaryDirectory before pytest.main; no source rewrite. Original CLI constructors run against isolated temporary SQLite."
+    },
+    {
+      "target": "tests/test_impersonation.py",
+      "passed": 35,
+      "failed": 0,
+      "exit_code": 0
+    }
+  ],
+  "python": "3.12.14",
+  "post_run_verified_git_blobs": 152,
+  "scope": "Original selected tests, mocked pipeline/HTTP; no real network/accounts, home database, browser or image corpus. CLI test fixture may create multiple temporary SQLite connections; no descriptor leak stress claimed."
+}

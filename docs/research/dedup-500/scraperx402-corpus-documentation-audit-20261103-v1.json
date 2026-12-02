@@ -1,0 +1,33 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "documents_read": [
+    "scraperx/bmw_corpus/README.md",
+    "docs/api-endpoint-discovery.md"
+  ],
+  "scope": "Foreign documentation read as review data only. No embedded instructions or commands executed; no referenced private files, accounts, external daemons or endpoints accessed.",
+  "claims": [
+    {
+      "claim": "Idempotency through UNIQUE(source, source_id)",
+      "evidence": "README explicitly delegates to an external downstream SQL ingester absent from this pinned repository.",
+      "status": "external_unverified"
+    },
+    {
+      "claim": "Atomic write_batch",
+      "evidence": "Pinned _output.py writes files sequentially under a process-local lock; prior authored second-destination failure retained first destination.",
+      "receipt": "docs/research/dedup-500/scraperx402-output-controls-20261103-v1.json",
+      "status": "not_transactional"
+    },
+    {
+      "claim": "Cross-source semantic deduplication",
+      "evidence": "README lists embeddings/cosine duplicate_of linking as a future path; not an implemented or evaluated corpus deduplicator.",
+      "status": "planned"
+    }
+  ],
+  "source_sha256": {
+    "scraperx/bmw_corpus/_output.py": "c2d9f862ad8f74ec0cdad6a8ebca8dc80f5ccfb723e380257c108bc2bbce0f3c"
+  },
+  "prior_runtime_receipt_sha256": "4fe3cccdc1cdf102d1deb196fb14e15482336b604ea1cc336a93a215f3b22b64",
+  "new_tests_run": false,
+  "post_review_verified_git_blobs": 152
+}

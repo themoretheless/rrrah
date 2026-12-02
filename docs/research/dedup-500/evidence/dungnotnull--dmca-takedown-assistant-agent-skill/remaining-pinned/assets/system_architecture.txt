@@ -1,0 +1,346 @@
+# DMCA Takedown Assistant - System Architecture Diagram
+
+## High-Level Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           USER INTERFACE LAYER                              │
+│                                                                              │
+│  ┌────────────────┐  ┌────────────────┐  ┌────────────────┐              │
+│  │  Claude Code   │  │  Web Interface │  │   CLI Tool     │              │
+│  │    Client      │  │    (Optional)   │  │  (dmca_cli.py) │              │
+│  └────────┬───────┘  └────────┬───────┘  └────────┬───────┘              │
+│           │                   │                   │                          │
+└───────────┼───────────────────┼───────────────────┼──────────────────────────
+            │                   │                   │
+            ▼                   ▼                   ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          SKILL REGISTRY LAYER                                │
+│                                                                              │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │                    Skill Descriptor Database                          │  │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐              │  │
+│  │  │    Skills    │  │   Schemas    │  │ Dependencies │              │  │
+│  │  │  (by ID)     │  │  (I/O)       │  │   (Graph)    │              │  │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘              │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+│                                                                              │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐    │
+│  │   Skill      │  │    Hook     │  │  Executor    │  │   Metrics    │    │
+│  │ Discovery    │  │   Chain     │  │  Registry    │  │  Collector   │    │
+│  └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘    │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          EXECUTION ENGINE LAYER                               │
+│                                                                              │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │                      Lifecycle Management                              │  │
+│  │                                                                       │  │
+│  │  1. Pre-validation Hooks                                              │  │
+│  │     ├─ LoggingHook                                                    │  │
+│  │     ├─ EvidenceChainHook                                               │  │
+│  │     └─ DegradationMonitorHook                                         │  │
+│  │                                                                       │  │
+│  │  2. Schema Validation                                                 │  │
+│  │     ├─ Input schema check                                              │  │
+│  │     ├─ Dependency resolution                                           │  │
+│  │     └─ Resource availability                                           │  │
+│  │                                                                       │  │
+│  │  3. Executor Invocation                                                │  │
+│  │     ├─ CacheHook (optional bypass)                                    │  │
+│  │     ├─ CircuitBreakerHook (open check)                                │  │
+│  │     ├─ TimeoutHook (deadline set)                                     │  │
+│  │     ├─ RateLimitHook (quota check)                                    │  │
+│  │     └─ Skill executor execution                                       │  │
+│  │                                                                       │  │
+│  │  4. Output Validation & Post-processing                               │  │
+│  │     ├─ Output schema check                                             │  │
+│  │     ├─ Evidence sealing                                               │  │
+│  │     ├─ Metrics recording                                              │  │
+│  │     └─ State transition                                                 │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                    ┌─────────────────┴─────────────────┐
+                    │                                     │
+                    ▼                                     ▼
+┌───────────────────────────────┐   ┌───────────────────────────────────────┐
+│     PYTHON TOOLCHAIN          │   │        KNOWLEDGE BASE                 │
+│                               │   │                                       │
+│  ┌─────────────────────────┐  │   │  ┌─────────────────────────────────┐ │
+│  │  infringement_detector   │  │   │  │  SECOND-KNOWLEDGE-BRAIN.md      │ │
+│  │  └─ pHash/dHash/aHash   │  │   │  │  ├─ Core Methods               │ │
+│  │  └─ SHA-256 exact match │  │   │  │  ├─ Key Papers (with DOI)      │ │
+│  │  └─ Video keyframes     │  │   │  │  ├─ SOTA                       │ │
+│  └─────────────────────────┘  │   │  │  ├─ Data Sources               │ │
+│                               │   │  │  ├─ Frameworks                 │ │
+│  ┌─────────────────────────┐  │   │  │  ├─ Self-Update Protocol       │ │
+│  │ jurisdiction_classifier │  │   │  │  └─ Update Log (auto)          │ │
+│  │  └─ ccTLD mapping       │  │   │  └─────────────────────────────────┘ │
+│  │  └─ WHOIS lookup        │  │   │                                       │
+│  │  └─ Berne default       │  │   │  ┌─────────────────────────────────┐ │
+│  └─────────────────────────┘  │   │  │  knowledge_updater.py            │ │
+│                               │   │  │  └─ ArXiv crawl                 │ │
+│  ┌─────────────────────────┐  │   │  │  └─ RSS feed crawl             │ │
+│  │ dmca_notice_generator   │  │   │  │  └─ Semantic Scholar API        │ │
+│  │  └─ 17 USC 512 elements │  │   │  └─────────────────────────────────┘ │
+│  │  └─ Jurisdiction adapt  │  │   └───────────────────────────────────────┘
+│  │  └─ Platform forms      │  │
+│  └─────────────────────────┘  │
+│                               │
+│  ┌─────────────────────────┐  │
+│  │ evidence_collector      │  │
+│  │  └─ HMAC-SHA256 seal    │  │
+│  │  └─ Chain of custody    │  │
+│  │  └─ Timestamp records   │  │
+│  └─────────────────────────┘  │
+│                               │
+│  ┌─────────────────────────┐  │
+│  │ dmca_cli (unified CLI)   │  │
+│  │  └─ detect              │  │
+│  │  └─ classify            │  │
+│  │  └─ notice              │  │
+│  │  └─ capture             │  │
+│  │  └─ verify              │  │
+│  │  └─ pipeline            │  │
+│  └─────────────────────────┘  │
+└───────────────────────────────┘
+
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          DATA STORAGE LAYER                                  │
+│                                                                              │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  │
+│  │   Evidence   │  │   Config     │  │    Logs      │  │    Cache     │  │
+│  │    Store     │  │   (config/)  │  │   (logs/)    │  │   (temp)     │  │
+│  │              │  │              │  │              │  │              │  │
+│  │  case-001/   │  │ dmca_config │  │ execution.log│  │ skill_cache  │  │
+│  │  case-002/   │  │ jurisdictions│ │ error.log    │  │ evidence_cache│  │
+│  │  ...         │  │ platforms    │  │ debug.log    │  │              │  │
+│  └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘  │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+## Skill Execution Flow
+
+```
+USER QUERY
+    │
+    ▼
+┌───────────────────────────────────────────────────────────────┐
+│                    LANGUAGE DETECTION                            │
+│  Detect Vietnamese (vi) / English (en) / Other               │
+│  Set LANG variable for all output                              │
+└───────────────────────────────────────────────────────────────┘
+    │
+    ▼
+┌───────────────────────────────────────────────────────────────┐
+│                 SKILL: gather-requirements                      │
+│  ┌─────────────────────────────────────────────────────────┐  │
+│  │ Inputs: raw user message, provided materials            │  │
+│  │ Process: Clarify object, scope, timeframe, inputs      │  │
+│  │         audience, language, analysis type               │  │
+│  │ Output: Structured requirements object                  │  │
+│  │ Gate: At least one object confirmed                     │  │
+│  └─────────────────────────────────────────────────────────┘  │
+└───────────────────────────────────────────────────────────────┘
+    │
+    ▼
+┌───────────────────────────────────────────────────────────────┐
+│                SKILL: evidence-collector                        │
+│  ┌─────────────────────────────────────────────────────────┐  │
+│  │ Inputs: requirements from Step 1                         │  │
+│  │ Process: Fetch current data, authoritative docs,        │  │
+│  │         recent developments from domain sources          │  │
+│  │         (WIPO, USCO, EU DSM, Lumen, platforms)           │  │
+│  │ Output: Evidence bundle with sources + tiers            │  │
+│  │ Gate: Current data + 1 authoritative doc OR limitation  │  │
+│  │ Degradation: Level 0-4 based on source availability     │  │
+│  └─────────────────────────────────────────────────────────┘  │
+└───────────────────────────────────────────────────────────────┘
+    │
+    ▼
+┌───────────────────────────────────────────────────────────────┐
+│                  SKILL: core-analysis                            │
+│  ┌─────────────────────────────────────────────────────────┐  │
+│  │ Inputs: Copyrighted asset, ownership, infringing URLs   │  │
+│  │ Process: 1. Infringement detection (pHash/dHash/aHash)  │  │
+│  │            2. Jurisdiction classification (ccTLD/WHOIS) │  │
+│  │            3. Notice generation (17 USC 512 elements)   │  │
+│  │            4. Evidence capture (HMAC-SHA256 sealing)    │  │
+│  │ Delegates to: infringement_detector.py                   │  │
+│  │               jurisdiction_classifier.py                  │  │
+│  │               dmca_notice_generator.py                     │  │
+│  │               evidence_collector.py                        │  │
+│  │ Output: Infringement report, notice, evidence record     │  │
+│  │ Gate: All G1 elements present, jurisdiction resolved    │  │
+│  │       Evidence chain sealed                              │  │
+│  └─────────────────────────────────────────────────────────┘  │
+└───────────────────────────────────────────────────────────────┘
+    │
+    ▼
+┌───────────────────────────────────────────────────────────────┐
+│              SKILL: knowledge-updater                           │
+│  ┌─────────────────────────────────────────────────────────┐  │
+│  │ Inputs: Topic keywords from analysis                     │  │
+│  │ Process: Query SECOND-KNOWLEDGE-BRAIN.md                 │  │
+│  │         Surface 3-5 citations with tier labels            │  │
+│  │         Flag gaps for crawl pipeline                      │  │
+│  │         WebSearch gap-fill (max 2 queries)               │  │
+│  │ Output: Knowledge-base citations + tier labels           │  │
+│  │ Gate: At least 1 academic/authoritative source           │  │
+│  │       Coverage rating provided                            │  │
+│  └─────────────────────────────────────────────────────────┘  │
+└───────────────────────────────────────────────────────────────┘
+    │
+    ▼
+┌───────────────────────────────────────────────────────────────┐
+│                   SKILL: advisor                                │
+│  ┌─────────────────────────────────────────────────────────┐  │
+│  │ Inputs: Core analysis, evidence bundle, knowledge base  │  │
+│  │ Process: Synthesize into risk-disclosed conclusion       │  │
+│  │         - Disclosure before recommendation               │  │
+│  │         - Multi-scenario analysis                        │  │
+│  │         - Evidence chain with traceability               │  │
+│  │         - Recommended actions with timeline              │  │
+│  │ Output: Final report with verdict + evidence chain     │  │
+│  │ Verdict: Takedown Ready / Partial / Insufficient /      │  │
+│  │          Inconclusive                                    │  │
+│  │ Gate: Disclosure present, verdict exact match           │  │
+│  └─────────────────────────────────────────────────────────┘  │
+└───────────────────────────────────────────────────────────────┘
+    │
+    ▼
+┌───────────────────────────────────────────────────────────────┐
+│                   QUALITY GATES REVIEW                           │
+│  ┌─────────────────────────────────────────────────────────┐  │
+│  │ Universal Gates (U1-U6):                                 │  │
+│  │  U1: ≥3 sources cited, ≥1 academic/authoritative       │  │
+│  │  U2: Disclosure present before recommendation           │  │
+│  │  U3: Evidence hierarchy (Tier 1-4) per source           │  │
+│  │  U4: Language matches user preference                    │  │
+│  │  U5: Output uses declared template                       │  │
+│  │  U6: Every claim traceable to source                     │  │
+│  │                                                           │  │
+│  │ Domain Gates (G1-G4):                                    │  │
+│  │  G1: Takedown notice contains all 6 required elements    │  │
+│  │  G2: Jurisdiction correctly identified                    │  │
+│  │  G3: Infringement detection method documented             │  │
+│  │  G4: Chain of custody recorded + counter-notice process │  │
+│  │                                                           │  │
+│  │ Enforcement: Apply each gate in order                    │  │
+│  │   On failure: Run Auto-Fix, max 2 retries               │  │
+│  │   After 2 failures: Cap verdict, emit limitation        │  │
+│  └─────────────────────────────────────────────────────────┘  │
+└───────────────────────────────────────────────────────────────┘
+    │
+    ▼
+FINAL REPORT (Delivered to user)
+```
+
+## Evidence Chain Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    EVIDENCE CHAIN STRUCTURE                      │
+└─────────────────────────────────────────────────────────────────┘
+
+Evidence Record Format:
+{
+  "case_id": "unique-identifier",
+  "event_type": "pre_execute_core-analysis",
+  "timestamp": "2026-07-20T10:30:00Z",
+  "content": {
+    "inputs": {...},
+    "skill": "core-analysis",
+    "parameters": {...}
+  },
+  "signature": "HMAC-SHA256(hash)",
+  "previous_signature": "null | previous_hash"
+}
+
+Chain Continuity:
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│  Evidence 1    │────▶│  Evidence 2    │────▶│  Evidence 3    │
+│  signature_1   │     │  signature_2   │     │  signature_3   │
+│  prev: null    │     │  prev: sig_1   │     │  prev: sig_2   │
+└─────────────────┘     └─────────────────┘     └─────────────────┘
+
+Verification:
+- Check HMAC for each record (tamper evidence)
+- Verify chain continuity (previous_signature matches)
+- Check timestamps (chronological order)
+- Validate content hash (integrity)
+
+Storage:
+/evidence_store/
+  └── case-001/
+      ├── pre_execute_gather-requirements_TIMESTAMP.json
+      ├── post_execute_gather-requirements_TIMESTAMP.json
+      ├── pre_execute_evidence-collector_TIMESTAMP.json
+      ├── post_execute_evidence-collector_TIMESTAMP.json
+      ├── pre_execute_core-analysis_TIMESTAMP.json
+      ├── post_execute_core-analysis_TIMESTAMP.json
+      ├── pre_execute_knowledge-updater_TIMESTAMP.json
+      ├── post_execute_knowledge-updater_TIMESTAMP.json
+      ├── pre_execute_advisor_TIMESTAMP.json
+      └── post_execute_advisor_TIMESTAMP.json
+```
+
+## Quality Gates Flowchart
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│                    QUALITY GATES ENGINE                        │
+└───────────────────────────────────────────────────────────────┘
+
+For each gate (U1-U6, G1-G4):
+
+┌─────────────────┐
+│  Check Gate     │
+└────────┬────────┘
+         │
+    ┌────┴────┐
+    │         │
+   PASS      FAIL
+    │         │
+    │    ┌────┴────┐
+    │    │ Run Auto│
+    │    │   Fix   │
+    │    └────┬────┘
+    │         │
+    │    ┌────┴────┐
+    │    │ Retry?  │
+    │    │ count<2 │
+    │    └────┬────┘
+    │         │
+    │      ┌──┴──┐
+    │      │     │
+    │     YES   NO
+    │      │     │
+    │  ┌───┘     │
+    │  │  ┌──────┘
+    │  │  │
+    │  │  ▼
+    │  │ ┌─────────────┐
+    │  │ │ Cap Verdict │
+    │  │ │ Emit Limit  │
+    │  │ └─────────────┘
+    │  │
+    ▼  ▼
+┌─────────────────┐
+│  Next Gate     │
+└─────────────────┘
+
+Final Gate Check:
+If ALL gates PASS → Deliver output
+If ANY gate FAILS after retries → Cap verdict, emit limitation
+```
+
+---
+
+**Document Version**: 1.1.0
+**Last Updated**: 2026-07-20

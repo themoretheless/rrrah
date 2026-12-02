@@ -1,0 +1,14 @@
+{
+  "compile_command": [
+    "clang++",
+    "-std=c++11",
+    "docs/research/dedup-500/evidence/andry-tino--phash/block-packing-control-20261103.cpp",
+    "-o",
+    ".dedup-work/andrytino406-runtime-20261103/block-packing-control"
+  ],
+  "stdout": "requested_bits=961 allocated_bytes=120 rejected_bits=1\n",
+  "exit_code": 0,
+  "harness": "docs/research/dedup-500/evidence/andry-tino--phash/block-packing-control-20261103.cpp",
+  "harness_sha256": "cfe94f9059fe57b404404d42f1f0ef61e660b536fdffe550a2e6dd2554b51784",
+  "scope": "Exact original BinHash struct and allocation/free functions extracted; method2 block count31*31; original floor byte allocation; no image decoding. One of961addbit calls rejected, whereas original caller ignores return. Not whole native build or original test suite."
+}

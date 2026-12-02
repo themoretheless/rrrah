@@ -1,0 +1,25 @@
+{
+  "command": "cargo +1.98.1 test -p rrrah-dedup --no-default-features --test pixels --test visual -j2",
+  "exit_code": 0,
+  "targets": {
+    "pixels": {
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    "visual": {
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    }
+  },
+  "post_run_source_sha256": {
+    "crates/rrrah-dedup/src/pixels.rs": "89b074f4bf205a42e51e4406090c43705c3ab4fa8a4b4494afd27e705bc2dfc1",
+    "crates/rrrah-dedup/src/visual.rs": "6352224709d8f52d5f071bdb320d9595c647b8662c009eca8893a4e99d111400",
+    "crates/rrrah-dedup/tests/pixels.rs": "c8f8f9f2421daec95af85c15e61bff5573e298169679d76c916367c6d7efbe37",
+    "crates/rrrah-dedup/tests/visual.rs": "b7170d538a2db38f21c1501ee1f99ff704780a06161e5c5566062f47310f59f2"
+  },
+  "scope": "Current native macOS no-default selected integration targets. Existing independent difference-bit/resample oracles, exact-pixel separation, uniform/informative collision controls, inclusive radius and cancellation controls all pass. No production changes. Not all formats/platforms or92-image corpus/native parity qualification."
+}

@@ -1,0 +1,16 @@
+{
+  "source": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/PHash/phash.cpp",
+  "source_sha256": "a6e69ff3ec76796f73ab68a3a41e5a22ac9d8647c3a2320d0f5053b7ff0d51d9",
+  "harness": "docs/research/dedup-500/evidence/andry-tino--phash/crosscorr-control-20261103.cpp",
+  "harness_sha256": "74e44798dc30a2cba8d5ecc7c0de0b025a8bf7e4efe650c32eeff621052fc9e8",
+  "compile_command": [
+    "clang++",
+    "-std=c++11",
+    ".dedup-work/andrytino406-runtime-20261103/crosscorr-control.cpp",
+    "-o",
+    ".dedup-work/andrytino406-runtime-20261103/crosscorr-control"
+  ],
+  "stdout": "rotated=1 pcc=1\nconstant_self=0 pcc=0\n",
+  "exit_code": 0,
+  "scope": "Exact original ph_crosscorr extracted; minimal original-shape Digest typedef. Rotated nonconstant digest correlation1; identical constant digest returns different with pcc0 because zero-variance produces NaN correlations. Not whole native build or original test suite."
+}

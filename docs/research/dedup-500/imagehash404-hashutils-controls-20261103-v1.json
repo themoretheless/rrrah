@@ -1,0 +1,19 @@
+{
+  "exit_code": 0,
+  "output": "hamming_cases=10000; unequal_lengths_rejected=true; f32_observed=Infinity; double_reference=6.805646932770577E38\n",
+  "scope": "Original complete HashUtils.java compiled unmodified with authored deterministic Java harness, JDK21. No image adapters/full project compiled.",
+  "repository": "apaz-cli/Image-Hashing-Tools",
+  "commit": "b7d17d2d8bd27687c73db7b30996b26be6ebeb59",
+  "source_sha256": "3868a2dc78894968e6dda4135ee9f451e45d02511e3d42a597a9435a48cf043c",
+  "harness": {
+    "path": "docs/research/dedup-500/evidence/apaz-cli--Image-Hashing-Tools/HashUtilsControls-20261103.java",
+    "sha256": "3711a8c99514a146e81ec50fa883ac5f57f591e6181fbd39461721bebfa9abb1"
+  },
+  "hamming_cases": 10000,
+  "hamming_oracle": "java.lang.Long.bitCount(a^b)",
+  "random_seed": 403404,
+  "unequal_lengths_rejected": true,
+  "f32_distance_observed": "Infinity",
+  "independent_double_reference": 6.805646932770577e+38,
+  "post_run_verified_git_blobs": 88
+}

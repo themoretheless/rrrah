@@ -2,7 +2,7 @@
   "index": 408,
   "repository": "aastopher/imgdd",
   "commit": "3dcfca57bddbdb52bf8e6ec8658f70f49639ab52",
-  "review_scope": "selected pinned source excerpts and file/test inventory; not a full-file audit or executed test run",
+  "review_scope": "All70trackedblobs:44wholetext,22displayedimageoverviews,2licensecomparisons,1empty,1fullstructuralCargo.lockreview. Selectedoriginaltests/controls; nofullruntime/platform/benchmarkqualityqualification.",
   "decision": "reference",
   "finding": "Rust imgdd core dhash/dedupe and comparisons/tests; GPL and performance claim require measurements.",
   "available_source_evidence": [
@@ -50,7 +50,7 @@
   "license_metadata": "GPL-3.0",
   "license_scope": "screening metadata; nested licenses require checking before copying",
   "tests_detected": 7,
-  "upstream_tests_run": false,
+  "upstream_tests_run": true,
   "tests_inventory_scope": "path-name detection only; not a validated test-count or test run",
   "tree_truncated": false,
   "available_readme_license_evidence": [
@@ -84,5 +84,10 @@
       "source": false,
       "test": false
     }
-  ]
+  ],
+  "latest_source_review": "docs/research/dedup-500/imgdd408-source-review-v6-20261103.json",
+  "upstream_tests_scope": "Core17tests,Rustwrapper7tests+2doctests,Python4unit tests pass; noPythonbenchmarks/wheel/platformmatrix/fullworkspaceclaim.",
+  "review_complete_by_declared_methods": true,
+  "full_manual_review": false,
+  "remaining_blob_count": 0
 }

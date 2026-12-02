@@ -1,0 +1,30 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "upstream_campaigns": [
+    {
+      "module": "tests/test_stealth_session_wiring.py",
+      "passed": 8,
+      "skipped": 0,
+      "output": "8 passed in 0.15s",
+      "adaptation": "Outer socket.getaddrinfo patch returns synthetic public 93.184.216.34; all fetchers are upstream recorders."
+    },
+    {
+      "module": "tests/test_stealth_session.py",
+      "passed": 20,
+      "skipped": 1,
+      "output": "20 passed, 1 skipped in 0.06s",
+      "adaptation": "Wrapper redirects only hardcoded /tmp/scraperx-test-profile to owned TemporaryDirectory with same basename; original implementation otherwise unchanged. Upstream fake lifecycle objects; real scrapling canary skipped because dependency absent."
+    }
+  ],
+  "runner": "Pinned root PYTHONPATH; perception361 Python 3.12.14; pytest -q -p no:cacheprovider",
+  "authored_controls": {
+    "scope": "Original lifecycle code, fake session and empty kwargs-builder substitution; no browser/network/credentials or user profiles.",
+    "retry_defect_error_kind": "fetch",
+    "retry_defect_error": "TypeError: authored retry defect",
+    "start_failure_close_calls": 0,
+    "assertions_passed": true
+  },
+  "post_run_verified_git_blobs": 152,
+  "limits": "Demonstrates wrapper control flow only; zero close on fake start failure is not proof of actual browser leak. No real provider or anti-bot behavior tested."
+}

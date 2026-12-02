@@ -1,0 +1,66 @@
+{
+  "median": {
+    "input_bands": [
+      0,
+      30,
+      60,
+      90
+    ],
+    "independent_median": 45,
+    "expected_hash": "3333",
+    "observed_fast": "1111",
+    "observed_precise": "1111"
+  },
+  "discarded_edge": {
+    "width": 5,
+    "height": 5,
+    "bits": 4,
+    "changed_pixel": [
+      4,
+      4
+    ],
+    "before": "0000",
+    "after": "0000"
+  },
+  "distance": {
+    "a": "0",
+    "b": "f",
+    "observed_edit_distance": 1,
+    "independent_bit_hamming": 4
+  },
+  "scope": "Original complete TS functions transpiled unchanged with installed TypeScript, executed in VM. Pure decoded RGBA controls, no PNG/JPEG decoder or full package adapter.",
+  "verified_pinned_files": [
+    ".editorconfig",
+    ".eslintrc.json",
+    ".gitattributes",
+    ".github/workflows/ci.yml",
+    ".github/workflows/publish.yml",
+    ".gitignore",
+    ".prettierignore",
+    ".prettierrc.js",
+    "LICENSE",
+    "README.md",
+    "package-lock.json",
+    "package.json",
+    "src/distance.ts",
+    "src/errors.ts",
+    "src/hash.ts",
+    "src/index.ts",
+    "test/distance.test.ts",
+    "test/hash.test.ts",
+    "test/helpers.ts",
+    "test/images/test-smaller.png",
+    "test/images/test.jpg",
+    "test/images/test.png",
+    "test/images/test.tif",
+    "test/images/unrelated.jpg",
+    "tsconfig.eslint.json",
+    "tsconfig.json",
+    "tsup.config.ts",
+    "vitest.config.ts"
+  ],
+  "prior_review": "docs/research/dedup-500/lulu425-complete-source-review-20261021.json",
+  "harness_sha256": "9c51482d7f2526a214cf09b7e77baaf2ad383c9c33dde98578d433bd38666c45",
+  "rerun_method": "Original prior harness with output path redirected to new immutable receipt; no old evidence overwritten",
+  "returncode": 0
+}

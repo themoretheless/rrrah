@@ -1,0 +1,14 @@
+{
+  "compile_command": [
+    "clang",
+    "docs/research/dedup-500/evidence/andry-tino--phash/png-strip-flags-control-20261103.c",
+    "-o",
+    ".dedup-work/andrytino406-runtime-20261103/png-strip-flags-control"
+  ],
+  "stdout": "requested_strip=0x40000 resulting_flags=0\n",
+  "exit_code": 0,
+  "harness": "docs/research/dedup-500/evidence/andry-tino--phash/png-strip-flags-control-20261103.c",
+  "harness_sha256": "5d455a170052df764dd4aaa1272ddf3429f6df0f45314e70975354787c1f41cf",
+  "source_sha256": "d43e77f457c3f88120af3a00e4bcbefc616af0a92d9435338c697dbc2f575d46",
+  "scope": "Exact original strip-setting function and original flag constants with minimal struct shim. Existing unrelated bit1 cleared, requested strip bit not set. Not full libpng runtime, error longjmp or decoder qualification."
+}

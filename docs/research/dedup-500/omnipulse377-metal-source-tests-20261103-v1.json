@@ -1,0 +1,39 @@
+{
+  "repository": "samvardhan03/Omnipulse",
+  "commit": "40ea823bcfedafab8e219e3796bf078671e78cfd",
+  "shader_path": "source",
+  "device": "Apple M4 Max",
+  "storage_mode": "shared",
+  "shader_hash": "f85e393048e56800bde35490f17012f191b59fe44d42d9bcfc2d55112530cb9b",
+  "main_command": "OMNIPULSE_METAL_SHADERS=source cargo +1.98.1 test --locked -p omni-backend --features 'metal debug-hooks' --test parity_cpu_vs_metal -j2 -- --nocapture --test-threads=1",
+  "main_exit_code": 0,
+  "main_pass_events": 5,
+  "main_substantive_tests": 3,
+  "main_conditional_early_returns": [
+    "Managed-storage stale-read guard: unified memory",
+    "Unknown selector test: default selector"
+  ],
+  "additional_unknown_selector_test": {
+    "selector": "rrrah-review-no-such-gpu-377",
+    "exit_code": 0,
+    "passed": 1,
+    "filtered": 4,
+    "assertions_exercised": true
+  },
+  "fft_worst_relative_error": 2.5889838e-07,
+  "fft_roundtrip_worst_relative_error": 4.1755231e-07,
+  "wst_case_count": 24,
+  "wst_worst_relative_error": 1.1189588e-05,
+  "logs": [
+    {
+      "path": ".dedup-work/omnipulse377-metal-source-tests-20261103.log",
+      "sha256": "745cfa6c63e7ba192515edbf365bf58c504544e8111de9fb8b96c7e76be5b1e7"
+    },
+    {
+      "path": ".dedup-work/omnipulse377-metal-bad-device-20261103.log",
+      "sha256": "5d463aa07d8ca1969467bc250d815f81b78809b84494ecb21d1af79394957dd0"
+    }
+  ],
+  "pinned_blobs_unchanged": 150,
+  "limitations": "Original GPU source-path integration tests only; no offline metallib, Managed/discrete GPU, non-power-of-two parity, CUDA, real-media accuracy or complete feature gate."
+}

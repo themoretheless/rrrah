@@ -1,0 +1,36 @@
+{
+  "scope": "Actual unmodified PHNormalizedImage and PHUtility compiled with Cocoa/ARC plus owned object harness; no full CoreImage hasher or original SenTestingKit suite execution.",
+  "command": [
+    "clang",
+    "-fobjc-arc",
+    "-framework",
+    "Cocoa",
+    "-I",
+    "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/remaining-pinned/perceptualhash",
+    "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/remaining-pinned/perceptualhash/PHNormalizedImage.m",
+    "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/remaining-pinned/perceptualhash/PHUtility.m",
+    "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/object-controls-20261103.m",
+    "-o",
+    ".dedup-work/rgm411-runtime-20261103/object-controls"
+  ],
+  "build_exit_code": 0,
+  "build_stdout": "",
+  "build_stderr": "",
+  "run_exit_code": 0,
+  "run_stdout": "{\"source_identity_preserved\":true,\"normalized_image_is_nil\":true,\"size_setter_works\":true,\"hex_encoder\":\"007fff\",\"hex_decoder_is_nil\":true}\n",
+  "run_stderr": "",
+  "sources": [
+    {
+      "path": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/remaining-pinned/perceptualhash/PHNormalizedImage.m",
+      "sha256": "7b3ea156b4f000c673d722177d628ccbb7a6f5c745fce4e9d4f46300c2008e17"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/remaining-pinned/perceptualhash/PHUtility.m",
+      "sha256": "624ebd050a6f1368a834b6064f6fd09f5348f2e6ac8ee631bbbbc081e479274a"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/object-controls-20261103.m",
+      "sha256": "16cefe29d4c336d59e42b561b489670e893e7e3f5b3d46038bb8860bb0dbdff6"
+    }
+  ]
+}

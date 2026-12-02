@@ -1,0 +1,11 @@
+{
+  "repository": "samvardhan03/Omnipulse",
+  "commit": "40ea823bcfedafab8e219e3796bf078671e78cfd",
+  "command": "OMNIPULSE_METAL_SHADERS=source cargo +1.98.1 run --locked -p omni-backend --features metal --example rrrah_review_digest -j2",
+  "exit_code": 0,
+  "method": "Authored harness through original CPU and real Metal APIs, 257-sample deterministic input, identical WstParams j4/q4/depth2. Asserts distinct raw coefficient bit patterns and distinct SHA3 digests.",
+  "log": ".dedup-work/omnipulse377-cross-backend-digest-20261103.log",
+  "log_sha256": "dd61bbbabe29002f82ef174a4b45452632c9a970090439ec2d4d742ef3eb7ae0",
+  "result_lines": "cpu_digest=3f5e270c2bef14671cf0194c0fa5245623d88c59c613e5bd95e16b0cfc9cca17\nmetal_digest=30181705a6748616a02091ac5f0ab8660692d4860575d802b6488b5297e6bfa6\nunequal_float_bit_patterns=254\ncoefficient_count=257\n",
+  "limitations": "One bounded cross-backend case. Different hashes do not contradict prior approximate numerical parity, and do not prove real-media match accuracy."
+}

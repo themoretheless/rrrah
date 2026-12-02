@@ -2,7 +2,7 @@
   "index": 402,
   "repository": "prezis/scraperx",
   "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
-  "review_scope": "selected pinned source excerpts and file/test inventory; not a full-file audit or executed test run",
+  "review_scope": "All 152 pinned blobs accounted: 151 whole-text reads (includes 2 empty markers) + 1 structural TOML lock. Review complete by declared methods; full_manual_review=false. 930 selected original test pass events across separate campaigns, not a single full suite. Runtime/dependency/browser/native broad qualification incomplete.",
   "decision": "reference",
   "finding": "Avatar pHash impersonation matcher in larger scraper; thresholds domain-specific, not broad image identity.",
   "available_source_evidence": [
@@ -60,7 +60,7 @@
   "license_metadata": "MIT",
   "license_scope": "screening metadata; nested licenses require checking before copying",
   "tests_detected": 55,
-  "upstream_tests_run": false,
+  "upstream_tests_run": true,
   "tests_inventory_scope": "path-name detection only; not a validated test-count or test run",
   "tree_truncated": false,
   "available_readme_license_evidence": [
@@ -84,5 +84,10 @@
       "source": false,
       "test": false
     }
-  ]
+  ],
+  "latest_source_review": "docs/research/dedup-500/scraperx402-source-review-v45-20261103.json",
+  "upstream_tests_scope": "docs/research/dedup-500/scraperx402-upstream-storage-url-tests-20261103-v1.json",
+  "review_complete_by_declared_methods": true,
+  "full_manual_review": false,
+  "review_conclusion": "docs/research/dedup-500/scraperx402-review-conclusion-20261103.md"
 }

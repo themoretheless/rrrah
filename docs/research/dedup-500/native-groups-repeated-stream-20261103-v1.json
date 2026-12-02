@@ -1,0 +1,14 @@
+{
+  "command": "cargo +1.98.1 test -p rrrah-dedup --no-default-features --test groups -j2",
+  "exit_code": 0,
+  "passed": 7,
+  "failed": 0,
+  "ignored": 0,
+  "new_regression": "repeated_pair_stream_is_bounded_by_raw_input_not_unique_edges",
+  "controls": "Raw limits 0,1,2,64: exactly-at-limit finite input succeeds; infinite repeated pair stream returns Budget after exactly limit+1 consumed records. All six-node graphs and existing sparse/complete-link controls also pass.",
+  "limitations": "macOS no-default groups integration only; no million-file or hard RSS qualification. Test formatting applied after execution; production groups source unchanged.",
+  "post_run_sha256": {
+    "crates/rrrah-dedup/src/groups.rs": "c5c5e0c1ba00a7ee1864caa8c484ff497bb9fa1236589c6ff38a1b8d05b6af03",
+    "crates/rrrah-dedup/tests/groups.rs": "553d43f7df0f859b32a145e6c3326b3835684539f07db63474d826a82007c751"
+  }
+}

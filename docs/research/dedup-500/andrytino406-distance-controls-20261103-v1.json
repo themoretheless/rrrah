@@ -1,0 +1,17 @@
+{
+  "harness": "docs/research/dedup-500/evidence/andry-tino--phash/distance-controls-extracted-20261103.cpp",
+  "harness_sha256": "42bf7d66de84eda7bfa13503f743ded1ebe0b39c8536854cdbacc3171b5b8c60",
+  "compile_command": [
+    "clang++",
+    "-shared",
+    "-fPIC",
+    "docs/research/dedup-500/evidence/andry-tino--phash/distance-controls-extracted-20261103.cpp",
+    "-o",
+    ".dedup-work/andrytino406-runtime-20261103/distances.dylib"
+  ],
+  "hamming_random_pairs": 10000,
+  "bitcount8_exhaustive": 256,
+  "video_inclusive_threshold_result": 1.0,
+  "video_empty_result": "NaN",
+  "scope": "Exact original four function extractions compiled; independent Python bitcounts. Empty video pair returns NaN; does not establish video decoding support. No full library or upstream test suite."
+}

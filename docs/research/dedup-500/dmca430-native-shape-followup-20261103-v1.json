@@ -1,0 +1,19 @@
+{
+  "command": "cargo +1.98.1 test --offline -p rrrah-dedup --test pixels -j 2",
+  "passed": 14,
+  "failed": 0,
+  "ignored": 0,
+  "log": ".dedup-work/dmca430-native-pixels-20261103.log",
+  "log_sha256": "b0e86314b526c256d02bab77829ba387fda0fbc15a4422e1e6483e0ad04cfc6e",
+  "sources": [
+    {
+      "path": "crates/rrrah-dedup/src/pixels.rs",
+      "sha256": "89b074f4bf205a42e51e4406090c43705c3ab4fa8a4b4494afd27e705bc2dfc1"
+    },
+    {
+      "path": "crates/rrrah-dedup/tests/pixels.rs",
+      "sha256": "2aec55659bbefd3333024a982c1e7f091d27e10b72419b6becef8af0b4675702"
+    }
+  ],
+  "finding": "Native digest includes recipe,width,height; direct same_pixels rejects shape mismatch. Added equal-payload regression for32x32 versus16x64/64x16/1x1024/1024x1 with opaque and transparent pixels in both directions. No production fix required; finite macOS adapter evidence, not allplatform/global coverage."
+}

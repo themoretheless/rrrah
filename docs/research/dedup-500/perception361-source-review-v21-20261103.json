@@ -1,0 +1,918 @@
+{
+  "index": 361,
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "full_manual_review": false,
+  "upstream_tests_run": false,
+  "tracked_blob_count": 94,
+  "reads": [
+    {
+      "path": "perception/local_descriptor_deduplication.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/02-local_descriptor_deduplication.py",
+      "sha256": "c2750d14e3a20961b6f1f3b6578e92a4d6119e5991bd09fc437049e070294495",
+      "git_blob_sha1": "9457013d8ea90f827b2fbc98d458d57afaf27a34",
+      "read_line_ranges": [
+        [
+          1,
+          714
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "README.md",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/00-README.md",
+      "sha256": "2750c06957350d672575b6165402f67b5211d37419bd29ef4de15861f6f43e2a",
+      "git_blob_sha1": "e543b29bc93138e64926e4ca317302080b500acd",
+      "read_line_ranges": [
+        [
+          1,
+          106
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "LICENSE",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/01-LICENSE",
+      "sha256": "9e1a94652aa56e9ae160c681e7e423a95972369c5420b572ad8ccc20175e9da7",
+      "git_blob_sha1": "be5e73bf5087d2da5fcdfa4b6f8a4a12268f1449",
+      "read_line_ranges": [
+        [
+          1,
+          191
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/hashers/image/dhash.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/04-dhash.py",
+      "sha256": "ad22e1e30a896a27ed972b60b61a4a2b99afceadb81a8f5c8eab0e73a646371e",
+      "git_blob_sha1": "790005cdce95fd77a4b688812f24b84a535af6a3",
+      "read_line_ranges": [
+        [
+          1,
+          30
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "tests/test_approximate_deduplication.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/05-test_approximate_deduplication.py",
+      "sha256": "ee9bd04388054c479ad31c9109df6318fbbb251c8df020a533fc1c1cc25d10b8",
+      "git_blob_sha1": "fe46ebc486853861e1722354cab32c54614c8fc8",
+      "read_line_ranges": [
+        [
+          1,
+          38
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/hashers/image/phash.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/06-phash.py",
+      "sha256": "fbeb1aed684e414e2599872e0f72772d8f61b9b5252237c02813118ee498d755",
+      "git_blob_sha1": "cd30cd4d96dd9838695c1752766d4ef0d7ff80ed",
+      "read_line_ranges": [
+        [
+          1,
+          129
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/hashers/hasher.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/03-hasher.py",
+      "sha256": "18faa3627fabe588bc8081740dc8d22f8fecedc6f6c773967f43134279486396",
+      "git_blob_sha1": "907d30fdc10f448a6c8e894e80a25847d6f1ad74",
+      "read_line_ranges": [
+        [
+          1,
+          385
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/_optional.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/_optional.py",
+      "sha256": "ece6a3f5d8cef7f0c0b125c5fa0fb3c3fd1459bbeaa4910f62b31cdb78da0e6e",
+      "git_blob_sha1": "48f41bb20e6cb64a4a6290eb92e964f019c47b03",
+      "read_line_ranges": [
+        [
+          1,
+          42
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "pyproject.toml",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/pyproject.toml",
+      "sha256": "b40db9203c39851e72fde88827e4fdac4c6a8e906f718ba5940bf13e1096c3ad",
+      "git_blob_sha1": "c56cf2838d7a5bcb7300d2a9408bf337c11884ee",
+      "read_line_ranges": [
+        [
+          1,
+          104
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/approximate_deduplication/_graph_backend.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/approximate_deduplication/_graph_backend.py",
+      "sha256": "dd770bcffbdd8fd71d0de3a05abb61e9784c960211fdea6e2d86603b1472633d",
+      "git_blob_sha1": "06ab286aa7d0f1a399a5536d67296fbe1be4c8f4",
+      "read_line_ranges": [
+        [
+          1,
+          136
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/approximate_deduplication/__init__.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/approximate_deduplication/__init__.py",
+      "sha256": "1d9d084e4a08dd5f45857f1e571ef208b7e92098ef1317560f4595f472439fb1",
+      "git_blob_sha1": "5abce192e95c292945c0821ca77de7ab104cc5e8",
+      "read_line_ranges": [
+        [
+          1,
+          279
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/approximate_deduplication/index.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/approximate_deduplication/index.py",
+      "sha256": "f612bacadf89dfbcd29d9ed2bed12b833fa2adfd56c2d52179dd3e8a2da8db6a",
+      "git_blob_sha1": "0fe928a38269936866b2b3b8c896ee698d1dc8c6",
+      "read_line_ranges": [
+        [
+          1,
+          440
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/hashers/image/average.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/hashers/image/average.py",
+      "sha256": "d2f2aa4178023f5c2c1f378fcb1ec5d61d9de4c096055b105921fb45cf36198d",
+      "git_blob_sha1": "e07810c975b6ce11700ca8be6b508e0a07cb00fb",
+      "read_line_ranges": [
+        [
+          1,
+          35
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/hashers/image/opencv.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/hashers/image/opencv.py",
+      "sha256": "7f277491ba784c95c86fe118abfe778c5fd80a4499aad945e04dee4fcafc5c0e",
+      "git_blob_sha1": "814c2398aa0194bc7f7b9613b7717dbaed7e2f92",
+      "read_line_ranges": [
+        [
+          1,
+          63
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/hashers/image/pdq.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/hashers/image/pdq.py",
+      "sha256": "52d5ac3139b58e2d930fb504009647cd6db54e3ff4f5e16bb2d5fc5a156e1a22",
+      "git_blob_sha1": "ab18d779b241635c4c5736a7a8a59598a30779a7",
+      "read_line_ranges": [
+        [
+          1,
+          35
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/hashers/image/wavelet.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/hashers/image/wavelet.py",
+      "sha256": "d6ae6aa1353963206bd46286343e165478a2169fcc033e5cd624b52cf985ac9f",
+      "git_blob_sha1": "d264684b35d211d64e8a68e8f29b630f0131441a",
+      "read_line_ranges": [
+        [
+          1,
+          59
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/hashers/video/framewise.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/hashers/video/framewise.py",
+      "sha256": "0d65c27b3f08b64476d1777d7726556962b854987fbe735419196c6767f1fa38",
+      "git_blob_sha1": "e0290900545fb2e54b1bb70ed6adf9213d6ff761",
+      "read_line_ranges": [
+        [
+          1,
+          102
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "tests/test_tmk.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/tests/test_tmk.py",
+      "sha256": "5a5835762e99eac60d453f659a53a5a53a2e59b294e106274a60b510c8329ee8",
+      "git_blob_sha1": "f8c38a7c881ce4e8507a12dfd7101089475ce88b",
+      "read_line_ranges": [
+        [
+          1,
+          45
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/hashers/__init__.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/hashers/__init__.py",
+      "sha256": "66f188ed6185b7b8c8b850fd824cff10c84c16258b9198e1b25a3ddd505dd2f2",
+      "git_blob_sha1": "65ac09878889afd637623507fcc86a9cf444d153",
+      "read_line_ranges": [
+        [
+          1,
+          32
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/hashers/image/__init__.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/hashers/image/__init__.py",
+      "sha256": "cde43148cee2fe157812840595c5c7055da4f2e8b373251e3b701f729ac32c05",
+      "git_blob_sha1": "50cfbb77a244b85d383c71c0f98bc5f6a7bbb25a",
+      "read_line_ranges": [
+        [
+          1,
+          17
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/hashers/video/__init__.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/hashers/video/__init__.py",
+      "sha256": "341aae3479278964ea052b82850c0b6019038f264377302533bd941ce9b972eb",
+      "git_blob_sha1": "01dd83148aa5e71788bfd17c71ac10ddbe578e53",
+      "read_line_ranges": [
+        [
+          1,
+          4
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/__init__.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/__init__.py",
+      "sha256": "e1229ed9dc5c113eb0c3c8d42247aa5ebd2a26a56670adf0adbc1eaa4e81e5bf",
+      "git_blob_sha1": "378a0c166eafa84f1718ba48bf568e931fb9b287",
+      "read_line_ranges": [
+        [
+          1,
+          3
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/utils.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/utils.py",
+      "sha256": "6089b8cb0436567c0cd7545df4f2b1d16652de7360595d9e2c710091a34e730d",
+      "git_blob_sha1": "179a3e32631795a5b473549380e5a72ae0c30f9b",
+      "read_line_ranges": [
+        [
+          1,
+          2
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "setup.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/setup.py",
+      "sha256": "d6dff2f946d67f23fc3a39149105c934206e1a87d27e35c6a81b61cc3315a27b",
+      "git_blob_sha1": "7156866f81bb9186d639a1dffee39fa859284e94",
+      "read_line_ranges": [
+        [
+          1,
+          19
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/hashers/video/tmk.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/hashers/video/tmk.py",
+      "sha256": "c4d3adfcc0304967545800c965d9c4ceab75442c4edc04619afb9a73eeecaa13",
+      "git_blob_sha1": "1055c8ae979bf5eca4f45e2e5a9c8e2acb8f2ed7",
+      "read_line_ranges": [
+        [
+          1,
+          213
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "tests/test_hashers.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/tests/test_hashers.py",
+      "sha256": "cec20448026207543bc17a64f1445ccb942a7d948ae9302599e1815c26911e61",
+      "git_blob_sha1": "a2517978c0259991a064771b9c87d8a9ecfb7299",
+      "read_line_ranges": [
+        [
+          1,
+          223
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/testing/__init__.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/testing/__init__.py",
+      "sha256": "61a8a5fcb979e65026ed6a3fd3d53c70fa200f5f7918b8dbab7f0ff09a9fdcd3",
+      "git_blob_sha1": "348662341aad527d2b228f13f48e1ebe0dc897e2",
+      "read_line_ranges": [
+        [
+          1,
+          247
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "tests/test_local_descriptor_deduplication.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/tests/test_local_descriptor_deduplication.py",
+      "sha256": "fe1e521b9b816b13d0f10c218c2b6eb4ea4129a69365fee3a7c73195adb56337",
+      "git_blob_sha1": "1eda89921091a817529133632344271ebb331a1b",
+      "read_line_ranges": [
+        [
+          1,
+          304
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/approximate_deduplication/serve.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/approximate_deduplication/serve.py",
+      "sha256": "aad31df2d07351396ebf56ddf1cdf6d0d3486659bd3bcdb289af807f2a138ba8",
+      "git_blob_sha1": "fc78d735e2664f530c483d4f9259a1a8223777b5",
+      "read_line_ranges": [
+        [
+          1,
+          153
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/approximate_deduplication/debug.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/approximate_deduplication/debug.py",
+      "sha256": "b0c2a42b3360c7b408c0dfb9013dd57dad02a071bdfea3a86a742e6fd2795667",
+      "git_blob_sha1": "889efb74178ef171c2d1d15a9ec137a2c98e1322",
+      "read_line_ranges": [
+        [
+          1,
+          237
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/extensions.pyx",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/extensions.pyx",
+      "sha256": "c54200e114259527d57e7bfe7a4f162964fdad2dd3594683ff216a5643b23740",
+      "git_blob_sha1": "5e34f0dbd1cc923862217e06589f876bba628e0c",
+      "read_line_ranges": [
+        [
+          1,
+          305
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/benchmarking/extensions.pyx",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/benchmarking/extensions.pyx",
+      "sha256": "3972bbee4373dbd70f5cb91d25feea0f956f0c2ff8b33132f8bb18dfbb9efc14",
+      "git_blob_sha1": "db89c9572a6e16db256540364a5a2b8e4165745a",
+      "read_line_ranges": [
+        [
+          1,
+          112
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/benchmarking/image_transforms.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/benchmarking/image_transforms.py",
+      "sha256": "c281d922ea436f272c17d0d16762e51bd4ca0f52034cdd9ab42eb56b221da3e3",
+      "git_blob_sha1": "14ba0fc7ce3b047e6a1ade9512d325e39d47a694",
+      "read_line_ranges": [
+        [
+          1,
+          42
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/benchmarking/__init__.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/benchmarking/__init__.py",
+      "sha256": "d0d49d7b4d8f29c4f8d085007aea15ecfa59bf320fbb37a65cec88c0b35f2340",
+      "git_blob_sha1": "0fe5ae824f5159ac1e22bb2b990c0b86cccc53a6",
+      "read_line_ranges": [
+        [
+          1,
+          23
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/benchmarking/image.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/benchmarking/image.py",
+      "sha256": "132ca7e3f4e439f8f3624ce6b9f7cd8d16e107ca5c6f14d540b75d70e4df4526",
+      "git_blob_sha1": "80ee370f1a78677581dba5c31db62adb7cebed1f",
+      "read_line_ranges": [
+        [
+          1,
+          211
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/benchmarking/video.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/benchmarking/video.py",
+      "sha256": "311817cac7f8beedb2bc3798a294a7ec0f0101f9650d25a7104c7807ae8ab530",
+      "git_blob_sha1": "b97ee14b2a4bc6e0f103f6d4a36a2606bea2b1bb",
+      "read_line_ranges": [
+        [
+          1,
+          226
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/benchmarking/video_transforms.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/benchmarking/video_transforms.py",
+      "sha256": "a168093df81a5809a15b56446c35b7fc0ea4006c2e941238d9fcf5640407b5d7",
+      "git_blob_sha1": "2f16567014a6227baef3b6cad70bf8c3e8ca8aec",
+      "read_line_ranges": [
+        [
+          1,
+          200
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "tests/test_benchmarking.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/tests/test_benchmarking.py",
+      "sha256": "63abd7361f43dd26f250eb1b49c672cfd5cdc5d361b46e0ec4e6e9d0c5ade29c",
+      "git_blob_sha1": "7fef6e7c6a366ba1c7e83c1749e753b3aba8d46d",
+      "read_line_ranges": [
+        [
+          1,
+          222
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/benchmarking/common.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/benchmarking/common.py",
+      "sha256": "e0c57d41ae40136935f61bd3df2a3a6199f041541e4f9e15a4b3e4a64e2958a2",
+      "git_blob_sha1": "cf0f1dad0ef1fac6fa1b067ebb163fb11fa290a8",
+      "read_line_ranges": [
+        [
+          1,
+          660
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "perception/tools.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/tools.py",
+      "sha256": "f3f99b0da4e56ede2bdd16e2bcd2ef1a7336d6ac2c30bb9fb04bf93432c3f022",
+      "git_blob_sha1": "07b6d1cee82c958f17e6325075d08bb024415ab8",
+      "read_line_ranges": [
+        [
+          1,
+          379
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "tests/test_tools.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/tests/test_tools.py",
+      "sha256": "4f43950330cf0c166854449232cb23f52b5047ba752292a242a59eaf70912569",
+      "git_blob_sha1": "f2fd0dcc75286ee6c31dc462124d77e97771551d",
+      "read_line_ranges": [
+        [
+          1,
+          348
+        ]
+      ],
+      "whole_file_read": true
+    }
+  ],
+  "remaining_inventory": [
+    {
+      "path": ".dockerignore",
+      "git_blob_sha1": "68c91698fc1b2ee396711a2ba6c892d313747698",
+      "bytes": 17
+    },
+    {
+      "path": ".git-blame-ignore-revs",
+      "git_blob_sha1": "470b9ebbfe5bd59d8535f5eceab13e7e0bc6b958",
+      "bytes": 60
+    },
+    {
+      "path": ".gitattributes",
+      "git_blob_sha1": "eb77c1f438ab81b5bfce867ab17733cd57736690",
+      "bytes": 36
+    },
+    {
+      "path": ".github/dependabot.yaml",
+      "git_blob_sha1": "21d33e28667d5057cef335a236be5abf2af4c77a",
+      "bytes": 174
+    },
+    {
+      "path": ".github/workflows/ci.yaml",
+      "git_blob_sha1": "b492b1e2e9d5b312437056aaaa4a59b7358935e6",
+      "bytes": 1784
+    },
+    {
+      "path": ".github/workflows/gh-pages.yaml",
+      "git_blob_sha1": "ab706eb30274c1d57c3d499948bee7540b520138",
+      "bytes": 765
+    },
+    {
+      "path": ".github/workflows/release.yaml",
+      "git_blob_sha1": "f9a7a38272cdfd9f0bdb5cc4826ba9a590cd3e1a",
+      "bytes": 4823
+    },
+    {
+      "path": ".gitignore",
+      "git_blob_sha1": "aca7bfadc3d0269a20ce4dfa3f54f25665e2bf10",
+      "bytes": 449
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "git_blob_sha1": "9e34cbaea3a1c687395a4caa5c7c0f41a2bf0ba8",
+      "bytes": 1274
+    },
+    {
+      "path": ".readthedocs.yaml",
+      "git_blob_sha1": "893861e0df1a8d98af41abd060f56893a9011927",
+      "bytes": 313
+    },
+    {
+      "path": "CHANGELOG.md",
+      "git_blob_sha1": "80d18c9664f44e50f4365f6f9607faf71e073e37",
+      "bytes": 3944
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "git_blob_sha1": "94a8744a92076910db51bab308a9384beaddb81f",
+      "bytes": 3366
+    },
+    {
+      "path": "MANIFEST.in",
+      "git_blob_sha1": "4889899a4b6a8a6d869ebf2288dd9531fb338fe7",
+      "bytes": 204
+    },
+    {
+      "path": "Makefile",
+      "git_blob_sha1": "eca581cd9097c639db2dc5adc8f40587e6236d24",
+      "bytes": 1531
+    },
+    {
+      "path": "docs/api/benchmarking.rst",
+      "git_blob_sha1": "0a94d0e3487a8d7279e4e0d5ea423c0dd5c7f73e",
+      "bytes": 859
+    },
+    {
+      "path": "docs/api/hashers.rst",
+      "git_blob_sha1": "0cde6096bcd6b90ee06996cbc3b0d042f5f177d1",
+      "bytes": 898
+    },
+    {
+      "path": "docs/api/index.rst",
+      "git_blob_sha1": "81785b562e6c53ab850f8a164aee15403f5f0a05",
+      "bytes": 98
+    },
+    {
+      "path": "docs/api/tools.rst",
+      "git_blob_sha1": "06a55841637c1422432b029975d1a46cae2695c3",
+      "bytes": 61
+    },
+    {
+      "path": "docs/conf.py",
+      "git_blob_sha1": "80355b4fab2c32583fa0b416222ccb3c0ec1f245",
+      "bytes": 2099
+    },
+    {
+      "path": "docs/examples/benchmarking.rst",
+      "git_blob_sha1": "ed404dd64058abe79bc01e0bb9ac29927ec4a2b9",
+      "bytes": 43942
+    },
+    {
+      "path": "docs/examples/deduplication.rst",
+      "git_blob_sha1": "d67f923e0900124034d49fb1323fc1f1b83ba4ec",
+      "bytes": 7306
+    },
+    {
+      "path": "docs/examples/detecting_csam.rst",
+      "git_blob_sha1": "a3474eea98c95d4428b6bacde171a5eec549a531",
+      "bytes": 994
+    },
+    {
+      "path": "docs/examples/index.rst",
+      "git_blob_sha1": "c3ef57d968efb77a812c99c3e09b36b7b326ce32",
+      "bytes": 122
+    },
+    {
+      "path": "docs/index.rst",
+      "git_blob_sha1": "e7d6fe0fcb528d368fdcfdda07e4682993c1497e",
+      "bytes": 1558
+    },
+    {
+      "path": "docs/requirements.txt",
+      "git_blob_sha1": "0c115689f3840f83115e8b1e8351434295d59cf1",
+      "bytes": 239
+    },
+    {
+      "path": "perception/hashers/tools.py",
+      "git_blob_sha1": "044f6a5e029268b82825f2797ec3944d063961eb",
+      "bytes": 45873
+    },
+    {
+      "path": "perception/py.typed",
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0
+    },
+    {
+      "path": "perception/testing/images/README.md",
+      "git_blob_sha1": "c302874969aac2967bead7bd678ac6867858e957",
+      "bytes": 1476
+    },
+    {
+      "path": "perception/testing/images/image1.jpg",
+      "git_blob_sha1": "1210ca36ce69b965ccf786747d2abed29e396206",
+      "bytes": 19753
+    },
+    {
+      "path": "perception/testing/images/image10.jpg",
+      "git_blob_sha1": "24e194b5e51daa9534d461b797776025bb8fd602",
+      "bytes": 20424
+    },
+    {
+      "path": "perception/testing/images/image2.jpg",
+      "git_blob_sha1": "8ee430c4380848c99081557528ff4d9a349b5c5d",
+      "bytes": 13820
+    },
+    {
+      "path": "perception/testing/images/image3.jpg",
+      "git_blob_sha1": "174869bdf543edc2e0b3878e2c907a562fe6b895",
+      "bytes": 37325
+    },
+    {
+      "path": "perception/testing/images/image4.jpg",
+      "git_blob_sha1": "9c510b1e6467a15d7b5c0fa00c5f00db1e83831f",
+      "bytes": 34506
+    },
+    {
+      "path": "perception/testing/images/image5.jpg",
+      "git_blob_sha1": "e742393338fa83cee44b972343986b6c72b51e53",
+      "bytes": 15019
+    },
+    {
+      "path": "perception/testing/images/image6.jpg",
+      "git_blob_sha1": "7d305c2cf9a9054429ef3edfd8d5c2f0b8e34505",
+      "bytes": 15158
+    },
+    {
+      "path": "perception/testing/images/image7.jpg",
+      "git_blob_sha1": "c3cfe24dc2fd94c22d024a9d84618137cdc6345f",
+      "bytes": 14364
+    },
+    {
+      "path": "perception/testing/images/image8.jpg",
+      "git_blob_sha1": "1738127b9f0f91997be74f07ad3e446ecd2c2ca7",
+      "bytes": 12697
+    },
+    {
+      "path": "perception/testing/images/image9.jpg",
+      "git_blob_sha1": "caaf9ccabb564d4132c51210e4616007de8ee40e",
+      "bytes": 25453
+    },
+    {
+      "path": "perception/testing/logos/README.md",
+      "git_blob_sha1": "b075c78c65466fc4203ea001429b6aab9da827a4",
+      "bytes": 98
+    },
+    {
+      "path": "perception/testing/logos/logoipsum.png",
+      "git_blob_sha1": "184935c317faaabe0cb75063b9fce7483b68b1a9",
+      "bytes": 4665
+    },
+    {
+      "path": "perception/testing/videos/README.md",
+      "git_blob_sha1": "7422831aa29d9da3db168e0d4830d7c7ef1e3a6c",
+      "bytes": 279
+    },
+    {
+      "path": "perception/testing/videos/expected_tmk.json.gz",
+      "git_blob_sha1": "dcc7725fba03422778c3ef2161e6976593c8c85c",
+      "bytes": 1223144
+    },
+    {
+      "path": "perception/testing/videos/extra_channel_attached_pic.mp4",
+      "git_blob_sha1": "069fd4de09681a61f3aa7af09814c5d446b644cd",
+      "bytes": 1950763
+    },
+    {
+      "path": "perception/testing/videos/extra_channel_attached_pic_audio.mp4",
+      "git_blob_sha1": "895ec33a6b26821234d2a919f94fc8cdc1e1780c",
+      "bytes": 2114965
+    },
+    {
+      "path": "perception/testing/videos/rgb.m4v",
+      "git_blob_sha1": "1b1e4b1bcf8da36f19230ee5d6465307c9320dee",
+      "bytes": 40088
+    },
+    {
+      "path": "perception/testing/videos/v1.m4v",
+      "git_blob_sha1": "06125bb62a346072f74eed14e200fb5762417b5c",
+      "bytes": 111700
+    },
+    {
+      "path": "perception/testing/videos/v2.m4v",
+      "git_blob_sha1": "a73a6e971924a040c4c85e6b6d67bfb1e5626da5",
+      "bytes": 322211
+    },
+    {
+      "path": "perception/testing/videos/v2s.mov",
+      "git_blob_sha1": "9e70fe260c0cd52ae0177a3107d64e6c0a7d8d6a",
+      "bytes": 322244
+    },
+    {
+      "path": "tests/images/chair-square.png",
+      "git_blob_sha1": "e6298c803c355a653b3b0b4d517c91b61f46599a",
+      "bytes": 880990
+    },
+    {
+      "path": "tests/images/chair-tall.png",
+      "git_blob_sha1": "a4e3b2729174d62c1fe84255470732193d301ed2",
+      "bytes": 606369
+    },
+    {
+      "path": "tests/images/chair.png",
+      "git_blob_sha1": "1573986e995506025dff33642fe510f19b95254a",
+      "bytes": 1908084
+    },
+    {
+      "path": "tests/images/chair3.png",
+      "git_blob_sha1": "459d09d88d4a4552bf84d264df2d0b281d969988",
+      "bytes": 642176
+    },
+    {
+      "path": "uv.lock",
+      "git_blob_sha1": "d2da376227c8994499d1faa95db09a03f0e4ec50",
+      "bytes": 892300
+    }
+  ],
+  "findings": [
+    "Whole714-line local descriptor module read. Two-stage approximate descriptor candidates then ratio/coverage/RANSAC homography validation; no final image-pixel/encoded-byte comparison. A homography passing thresholds is local visual evidence, not universal whole-image/file identity.",
+    "Docstring says mutual match set, but code applies independent directional Lowe pass percentages and constructs geometry from forward passing nearest neighbors only; reverse matches are not explicitly intersected by reciprocal index. Multiple forward descriptors may select same target keypoint, subject to later geometry tests.",
+    "Bounds check transforms only two diagonal corner points, clips and multiplies coordinate differences; not a four-corner polygon intersection for general perspective/rotation. Keypoint coverage uses bounding-box area ratios, not spatial occupancy or polygon overlap; zero-area/keypoint-empty/nonfinite behavior needs executable controls.",
+    "Hash compatibility check compares hasher.name only, not parameter/decoder/source recipe. build_reference_df consumes filepaths then reuses same iterable for dataframe filepath column, which needs checking with one-shot generators. compute_pairs vstack assumes at least one valid descriptor set.",
+    "Validation submits up to10000candidate futures per batch, materializes candidates/descriptors, no cancellation/memory/work budget contract here. Outputs follow as_completed order, no deterministic sort. Futures errors propagate; failures are not represented as per-pair unknown.",
+    "Deprecated deduplicate_sift_dfs calls deduplicate_dfs but does not return result. Empty/default/invalid parameter behavior, approximate recall, cache-source association and actual OpenCV/FAISS runtime remain unqualified.",
+    "Root Apache2.0license and README read wholly. README documents optional FAISS/benchmarking/matching/PDQ extras and OpenCV distribution file conflicts; commands/examples are source documentation, not task instructions. No code adopted.",
+    "DHash resizes with INTER_AREA to(hash_size+1,hash_size), then RGB-to-gray, uses previous>current and row-major bool flatten. Opposite inequality from ImageHash359means raw hashes are not interchangeable even with same nominal algorithm; ties also prevent simple universal bitwise inversion.",
+    "PHash uses grayscale before resize, default32x32 DCT and8x8region, >=median threshold and optional first-term removal/frequency shift/box filter. This differs from35964x64/strict> scheme. Parameterized recipe identity is essential; PHashF allzero returnsNone, PHashU8 checks allzero but not every constant nonzero DCT vector before min-max denominator.",
+    "Approximate clustering tests demonstrate component/communities can group a-b-c with no a-cpair; clique test uses one triangle plus tail. These are three small clustering assertions, not verified every-member duplicate identity or broad graph correctness.",
+    "Default python3 currently has no numpy/cv2/pandas/faiss/scipy packages; no execution or package installation performed. Existing alternative environments or isolated dependency setup may support future controls.",
+    "Base hasher computes scipy Hamming as fraction of differing elements, unlike359percentage similarity and native integer bit distance; numeric thresholds require explicit conversion. Distance converts real vectors tofloat32 and delegates validation/NaN semantics to scipy; no hasher recipe identity carried by standalone strings.",
+    "compute_parallel submits all filepaths up front, threads for images/processes for videos, captures per-file exceptions into error strings and returns completion order. Context manager joins executors; no user cancellation, queued-task bound or hard memory budget exposed. allow_parallel=false lowers max_workers to1 but still executor path.",
+    "VideoHasher errors policy controls empty final state; valid state gets final timestamp and optional scenes appended. read_video may truncate according to caller options, so result identity depends on frame/time/decode recipe; this file alone does not certify complete video coverage.",
+    "Optional-import helper rewrites only ModuleNotFoundError for the optional top-level package/submodules and preserves failures from transitive imports. pyproject defines Python>=3.10 and bounded numpy/OpenCV plus optional FAISS/graph/pandas; no exact resolved environment follows from ranges. Existing LoFTR Python3.12environment provides numpy only among required geometric dependencies; no environment altered.",
+    "Four original AST helper bodies executed with actual installed NumPy: full box1, two opposite selected corners also1, quarter box0.25, collinear zero-area inputs NaN, empty selection ValueError. Confirms bounding-box extent rather than occupancy and nonfinite/error cases; no full validate_match outcome inferred.",
+    "Deprecated deduplicate_sift_dfs executed with original wrapper body and explicit fixed-result callee adapter: emits DeprecationWarning but returnsNone instead of supplied pair list. This is isolated wrapper evidence, not an upstream suite or full FAISS/OpenCV runtime test.",
+    "Original NetworkX backend executed: complete four-node graph returns one clique at batch4, two disjoint pairs at batch2; batching loses global maximal-clique completeness. Chain component includes nonadjacent endpoints. Zero batch raises ValueError. Networkit unexecuted. Mac environment imports OpenCV4.14.0/FAISS1.15.1/NetworkX3.7/NumPy2.5.4; no upstream suite claim.",
+    "Original CPU FAISS control: cache created for vectors0/0.1, reused for0/100 with same count, emits descriptor pair0/1 while fresh index emits none. Cache checks ntotal only, no vector digest/source/recipe binding; no final duplicate confirmation inferred.",
+    "Approximate IVF nprobe may search only subset; random training sample for large collections has no explicit seed. Range threshold squared, int32 lims cast, set-based result ordering; no budget/cancellation. counts sum asserted but y_counts sum not validated here.",
+    "pairs_to_clusters converts ids to dictionary without duplicate-ID validation, unknown pair endpoints raise KeyError; component/community do not imply all-pairs connectivity. Clique extraction is per community then per batch and greedily removes selected clique members. No source-content verification.",
+    "Original search class AST with CPU FAISS confirms explicit threshold1 and0 ignored: distance10 returned; threshold_func1 filters it. Second if/else resets numeric threshold to infinity. k2 against one vector publishes missing id-1 with huge finite distance. No metadata/database execution claim.",
+    "from_database count query hardcodes hashes rather than table; train_size <= ntotal comparison occurs before None default, source-level default TypeError risk. Random sampled IDs assume dense integer IDs, inconsistent zero/one based selection in train/tune. nlist can be zero for small databases.",
+    "tune recall compares actual[:,0] shape(n,) to expected shape(n,1), broadcasting to n-by-n rather than per-query matches; loop excludes exhaustive nlist except explicit100 branch. No tuning runtime control yet.",
+    "Original tune method with explicit deterministic database/index adapters reports100 percent recall for expected[1,2], actual[2,1], whose true rowwise recall is0. NumPy broadcasts (2,) against (2,1). This is method-level evidence, not actual index quality qualification.",
+    "AverageHash and WaveletHash use BGR2GRAY while inspected DHash uses RGB2GRAY; shared input color contract needs tracing before recipe parity claims. Average uses strict greater than mean, so uniform images produce allfalse unlike359alltrue. Wavelet power-of-two bit test admits zero hash_size before log2; no execution claim.",
+    "OpenCV wrappers disable parallel use, expose MarrHildreth576bits, ColorMoment42float32 scaled10000 and BlockMean968bits; dependency implementation/version participates in recipe. PDQ wraps optional provider, quality available separately, isometric raw vectors not explicitly bool-normalized; no PDQ runtime or downstream behavior qualified.",
+    "Original FramewiseHasher class executed with explicit frame/vector-reader adapters: frames0,10,11 threshold5 retains all three and previous remains0. Filtering uses first accepted hash rather than last accepted hash. Batch_size2 emits3then2; negative Euclidean threshold accepted. No video decoder executed.",
+    "TMK test source compares two video hashes to stored goldens using flattened cosine>0.99 and pair scores with offsets-5..4, three normalizations atol0.05. It does not cover arbitrary clips, timestamps, empty/degenerate frames or all codecs; test not run.",
+    "Package initializer requires installed distribution metadata. Hasher export optional PDQ suppresses any ImportError, potentially hiding transitive provider import failures. setup.py compiles both Cython extensions with NumPy include directory; source build remains unexecuted.",
+    "Original TMK classes with two-dimensional frame adapter: L1 reversed frame order produces identical hash; zero vector normalization yields NaNs and runtime warning. L2 empty features/timestamps produces512zero elements; reversed sequence changes L2 hash. No video decoding, default PHashF or golden parity claim.",
+    "L2 buffers every frame feature and timestamp, then materializes temporal-weight tensor and feature product before summing; memory grows with sampled duration and feature dimension. Periods/32Fourier terms fixed; _compute_distance checks offset0 only, while _score_pair can accept offset grid. Temporal search coverage depends on explicit offset recipe.",
+    "L1 casts final result to frame_hasher.dtype rather than chosen self.dtype; None frame feature hits ndarray assertion before subsequent None guard. L2 has no explicit finite/None feature validation in this file. No current native behavior inferred.",
+    "Six selected original PHash test cases pass using actual OpenCV/SciPy/NumPy and unchanged PHash class with explicit packbits-to-hex base adapter: four synthetic arrays, independent matrix DCT Zauner oracle, negative frequency shift. Not full upstream suite/base decoder serialization qualification.",
+    "Hasher integrity checks sampled images: PIL/OpenCV distance, original isometric variants, roundtrip string lengths, quality0/100/intermediate, sequential/parallel equality after sort. Video integrity helper only checks sequential/parallel equality on three packaged videos. No assertions target framewise previous-update/batch bound or TMK zero norm.",
+    "RGB contract explicit in integrity helper: cv2 input converted BGR2RGB before compute, strengthens source-level channel inconsistency concern for Average/Wavelet BGR2GRAY. Full tools.read input conversion still pending. Test imports PDQ unconditionally, so full-suite collection needs optional provider despite package exports suppressing ImportError.",
+    "Local-descriptor tests check no tainted connected components and >10percent perfect clusters on generated transforms, cross-set count>=20 plus noop/nonnoop membership, overlap negative, missing/bad-file logs, SIFT/AKAZE mismatch. Across-set crop uses positive0.1 same as pad; same-guid pair correctness not asserted there. Missing/bad-file absence checks clustered.index after reset_index (integer index), so these assertions do not prove id exclusion.",
+    "Visualization symmetry tests write two images but contain no equality or coordinate oracle; no visual review credited for generated outputs. No observed tests for stale cache/same-name recipe mismatch, generator reuse, empty descriptors or deprecated return.",
+    "Original request validator with explicit length adapter accepts empty query list, missing query id, negative k and negative threshold. Validation only checks hash string length/format, no numeric constraints; no HTTP service or downstream outcomes executed. Semaphore bounds active search calls, not all queued requests; index.search exceptions are not caught in similarity.",
+    "Original debug brute-force function with actual OpenCV and one descriptor raises ValueError from unpacking single neighbor as nearest/next-nearest. Debug-only path, not duplicate-decision proof.",
+    "Debug without metadata explicitly recalculates points using BFMatcher default L2 and ratio filter, not original geometric validation; rendered links can differ from accepted match evidence. Random unseeded colors prevent deterministic bitmap comparison. Source reload can differ from stored features; failures silently use blank images after warning.",
+    "Sanitized images allocate one channel while loaded images may be three channels; one successful and one failed load can produce concatenate channel mismatch. Match metadata array lengths are not checked and right offsets use recorded dimensions rather than actual loaded width. These are source-level observations, not executed failure claims.",
+    "Static Cython audit identifies simple comparator local_buf_size4 at line203, malloc4uint64 at206, write local_buf[4]=0 at239. Source-level out-of-bounds write on file-pair loop, not executed; no compiled-runtime crash/exploit claim. Do not adopt unchanged.",
+    "Both comparators disable bounds/wraparound checks, use raw malloc and abort process on allocation failure. Dense function does not validate sum(counts)==X rows; simple checks via int32 accumulator. Dense int32 offsets risk overflow. Integer difference/square occurs before uint64 accumulation, no stated bounded input range. These are source-level concerns, no invalid input execution.",
+    "Simple variant still allocates quadratic vector[cppbool] of file pairs despite less-memory description; dense allocates nPairs x2 doubles. Both compute nPairs via factorial division then int, reject fewer than2files via negative factorial and can incur huge integer/float conversion. No cancellation or task memory budget exposed.",
+    "Threshold squared and strict less-than comparison: negative threshold behaves like positive; threshold0 excludes even identical vectors. Match flags count existence of nearby descriptors rather than one-to-one assignment. No encoded-byte/pixel/source identity proof follows.",
+    "Benchmark Cython metrics validates vector dimensions/mask and at least one positive/negative per transform; computes nearest positive/negative distance, not aggregate precision/recall. Five-slot allocation accesses0..4 consistently in inspected file. int distance accumulator can overflow for sufficiently large dimensions/values; no invalid-input execution. Bound checks disabled, allocation failure aborts.",
+    "Unchanged watermark module executed with real OpenCV synthetic arrays: base100+watermark200*0.5 yields200; alpha channel128and255 identical. Per-pixel alpha used as binary mask, base remains unattenuated. Thus augmentation is additive rather than source-over. size0 yields OpenCV error. No bitmap visual quality or default dataset qualification inferred.",
+    "Benchmark package initializer eagerly imports image/video/common, so selected benchmarking use can require transitive optional modules. Full dependency-backed benchmark suite remains unexecuted.",
+    "Original image benchmark classes with explicit imwriteFalse/read/save adapters emit two successful-looking rows whose output paths are absent; return boolean ignored. Actual encoder disk failure not exercised. Subsequent transform reads noop output path, proven by adapter trace; all variants JPEG-encoded, noop itself is lossy re-encoding.",
+    "Transforms preserve guid/category for generated variants but input_filepath of non-noop points to generated noop JPEG rather than original; corpus source association needs following guid chain. Input changes between original reads not snapshotted. Unknown errors values behave as warn; no explicit validation.",
+    "compute_hashes merges only returned hash rows with transform dataframe using inner merge; returns_multiple empty list contributes no row, potentially omitting unsupported/low-info inputs from evaluation rather than retaining unknown. Error strings retained for explicit failures. Per-hasher recipe metadata limited to name/length/dtype/distance metric, not full configuration/version. Dataset dedup runs within category only and removes pair first endpoints, not verified byte-identical copies.",
+    "Original video benchmark class with failing transform adapter returns error rows despite errors=raise; parameter unused in body. Original _process_row with successful empty multihash adapter emits zero rows, dropping input from hash table. No codec/process-pool execution.",
+    "Video transform checks input_filepath is None only; DataFrame missing values may become NaN, bypassing no-source guard. Transform output path is trusted without existence validation. Subsequent transforms operate on noop output; original-error field is not forwarded and hash stage records new errors.",
+    "Video hash stage submits all rows to ProcessPoolExecutor upfront and collects as_completed order, context joins processes. No cancellation or bounded submission queue. Synchronized-hashing exception replaces all hasher results with None/error, so single failure can suppress other hashers; returned empty multihash has no explicit unknown placeholder.",
+    "Original simple video-transform AST with explicit FFmpeg capture adapter: clip_s(3,5) emits ss3,t5 rather than duration2; clip_s(0,5) raises UnboundLocalError for duration because pos_start or fallback treats0asabsent. Actual FFmpeg/encoded clip not executed.",
+    "Percentage duration uses streams[0] rather than selected video stream, possibly wrong duration when first stream differs. Explicit seconds bounds/order not validated. Output codec inherited by first video stream but extension may override container; existence-only output acceptance does not prove new/complete video. overwrite_output overwrites prior artifact.",
+    "Slideshow writer release is in finally, but isOpened/write success not checked; max_frames0 still writes first eligible frame before bound check. Padding requires exact SAR1:1 string and chooses max(seconds,percentage*duration), no negative/finite validation. Source-only findings, no codec/platform qualification.",
+    "Original threshold function executed: pos[1,2],neg[1.5,3],requested precision50 selects threshold2 and reports precision100; independent countsTP2/FP1 give66.6667percent. No-bad-threshold branch hardcodes100. No corpus quality claim.",
+    "Threshold TP counts use rank rather than grouping tied distances; chooses before first bad threshold, does not search later recovering precision. Empty/NaN arrays have no explicit validation. Closest-negative metrics are not exhaustive all-pairs precision; reporting requires correct denominator and held-out data.",
+    "compute_metrics drops invalid hashes before scoring; valid_hashset.iloc0 assumes matched noop exists. Noop reference filtering omits category constraint and includes same-guid entries across categories. Metrics memoization ignores new custom-distance argument or dataframe changes until _metrics cleared. Dense SciPy matrix/custom pair loops unbudgeted.",
+    "Saveable persists index before directory file copies and computes MD5 before copy without snapshot verification; interrupted save can leave partial dataset. Duplicate basenames renamed UUID. Load integrity uses assert and MD5, lacks explicit source snapshot contract; nested member trust not qualified. No dataset save/load executed in this step.",
+    "Benchmark tests cover dataset/filter/serialization basenames, missingimage warnings, noop recall100, video transform row counts and selected frame/hash relations. Slideshow missed-bits variable actually counts unequal packed bytes, zip truncates unequal lengths; does not prove every bit/length parity. Random extension oracle covers5x10vectors dimension144 without seed; Cython suite not executed.",
+    "Original deduplicate with explicit multihasher/capture adapter: Ahas[ha],Bhas[hb] produces(A,ha),(A,hb) because returns_multiple hardcodes8filepath copies and zip truncates. Original deduplicate_hashes on same-ID NumPy vectors raises ambiguous-array truth ValueError during sorted tuples. Real arrays used, no Cython execution.",
+    "Default SciPy pdist materializes quadratic condensed distance array; union of multiple hashers accepts any hasher pair, not consensus. Distances<threshold strict, output set ordering nondeterministic, repeated paths dedup via set; per-file errors silently omitted. No final byte/pixel identity proof or cancellation/memory budget.",
+    "Service wrapper source reviewed as repository code only; no credentials read, no request executed. Quality filter drops below-threshold inputs and returns empty dict when none pass, rather than per-input unknown; exact source MD5 and perceptual hash computed separately with no immutable snapshot. No service coverage inferred.",
+    "Original tools module actual OpenCV/NumPy: same64x64checkerboard pixels yield quality0asuint8 and100asfloat32. Exact64x64bypasses float conversion, subtraction and multiplication wrap. Initial gradient hypothesis assertion failed; corrected checkerboard control isolates dtype-dependent quality.",
+    "Original string_to_vector accepts!!!!base64 of expected string length4but returns zero vector elements for requested uint8length1. Non-strict b64decode ignores invalid chars; decoded vector length not checked. Float encoding uses native float32 byte order; bit padding may normalize on roundtrip.",
+    "tests/test_tools.py wholly read: multihash case passes precomputed strings directly, does not exercise high-level returns_multiple path or NumPy vectors. Video backend parity uses zip without equal-length/nonempty assertion. Extra-channel test asserts10frames. Input stream read testedBytesIO/SpooledTemporaryFile. No full upstream run.",
+    "Tools read only lines1..300of1177; remainder stays uncredited. MD5 reads whole file at once; to_image_array validates contiguity/RGB dimensions but no dtype/finite/budget constraints. Frame-rate optimizer enumerates set partitions, input min on empty collection fails; rest of optimizer still unread."
+  ],
+  "adoption": "Reference only; no upstream implementation copied. Root Apache-2.0 read; nested provenance still requires review.",
+  "previous_audit": "docs/research/dedup-500/perception361-source-review-v20-20261103.json",
+  "isolated_helper_controls": "docs/research/dedup-500/perception361-helper-controls-20261103-v1.json",
+  "graph_controls": "docs/research/dedup-500/perception361-graph-controls-20261103-v1.json",
+  "cache_controls": "docs/research/dedup-500/perception361-cache-controls-20261103-v1.json",
+  "index_controls": "docs/research/dedup-500/perception361-index-controls-20261103-v1.json",
+  "tuning_controls": "docs/research/dedup-500/perception361-tune-controls-20261103-v1.json",
+  "framewise_controls": "docs/research/dedup-500/perception361-framewise-controls-20261103-v1.json",
+  "tmk_controls": "docs/research/dedup-500/perception361-tmk-controls-20261103-v1.json",
+  "phash_reference_controls": "docs/research/dedup-500/perception361-phash-reference-controls-20261103-v1.json",
+  "request_validation_controls": "docs/research/dedup-500/perception361-request-validation-controls-20261103-v1.json",
+  "debug_controls": "docs/research/dedup-500/perception361-debug-controls-20261103-v1.json",
+  "cython_buffer_audit": "docs/research/dedup-500/perception361-cython-buffer-audit-20261103-v1.json",
+  "watermark_controls": "docs/research/dedup-500/perception361-watermark-controls-20261103-v1.json",
+  "image_benchmark_controls": "docs/research/dedup-500/perception361-image-benchmark-controls-20261103-v1.json",
+  "video_benchmark_controls": "docs/research/dedup-500/perception361-video-benchmark-controls-20261103-v1.json",
+  "video_transform_controls": "docs/research/dedup-500/perception361-video-transform-controls-20261103-v1.json",
+  "precision_controls": "docs/research/dedup-500/perception361-precision-controls-20261103-v1.json",
+  "multihash_controls": "docs/research/dedup-500/perception361-multihash-controls-20261103-v1.json",
+  "partial_reads": [
+    {
+      "path": "perception/hashers/tools.py",
+      "local": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/hashers/tools.py",
+      "sha256": "0767a1519fcf9df0ca5c89d9f4be163857512786073eabd3fccc773fcb5432b8",
+      "git_blob_sha1": "044f6a5e029268b82825f2797ec3944d063961eb",
+      "read_line_ranges": [
+        [
+          1,
+          300
+        ]
+      ],
+      "whole_file_read": false,
+      "total_lines": 1177
+    }
+  ],
+  "tools_boundary_controls": "docs/research/dedup-500/perception361-tools-boundary-controls-20261103-v1.json"
+}

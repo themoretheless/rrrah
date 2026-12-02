@@ -1,0 +1,20 @@
+{
+  "repository": "apaz-cli/Image-Hashing-Tools",
+  "commit": "b7d17d2d8bd27687c73db7b30996b26be6ebeb59",
+  "source": "docs/research/dedup-500/evidence/apaz-cli--Image-Hashing-Tools/remaining-pinned/Image-Hashing-Tools/cli-src/app/graph/VertexCover.java",
+  "source_sha256": "d8e14ba000ad39f008478b05c6e2a4e9a8b51f1cfd43573003216d5f35d440f1",
+  "harness": "docs/research/dedup-500/evidence/apaz-cli--Image-Hashing-Tools/VertexCoverControls-20261103.java",
+  "harness_sha256": "cd5a3e560e564a43b0dc39a495b5391ebf71266e37a6c2508042e1dc46f154f6",
+  "runtime": "JDK21.0.13+9; unchanged previously compiled upstream CLI classes",
+  "method": "Enumerate all 1024 labelled simple graphs on five vertices; verify every edge is covered; independently enumerate all 32 vertex subsets for exact optimum. Reverse endpoint order in input to observe mutation.",
+  "result": {
+    "graphs": 1024,
+    "valid_covers": 1024,
+    "nonoptimal": 245,
+    "max_excess": 3,
+    "caller_edges_mutated": true
+  },
+  "exit_code": 0,
+  "upstream_tests_run": false,
+  "scope": "Finite authored exhaustive five-vertex control; no arbitrary-size approximation guarantee or performance qualification; no file actions executed."
+}

@@ -1,0 +1,60 @@
+{
+  "scope": "Previously built actual original CLI/arguments/argparse, authored print-only handlers. Owned directory. Numeric dual scan/store behavior only; no CUDA/hash/deletion.",
+  "executable_sha256": "1f993120c694427769898d3278b367b9dc99876f6a0aa1b93acf0ba7c4d59fe7",
+  "controls": [
+    {
+      "value": "8",
+      "exit_code": 0,
+      "stdout": "hash directory=\"/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/tmppc1kkwdr\" hashSize=8 bitsPerTable=8 threshold=5 recursive=0 dryRun=0\n",
+      "stderr": ""
+    },
+    {
+      "value": "010",
+      "exit_code": 0,
+      "stdout": "hash directory=\"/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/tmppc1kkwdr\" hashSize=10 bitsPerTable=8 threshold=5 recursive=0 dryRun=0\n",
+      "stderr": ""
+    },
+    {
+      "value": "08",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Failed to parse '08' as octal: pattern '08' does not match to the end\nUsage: phash [--help] [--version] {hash,similar}\n\nCUDA-accelerated perceptual hash calculator\n\nOptional arguments:\n  -h, --help     shows help message and exits \n  -v, --version  prints version information and exits \n\nSubcommands:\n  hash          Compute the perceptual hashes of images\n  similar       Compute hashes and calculate visual similarity\n\nExamples:\n  phash hash -d ./photos -o hashes.csv\n  phash similar -d ./photos -t 3 --interactive\n\nFor detailed options: phash <command> --help\n\n"
+    },
+    {
+      "value": "0x8",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "pattern '0x8' does not match to the end\nUsage: phash [--help] [--version] {hash,similar}\n\nCUDA-accelerated perceptual hash calculator\n\nOptional arguments:\n  -h, --help     shows help message and exits \n  -v, --version  prints version information and exits \n\nSubcommands:\n  hash          Compute the perceptual hashes of images\n  similar       Compute hashes and calculate visual similarity\n\nExamples:\n  phash hash -d ./photos -o hashes.csv\n  phash similar -d ./photos -t 3 --interactive\n\nFor detailed options: phash <command> --help\n\n"
+    },
+    {
+      "value": "0b1000",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "pattern '0b1000' does not match to the end\nUsage: phash [--help] [--version] {hash,similar}\n\nCUDA-accelerated perceptual hash calculator\n\nOptional arguments:\n  -h, --help     shows help message and exits \n  -v, --version  prints version information and exits \n\nSubcommands:\n  hash          Compute the perceptual hashes of images\n  similar       Compute hashes and calculate visual similarity\n\nExamples:\n  phash hash -d ./photos -o hashes.csv\n  phash similar -d ./photos -t 3 --interactive\n\nFor detailed options: phash <command> --help\n\n"
+    },
+    {
+      "value": "+8",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Failed to parse '+8' as decimal integer: pattern '+8' not found\nUsage: phash [--help] [--version] {hash,similar}\n\nCUDA-accelerated perceptual hash calculator\n\nOptional arguments:\n  -h, --help     shows help message and exits \n  -v, --version  prints version information and exits \n\nSubcommands:\n  hash          Compute the perceptual hashes of images\n  similar       Compute hashes and calculate visual similarity\n\nExamples:\n  phash hash -d ./photos -o hashes.csv\n  phash similar -d ./photos -t 3 --interactive\n\nFor detailed options: phash <command> --help\n\n"
+    },
+    {
+      "value": "8junk",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Failed to parse '8junk' as decimal integer: pattern '8junk' does not match to the end\nUsage: phash [--help] [--version] {hash,similar}\n\nCUDA-accelerated perceptual hash calculator\n\nOptional arguments:\n  -h, --help     shows help message and exits \n  -v, --version  prints version information and exits \n\nSubcommands:\n  hash          Compute the perceptual hashes of images\n  similar       Compute hashes and calculate visual similarity\n\nExamples:\n  phash hash -d ./photos -o hashes.csv\n  phash similar -d ./photos -t 3 --interactive\n\nFor detailed options: phash <command> --help\n\n"
+    },
+    {
+      "value": "999999999999999999999999",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Failed to parse '999999999999999999999999' as decimal integer: '999999999999999999999999' not representable\nUsage: phash [--help] [--version] {hash,similar}\n\nCUDA-accelerated perceptual hash calculator\n\nOptional arguments:\n  -h, --help     shows help message and exits \n  -v, --version  prints version information and exits \n\nSubcommands:\n  hash          Compute the perceptual hashes of images\n  similar       Compute hashes and calculate visual similarity\n\nExamples:\n  phash hash -d ./photos -o hashes.csv\n  phash similar -d ./photos -t 3 --interactive\n\nFor detailed options: phash <command> --help\n\n"
+    },
+    {
+      "value": "",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Failed to parse '' as decimal integer: pattern '' not found\nUsage: phash [--help] [--version] {hash,similar}\n\nCUDA-accelerated perceptual hash calculator\n\nOptional arguments:\n  -h, --help     shows help message and exits \n  -v, --version  prints version information and exits \n\nSubcommands:\n  hash          Compute the perceptual hashes of images\n  similar       Compute hashes and calculate visual similarity\n\nExamples:\n  phash hash -d ./photos -o hashes.csv\n  phash similar -d ./photos -t 3 --interactive\n\nFor detailed options: phash <command> --help\n\n"
+    }
+  ]
+}

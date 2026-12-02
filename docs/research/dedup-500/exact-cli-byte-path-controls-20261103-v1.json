@@ -1,0 +1,42 @@
+{
+  "scope": "Existing native CLI on macOS; three actual valid filename cases passed, non-UTF8 fixture rejected by filesystem and remains unqualified. Binary and exact/CLI source hashes match prior build evidence; no rebuild or Windows qualification.",
+  "binary": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/examples/scan_folder",
+  "binary_sha256": "c8ce68e146adbee69c8de42e9b038d276189b4e395409950d98bbadc44343f64",
+  "source_sha256": {
+    "crates/rrrah-dedup/src/exact.rs": "51d326e34dc7373009843ee6ce996e726da950f731a46eb154151924664b030c",
+    "crates/rrrah-dedup/examples/scan_folder.rs": "a0a3df0ced4bb52c9d63d04a5d8db658a7356c8d5e60261cfebc60654ca5b3c0"
+  },
+  "cases": [
+    {
+      "case": "non-utf8-root",
+      "status": "not exercised: filesystem rejected fixture creation",
+      "errno": 92,
+      "message": "Illegal byte sequence"
+    },
+    {
+      "case": "newline-root",
+      "root_bytes_hex": "666f6c6465720a6c696e65",
+      "exit": 0,
+      "stdout": "Group 1: 2 files, 26 bytes each\n  \"folder\\nline/copy\\tfirst\"\n  \"folder\\nline/copy\\nsecond\"\n",
+      "stderr": "Scan complete: 2 files observed, 1 duplicate groups, 260 bytes read, 0 diagnostics\n",
+      "fixture_contents_unchanged": true
+    },
+    {
+      "case": "unicode-root",
+      "root_bytes_hex": "d0bfd0b0d0bfd0bad0b020f09fa7a9",
+      "exit": 0,
+      "stdout": "Group 1: 2 files, 26 bytes each\n  \"папка 🧩/copy\\tfirst\"\n  \"папка 🧩/copy\\nsecond\"\n",
+      "stderr": "Scan complete: 2 files observed, 1 duplicate groups, 260 bytes read, 0 diagnostics\n",
+      "fixture_contents_unchanged": true
+    },
+    {
+      "case": "option-shaped-root",
+      "root_bytes_hex": "2d2d68656c70",
+      "exit": 0,
+      "stdout": "Group 1: 2 files, 26 bytes each\n  \"--help/copy\\tfirst\"\n  \"--help/copy\\nsecond\"\n",
+      "stderr": "Scan complete: 2 files observed, 1 duplicate groups, 260 bytes read, 0 diagnostics\n",
+      "fixture_contents_unchanged": true
+    }
+  ],
+  "temporary_directory_removed": true
+}

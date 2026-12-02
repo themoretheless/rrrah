@@ -1,0 +1,46 @@
+{
+  "results": [
+    {
+      "no_divide": false,
+      "checksum_cases": 100,
+      "combine_cases": 100,
+      "negative_length_sentinel": true,
+      "compile_command": [
+        "clang",
+        "-std=gnu89",
+        "-shared",
+        "-fPIC",
+        "-Wno-deprecated-non-prototype",
+        "-Dfdopen=fdopen",
+        "-I",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/adler32.c",
+        "-o",
+        "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/adler-normal.dylib"
+      ]
+    },
+    {
+      "no_divide": true,
+      "checksum_cases": 100,
+      "combine_cases": 100,
+      "negative_length_sentinel": true,
+      "compile_command": [
+        "clang",
+        "-DNO_DIVIDE",
+        "-std=gnu89",
+        "-shared",
+        "-fPIC",
+        "-Wno-deprecated-non-prototype",
+        "-Dfdopen=fdopen",
+        "-I",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/adler32.c",
+        "-o",
+        "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/adler-nodivide.dylib"
+      ]
+    }
+  ],
+  "source_sha256": "341d49ae2703037d2d10c8486f1a1ca3b65e0f10cc9e5fead6bfbbc0b34564ba",
+  "harness_sha256": "2a17ba1f0cdb7b530a64462b0b5907d9461b12061770f59220cc7457a238cb87",
+  "scope": "Original adler32 source compiled unchanged, normal and NO_DIVIDE. Independent byte-at-a-time modular oracle, deterministic generated cases and boundaries. Not complete zlib suite or pHash qualification."
+}

@@ -1,0 +1,10 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "command": "PYTHONPATH=<pinned repo> <Python3.12 venv> -m pytest <pinned repo>/tests/test_profile.py <pinned repo>/tests/test_version_consistency.py -q -p no:cacheprovider",
+  "passed": 23,
+  "failed": 0,
+  "exit_code": 0,
+  "post_run_verified_git_blobs": 152,
+  "scope": "Original profile tests mock HTTP; version tests read local source changelog/pyproject and import modules. Not installed-wheel completeness or current remote service qualification."
+}

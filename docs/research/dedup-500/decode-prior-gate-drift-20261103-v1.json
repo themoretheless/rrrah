@@ -1,0 +1,110 @@
+{
+  "prior_receipt": "docs/research/dedup-500/native-decode-all-targets-20261102-v1.json",
+  "prior_receipt_sha256": "1e45aed9f8319b226c7ddc37cad8fcc059cfa06f16dd3cb4fde26bc5fcba9892",
+  "compared_pins": 323,
+  "changed": [
+    {
+      "path": "crates/rrrah-core/src/lib.rs",
+      "previous_sha256": "44a7e8c50683000e06d1a1e1c2c3fc7ca18638272b22cafeba04dc573ec61651",
+      "current_sha256": "f20a3e8337864b1a814b7f337f90a89a5d05fa0e0096397d9b1ff796bbafc1bd"
+    },
+    {
+      "path": "crates/rrrah-decode/src/lib.rs",
+      "previous_sha256": "78a0042b7d4cfc5d03936eed6c5fe3ac30714c254381d19473e5e0b991c08e81",
+      "current_sha256": "05d2974e70411325e9d0a64bdf757a1f37ea2fa5a7b15a714094b8d62c7bc935"
+    },
+    {
+      "path": "crates/rrrah-decode/src/mng.rs",
+      "previous_sha256": "9771bf38f8b5b5673c92abb1cc7764c23adf02a73d4f6598783c114af4475937",
+      "current_sha256": "946b839608b2cc250b45b14b5284bf89ad9040f64a294e960f36b5f7353cd076"
+    },
+    {
+      "path": "crates/rrrah-decode/src/raster.rs",
+      "previous_sha256": "11c1b7300706347a338907dbd3aa5d2ac39f7f108d697242abc66377365bd7d8",
+      "current_sha256": "a0b177bc43162565ff8dc8448d2bc600d39467931c18423ac03bc1b130301c45"
+    },
+    {
+      "path": "crates/rrrah-decode/src/tiff_fax.rs",
+      "previous_sha256": "71fd4620ed2aa7eac76611f10ca46766840c427d9a446a6b4f6f9943c33bc936",
+      "current_sha256": "8de2f442638b5e40df4724ec516e63506ea0364c9d54f1cb03bb1065ad2bde20"
+    },
+    {
+      "path": "crates/rrrah-decode/src/tiff_fax_mixed.rs",
+      "previous_sha256": "e02f1d11db25225f80922d36566cb240289c09fae0719d33456380a742516ba7",
+      "current_sha256": "3925dd8c7c0e9b93c5015c8294ba97b3f7c7fcae105b5324a343b4772b0a170f"
+    },
+    {
+      "path": "crates/rrrah-decode/src/tiff_palette.rs",
+      "previous_sha256": "38e8fdd3e22c2126fed92d7b458ef8e3350d1ed00c3f96f84f95c95d2affe9c1",
+      "current_sha256": "7534dd5336d7d2e38e71b7d3084925391d518e4342bb24862c2f27b2eaab4ba2"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/decode.rs",
+      "previous_sha256": "4ee9af2e3768420aff054eed216131a7fd96e88c5b48f68052796a55ed20c6d5",
+      "current_sha256": "2dece99dda3f49ab424b9090082430f480ae355305d751c20887098cba1df5fa"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/decode_recipe.rs",
+      "previous_sha256": "726432ee86503cb48cd1046d5d27ec065007ee0e24ed617fa50f4b2b65e2b120",
+      "current_sha256": "758c4a7e81e5d9badb600416fc65602010f484cd8cdf0a803a6d0bbeaa049e86"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/exact.rs",
+      "previous_sha256": "e18ba5bbd33a0d04d0b3f19adadf5980b23f53b5752708114dd66f49068673f5",
+      "current_sha256": "51d326e34dc7373009843ee6ce996e726da950f731a46eb154151924664b030c"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/local_collection.rs",
+      "previous_sha256": "c021c3e965641812e05cb596dcf31d9cca67ade1800cc91a2d8b4f6e11640f25",
+      "current_sha256": "6cb650c7f6d1364379394b506739cac6add1f29d6f333a98a023d07c9190d5ed"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/local_scan.rs",
+      "previous_sha256": "bb65ea35e6f1c4a5309b50a9ebc795bb73d6ecb65cb26ce6e59f75c1b7391c88",
+      "current_sha256": "a6da37c331cde7e43234b6ad24b1d2cf68b697e68fcd7e44bd07ac7c01ceb628"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/warp.rs",
+      "previous_sha256": "3c559a9079bfb596eaf8947add76560ac283aad5dbee86accf1670e71f5cf9a6",
+      "current_sha256": "497b8c07121fc517414392ba74f6e91680c1a890986d54a6fb566d0e624837fb"
+    },
+    {
+      "path": "crates/rrrah-dedup/tests/exact_files.rs",
+      "previous_sha256": "d196fd060f16b98e8c9bd78130c44759656649b58b8da9750a0b39488b66d9c1",
+      "current_sha256": "828fc749501d8ca7fc4e0ecb1fdd68640d37f0c6b2634ea667059b43da28c965"
+    },
+    {
+      "path": "crates/rrrah-dedup/tests/local_final_callback.rs",
+      "previous_sha256": "0df156257564dd336aefb63cd52f82ed1208500bcc2fa444d0361171fc393637",
+      "current_sha256": "a7caebc1f55c2d38d5b6d50b90575b14f8fb3bbd10b10743b8f9129d37285902"
+    },
+    {
+      "path": "crates/rrrah-dedup/tests/raw_selected.rs",
+      "previous_sha256": "3f0fdbac6d3185b20476a43adf45b66415e64ae40f12a39a343da17155550c4f",
+      "current_sha256": "4404ef17e864e6ba91e61e8366a2a71c28307f95a49dc38e583b0adfeb482081"
+    },
+    {
+      "path": "crates/rrrah-dedup/tests/visual.rs",
+      "previous_sha256": "c8c448522f36aec8e243d3626ff30b47e3c405d9f5492ff4d9d2f0d540066a67",
+      "current_sha256": "b7170d538a2db38f21c1501ee1f99ff704780a06161e5c5566062f47310f59f2"
+    },
+    {
+      "path": "crates/rrrah-dedup/tests/white_anchored.rs",
+      "previous_sha256": "db2a2092aba3454dd34abb7b823f0c683373dba5516866c301e8859c9db983b3",
+      "current_sha256": "0ae76f5822653f411c8617b3312c50d47219ebec3d1f98be385729f0f563b839"
+    },
+    {
+      "path": "crates/rrrah-develop/src/lib.rs",
+      "previous_sha256": "f0ba669d3bd890ee258a1a77372a6d30e22f05f44e2e9f2e67a60af5b5e5e0d0",
+      "current_sha256": "11568a7f51323eca613a87b785706612ef05585e2365c4be8380574a3e7cb3ba"
+    },
+    {
+      "path": "crates/rrrah-develop/src/raster.rs",
+      "previous_sha256": "5e6d6e9df1856a052a6361c5fd9d7a3213e90fedd3c993401e524d22e7f5740c",
+      "current_sha256": "b325a39589686be7b38f18e0ab2e166d1373e4859f4d719273b23452b9f6499a"
+    }
+  ],
+  "status": "prior_gate_historical_current_decode_unqualified",
+  "current_campaign_log": "docs/research/dedup-500/decode-tests-revalidation-20261103-v1.log",
+  "scope": "Live hash comparison; old successful gate preserved as historical evidence. New campaign launched, not yet a result."
+}

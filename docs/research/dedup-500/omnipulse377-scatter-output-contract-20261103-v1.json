@@ -1,0 +1,23 @@
+{
+  "repository": "samvardhan03/Omnipulse",
+  "commit": "40ea823bcfedafab8e219e3796bf078671e78cfd",
+  "method": "Source-derived integer count comparison only; no CUDA compilation, launch or overflowing write performed.",
+  "configuration": {
+    "dim": 3,
+    "group": "SO3",
+    "J": 1,
+    "Q": 1,
+    "L": 3,
+    "N_axis": 8
+  },
+  "guard_J_accepts_arithmetic": true,
+  "allocation_formula": "(1 + J*Q + J*Q*(J*Q-1)/2) * N_axis^3",
+  "emission_formula": "(1 + J*Q*L) * N_axis^3",
+  "allocated_floats": 1024,
+  "emitted_floats": 2048,
+  "sources": {
+    "engine/wst/cpp/scatter_engine.cuh": "3acb951a6e796326ee1798c1bc44f3a848006b966211f90042b7fe45a623fcaa",
+    "engine/wst/cpp/scatter.cu": "d297f351e46dca2829ffd22c840ac9433e22c40659b391718008da1a76965794"
+  },
+  "limitations": "Count discrepancy is a source contract defect, not observed GPU runtime behavior."
+}

@@ -1,0 +1,19 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "a168093df81a5809a15b56446c35b7fc0ea4006c2e941238d9fcf5640407b5d7",
+  "execution": "Unchanged original transform function AST with explicit FFmpeg command-capture adapter; no FFmpeg subprocess or encoding",
+  "controls": {
+    "clip_seconds_3_to5_output_arguments": {
+      "codec:v": "test",
+      "ss": 3,
+      "t": 5
+    },
+    "clip_seconds_0_to5_error": {
+      "type": "UnboundLocalError",
+      "message": "cannot access local variable 'duration' where it is not associated with a value"
+    }
+  },
+  "finding": "Documented start/end seconds are emitted as ss=start,t=end rather than duration=end-start. Explicit zero start falls through truthiness fallback into undefined duration.",
+  "upstream_suite_run": false
+}

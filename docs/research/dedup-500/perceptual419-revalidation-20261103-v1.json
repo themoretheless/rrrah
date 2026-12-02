@@ -1,0 +1,30 @@
+{
+  "repository": "shamazmazum/perceptual-hashes",
+  "commit": "d485d33360b44ac35e36135510cff75c56c8adde",
+  "prior_review": "docs/research/dedup-500/perceptual419-complete-source-review-20261021.json",
+  "verified_pinned_files": [
+    ".github/workflows/test.yml",
+    ".gitignore",
+    "CHANHELOG.md",
+    "LICENSE",
+    "README.md",
+    "perceptual-hashes.asd",
+    "qlfile",
+    "qlfile.lock",
+    "src/hashes.lisp",
+    "src/package.lisp",
+    "src/resize.lisp",
+    "tests/head.jpg",
+    "tests/package.lisp",
+    "tests/tests.lisp",
+    "tests/travis.lisp",
+    "tests/waifu.jpg"
+  ],
+  "harness": "docs/research/dedup-500/perceptual419-controls-20261021/run.py",
+  "harness_sha256": "0dbbddb01d5b76a07266168769ea6fd65977b06aec9fc80c0d139815211a1eb8",
+  "run_returncode": 0,
+  "stdout": "PASS modeled solid white 1x1 versus 32x32 aHash differs in 1023/1024 bits\nPASS modeled constant images at or above target dimensions preserve intensity\nPASS modeled flat black and white share aHash and dHash; signatures cannot prove identity\n3 independent formula controls passed; original Lisp/Imago/decoder/upstream suite NOT executed\n",
+  "method": "Independent Python scalar formula model rerun, NOT original Lisp/Imago execution",
+  "runtime_inventory": "No sbcl on PATH or sbcl/clisp/ecl/roswell Homebrew opt entries found; bounded inventory only",
+  "limits": "Prior full source/visual review reused; original Lisp/Imago/decoder/fullsuite/quality remains unqualified. Native pixels13test receipt independently covers tiny/thin resampling; no equivalence with this Lisp implementation inferred."
+}

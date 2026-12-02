@@ -1,0 +1,10 @@
+{
+  "source": "docs/research/dedup-500/evidence/aetilius--pHash/remaining-pinned/third-party/CImg/CImg.h",
+  "source_sha256": "abdc3e469923fa6a4ade7a7bde1f553c3310a441ed2323d8cbaa720e9793cadb",
+  "control_source": "#include <cstring>\n#include <cstdio>\n#include <limits>\nnamespace cimg {template<class T> struct type {static T nan(){return std::numeric_limits<T>::quiet_NaN();}};}\nstruct _cimg_math_parser {double mem[32]={}; unsigned long opcode[16]={};\n#define _mp_arg(x) mp.mem[mp.opcode[x]]\n        static double mp_arg(_cimg_math_parser& mp) {\n            const int _ind = (int)_mp_arg(4);\n            const unsigned int nb_args = (unsigned int)mp.opcode[2] - 4,\n                               ind = _ind < 0 ? _ind + nb_args\n                                              : (unsigned int)_ind,\n                               siz = (unsigned int)mp.opcode[3];\n            if (siz > 0) {\n                if (ind >= nb_args)\n                    std::memset(&_mp_arg(1) + 1, 0, siz * sizeof(double));\n                else\n                    std::memcpy(&_mp_arg(1) + 1, &_mp_arg(ind + 4) + 1,\n                                siz * sizeof(double));\n                return cimg::type<double>::nan();\n            }\n            if (ind >= nb_args) return 0;\n            return _mp_arg(ind + 4);\n        }\n\n\n};\nint main(){_cimg_math_parser m; m.opcode[2]=7; m.opcode[3]=0; m.opcode[4]=10; m.opcode[5]=11; m.opcode[6]=12; m.mem[11]=42; m.mem[12]=99; m.mem[10]=0; double a=m.mp_arg(m); m.mem[10]=1; double b=m.mp_arg(m); m.mem[10]=2; double c=m.mp_arg(m); std::printf(\"index0=%g index1=%g index2=%g expected=42,99,0\\n\",a,b,c); return !(a==0 && b==42 && c==99);}\n",
+  "compiler": "clang++ -std=c++11 -O2",
+  "stdout": "index0=0 index1=42 index2=99 expected=42,99,0\n",
+  "exit_code": 0,
+  "scope": "Original mp_arg extracted unchanged; compiler-layout scalar opcode modeled with two payload values, bounded arrays. Not full parser or upstream suite.",
+  "finding": "Runtime arg index0 returns selector itself; index1 returns first payload; index2 returns second payload rather than out-of-range0"
+}

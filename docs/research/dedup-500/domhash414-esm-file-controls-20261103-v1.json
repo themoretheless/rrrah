@@ -1,0 +1,9 @@
+{
+  "method": "Node22.23.4 --experimental-strip-types --input-type=module imports original readFile.ts; fs/promises creates owned tmpdir and owned.html, cleans in finally; no adapters or network.",
+  "source_sha256": "8b4d6127a20ae7be87b32431519eff9e7e25bd0f8b0e956a4fccebda3ee6c713",
+  "file_payload": "<div>owned</div>",
+  "observed_file_error": "Failed to read input: File reading is not supported in this environment",
+  "html_control_input": "<p>control</p>",
+  "html_control_output": "<p>control</p>",
+  "limits": "Direct source ESM import only; bundled ESM/CJS/Bun/browser behavior not qualified; upstream Jest not run."
+}

@@ -1,0 +1,75 @@
+{
+  "index": 406,
+  "repository": "andry-tino/phash",
+  "commit": "0eae2c3c2754c6df1a02342c06b8fce898897312",
+  "tracked_blob_count": 1337,
+  "tree_truncated": false,
+  "reads": [
+    {
+      "path": "README.md",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/00-README.md",
+      "git_blob_sha1": "84734a37c6402a1dcd1a75f3484a106f98b84e7f",
+      "sha256": "9a58277cf611f7668a1e2df5c14be907cda8dffe94047918f584373d87da5ba6",
+      "whole_file_read": true,
+      "read_line_ranges": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "path": "PHash/CSharpEndpoint/PHash.cs",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/03-PHash.cs",
+      "git_blob_sha1": "4ee35c3444290132576899f2e3943c49575397c1",
+      "sha256": "0f69cc031fbc63576127a3f37ead0e56064e853585a5ea827cc34a1164e3768a",
+      "whole_file_read": true,
+      "read_line_ranges": [
+        [
+          1,
+          171
+        ]
+      ]
+    }
+  ],
+  "partial_reads": [
+    {
+      "path": "PHash/PHash/phash.h",
+      "line_ranges": [
+        [
+          100,
+          110
+        ],
+        [
+          301,
+          312
+        ]
+      ],
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/05-phash.h",
+      "sha256": "ebe5c77663e3eec3df1c878014318d4ba65c4d707efc57111dfb288469dff064"
+    },
+    {
+      "path": "PHash/PHash/phash.cpp",
+      "line_ranges": [
+        [
+          518,
+          582
+        ]
+      ],
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/04-phash.cpp",
+      "sha256": "a6e69ff3ec76796f73ab68a3a41e5a22ac9d8647c3a2320d0f5053b7ff0d51d9"
+    }
+  ],
+  "findings": [
+    "C# ph_dct_imagehash imports3arguments while native header and implementation require4 including char*buffer; static ABI mismatch, no execution.",
+    "C# DP.hash_length UInt16 conflicts with native uint32_t, including hash_type offset implications; no managed layout experiment.",
+    "query_mvptree marshals/frees every allocated result-array slot without checking native ret/count, so unused/null results are not filtered; static only.",
+    "Native dct routine uses dimensions from still-empty img rather than src in RGBA branch, and writes caller error strings with strcpy/strcat without capacity; static only."
+  ],
+  "upstream_tests_run": false,
+  "full_manual_review": false,
+  "review_complete_by_declared_methods": false,
+  "remaining_blob_count": 1335,
+  "acquisition_scope": "Only existing selected evidence files present; full1337blob tree inventory is not full acquisition or review.",
+  "next": "Acquire pinned repository; inspect build/interop callers and verify ABI with bounded controls before any adoption."
+}

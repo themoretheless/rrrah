@@ -1,0 +1,31 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "upstream_tests": {
+    "module": "tests/test_docs_crawler.py",
+    "command": "PYTHONPATH=<pinned-root> .dedup-work/perception361-runtime-20261103/bin/python -m pytest <pinned-root>/tests/test_docs_crawler.py -q -p no:cacheprovider",
+    "passed": 28,
+    "exit_code": 0,
+    "output": "28 passed in 0.11s",
+    "scope": "Original module; upstream curl substitutes and local fixtures, no live transport."
+  },
+  "authored_control": {
+    "scope": "Original crawl and real temporary output directory; _curl_to_file replaced with local authored HTML writer.",
+    "root_url": "https://example.com/",
+    "input_paths": [
+      "a?b",
+      "a_b",
+      "unique%20page"
+    ],
+    "input_urls": 3,
+    "fetched": 2,
+    "errors": 0,
+    "colliding_slug": "a_b",
+    "retained_html_files": 1,
+    "last_page_overwrote_first": true,
+    "unique_encoded_page_skipped": true,
+    "assertions_passed": true
+  },
+  "post_run_verified_git_blobs": 152,
+  "limitations": "No real curl/browser, no arbitrary site completeness or native file-dedup qualification. URL output-name collision demonstrated on tiny authored inputs."
+}

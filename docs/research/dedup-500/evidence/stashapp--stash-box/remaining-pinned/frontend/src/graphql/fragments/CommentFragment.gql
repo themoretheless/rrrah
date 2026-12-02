@@ -1,0 +1,11 @@
+fragment CommentFragment on EditComment {
+  id
+  user {
+    id
+    name
+  }
+  date
+  comment
+  updated
+  hidden
+}

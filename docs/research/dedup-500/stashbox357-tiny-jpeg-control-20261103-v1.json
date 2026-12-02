@@ -1,0 +1,23 @@
+{
+  "repository": "stashapp/stash-box",
+  "commit": "bad1b8d69f2d1ac49b540f582ce555dc8007427f",
+  "source": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/e2e/support/fixtures/tiny-jpeg.ts",
+  "source_sha256": "1ca0153e789d7f465546fb1dc07d9655b3a92399c4de315559cdcb319f3d720d",
+  "fixture": "docs/research/dedup-500/evidence/stashapp--stash-box/tiny-jpeg-isolated-20261103-v1.jpg",
+  "fixture_sha256": "c1f52da2b6654ddb4a09f83dfd75aef26f266f90391d4911911099ca5ebe5cee",
+  "fixture_bytes": 332,
+  "extraction": "Only Buffer.from literal expression evaluated with Node22 vm timeout; imports and helper filesystem behavior not executed.",
+  "decoder": "/usr/bin/sips using macOS ImageIO",
+  "decoder_command": "sips -s format png INPUT --out OUTPUT",
+  "decoder_exit_code": 13,
+  "decoder_output": "Error: Cannot extract image from file. Error 13: an unknown error occurred",
+  "structural_observation": {
+    "dht_offset": 102,
+    "declared_length": 31,
+    "next_segment_offset": 135,
+    "byte_at_next_segment_offset": 11,
+    "expected_marker_prefix": 255
+  },
+  "scope": "Independent decoder rejection plus static JPEG marker boundary evidence; not a libvips test and not full upstream E2E. No fixture replacement or production change.",
+  "upstream_tests_run": false
+}

@@ -1,0 +1,34 @@
+{
+  "repository": "starkdg/phash",
+  "commit": "1386cec19d67238536d54499613446eacc72c7ab",
+  "source": {
+    "path": "phash-win32/src/pHash.cpp",
+    "local": "docs/research/dedup-500/evidence/starkdg--phash/07-pHash.cpp",
+    "sha256": "80d49583acbaa95bcb72a177e2d9ff28e604cf1870a1ec65f0b532e651913891",
+    "git_blob_sha1": "16c687dc4bdd7e9af9d9fbbe86984a0580b4a62f",
+    "read_line_ranges": [
+      [
+        659,
+        691
+      ],
+      [
+        927,
+        941
+      ]
+    ],
+    "whole_file_read": false
+  },
+  "harness": ".dedup-work/phash376-mvp-native-metric-controls-20261103/control.cpp",
+  "harness_sha256": "d8f578eea35841720c18b7463929c5b99c51e7596febfc43d8a2686b05c8e872",
+  "exit_code": 0,
+  "results": {
+    "one_bit_score": 0.868246,
+    "two_bit_score": 2.49034,
+    "nine_bit_score": 276.272,
+    "all_opposite_score": 22025.5,
+    "triangle_inequality_violated": true,
+    "all_scores_finite": true
+  },
+  "supersedes_inference": "phash376-mvp-metric-controls-20261103-v1.json used independent unnormalizedpopcount; itsninebitinfinity is NOT actualWindowsnormalizedHammingpath.",
+  "scope": "Exact extractedWindowsoriginal ph_bitcount8/ph_hammingdistance2 plus originalMHcallback; tiny2bytearrays. Correctnormalizedbackend, notWindowsMVPindex/fullruntime."
+}

@@ -1,0 +1,43 @@
+{
+  "source_sha256": {
+    "crates/rrrah-dedup/src/collection.rs": "01fae3fc3aab108e6a2f941a96cdda8b4b64d6e5413e7f2950d75daf8685e550",
+    "crates/rrrah-dedup/src/exact.rs": "51d326e34dc7373009843ee6ce996e726da950f731a46eb154151924664b030c"
+  },
+  "method": "Manual current-source review of ExactObservation and guarded collection pair loop/publication validation; accounting for stable equal nonempty files, no visual model activation. Analytical logical payload reads, not measured device traffic.",
+  "formula": "(4*n + 6*n*(n-1)/2)*file_bytes",
+  "breakdown": {
+    "snapshot_read": "n*S",
+    "initial_verify": "n*S",
+    "per_pair_pre_verify": "2*P*S",
+    "per_pair_byte_compare": "2*P*S",
+    "per_pair_post_verify": "2*P*S",
+    "final_callback_verify": "n*S",
+    "callback_free_publication_verify": "n*S"
+  },
+  "cases": [
+    {
+      "n": 8,
+      "pairs": 28,
+      "analytical_source_bytes": 209715200
+    },
+    {
+      "n": 32,
+      "pairs": 496,
+      "analytical_source_bytes": 3254779904
+    },
+    {
+      "n": 64,
+      "pairs": 2016,
+      "analytical_source_bytes": 12952010752
+    }
+  ],
+  "optimization_constraints": [
+    "Every pair currently has source verification before and after exact confirmation; removing reads changes observation timing and mutation detection.",
+    "User cancellation callbacks can mutate sources, so cached pair/group equality cannot silently replace existing callback and validation contracts.",
+    "Per-pair exact equality is byte-confirmed; digest equality alone cannot publish exact evidence.",
+    "All-pairs output remains quadratic in pair count even if source reads are reduced.",
+    "Group-only folder scan already has separately measured linear read accounting for stable equal fixtures; it is not replacement qualification for this all-pairs API."
+  ],
+  "next_implementation_gate": "Any candidate must explicitly preserve callback/mutation/error attribution and final callback-free publication, pass collision/cancellation/late mutation controls, and measure end-to-end read traffic and memory. No candidate adopted by this analysis.",
+  "status": "open"
+}

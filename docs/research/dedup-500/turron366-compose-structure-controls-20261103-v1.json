@@ -1,0 +1,14 @@
+{
+  "repository": "Fl1s/turron",
+  "commit": "c29206a56756309d721c930dde8e829c72b39d56",
+  "method": "ActualPyYAML parse and independent declared-dependency set check; no Docker compose execution",
+  "source_sha256": "c8e1cc0905d05d7add9c17bcbb2e2deddf374c52933b8b14fdcd3d15a471515c",
+  "declared_services": 15,
+  "missing_dependencies": [
+    {
+      "service": "nginx",
+      "dependency": "client"
+    }
+  ],
+  "scope": "Structural missing-service evidence only; no containerstartup/deployment/network qualification."
+}

@@ -1,0 +1,206 @@
+{
+  "original_make": {
+    "exit_code": 0,
+    "stdout": "cc -O   -c -o pufftest.o pufftest.c\ncc -fprofile-arcs -ftest-coverage -o puft puff.c pufftest.o\n",
+    "stderr": "puff.gcno: No such file or directory\n"
+  },
+  "gcno_files": [
+    "puft-puff.gcno"
+  ],
+  "independent_cases": [
+    {
+      "hex": "04",
+      "flags": [],
+      "expected_exit": 2,
+      "exit_code": 2,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code 2\n"
+    },
+    {
+      "hex": "00",
+      "flags": [],
+      "expected_exit": 2,
+      "exit_code": 2,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code 2\n"
+    },
+    {
+      "hex": "00 00 00 00 00",
+      "flags": [],
+      "expected_exit": 254,
+      "exit_code": 254,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code -2\n"
+    },
+    {
+      "hex": "00 01 00 fe ff",
+      "flags": [],
+      "expected_exit": 2,
+      "exit_code": 2,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code 2\n"
+    },
+    {
+      "hex": "01 01 00 fe ff 0a",
+      "flags": [
+        "-f"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() succeeded uncompressing 1 bytes\n"
+    },
+    {
+      "hex": "02 7e ff ff",
+      "flags": [],
+      "expected_exit": 246,
+      "exit_code": 246,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code -10\n"
+    },
+    {
+      "hex": "02",
+      "flags": [],
+      "expected_exit": 2,
+      "exit_code": 2,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code 2\n"
+    },
+    {
+      "hex": "04 80 49 92 24 49 92 24 0f b4 ff ff c3 04",
+      "flags": [],
+      "expected_exit": 2,
+      "exit_code": 2,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code 2\n"
+    },
+    {
+      "hex": "04 80 49 92 24 49 92 24 71 ff ff 93 11 00",
+      "flags": [],
+      "expected_exit": 249,
+      "exit_code": 249,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code -7\n"
+    },
+    {
+      "hex": "04 c0 81 08 00 00 00 00 20 7f eb 0b 00 00",
+      "flags": [],
+      "expected_exit": 246,
+      "exit_code": 246,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code -10\n"
+    },
+    {
+      "hex": "0b 00 00",
+      "flags": [
+        "-f"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() succeeded uncompressing 1 bytes\n"
+    },
+    {
+      "hex": "1a 07",
+      "flags": [],
+      "expected_exit": 246,
+      "exit_code": 246,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code -10\n"
+    },
+    {
+      "hex": "0c c0 81 00 00 00 00 00 90 ff 6b 04",
+      "flags": [],
+      "expected_exit": 245,
+      "exit_code": 245,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code -11\n"
+    },
+    {
+      "hex": "fc 00 00",
+      "flags": [],
+      "expected_exit": 253,
+      "exit_code": 253,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code -3\n"
+    },
+    {
+      "hex": "04 00 fe ff",
+      "flags": [],
+      "expected_exit": 252,
+      "exit_code": 252,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code -4\n"
+    },
+    {
+      "hex": "04 00 24 49",
+      "flags": [],
+      "expected_exit": 251,
+      "exit_code": 251,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code -5\n"
+    },
+    {
+      "hex": "04 80 49 92 24 49 92 24 0f b4 ff ff c3 84",
+      "flags": [],
+      "expected_exit": 248,
+      "exit_code": 248,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code -8\n"
+    },
+    {
+      "hex": "04 00 24 e9 ff ff",
+      "flags": [],
+      "expected_exit": 250,
+      "exit_code": 250,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code -6\n"
+    },
+    {
+      "hex": "04 00 24 e9 ff 6d",
+      "flags": [],
+      "expected_exit": 247,
+      "exit_code": 247,
+      "matches_expected": true,
+      "output_length": 0,
+      "stderr": "puff() failed with return code -9\n"
+    }
+  ],
+  "positive_fixture": {
+    "exit_code": 0,
+    "output_bytes": 1234567,
+    "all_zero": true,
+    "output_sha256": "bd00cfe84dd349c99512a1e63ed1bda2c447a66f02968aebdc61cf15e0e2655a"
+  },
+  "explicit_gcov": {
+    "command": [
+      "xcrun",
+      "llvm-cov",
+      "gcov",
+      "-n",
+      "puft-puff.gcno"
+    ],
+    "exit_code": 0,
+    "stdout": "File 'puff.c'\nLines executed:99.54% of 218\n\n",
+    "stderr": ""
+  },
+  "scope": "OriginalcoverageMakefile rerun unchangedinownedtemp; explicitactualClang gcno name forlinecoverage. Originalhexdrivers rerunindividually withcheckedexitcodes; no pipeline-statusmasking. Linecoverage notbranch/path/formatuniversality. Extraindependentruns mergeinto gcda, reportnotoriginalMakefile-onlycoverage."
+}

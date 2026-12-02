@@ -1,0 +1,19 @@
+{
+  "compile_command": [
+    "clang",
+    "-std=gnu89",
+    "-Dfdopen=fdopen",
+    "-Wno-deprecated-non-prototype",
+    "-I",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5",
+    "docs/research/dedup-500/evidence/andry-tino--phash/huffman-controls-20261103.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/inftrees.c",
+    "-o",
+    ".dedup-work/andrytino406-runtime-20261103/huffman-controls-125"
+  ],
+  "stdout": "valid=pass oversubscribed=rejected incomplete=rejected empty=invalid_markers\n",
+  "exit_code": 0,
+  "harness": "docs/research/dedup-500/evidence/andry-tino--phash/huffman-controls-20261103.c",
+  "harness_sha256": "a288005ac35274a4a6517b484e15e5af0448d85df84f36c3d90ad05c658db4f5",
+  "scope": "Original bundled zlib1.2.5 inftrees.c and actual older headers, same authored four CODES cases as1.2.8. No LENS/DISTS maximum-capacity or arbitrary-table qualification."
+}

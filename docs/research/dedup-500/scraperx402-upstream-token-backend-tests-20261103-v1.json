@@ -1,0 +1,21 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "runs": [
+    {
+      "target": "tests/test_token_extractor.py",
+      "passed": 19,
+      "failed": 0,
+      "exit_code": 0
+    },
+    {
+      "target": "tests/test_twscrape_backend.py",
+      "passed": 18,
+      "failed": 0,
+      "exit_code": 0
+    }
+  ],
+  "python": "3.12.14",
+  "post_run_verified_git_blobs": 152,
+  "scope": "Original selected cases; backend dependency is fabricatedmodule with AsyncMock, no real accounts/database/network. Token strings are source fixtures, no current financial data claim."
+}

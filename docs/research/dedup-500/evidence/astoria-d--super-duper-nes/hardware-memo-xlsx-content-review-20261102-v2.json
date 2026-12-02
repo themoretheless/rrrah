@@ -1,0 +1,60 @@
+{
+  "path": "doc/super-duper-nes-hardware-memo.xlsx",
+  "sha256": "3d9f2651ff23ed78facd6b1939fe6d40f9b5f865569c111948c1b1fbfb0cb9cc",
+  "extraction": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/remaining-xlsx-cells-20261102-v1/super-duper-nes-hardware-memo.json",
+  "extraction_sha256": "e732f8230e3a4ed3d4ab64ab65a5d8ca3a7595bad7650cd486ff4cca939a782a",
+  "populated_cells_read": 591,
+  "worksheet_count": 4,
+  "drawing_text_read": true,
+  "formulas_present": 0,
+  "embedded_images_pending": [
+    "xl/media/image9.png",
+    "xl/media/image4.png",
+    "xl/media/image3.png",
+    "xl/media/image2.png",
+    "xl/media/image1.jpeg",
+    "xl/media/image10.png",
+    "xl/media/image5.png",
+    "xl/media/image8.png",
+    "xl/media/image6.jpeg",
+    "xl/media/image7.png"
+  ],
+  "full_manual_review": false,
+  "findings": [
+    "Four worksheets contain NES/FPGA input/output threshold tables and voltage axes, JP1 header layout,60pin cartridge CPU/PPU/audio mapping, mask-ROM pinout and connector/board architecture labels. No file traversal, hash or duplicate grouping implementation.",
+    "Sheet2 C5 says32:??? N/C while G5 and repeated M87 describe M2 for pin32. Recorded source-note inconsistency, not current measured hardware diagnosis.",
+    "Sheet4 NES/FPGA voltage limits and mirroring/wiring instructions are historical source assertions. No voltages, electrical compatibility, pinouts or external URLs qualified; no commands executed.",
+    "14embedded images, rendered layout and binary printer settings remain outside manual review."
+  ],
+  "embedded_images_viewed": [
+    {
+      "member": "xl/media/image14.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/hardware-memo-xlsx-images-20261102-v1/image14.png",
+      "sha256": "f228e885cca0885163e3904803a95de1c946bcc38b818a3918b092ded7cce4d8",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "Historical CycloneV datasheet page17of96 screenshot with single-ended IO voltage/current table; distinct LVTTL/LVCMOS rows. Partial reference only, no board voltage qualification."
+    },
+    {
+      "member": "xl/media/image13.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/hardware-memo-xlsx-images-20261102-v1/image13.png",
+      "sha256": "2f9929658ae8b201d4c81afaea4fa7af62d429188d63e069516298f750819b0e",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "Historical scanned MOS6500 preliminary datasheet page3of12 screenshot with input/output thresholds, leakage, power and capacitance specifications. Partial reference only."
+    },
+    {
+      "member": "xl/media/image12.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/hardware-memo-xlsx-images-20261102-v1/image12.png",
+      "sha256": "bd95a596766793726c8a5e1b84d2607c4573e7aaab4925bb90d3348cbbe31ef8",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "GPIO0 JP1 40pin connector diagram: alternating IO_A0..IO_A35 labels, VCC5,VCC33 and ground pins. Static schematic excerpt, not verified physical wiring."
+    },
+    {
+      "member": "xl/media/image11.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/hardware-memo-xlsx-images-20261102-v1/image11.png",
+      "sha256": "9f43d6a8b8d30b11387525edb6d2ab5afedc7cdab04660085f8cc448e731b2f7",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "Four-panel NES nametable graphic labeled2000/2400/2800/2C00 with A/A over B/B and colored grids, illustrating repeated display regions. Not duplicate-file identity evidence."
+    }
+  ],
+  "previous_review": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/hardware-memo-xlsx-content-review-20261102-v1.json"
+}

@@ -1,0 +1,29 @@
+{
+  "repository": "stashapp/stash-box",
+  "commit": "bad1b8d69f2d1ac49b540f582ce555dc8007427f",
+  "source": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/internal/service/edit/service.go",
+  "sha256": "30185c57d486d9a5111630d7ae2111655f6092b9a1d352f796a3c51d5bf6a4ab",
+  "read_line_ranges": [
+    [
+      1,
+      292
+    ],
+    [
+      410,
+      700
+    ]
+  ],
+  "whole_file_read": false,
+  "findings": [
+    "AmendEdit parses stored JSON and passes removal indices directly to removeArrayItems on added_/removed_ arrays; no name sorting or ID remapping occurs in this path.",
+    "removeArrayItems sorts indices descending then deletes array positions; repeated valid indices are not deduplicated and can delete successive entries, while removed audit items are collected before deletion.",
+    "Combined with frontend sorted tag display, original [Zulu,Alpha] displayed [Alpha,Zulu] emits index0 for Alpha while server deletes original position0 Zulu, conditional on unsorted stored/resolved tag order. Full production order provenance remains to verify.",
+    "Only edit JSON is updated in inspected amendment transaction, with optional audit creation in same transaction; no entity update appears here.",
+    "Additional service ranges1-180 and461-700 fully read. DeleteWithAudit fetches closed edit, optionally creates retention-controlled audit, deletes comment notifications and target notifications, then edit inside one transaction callback; errors propagate. Plain Delete bypasses closed/audit flow at this method level, callers not traced.",
+    "GetComments filters hidden comments for nonmoderators while preserving author visibility. Merged metadata getters preserve query result order with no local name sort; merge source lists follow DB result order rather than explicit input-ID remapping. These merged getters differ from AddedTags resolver, so they do not establish original amendment tag ordering.",
+    "CreateSceneEdit initialization reads currentUser.ID without local nil guard; outer authorization context remains a separate contract. No SQL or Go execution."
+  ],
+  "upstream_tests_run": false,
+  "full_service_file_review": false,
+  "previous_audit": "docs/research/dedup-500/stashbox357-amend-index-followup-20261103-v1.json"
+}

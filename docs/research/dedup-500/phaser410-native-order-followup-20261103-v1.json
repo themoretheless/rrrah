@@ -1,0 +1,29 @@
+{
+  "command": [
+    "cargo",
+    "+1.98.1",
+    "test",
+    "--offline",
+    "-p",
+    "rrrah-dedup",
+    "--features",
+    "decode",
+    "--test",
+    "pnm_decode",
+    "-j2"
+  ],
+  "exit_code": 0,
+  "stdout": "\nrunning 5 tests\ntest pnm_invalid_samples_release_budget_and_allow_healthy_retry ... ok\ntest pnm_selected_frames_agree_after_exact_rescaling_and_detect_low_bits ... ok\ntest pam_selected_frames_preserve_untyped_channels_under_explicit_color_assumption ... ok\ntest pnm_folder_search_finds_rescaled_pair_and_reports_corrupt_file ... ok\ntest pnm_pair_ids_remain_correct_for_every_input_permutation ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s\n\n",
+  "stderr": "warning: hiding a lifetime that's elided elsewhere is confusing\n   --> vendor/jxl-color/src/icc/parse.rs:229:38\n    |\n229 | pub(crate) fn parse_icc_raw(profile: &[u8]) -> Result<IccProfile> {\n    |                                      ^^^^^            ^^^^^^^^^^ the same lifetime is hidden here\n    |                                      |\n    |                                      the lifetime is elided here\n    |\n    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing\n    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default\nhelp: use `'_` for type paths\n    |\n229 | pub(crate) fn parse_icc_raw(profile: &[u8]) -> Result<IccProfile<'_>> {\n    |                                                                 ++++\n\nwarning: `jxl-color` (lib) generated 1 warning (run `cargo fix --lib -p jxl-color` to apply 1 suggestion)\n   Compiling rrrah-dedup v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-dedup)\n    Finished `test` profile [optimized + debuginfo] target(s) in 1m 21s\n     Running tests/pnm_decode.rs (target/debug/deps/pnm_decode-ffe0d2a6a913af7d)\n",
+  "scope": "Full PNM integration target, including all24 permutations of four fixed IDs: one equal pair, two different pairs, three corrupt-file pair diagnostics. Selected macOS corpus; not universal ordering/platform coverage.",
+  "sources": [
+    {
+      "path": "crates/rrrah-dedup/tests/pnm_decode.rs",
+      "sha256": "58ec8aa8c58ed50df380b3a941c73ec0ae22c8b534df9f9c605b9510855f33b3"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/scan.rs",
+      "sha256": "810b2b2a7c6e4f5fe7e6c77c05ea5b85562c54908c9a72606a4dc19334f7ddd9"
+    }
+  ]
+}

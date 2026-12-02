@@ -1,0 +1,20 @@
+{
+  "command": [
+    "cargo",
+    "+1.98.1",
+    "run",
+    "--locked",
+    "--offline",
+    "-p",
+    "imgddcore",
+    "--example",
+    "review_median",
+    "-j2"
+  ],
+  "exit_code": 0,
+  "stdout": "cases=1000 median_hash_mismatches=83\nfirst=Some((1, 122, 1094664015754393819, 1085656747780175963, [66, 79, 52, 75, 124, 173, 237, 126, 78, 48, 121, 247, 97, 94, 26, 232, 92, 91, 41, 0, 21, 227, 184, 219, 100, 79, 72, 121, 128, 193, 233, 184, 18, 147, 74, 209, 205, 187, 211, 234, 104, 187, 212, 199, 92, 73, 20, 251, 91, 189, 211, 169, 187, 58, 79, 102, 110, 164, 16, 255, 170, 53, 169, 201]))\n",
+  "stderr": "   Compiling imgddcore v0.1.3 (/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/imgdd408-runtime-20261103/source/crates/imgddcore)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s\n     Running `/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/imgdd408-runtime-20261103/target/debug/examples/review_median`\n",
+  "harness": "docs/research/dedup-500/evidence/aastopher--imgdd/median-controls-20261103.rs",
+  "harness_sha256": "2b8e9d4953024d06652995d0d67c43536d902f90bc7305cb7de1967e6f725723",
+  "scope": "Authored1000seed408xorshift8x8grayscale cases againstactualoriginalImageHash::mhash, independentfull-sortevenmedian/hashbitreference. CurrentRust1.98.1select_nthimplementation, notallinputs/toolchains/allhashalgorithmsqualification. Onlyaddedexampleinownedcopy, originaltrackedfilesunchanged."
+}

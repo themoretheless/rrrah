@@ -1,0 +1,16 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "0767a1519fcf9df0ca5c89d9f4be163857512786073eabd3fccc773fcb5432b8",
+  "execution": "Original read_video/queue with actual Python thread/queue and explicit failing decoder adapter. Two selected unchanged DCT-transform tests executed against original tools module. No video decoder subprocess.",
+  "controls": {
+    "queued_errors_raise_output": [],
+    "background_thread_errors": [
+      "ValueError"
+    ],
+    "direct_errors_raise": "ValueError",
+    "original_dct_transform_tests_passed": 2
+  },
+  "finding": "Queued errors=raise reports empty stream to caller while exception reaches thread hook; direct path raises. Sentinel does not carry error status.",
+  "upstream_full_suite_run": false
+}

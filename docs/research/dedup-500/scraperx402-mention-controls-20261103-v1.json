@@ -1,0 +1,27 @@
+{
+  "malformed_nested_payload_observations": [
+    {
+      "adapter": "hn",
+      "exception": "TypeError"
+    },
+    {
+      "adapter": "reddit",
+      "exception": "AttributeError"
+    },
+    {
+      "adapter": "stackoverflow",
+      "exception": "TypeError"
+    },
+    {
+      "adapter": "devto",
+      "exception": "TypeError"
+    },
+    {
+      "adapter": "pwc",
+      "exception": "TypeError"
+    }
+  ],
+  "safe_int_infinity": "OverflowError",
+  "safe_float_nan_is_nan": true,
+  "scope": "Original modules with patched HTTP helper returning authored small malformed objects; no actual HTTP requests. Never-raise docstring contract contradicted on these nested shapes; normal original32tests pass separately."
+}

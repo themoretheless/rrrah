@@ -1,0 +1,74 @@
+{
+  "exit_code": 0,
+  "passed": [
+    "TestGetGaussianKernel/kernel=7;sigma=0",
+    "TestGetGaussianKernel/kernel=7;sigma=1",
+    "TestGetGaussianKernel/kernel=6;sigma=1",
+    "TestGetGaussianKernel/kernel=5;sigma=2",
+    "TestGetGaussianKernel/kernel=7;sigma=2",
+    "TestGetGaussianKernel/kernel=3;sigma=1",
+    "TestGetGaussianKernel/kernel=9;sigma=1",
+    "TestGetGaussianKernel/kernel=1;sigma=0.5",
+    "TestGetGaussianKernel/kernel=3;sigma=0.8",
+    "TestGetGaussianKernel",
+    "TestGaussianBlur_gray",
+    "TestGaussianBlur_rgba",
+    "TestGaussianBlur_autoKernel",
+    "TestObservedOffsetBlurPanic",
+    "TestObservedOffsetFilterPanic",
+    "TestOriginBlur",
+    "TestBorderReflect101/inside",
+    "TestBorderReflect101/left_edge",
+    "TestBorderReflect101/right_edge",
+    "TestBorderReflect101/top_edge",
+    "TestBorderReflect101/bottom_edge",
+    "TestBorderReflect101/corner",
+    "TestBorderReflect101",
+    "TestFilter2DGray",
+    "TestSepFilter2DGray",
+    "TestSepFilter2D"
+  ],
+  "scope": "Unchanged original blur/filter tests and implementation helpers plus three previously authored offset/origin controls. Not full upstream suite.",
+  "files": [
+    {
+      "path": ".dedup-work/imghash371-blur-tests-20261103/blur.go",
+      "sha256": "31ce03ef2c0b95c4b411fa35a56f328c0855bdbd3e1261e291e9997b5a69c97c"
+    },
+    {
+      "path": ".dedup-work/imghash371-blur-tests-20261103/blur_test.go",
+      "sha256": "dfe9a74186a05e5bebd42f0856790359befbce690999c25414e4da5ee3717a52"
+    },
+    {
+      "path": ".dedup-work/imghash371-blur-tests-20261103/boundary_test.go",
+      "sha256": "02db1d61f0c0ba217a4d2355739955dc5ffd0cdf5c378c561acf5d9448403f88"
+    },
+    {
+      "path": ".dedup-work/imghash371-blur-tests-20261103/color.go",
+      "sha256": "54de7dfb4ffb178e72c0592fed2e1a3a684d2093730f7cb55a3cbac03f55dfff"
+    },
+    {
+      "path": ".dedup-work/imghash371-blur-tests-20261103/common.go",
+      "sha256": "6c3ba02f8f9a0afd7f17f49cbe579a80f9c3bdc33a26eff776dd411bc7eac654"
+    },
+    {
+      "path": ".dedup-work/imghash371-blur-tests-20261103/filter.go",
+      "sha256": "12d87281a3e0016cd0ed278e878f84338f3fa91d83ba50dc509fe5bf467a4e61"
+    },
+    {
+      "path": ".dedup-work/imghash371-blur-tests-20261103/filter_test.go",
+      "sha256": "449cb1708d99065e6e1d7c04f1c71f196fdba53ec50518e1b43292b9c3495caa"
+    },
+    {
+      "path": ".dedup-work/imghash371-blur-tests-20261103/go.mod",
+      "sha256": "0d271f8a4597af61eaeb8f9ee784db8b45923b83fb0885d6b6d01998f4901bc6"
+    },
+    {
+      "path": ".dedup-work/imghash371-blur-tests-20261103/saturatecast.go",
+      "sha256": "ed7a4b100556d1da7b24a20c66d4f7bd9ed91e9c8e48fe169863c67ed2392dfe"
+    },
+    {
+      "path": ".dedup-work/imghash371-blur-tests-20261103.log",
+      "sha256": "ce3667c9af8c8b149b23822a459b5e337a268c6f10a505f2eaa7e9b630476ffa"
+    }
+  ]
+}

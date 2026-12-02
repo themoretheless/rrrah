@@ -1,0 +1,188 @@
+{
+  "method": "Whole XML parsing and complete38+2+2member inventory; not runtime/build verification",
+  "documents": [
+    {
+      "path": "src/Perceptash.Transformers.ImageSharp/Perceptash.Transformers.ImageSharp.xml",
+      "members": [
+        {
+          "name": "T:Perceptash.Transformers.ImageSharpTransformer",
+          "text": "Implementing image conversion methods based on https://github.com/SixLabors/ImageSharp"
+        },
+        {
+          "name": "M:Perceptash.Transformers.ImageSharpTransformer.ConvertToGreyscaleAndResize(System.IO.Stream,System.Int32,System.Int32)",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "path": "src/Perceptash.Transformers.Magick/Perceptash.Transformers.Magick.xml",
+      "members": [
+        {
+          "name": "T:Perceptash.Transformers.ImageMagickTransformer",
+          "text": "Implementing image conversion methods based on https://github.com/dlemstra/Magick.NET"
+        },
+        {
+          "name": "M:Perceptash.Transformers.ImageMagickTransformer.ConvertToGreyscaleAndResize(System.IO.Stream,System.Int32,System.Int32)",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "path": "src/Perceptash/Perceptash.xml",
+      "members": [
+        {
+          "name": "T:Perceptash.HashComputers",
+          "text": "Contains reusable static instances of known calculation hash algorithms."
+        },
+        {
+          "name": "P:Perceptash.HashComputers.Difference64",
+          "text": "Implementation of the 64-bit hash calculation method using difference hash. See http://www.hackerfactor.com/blog/index.php?/archives/529-Kind-of-Like-That.html"
+        },
+        {
+          "name": "P:Perceptash.HashComputers.Difference256",
+          "text": "Implementation of the 256-bit hash calculation method using difference hash. See http://www.hackerfactor.com/blog/index.php?/archives/529-Kind-of-Like-That.html"
+        },
+        {
+          "name": "P:Perceptash.HashComputers.Average",
+          "text": "Implementation of the hash calculation method using average algorithm."
+        },
+        {
+          "name": "T:Perceptash.Computers.IImageHashComputer`1",
+          "text": "Interface used for implementing calculation hash algorithms. Type of hash value."
+        },
+        {
+          "name": "M:Perceptash.Computers.IImageHashComputer`1.Compute(System.IO.Stream,Perceptash.Transformers.IImageTransformer)",
+          "text": "Returns hash of the image. Stream to the image. Implementation of image conversion methods. The parameter is null. The parameter is null."
+        },
+        {
+          "name": "T:Perceptash.Computers.ImageAverageHashComputer",
+          "text": "Implementation of the hash calculation method using average algorithm."
+        },
+        {
+          "name": "M:Perceptash.Computers.ImageAverageHashComputer.Compute(System.IO.Stream,Perceptash.Transformers.IImageTransformer)",
+          "text": ""
+        },
+        {
+          "name": "T:Perceptash.Computers.ImageDifferenceHash256Computer",
+          "text": "Implementation of the 256-bit hash calculation method using difference hash. See http://www.hackerfactor.com/blog/index.php?/archives/529-Kind-of-Like-That.html"
+        },
+        {
+          "name": "M:Perceptash.Computers.ImageDifferenceHash256Computer.Compute(System.IO.Stream,Perceptash.Transformers.IImageTransformer)",
+          "text": ""
+        },
+        {
+          "name": "T:Perceptash.Computers.ImageDifferenceHash64Computer",
+          "text": "Implementation of the 64-bit hash calculation method using difference hash. See http://www.hackerfactor.com/blog/index.php?/archives/529-Kind-of-Like-That.html"
+        },
+        {
+          "name": "M:Perceptash.Computers.ImageDifferenceHash64Computer.Compute(System.IO.Stream,Perceptash.Transformers.IImageTransformer)",
+          "text": ""
+        },
+        {
+          "name": "T:Perceptash.ImageHasherExtensions",
+          "text": "Helper class for working with implementations ."
+        },
+        {
+          "name": "M:Perceptash.ImageHasherExtensions.Calculate``1(Perceptash.IImageHasher,System.String,Perceptash.Computers.IImageHashComputer{``0})",
+          "text": "Returns hash of the image. Type of hash value. Implementation of the . Path to an image to be hashed. Implementation of the hash calculation algorithm. The parameter is null. The parameter is null. The parameter is null, empty, or consists only of white-space characters. var hasher = new ImageHasher(transformer); var hash = hasher.Calculate(\"cat.jpg\", HashComputers.Difference64);"
+        },
+        {
+          "name": "T:Perceptash.HammingWeight",
+          "text": "https://en.wikipedia.org/wiki/Hamming_weight"
+        },
+        {
+          "name": "T:Perceptash.IImageHashComparable`1",
+          "text": "Interface used for implementation of hash comparisons. Type of hash value."
+        },
+        {
+          "name": "M:Perceptash.IImageHashComparable`1.Similarity(`0)",
+          "text": "if images are the same it will return 1.0 or 0.0 for completely different images The hash to be used for comparison. var hasher = new ImageHasher(transformer); var hash1 = hasher.Calculate(\"cat.jpg\", HashComputers.Difference64); var hash2 = hasher.Calculate(\"cat_rotated_90_degrees.jpg\", HashComputers.Difference64); float similarity = hash1.Similarity(hash2); // 0.46875"
+        },
+        {
+          "name": "T:Perceptash.ImageAverageHash",
+          "text": "The hash, calculated using the average hash algorithm."
+        },
+        {
+          "name": "P:Perceptash.ImageAverageHash.InternalValue",
+          "text": "Gets the hash value."
+        },
+        {
+          "name": "M:Perceptash.ImageAverageHash.#ctor(System.UInt64)",
+          "text": "Initializes a new . Hash value."
+        },
+        {
+          "name": "M:Perceptash.ImageAverageHash.Similarity(Perceptash.ImageAverageHash)",
+          "text": ""
+        },
+        {
+          "name": "T:Perceptash.ImageDifferenceHash256",
+          "text": "The 256-bit hash, calculated using http://www.hackerfactor.com/blog/index.php?/archives/529-Kind-of-Like-That.html"
+        },
+        {
+          "name": "M:Perceptash.ImageDifferenceHash256.#ctor(System.ReadOnlySpan{System.UInt64})",
+          "text": "Initializes a new . Hash values. The parameter is null. The length of the is not four."
+        },
+        {
+          "name": "M:Perceptash.ImageDifferenceHash256.GetInternalValuesSpan",
+          "text": "Returns hash as a span of values."
+        },
+        {
+          "name": "M:Perceptash.ImageDifferenceHash256.Similarity(Perceptash.ImageDifferenceHash256)",
+          "text": ""
+        },
+        {
+          "name": "T:Perceptash.ImageDifferenceHash64",
+          "text": "The 64-bit hash, calculated using http://www.hackerfactor.com/blog/index.php?/archives/529-Kind-of-Like-That.html"
+        },
+        {
+          "name": "P:Perceptash.ImageDifferenceHash64.InternalValue",
+          "text": "Gets the hash value."
+        },
+        {
+          "name": "M:Perceptash.ImageDifferenceHash64.#ctor(System.UInt64)",
+          "text": "Initializes a new . Hash value."
+        },
+        {
+          "name": "M:Perceptash.ImageDifferenceHash64.Similarity(Perceptash.ImageDifferenceHash64)",
+          "text": ""
+        },
+        {
+          "name": "T:Perceptash.IImageHasher",
+          "text": "Interface used for implementing calculation hash methods."
+        },
+        {
+          "name": "P:Perceptash.IImageHasher.Transformer",
+          "text": "Gets the implementation of the image conversion methods."
+        },
+        {
+          "name": "M:Perceptash.IImageHasher.Calculate``1(System.IO.Stream,Perceptash.Computers.IImageHashComputer{``0})",
+          "text": "Returns hash of the image. Type of hash value. Stream to the image. Implementation of the hash calculation algorithm. The parameter is null. The parameter is null. var hasher = new ImageHasher(transformer); using var stream = File.OpenRead(\"cat.jpg\"); var hash = hasher.Calculate(stream, HashComputers.Difference64);"
+        },
+        {
+          "name": "T:Perceptash.ImageHasher",
+          "text": "Implementation of the hash calculation methods."
+        },
+        {
+          "name": "P:Perceptash.ImageHasher.Transformer",
+          "text": ""
+        },
+        {
+          "name": "M:Perceptash.ImageHasher.#ctor(Perceptash.Transformers.IImageTransformer)",
+          "text": "Initializes a new . Implementation of the image conversion methods. The parameter is null."
+        },
+        {
+          "name": "M:Perceptash.ImageHasher.Calculate``1(System.IO.Stream,Perceptash.Computers.IImageHashComputer{``0})",
+          "text": ""
+        },
+        {
+          "name": "T:Perceptash.Transformers.IImageTransformer",
+          "text": "Interface used for implementing image conversion methods."
+        },
+        {
+          "name": "M:Perceptash.Transformers.IImageTransformer.ConvertToGreyscaleAndResize(System.IO.Stream,System.Int32,System.Int32)",
+          "text": "Converts an image to grayscale, resizes it and returns resulting array of bytes. Stream to the image. New image width. New image height. The parameter is null. The parameter is less than or equal to zero. The parameter is less than or equal to zero."
+        }
+      ]
+    }
+  ]
+}

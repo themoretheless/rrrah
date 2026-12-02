@@ -1,0 +1,22 @@
+{
+  "trigger": "perception361 cache identity and nontransitive/clique partition findings",
+  "command": "cargo +1.98.1 test -p rrrah-dedup --no-default-features --test groups --test cache -j2",
+  "exit_code": 0,
+  "passed": 25,
+  "failed": 0,
+  "ignored": 0,
+  "filtered": 0,
+  "source_pins_unchanged": {
+    "crates/rrrah-dedup/src/groups.rs": "c5c5e0c1ba00a7ee1864caa8c484ff497bb9fa1236589c6ff38a1b8d05b6af03",
+    "crates/rrrah-dedup/src/cache.rs": "aa9e54f0dfe6a6f62ec7374f391f0d1c6516c5da430d257592ecffb222ecf601",
+    "crates/rrrah-dedup/tests/groups.rs": "ef314ad1441389ab947ff75a8f68cc7224773aa0da36751519c9bff4de5a1fba",
+    "crates/rrrah-dedup/tests/cache.rs": "a54d4c31cc27ea6dac88ef953a2784f368fbb259ef04ad8a70370d9d0886c5a2"
+  },
+  "log": ".dedup-work/perception361-native-followup-20261103.log",
+  "log_sha256": "6428d2ac9db7340bd11a363746c3bd5a3787d26f3427313ca457cc82292c9002",
+  "coverage": [
+    "cache content/recipe/frame identity and corruption/publication controls19tests",
+    "complete-link grouping6tests including all32768six-node graphs,nontransitive chain,60member complete graph and missing-edge control"
+  ],
+  "scope": "LocalMac no-default two integration targets. Four relevant source/test pins checked; not whole-workspace immutable snapshot, all-platform/performance/million-file or image-matching quality. Existing tests run, no new production code or tests added."
+}

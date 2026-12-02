@@ -1,0 +1,16 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "target": "tests/test_thread.py",
+  "runner": "pytest.main -q -p no:cacheprovider under unittest.mock patches",
+  "additional_isolation": {
+    "scraperx.thread._fetch_syndication_timeline": [],
+    "scraperx.search._ddg_search": []
+  },
+  "reason": "Original tests mock FxTwitter but some leave walk_down=True; isolate unmocked external discovery layers. This does not test their real discovery behavior.",
+  "passed": 15,
+  "failed": 0,
+  "exit_code": 0,
+  "post_run_verified_git_blobs": 152,
+  "scope": "Original test bodies, extra empty-source isolation; no network/account/search service or whole-repository proof."
+}

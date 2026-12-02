@@ -1,0 +1,16 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "c281d922ea436f272c17d0d16762e51bd4ca0f52034cdd9ab42eb56b221da3e3",
+  "execution": "Unchanged original image_transforms module, actual OpenCV/NumPy, synthetic uniform arrays",
+  "controls": {
+    "input_value": 100,
+    "watermark_value": 200,
+    "global_alpha": 0.5,
+    "output_value": 200,
+    "alpha128_and255_outputs_equal": true,
+    "size0_error_type": "error"
+  },
+  "finding": "Watermark adds alpha-scaled overlay to unattenuated input; per-pixel alpha only masks zero/nonzero. This is additive augmentation, not standard source-over alpha blending.",
+  "upstream_suite_run": false
+}

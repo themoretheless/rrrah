@@ -1,0 +1,26 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "c54200e114259527d57e7bfe7a4f162964fdad2dd3594683ff216a5643b23740",
+  "method": "Static inspection of unchanged pinned Cython source; no compiled extension or invalid memory access executed",
+  "function": "compute_euclidean_pairwise_duplicates_simple",
+  "allocation_evidence": [
+    {
+      "line": 203,
+      "text": "cdef size_t local_buf_size = 4"
+    },
+    {
+      "line": 206,
+      "text": "local_buf = <np.uint64_t *> malloc(sizeof(np.uint64_t) * local_buf_size)"
+    }
+  ],
+  "constant_out_of_bounds_accesses": [
+    {
+      "line": 239,
+      "index": 4,
+      "text": "local_buf[4] = 0"
+    }
+  ],
+  "finding": "Four uint64 slots allocated, valid indexes0..3; unconditional per-file-pair write to slot4 is outside allocation. Runtime impact not measured.",
+  "upstream_suite_run": false
+}

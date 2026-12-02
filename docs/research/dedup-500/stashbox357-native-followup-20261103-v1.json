@@ -1,0 +1,30 @@
+{
+  "scope": "Current native source/test inspection following upstream source/arithmetic review. No new Rust test run or broad qualification claimed.",
+  "upstream_review": "docs/research/dedup-500/stashbox357-source-review-v22-20261103.json",
+  "source_sha256": {
+    "crates/rrrah-dedup/src/lib.rs": "b4f405262b7eb3af759dae7f69eedeb59aba44ccec8bceefda239458bbdef9a0",
+    "crates/rrrah-dedup/src/pixels.rs": "89b074f4bf205a42e51e4406090c43705c3ab4fa8a4b4494afd27e705bc2dfc1",
+    "crates/rrrah-dedup/src/cache.rs": "aa9e54f0dfe6a6f62ec7374f391f0d1c6516c5da430d257592ecffb222ecf601",
+    "crates/rrrah-dedup/tests/cache.rs": "a54d4c31cc27ea6dac88ef953a2784f368fbb259ef04ad8a70370d9d0886c5a2",
+    "crates/rrrah-dedup/tests/pixels.rs": "c8f8f9f2421daec95af85c15e61bff5573e298169679d76c916367c6d7efbe37"
+  },
+  "findings": [
+    {
+      "upstream": "Malformed string hashes can become zero distance in frontend helper",
+      "native": "HammingIndex accepts u64 directly; Fingerprint uses fixed[[u64;4];8]. No stringparser used at these arithmetic entrypoints. This does not qualify every application parser."
+    },
+    {
+      "upstream": "Distance thresholds and truncated candidate completeness",
+      "native": "Index radius clamps to64, inclusive distance<=radius, deterministic(distance,id) ordering. Work exhaustion returnsNone and public error rather than partial candidate vector; cancellation checked during traversal/results/finalpublication."
+    },
+    {
+      "upstream": "Hash-only identity mixes algorithms",
+      "native": "Persistent CacheKey uses full32byte content digest,32byte complete recipe digest and64bitframe index; caller must supply complete recipe. Existing every_content_recipe_and_frame_key_bit_survives_persistence covers576keybits; roundtrip_requires_content_recipe_and_frame_identity checks separation."
+    },
+    {
+      "upstream": "Canonical Hamming arithmetic differential control",
+      "native": "Existing every_byte_pattern_in_low_and_high_bits_matches_full_scan_at_every_radius and indexed_search_matches_independent_exhaustive_scan compare index against scan across0..64andMAX radii. pixels test asserts fourchannel distance256; candidate similarity remains explicitly distinct from duplicate proof."
+    }
+  ],
+  "decision": "No production edit warranted solely by these upstream issues: the inspected native entrypoints already encode the relevant distinction. Broader formats/performance/platform and all500reviews remain open."
+}

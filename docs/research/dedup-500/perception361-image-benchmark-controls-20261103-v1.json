@@ -1,0 +1,14 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "132ca7e3f4e439f8f3624ce6b9f7cd8d16e107ca5c6f14d540b75d70e4df4526",
+  "execution": "Original benchmark classes with explicit read/imwrite/save adapters; real pandas and cvtColor. imwrite adapter returnsFalse; no disk failure injected into real encoder.",
+  "controls": {
+    "record_count_after_failed_writes": 2,
+    "write_calls": 2,
+    "all_recorded_output_paths_absent": true,
+    "second_transform_reads_noop_output": true
+  },
+  "finding": "False imwrite result is ignored and output rows published; subsequent transforms read saved noop JPEG, not original input.",
+  "upstream_suite_run": false
+}

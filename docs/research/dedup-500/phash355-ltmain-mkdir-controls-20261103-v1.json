@@ -1,0 +1,23 @@
+{
+  "scope": "Actual /bin/sh execution of unchanged extracted lines469-509 func_mkdir_p only, with minimal tool-variable/fatal-error adapter; not full generated libtool or pHash runtime. Owned temporary fixtures only.",
+  "source_sha256": "022fb1f35aa2a0a0c10d5165f176002fd35955deb83c1d6eef5e0da9220e2b01",
+  "extracted_function_sha256": "a72699286161c8f715ebb8570b772aad5ab18cd416df8283b4e19e7a808d3a99",
+  "adapter_and_script": "ECHO='printf %s\\n'\nSED=/usr/bin/sed\nMKDIR=/bin/mkdir\nopt_dry_run=false\ndirname='s,/[^/]*$,,'\nfunc_fatal_error () { printf '%s\\n' \"$*\" >&2; exit 1; }\nfunc_mkdir_p ()\n{\n    my_directory_path=\"$1\"\n    my_dir_list=\n\n    if test -n \"$my_directory_path\" && test \"$opt_dry_run\" != \":\"; then\n\n      # Protect directory names starting with `-'\n      case $my_directory_path in\n        -*) my_directory_path=\"./$my_directory_path\" ;;\n      esac\n\n      # While some portion of DIR does not yet exist...\n      while test ! -d \"$my_directory_path\"; do\n        # ...make a list in topmost first order.  Use a colon delimited\n\t# list incase some portion of path contains whitespace.\n        my_dir_list=\"$my_directory_path:$my_dir_list\"\n\n        # If the last portion added has no slash in it, the list is done\n        case $my_directory_path in */*) ;; *) break ;; esac\n\n        # ...otherwise throw away the child directory and loop\n        my_directory_path=`$ECHO \"$my_directory_path\" | $SED -e \"$dirname\"`\n      done\n      my_dir_list=`$ECHO \"$my_dir_list\" | $SED 's,:*$,,'`\n\n      save_mkdir_p_IFS=\"$IFS\"; IFS=':'\n      for my_dir in $my_dir_list; do\n\tIFS=\"$save_mkdir_p_IFS\"\n        # mkdir can fail with a `File exist' error if two processes\n        # try to create one of the directories concurrently.  Don't\n        # stop in that case!\n        $MKDIR \"$my_dir\" 2>/dev/null || :\n      done\n      IFS=\"$save_mkdir_p_IFS\"\n\n      # Bail out if we (or some other process) failed to create a directory.\n      test -d \"$my_directory_path\" || \\\n        func_fatal_error \"Failed to create \\`$1'\"\n    fi\n}\nfunc_mkdir_p \"$1\"\n",
+  "cases": [
+    {
+      "case": "healthy-nested",
+      "exit": 0,
+      "target_directory_exists": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "file-blocks-parent",
+      "exit": 0,
+      "target_directory_exists": false,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "temporary_directory_removed": true
+}

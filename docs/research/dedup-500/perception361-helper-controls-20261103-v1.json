@@ -1,0 +1,19 @@
+{
+  "source_sha256": "c2750d14e3a20961b6f1f3b6578e92a4d6119e5991bd09fc437049e070294495",
+  "numpy_version": "2.5.3",
+  "functions": [
+    "compute_area",
+    "compute_intersection",
+    "compute_minimum_intersection",
+    "deduplicate_sift_dfs"
+  ],
+  "cases": {
+    "full_box": 1.0,
+    "sparse_two_corners": 1.0,
+    "quarter_box": 0.25,
+    "degenerate_box": "NaN",
+    "empty_selection": "ValueError",
+    "deprecated_wrapper_result": null
+  },
+  "scope": "Original AST function bodies executed with actual NumPy; only deprecated wrapper callee replaced by explicit fixed-result adapter. Not full module, OpenCV/FAISS, image/corpus or native-library execution."
+}

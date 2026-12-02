@@ -1,0 +1,24 @@
+{
+  "exit_code": 0,
+  "result": {
+    "opened": 3,
+    "closedByFacade": 0,
+    "closedAfterHarnessCleanup": 3,
+    "hashes": [
+      15835643108028573695,
+      3609409886373023246,
+      13719320793338945348
+    ],
+    "scope": "Actual original facade source and hashing DLL; fake filesystem returns real encoded JPEG MemoryStreams. No WPF/OS handle exhaustion test."
+  },
+  "artifact_sha256": {
+    ".dedup-work/imagehash359-resource-control-20261103/Program.cs": "8a66940f9c2024e064ad65bc5b911dca9648485fedf08444bf09bc573265827f",
+    ".dedup-work/imagehash359-resource-control-20261103/Controls.csproj": "3d4799a475151cf33935accd4f7f5d17bf06c7771db340e0e2e11bdf016713bd",
+    ".dedup-work/imagehash359-resource-control-20261103/control.log": "5d0870cfc1d4c50dcbe38c1137eb0d228c73c2188941fd8e3839dbf0d112f2dc",
+    "docs/research/dedup-500/evidence/coenm--ImageHash/remaining-pinned/demo/Model/IFileSystem.cs": "fd6c0af688d461442557ede0b63a3d4dda38137f44d4f7a4df78e04edf40b087",
+    "docs/research/dedup-500/evidence/coenm--ImageHash/remaining-pinned/demo/Model/IDemoImageHash.cs": "162c74db74ba00b0a066a6fef53f63b19950f18b347ccbaeb1fa1db9e7da45f6",
+    "docs/research/dedup-500/evidence/coenm--ImageHash/remaining-pinned/demo/Model/ImageHashFacade.cs": "ca6bd324b53e9543f98397eec05ec4d3084613c2266154c07eafe22fd4dea853"
+  },
+  "conclusion": "Three real image hashes complete; original facade does not Dispose any of the three streams it opened. Harness disposes all three afterward.",
+  "scope": "Actual original facade source and hashing DLL; fake filesystem returns real encoded JPEG MemoryStreams. No WPF/OS handle exhaustion test."
+}

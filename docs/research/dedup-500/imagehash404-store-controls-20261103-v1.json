@@ -1,0 +1,22 @@
+{
+  "repository": "apaz-cli/Image-Hashing-Tools",
+  "commit": "b7d17d2d8bd27687c73db7b30996b26be6ebeb59",
+  "harness": {
+    "path": "docs/research/dedup-500/evidence/apaz-cli--Image-Hashing-Tools/StoreControls-20261103.java",
+    "sha256": "1489adf3b64df74e54adbdd92529d55eadcc73d8b6e6a046ecc953b2868b03f5"
+  },
+  "execution": {
+    "exit_code": 0,
+    "stdout": "list_NN_kNN_radius_return_query=true; disk_k3_returns=1; storeAll_after_findMatches_dropped=true; JVPTree_native_missing=true\n",
+    "stderr": ""
+  },
+  "observations": {
+    "list_search_returns_query_instead_of_stored_items": true,
+    "disk_k3_returns": 1,
+    "disk_available_records": 3,
+    "storeAll_after_findMatches_ignored": true,
+    "native_JVPTree_missing": true
+  },
+  "scope": "Original compiled full-library classes, JDK21. Authored hash vectors and owned TemporaryDirectory with real LinearHashStore files; removed after execution. No external images/network; no VP index operations executed because class initialization raises UnsatisfiedLinkError.",
+  "post_run_verified_git_blobs": 88
+}

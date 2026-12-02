@@ -1,0 +1,45 @@
+{
+  "command": "cargo +1.98.1 test --offline -p rrrah-dedup --features decode --test decode --test pnm_decode -j2",
+  "exit_code": 0,
+  "targets": [
+    {
+      "name": "decode",
+      "passed": 17,
+      "failed": 0,
+      "ignored": 0,
+      "filtered_out": 0,
+      "seconds": 2.28
+    },
+    {
+      "name": "pnm_decode",
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "filtered_out": 0,
+      "seconds": 0.01
+    }
+  ],
+  "scope": "Entiretwo integrationtargets oncurrentmacOS afterPNMfixes; notfullcrate/allfeatures/Windows/foldergrouping proof.",
+  "sources": [
+    {
+      "path": "crates/rrrah-dedup/tests/decode.rs",
+      "sha256": "319105d8e9c892da57fba87f14124bdd62a17c92888e3bfbd8f82ece28385fb4"
+    },
+    {
+      "path": "crates/rrrah-dedup/tests/pnm_decode.rs",
+      "sha256": "afdf289da2f73addc9a9df9a2b0187d1a2b3d10f5027e90136858fe2f9c59176"
+    },
+    {
+      "path": "crates/rrrah-decode/src/raster.rs",
+      "sha256": "455809feed9bb391cd48c1bf375e13c09cc86e5fa90c606f351ad6c6456906f1"
+    },
+    {
+      "path": "vendor/image/src/codecs/pnm/decoder.rs",
+      "sha256": "ea9e9ea002d92670d603f8bb716d776950283acb22ff0ecd0a40924ef8836151"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b"
+    }
+  ]
+}

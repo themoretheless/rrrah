@@ -1,0 +1,111 @@
+{
+  "repository": "ajdnik/imghash",
+  "commit": "0ea3b5186df26a118933ae285ef3df3c259d0110",
+  "exit_code": 0,
+  "log": ".dedup-work/imghash371-distance-tests-20261103.log",
+  "log_sha256": "fe2006174edfbdac1c9134bd8c85043ee7bf47156cc10a01fcd768b53af82558",
+  "passed": [
+    "TestChiSquareUint8/same_hashes",
+    "TestChiSquareUint8/simple_case",
+    "TestChiSquareUint8/with_zero_pair",
+    "TestChiSquareUint8/one_zero",
+    "TestChiSquareUint8",
+    "TestChiSquareFloat64/same_hashes",
+    "TestChiSquareFloat64/simple_case",
+    "TestChiSquareFloat64/both_zeros_skipped",
+    "TestChiSquareFloat64",
+    "TestL1Uint8/same_hashes",
+    "TestL1Uint8/single_element",
+    "TestL1Uint8/multiple_elements",
+    "TestL1Uint8/different_lengths",
+    "TestL1Uint8",
+    "TestL1Float64/same_hashes",
+    "TestL1Float64/simple_difference",
+    "TestL1Float64/negative_values",
+    "TestL1Float64",
+    "TestL2Float64/same_integer_hashes",
+    "TestL2Float64/different_integer_hashes",
+    "TestL2Float64/same_decimal_hashes",
+    "TestL2Float64/different_decimal_hashes",
+    "TestL2Float64",
+    "TestL2Float64Example",
+    "TestL2Uint8/same_integer_hashes",
+    "TestL2Uint8/different_hashes",
+    "TestL2Uint8",
+    "TestPCCUInt8/0.2461430831761845",
+    "TestPCCUInt8/0.6330141374942035",
+    "TestPCCUInt8/0.3157572633173838",
+    "TestPCCUInt8/0.5801447626911945",
+    "TestPCCUInt8/0.5220225040812566",
+    "TestPCCUInt8/0",
+    "TestPCCUInt8",
+    "TestPCCFloat64/0.9975744774551086",
+    "TestPCCFloat64/1.0000000052112052",
+    "TestPCCFloat64/0",
+    "TestPCCFloat64",
+    "ExampleChiSquare",
+    "ExampleL1",
+    "ExampleL2",
+    "ExamplePCC"
+  ],
+  "failed": [],
+  "unchanged_source_pins": [
+    {
+      "path": "go.mod",
+      "sha256": "e155ca7b213c76b13193f85a6ce94d4ba92ded37540c479cd1321a9a98a3d8f0"
+    },
+    {
+      "path": "hashtype/hash.go",
+      "sha256": "5943ffe7dfc32b61626444bfe3d7a5d8a87850cccdaccf27e3487ad0eacf5183"
+    },
+    {
+      "path": "hashtype/binary.go",
+      "sha256": "9470aa641fefd53936b4a32967f9658fbb3e7cccddd4978f648a2193d700717b"
+    },
+    {
+      "path": "hashtype/float64.go",
+      "sha256": "6dd2447d1eacfd5f1257c6f99d8264d168c9e17b0bb1ad85e00984bbc7e56072"
+    },
+    {
+      "path": "hashtype/uint8.go",
+      "sha256": "1c308c852ba12d53b890e01c971da1fdee3de722f6841b671bc6e07d47c0de2d"
+    },
+    {
+      "path": "similarity/distance.go",
+      "sha256": "dfc40db79c04a7d960f0724915c4d596537c542358905cdc72d0e5ed32fdb0e3"
+    },
+    {
+      "path": "similarity/l1.go",
+      "sha256": "4994bc18c4af5d2e699c5d9b0980fa05c2314256d433147c483273390c05f2a4"
+    },
+    {
+      "path": "similarity/l1_test.go",
+      "sha256": "fa2c0bb67b54323778c92dadf5e0fa8c3a215ea419a125795a0607df2afa4c14"
+    },
+    {
+      "path": "similarity/l2.go",
+      "sha256": "ddd0bf20113f0718124267bf081ccd9c509d8dfe0d354a58c13ba6ab9fc4ffee"
+    },
+    {
+      "path": "similarity/l2_test.go",
+      "sha256": "9b2eea9b322ecad437b12a7b9b568eca200b325224824bfa30fea25744d02209"
+    },
+    {
+      "path": "similarity/chisquare.go",
+      "sha256": "711d69bae7bb85457cd8ae86ca3ffca1493d352c901eb85c4691c5b328f8805e"
+    },
+    {
+      "path": "similarity/chisquare_test.go",
+      "sha256": "189b865ff8ddbde9f4a46dec29292101da93bbc026f7366005519d4eb0126647"
+    },
+    {
+      "path": "similarity/pcc.go",
+      "sha256": "f76e39cd44482cff92ad790d967146e2503f8ead0b4e186f0f083b0d130d9073"
+    },
+    {
+      "path": "similarity/pcc_test.go",
+      "sha256": "68a8b9460449eff3839f1b075d48078d35d1759cca16f72e817caf64a777f05e"
+    }
+  ],
+  "scope": "Isolated unchanged L1/L2/ChiSquare/PCC implementation and original tests/examples, Go1.25 darwin arm64. Not full upstream suite or native rrrah qualification."
+}

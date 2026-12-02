@@ -1,0 +1,27 @@
+{
+  "repository": "starkdg/phash",
+  "commit": "1386cec19d67238536d54499613446eacc72c7ab",
+  "source": {
+    "path": "src/audiophash.cpp",
+    "local": "docs/research/dedup-500/evidence/starkdg--phash/03-audiophash.cpp",
+    "sha256": "33d34ef971de800c4cfdfd28db2cfb0d1600ac4da50eb33ff6b1c85a5dcbed89",
+    "git_blob_sha1": "45e93353d960a7018f042c5c863dac4d71560108",
+    "read_line_ranges": [
+      [
+        1,
+        576
+      ]
+    ],
+    "whole_file_read": true
+  },
+  "harness": ".dedup-work/phash376-audio-controls-20261103/control.cpp",
+  "harness_sha256": "c390cd64358803197fce2f7f547ce231b0931c6ee7591756b361516aa932a406",
+  "exit_code": 0,
+  "results": {
+    "bitcount_checks": 131136,
+    "identical_ber": 0,
+    "complement_ber": 1,
+    "empty_ber_is_nan": true
+  },
+  "scope": "Exact original ph_bitcount/ph_compare_blocks definitions extracted unchanged, compiled ClangC++17. Independent builtinpopcount oracle onlow/high16bit exhaustions plus32onehot/complementpairs. No decode/resample/fullaudiohash/fullBERvector or fullupstreamtest run."
+}

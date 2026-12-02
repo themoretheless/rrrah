@@ -1,0 +1,28 @@
+{
+  "scope": "Actual original WorkQueue header compiled with authored two-owned-item producer/consumer harness. Sentinel control, timed observations, normal pop rescue and joined thread. No CUDA/GPU/original GoogleTest suite execution.",
+  "command": [
+    "clang++",
+    "-std=c++17",
+    "-pthread",
+    "-I",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/CudapHash/src",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/queue-controls-20261103.cpp",
+    "-o",
+    ".dedup-work/cuda412-runtime-20261103/queue-controls"
+  ],
+  "build_exit_code": 0,
+  "build_stderr": "",
+  "run_exit_code": 0,
+  "run_stdout": "{\"initially_blocked\":1,\"sentinel_leaves_producer_blocked\":1,\"pop_rescues_producer\":1,\"distinct_items_preserved\":1,\"terminal_null\":1}\n",
+  "sources": [
+    {
+      "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/CudapHash/src/work_queue.hpp",
+      "sha256": "f8ae3ad02d4d76c0fb733283752af012e406047133ad92a37ed1ed61dd8b1e10"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/queue-controls-20261103.cpp",
+      "sha256": "cae310de9fee671c10b22cac0d29b6b23249c14c762bad3b7ae0252effc8922c"
+    }
+  ],
+  "nvcc_path": null
+}

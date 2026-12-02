@@ -1,0 +1,700 @@
+{
+  "receipt": "docs/research/dedup-500/no-default-tests-revalidation-20261103-v1.json",
+  "receipt_sha256": "8568f6ca53e3f6857128cc4ac90e8a8d9e50ca7adf0de5d5d088ce37ed344b8c",
+  "passed": 335,
+  "failed": 0,
+  "ignored": 2,
+  "filtered_out": 0,
+  "completed_binaries": 169,
+  "integration_binaries": 168,
+  "zero_test_binaries": 121,
+  "declared_integration_targets": 169,
+  "feature_required_unrun": [
+    {
+      "name": "opposite_native",
+      "required_features": [
+        "decode"
+      ]
+    }
+  ],
+  "source_pins_revalidated": 349,
+  "binary_sha256": [
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/rrrah_dedup-020833db79babe1c",
+      "sha256": "e22a38dc5853b8576824f13f08f5dd882f296680525442903641f481cb65ca29"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/affine_candidate_search-2ed6be70257b9cb2",
+      "sha256": "faca64b264d29065eb4ee653bef93c60f286f5790723ccf68ccff211e0e40bb1"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/affine_color-f1c3240c8f8c2875",
+      "sha256": "d59658b7714cf23623a248386077e0913c268db8553ccfb17478b5836219e3ef"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/affine_color_heldout_negative-45a03c9279380112",
+      "sha256": "aedbcea0d7912041f76846243f72e4d3f3e38aa0b93d9e003d52cbe84d7e2a59"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/affine_region-bfa43cf43a7474dd",
+      "sha256": "f48ea07c9537fb67e1c6835ff09dfcc94631f4907c5ddbbf2c1fef27440e0d84"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/affine_region_file-02382f974c228c0d",
+      "sha256": "c346d126536537c84ad2101b40b0d2cc1bec8d9eb4ad71b73561cba388de1357"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/affine_region_grid-030d4e5eedfecbc9",
+      "sha256": "0f86c8abc8063c40c385e02b58f766aa70b8cd4bb61c110955d95ec2419cc40d"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/affine_region_input_contract-10676f5a22422ae9",
+      "sha256": "0cbbea82108021eb7e2173428b12820432241d1a4d6f0630545d81a405d450bd"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_candidate_search-28c52c80e989add3",
+      "sha256": "f8b341b0b2943a6c64a796ff868e6eaa664827d37659a4d0487a1df144c0b95f"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_collection-ef0e82ef9d5237d7",
+      "sha256": "85fd0412d63e3ac93004358afdbc894f9d67c765451693662966cdea67ee45fc"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_collection_preflight-252941b0e58c12fc",
+      "sha256": "3348a54adf2a8f2e0e126e84a5515784020f9b287ef9ad1ca8e3ea11b62ac649"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_collection_scaled-75ffccdde6425b2c",
+      "sha256": "5ec4866e8198caa9c4bc86c9dcce5627b284f35e2abdcca908a8e5e5406ba3c6"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_fallback_collection-9c5c91c892554359",
+      "sha256": "b17b02a431ccbb0595f740df1fabe782ba3f044059043b3119a8ca5ac0aca031"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_fallback_collection_lifecycle-8f01aa6fa251b1f0",
+      "sha256": "82141ed6d372d4e2618536b537727123e4e8afd2b83bf191517352531e72dda4"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_fallback_collection_preflight-bb6d043999f8b16d",
+      "sha256": "ddae86b29e5b5d7266fe8993e3c7983bf42d22c44490cfd2dd79735594b70663"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_fallback_search-ecf75fa79c3548d8",
+      "sha256": "d5d327f1f475db0b3d94a9f88d3e979e1d1c2a7a28e78ddb27f0309a0fee86e6"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_file_search_preflight-8a0851955c7067e5",
+      "sha256": "6bb884d926383b39f1a386f7125997ec5e6403e5140a1dc4c3a49812322c708d"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_geometry_collection-4ced698be4b8e603",
+      "sha256": "8f71b6cfc9075dafbcc10e7504483b111f3248cc74cf2ab75a326d2fea939e23"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_geometry_collection_lifecycle-2b86f8b7c1dc8221",
+      "sha256": "1ebad891d9365ef66b83ea1e643426d7098c5565d7568adb75d0dbad10eb92cb"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_geometry_collection_preflight-fea60c3eeb8eecff",
+      "sha256": "d4bdc4f4950d208ff32e8b9381db741bcdb8b4fe197f13524a5579ea937eeae2"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_geometry_rank_fallback-e0b212a342ae2fdd",
+      "sha256": "1b2c2c2cd252837b99222f6e8d6cfd3f9317d7ccc4c7937185226d34e175d06a"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_geometry_search-cb05c1937fbd7530",
+      "sha256": "292801a9b7e5bb0baf09f9b7e44235209f2ab6790e5299aca846044df3665e5d"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_geometry_smoothing-018dd89a5fce2f45",
+      "sha256": "c6cb2cecf1d87b8184c404b231ec37e9eed4429a91101298faa3c0c9104a6ff8"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_rank-13f50194f3e9dfc5",
+      "sha256": "5d78332dc05d7c3656bab6ebd508d0a2ded9597578a952e5ff92f31d349f45db"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_rank_driven_collection-49618ae6970450da",
+      "sha256": "a82f3bd185ff94d4727b769655f7774be3410aeb4ef3bf23a40138f4f33f42f3"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_rank_driven_collection_lifecycle-ed29a3d5fb6e4222",
+      "sha256": "e480abcc9e7185ff76d4fc87cab27ca57f9efae2931fa0452a428e1e2110a998"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_rank_driven_collection_preflight-d3537c6e3075efbd",
+      "sha256": "48e129e4130a7202f9004017e8e1466c867e61cbfc96364b970c26da3ca6cdf8"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_rank_file-90b031e251180135",
+      "sha256": "1c17adef06deff2cf7b786c8484e58f8b8113b2aeb855e59b6351161278d7450"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_reflected_geometry-700da90e6e4e2687",
+      "sha256": "4f7d949e998bb92c20bbfe1d2fb3e8d60769b0488794500ec101fb8bc6a38bfe"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_reflection_collection-25a93bcf593ec85c",
+      "sha256": "109ada46d36ec61149f090cbb0563d44ad2aecb5a15edd2067cffa566cf4fdfe"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_reflection_collection_cancel-238780ac7bff4ea7",
+      "sha256": "d07958cfea7c639fdab085cade7183457223010688f6dbf24a6feabd7a06fa89"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_reflection_collection_lifecycle-e9d8a18da1898cb7",
+      "sha256": "d2a19db5a225e1270a0d6148909243870033403e47da62417453534a3cde00d1"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_reflection_collection_tokens-de2b1f36448295ca",
+      "sha256": "6ccafce16cd33d5cd235162435b71fd81450bb41d44e3e3c4e2620e9fe6d774e"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/anchor_reflection_fallback-dc21c82bcf5a7f72",
+      "sha256": "8ba8eba6c5ddb8c81817b73f6dbd036e4ac5dc4ece5152724772f28e0f716d3d"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/animated-87aa1a0d05154d9b",
+      "sha256": "ee74484a6144c3b9ae43ef307b09645911d79012958e7009cd75af9a90dd5dbd"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/bank_geometry-9bb7822e495569f7",
+      "sha256": "60c8cbbbe75dec7089d598e966255a1f59c2b9228945eeff71e706bb7461a708"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/bank_partition-3dc3703a5ab2cd69",
+      "sha256": "c7733736286c9aa66ae9210f77e09432486855e9e1c4e43041c06467c905e6d8"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/build_context-e687e9b1d0beda6b",
+      "sha256": "cbf8eed5a246f73264f75395089af644191854e26ce7c6a8d9ec53219cb4c6b1"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/cache-9b7ca22f8421d728",
+      "sha256": "75c35ae5f1b5f277235a853bca6c0bc563d3bdc98c26d9ddfa279017e4e2bf79"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/cache_interpretation-879ab59fc322d48d",
+      "sha256": "b38dbbbb298f8fdeb8e551ed1390fed2805b0fe48de070b412353e0d416373f1"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/cache_reload-b3ef6b9fc8d6287c",
+      "sha256": "ef010d2954f9fa38c17caec347651071014497eb0bb6f7f35066a2c2a6513e19"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/cache_rla_interpretation-071d63f16d4b5f06",
+      "sha256": "acf8742d5cd0104f097ca98059d06ba446cdb8ac071b0e3d12c14ad87fab9b1b"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/candidate_geometry_only-121ca6272481d24e",
+      "sha256": "2b30a85299e4dca0099cf95b3c1762051db5a2564b7b9e9ae342ae2400ff915f"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/candidate_reflected_geometry-3e1ff3d768a2d823",
+      "sha256": "5aa94c7581ebecb011c58ec85f3a86d6b2374a3f13487554633a6070916c857c"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/candidate_union_files-d3ddcef2c69e37d7",
+      "sha256": "168052adcf8529833810d4b0faf3620ef6646dd6b68fbb303daa70a6a47c7621"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/competitive_rank-59e524a83630c3c5",
+      "sha256": "b40afb7d75cd716179229087ed9132cd06090f1bb218b64d1202ba8908a1fc13"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/container-7110b2121e565ab7",
+      "sha256": "0b14ee64d61cd67940ce99478a815e0d0c5465414e6722c623bd74f61a4c5800"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/content_snapshot-dada1f1fadde4e2d",
+      "sha256": "f5b6bf5a1361dd2a055d0f09f3d71abcf6c00a556fcdfa8b496c5de14ca58162"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/correspondence_union-a5372b5f71b6d7af",
+      "sha256": "79cde37dedbdd89b896d0e5a8675e6661540ef7c8b730d24ba54f1f6a6dac85c"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/crop-9922c56d39be9d77",
+      "sha256": "4fa662ca2edf2d5ac6ecacdda31f218be1f5ccf4eb5e234866bbfbc507dc9b08"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/decode-6adcb7f458b566bb",
+      "sha256": "1c257ed15fae81d74ef91753384cd0259133e6330b44accf7ee6d1a844742660"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/diagonal_proposals-22a0f47b2b5b787c",
+      "sha256": "332d540eb9103fccddaa8505445321cd8a60d8f650211f520dd40f3a297e91b8"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/dicom_preamble-9562fe60105b8ae8",
+      "sha256": "db095b946cdf21292baf373e9f745b38bd5846829bb9b047c12d858fd2f2b99b"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/encoded_srgb-c1624d1da31ee08d",
+      "sha256": "f21f967091e3b268e9908ca0ec86a0fe72552441d8a05aaba2243a862741f50b"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/exact_files-f2fc6b3325e0c5aa",
+      "sha256": "2f7cb0aa695ffe51d9b75e595ef8f4575fa9bab2c5b0d714f99956c458f38d7c"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/exact_large_files-4e495fe7782c74f9",
+      "sha256": "96ccd2e3d3864834205a060884534aacbbbb3dff0cb45c3f729e8077007891fa"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/exact_path_identity-4d9187f54d9aac85",
+      "sha256": "f0f31f2b56287e29bf7ff43d009553525969e4da81cfd7380f4ed9621d7d1abb"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/exact_repeated_metadata-dbdbecf66d6a3477",
+      "sha256": "cb7139dd0568cc39e743622e904be786ee0e02eedae77e8f38eb39adce7df941"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/exposure-fb054086fd76b693",
+      "sha256": "8446a5192e85630c3153d0ae4be8e34a3a83a3fe270b04578a8cd573dce739a4"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/exposure_files-aab67b086c53f543",
+      "sha256": "b8da531de0554776d8bb109215b0440deed73e36f082f629e732d76106b41d24"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/filtered-86cff0af854db2e3",
+      "sha256": "8e163ce4345488a340c4ab5f342e2c64304e1dc5446557740f21d4b1358849fa"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/five_collection-15646d1d4b220092",
+      "sha256": "3dac1bf6c968ed6e227809ed643a2d7c71230cf64fd35495a30b188b9c3939b4"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/five_gradient_region_lifecycle-6ad9f56362cb9160",
+      "sha256": "981a6d5848dae3e420e33a7fb468aad4d200d536eb23c3ecb4e9c378e0dee5c4"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/five_lifecycle-7987cac7c7d297d2",
+      "sha256": "7a9c46e8f5d537a38303db8f21ba964c48d296d37b69def06091ebf35b401a57"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/five_region_admission-cb30445a61851999",
+      "sha256": "cf6a8e3115586a35a7d3886bb2f7f631a7df0f61762fe450a35f758df5edebfc"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/five_region_lifecycle-be393ec733261484",
+      "sha256": "c95a2d2904939c6aa20c5ee882bbc3f087c50c1e38dd39bd67dad63b4e409d60"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/geometry-274f52bab19cc19b",
+      "sha256": "9b1e2473b23a0d606aedc38bf2905c0b4e541ac8373cdbce828bf3266610b019"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/geometry_validation-74b4cd6cf76465ac",
+      "sha256": "f53cf4042bd7f3cd41f4aa1ecad07534e90b3f8f452979face07188a74debba3"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/gradient-e90452e9e2fc3605",
+      "sha256": "a574339a1f0f42f58f40d09244fa596e7aa6e66189e2ea46f0ae88408ed1fb45"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/gradient_candidate_smoothing-e618e130011a8273",
+      "sha256": "011ccdf65f83f42e8216367a37c0e703a5cd1f9690e1c465ec04d6ed5a2a0d22"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/gradient_collection-10041e906d522336",
+      "sha256": "ab952e19d216709ebbddd4f42caf20387bbc7dcb8981719add29311dc1b9a7ea"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/gradient_distinct_locations-3f62c04edfd70332",
+      "sha256": "8e97afeebbfbb4119f6549e0f6df16f402278b12b836e0fe115bffa8b6787e51"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/gradient_empty-d8e6a8766b7a527d",
+      "sha256": "4b0439f2f624e6c6e9350a2395c0cae964dc8e6f68a5b27b6569680052e5ff4f"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/gradient_index-61a25fc131eaf7cb",
+      "sha256": "8ded5f2ec225f95750371e079f94d5afd9e2b9e0789d0caef96ce74fa2d96520"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/gradient_index_reflection-c07e86b519a5011e",
+      "sha256": "a7831083969d53e70c884f854bf434504880668d02921a87f53b4e705efd5af8"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/gradient_interpolated-a24bcd1aa038555b",
+      "sha256": "1e4cb36ee1bf85d0264fbb1f0d12520a3bbf68b9554987dcc80c7a13f54b0af4"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/gradient_reflection-9953eced793d3f7f",
+      "sha256": "81d638cd2e5e5597022066f22dc0b28020c232b1aa0b326333b8ef39c0d1a43e"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/gradient_scale-d743b9bce141c0d2",
+      "sha256": "d845269c8535722e3d4484ff6b8748b9f196bca849be3a0352109e3b01d829a2"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/gradient_scale_files-ea0c6a40cf0dda93",
+      "sha256": "f56a307ad293ca96a60d12d74be38109bbfbb9b087cc5bc9562056697caf4e91"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/groups-f0f222c24dd6f139",
+      "sha256": "03de285966b7dc7d10809e9165d953d9563e7f9afa1ac2585378db8f32d9f9a1"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/hamming_image_corpus-2f029cb2b46ee900",
+      "sha256": "0edc4b523349f9fb39812252240d4e7060d37f98df7faa94ae18b0a6b5133943"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/icc_oracle-73c2562847d14e41",
+      "sha256": "cbbd0b3d9aa37e157d8ba410438cb8ba03e911339f4d17ad8a4b037de581555a"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/ico_dib-73ebf435155aa7e5",
+      "sha256": "beb03acca6ac7e750d29712fcd154e9bd17297655dee9f498d88c047ad780389"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/information-40ead8298585c692",
+      "sha256": "6ca633c36a2ed53c10667671b5da43e6239c76347c73f79a964a543331654c0d"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/joint_projective-d4f8e0fc69f39c46",
+      "sha256": "5733680933db7c50bc4218d86eca3f40e1955e53f11e4626ecda2f8810101563"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/joint_witnesses-7fefddd189db93d5",
+      "sha256": "d50a4cd09c5541b10e75b00fac6cf7693b5a8b0d4b75df5751d0f1596292222a"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/jpeg_orientation-1973b42824091498",
+      "sha256": "eb2093582140483ec9a4b5b1e9a5d16905e428ad53b856e0873cbecf609f4231"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/linear-7d92a298efd19507",
+      "sha256": "3731934c6e942e12a189a52eb758b57102609e4b9ecbc3b32ddc55435db93803"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/local-c35733ac791a04f5",
+      "sha256": "8b862b22fd3bd08aad5d6740de814f498c783f785df783bdf463d67c32421dd2"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/local_collection-8bbecbb1cfe59859",
+      "sha256": "f77ca6ae405422bbfd959ad95e6a05dd43425f617b2390b7016e734a71376543"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/local_final_callback-12bcabad7ce108e3",
+      "sha256": "d90b8dc91b31100e8f2ecd03a7aa901a329902cab08d01c3ed962fd7b837736b"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/local_index-3be72164410c1d50",
+      "sha256": "db0264718b4690eccc8fec8b4d2000ff72a11859605ab1fe24fec73186cab947"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/local_rank-39fd53bb489ea9b4",
+      "sha256": "8dd5ec9e4c037b52c74db04f301c7a90de72f718d768d650a59e111c8e20fe63"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/local_rank_cached-a20852fdc0d69a53",
+      "sha256": "c05842d48960e62ceb910af3a0dec9842f3ebcbcf37903046508688764b838fd"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/local_scan-70772bd58e887543",
+      "sha256": "0813589b77f60dce604591f67fd5d2a2ff1ae324452175ff6b0aa2bfad320657"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/managed_evidence-0f257fc638df91b1",
+      "sha256": "8da1383e1eb6844b51ada8a9823b220aa48bb61cdd3e9c482ed1504bd350aa3b"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/mesh_deformation-38ddb0ca657cd629",
+      "sha256": "9fe59ca4709b402e6c4af4eed95464dfc5324b3decd6d8082f881c31450c88fa"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/mesh_grid-ed6fd4ea67290b19",
+      "sha256": "cf14c4d1fab3e6500723e6e7a10ce6df5476f928a2850576fa75b626d9b9f827"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/mesh_landmark_admission-302f4f46e80b7ac6",
+      "sha256": "e6f085b1380696814193d709096eed24523964fed8df201ef65e9fc33d1059fe"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/mesh_rank-458b00cedf4b2d85",
+      "sha256": "ff29d66009371f282140460909488ac6a0b91a189b723992755384ff0c9ab4d7"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/mesh_rank_regions-857238511ca7acb4",
+      "sha256": "91264cac545a844cb077c9805201bf13daa89ae583e5762e5f2de44ae6b37abb"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/mesh_refine-0d714e84aecb9e69",
+      "sha256": "925aa6444997e7b7db5c1784b8ae11ecfe8a4a34cb5226684ab7aab71fd2c821"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/model_compare-944fbbaa7e7673f6",
+      "sha256": "fb922a1540580f7ca5cb41bd4d3df3e80bea719e10c873b1b1aad1b12d7b837f"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/model_input-402f06dfba5e5a5a",
+      "sha256": "148c4d09a283bd0d9b4375565e693a6c1d6d8991668c1de01416346cc6ed6774"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/model_input_file-1427162a6209a3cf",
+      "sha256": "4e2a2e824c90a161e6e694e3588138b0d61488194bd5e21f8f3088440e966380"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/model_projected_compare-51a9ce7b8cb2352a",
+      "sha256": "2ac1fd99e16aa44de5c2f1a5734a4460d99505fe388e6cdd32ab69ab5fd760c5"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/model_projected_tiles-818b1b79171092cd",
+      "sha256": "2e46a47b6f1825db8885bf426a19804b2593fa2f1eaed3504eaf4a66fb7f5d89"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/model_tiles-33e638753a7f8740",
+      "sha256": "d8773b1290beaa3ec218064b6e49e9478a26374b20edd788601c3499f38f13d8"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/native_anchor_recovery-b37ca56384e0976a",
+      "sha256": "90bd3ec15895dc69f803f7778303f903288565639eae7b663fb11b2bb44e2976"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/native_pixel_domain-de8226a5b5435407",
+      "sha256": "939e4eb81475e91e2a808d6a2de7fe697a8d7a43bee6014464fe3bd3bd3790f2"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/ordinal-20aa37f1a688e8b7",
+      "sha256": "85940a6696e4459d935499050001fd163cecc622c489cd9ace54451dc9eed855"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/oriented-6b7af02eecd61faf",
+      "sha256": "6d1c6b03c8ce9d10357111a6c76a554bd1987f81ca06aadd4733543d6169a87e"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/pages-73ceb7833b52b680",
+      "sha256": "2f2bf1a5ee25f30bca7148021a90e3ac9ca91fa9054aeb635d95d3644f13c1f8"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/pair_schedule-612f01b75f95a057",
+      "sha256": "4bc69b97523fd4f582c13dcf73fbedea090ea0cbdc4d6d740a6c3de6b66b7bae"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/palette_mutation-b592d7cb271e76a1",
+      "sha256": "06ad3e01342171da4bf183c366d22f634fefcb7456ebb7eb63482d1a65c1eb6a"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/palette_transparency-c1246ef16db06bc3",
+      "sha256": "e14cfbcdf014019dd368af0450d35deeb66d9e5c444582734c290ee660580749"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/periodic_capture-b8d3b4b24584cc8c",
+      "sha256": "2fae6613e414f721f7479d1fe2140795241521708bd6607f7d22cd756b8f65ae"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/photo_collages-8f873bc299b4d1fd",
+      "sha256": "cd9cd9f468a419ee3d2f98cebb476aa4d416ba8e4c05f1e1f610ea82e773f953"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/photo_files-ea078ce31a92c675",
+      "sha256": "eaeea133021e1381f9a60d379dc58389cc169fd04e7902a9ae20efa53e0313d7"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/photo_jpeg_oracle-568aeabf96895f2c",
+      "sha256": "b0af4623445d7f70810ae676b3551423cdde90a988aa760d1b389ee260557b25"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/photometric-285f428a5e291617",
+      "sha256": "853b5950e116c9c09f4d44252d5508bf11b76b01663f0e38cfb55c4b9189bd16"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/photos_heldout-91cb416d7be18880",
+      "sha256": "df9108056ad8d11b052a204145f53e6b3bc889b01a3aee41d292ee09e2d44316"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/piecewise_local_rank-545f74ebdb48dc5d",
+      "sha256": "1ce457ddde874e6d614885edecd426c4816643ecc569f96cd5f3c1ea7d724149"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/piecewise_warp-6f4a78cf0ce0ca61",
+      "sha256": "c31f082c63af42afbb4c64132bbf654dc71ad852bbcb74d3585fb0500f412c9f"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/pixel_search-f9d13162ada62b02",
+      "sha256": "a4b7c63f4bcce615e0ddc1d1772b0b12ecd3aa75d3ee1d557fdfea2fee3518c7"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/pixels-dd7227e74ee02ce5",
+      "sha256": "f39702e680fd251350d28bd197c0ee2cafe8817afdcb66dd59f345dd2415f354"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/png_alpha_channels-be82ee8e99f7e518",
+      "sha256": "3c26f3a1bbce09624bb2256b9d19b6c0dd2f37c393a914b435ede0330acdd2a6"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/png_pinned_corpus-04928ac8a7b7dea0",
+      "sha256": "67fb821f28dbd763a088dfb862ba5dde6b02fdbe4368f94afe7bbe92c485258c"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/png_primary_policy-2432c75621a2bae3",
+      "sha256": "98f7be494a6a5de1d4722723b57a3e1eb596c60270634dbc9b26290dc91e1f18"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/pnm_precision-2e757e5cb9c9f50a",
+      "sha256": "d80e1de0b794b57f8753b7d601228d4ac8884dc2794a639a65e75c51bdb75ae7"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/portfolio_collection-b4aac6262620fd5c",
+      "sha256": "2a038347a248f1e2db22712e4c8f324ed827913e25b93235cc8d0740b2a93d1d"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/presentation_digest-3a9aeedf1158c2c1",
+      "sha256": "a469dcade4ff89cc551bab6965d841868ef126730e2dbc5709f01cbaa8dfa4bd"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/presentation_kind-4beae7fe4b7b21de",
+      "sha256": "812873d6ecf43b5979f793776eda4d8947e5d841ecdbeba75c9073c4c3a4102b"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/projected_collection-5d5064c0aff5cb9f",
+      "sha256": "bdd42b37fa53a2fe3695713f0edce93d6724be167db44198deb123653ceb1bde"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/projected_portfolio-b191cfba7e956e72",
+      "sha256": "740915f18563c09c83a386a2c6579667857d47adfbfadd22497edcbb6b171e54"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/projective_domains-85b614c03bfec3bb",
+      "sha256": "0376f3f63688ce757ad668ca93fb064d7f986a24219a306b0d7252922809d787"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/projective_exhaustive_domains-076fddea3fd4e3ae",
+      "sha256": "52c190948a5066d2e79693337cfc0ada7171db5081eb789498335f062bec0840"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/projective_files-a3cdd3dd4426d3ae",
+      "sha256": "9786411da45cfbc3efba0c71e5e67dd3e88ac492fc09b503828a807599ea880e"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/projective_geometry-e7a77269bb773a2b",
+      "sha256": "ff16abe5dece88202a46c165d27023bb6085a541fd978183abf0de9872150085"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/projective_grid-2c5b7368284ea8dd",
+      "sha256": "790c7cc3c2db92b17779cd31a137c9162ff83e4645ae602a67b0193dff15d2ee"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/projective_pruning-3bd188916d619a57",
+      "sha256": "e37dc559dfbf815f978a8482d5f58d58eb1a087c23d1e37a9fed209e1933e627"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/proposals-c9f459f0109577f4",
+      "sha256": "f07d9cead45442c64a1f848dd1960a955b34cf35eabc0048a5d1592ea1d7772d"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/pyramid-d81585d6379d5053",
+      "sha256": "4abcad26619fd08a329ca28bd9877ba523b5ff80f2d57779da43d6eb15012a69"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/rank_region-a3565222f8f7239f",
+      "sha256": "0c9603e8ddbd38faad8ea32fbca31eed349f8f78040c8736eba6a704ae865f13"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/raster-0782b5d3cb95ddf8",
+      "sha256": "21b73dccdcf6033e142a9f6d5f07f0b009a5aa59c0eecf8378b900a42dac64cc"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/raster_equality-7d5ab417413721fe",
+      "sha256": "1333d6d91b437b2abca7801e5cddc65c4c77b9efa0667439e12a98dccd6d51fc"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/raw_selected-bf289ed254eb2f3f",
+      "sha256": "e04b8a45805307e018d252c082ec503eac1c059d09958983e6e593458c1a9472"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/region_footprint-35268a1e1e2602b8",
+      "sha256": "2decbf6eb1e2c15406056a2bb18af46bba064a6b4fe2eaf057f30e1312ab607d"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/region_grid-9fb84f627659fd9f",
+      "sha256": "8cc3de23aee569f12c050b118cd09222752db865421f49ccde5368eb47e7d67a"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/region_grid_files-5015a3fa39653894",
+      "sha256": "af047119062c133bb42e0b40f25d69c309da5e5970e36bd9e27a1743aa52ca17"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/region_transform-02cae9fb5a56e051",
+      "sha256": "25b86c7cc9eb9ce07e09acf52c1e32de5bbf7a0803a97bde2c1c88be99644177"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/scan-00b5922f26029d04",
+      "sha256": "f482ea4bae6947809a831c5625291f264964a8386eaedae7a78f71f8753ea5c8"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/scan_cancellation_checkpoints-79ba81f8c102c3bf",
+      "sha256": "b95f84645cdf6a55a0febf961baf0af28d429a2016aa07f974f574494fab49fa"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/scan_group_publication-9b0d2b9c4956ce30",
+      "sha256": "6f91cab3f3417580c84be72d40016ed6b2cd882794851ace772c2bcbe901664f"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/scan_retry-40dc93751f6a3fb9",
+      "sha256": "bf332cc040c6886926219c154cbab5ebe83d806a3807d7905361baf2d649fb48"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/search_portfolio-76280a73078e9220",
+      "sha256": "952f3038e96ed49c463428ff7dd4a93b742c2b4898147d36199c1fa8b22094be"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/sequence-e306d74b613a8e42",
+      "sha256": "d463410518537c44ac8d565c63c278bb5293a5e5282f4e9fc0d0b48a45458bb6"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/spatial-fe9fed1e22386b8d",
+      "sha256": "411750e9e24c997081e53706403813a7681842efe20eaa94fd07c5ac8621ed47"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/tiny_raster-2b32d9de9aef0bfd",
+      "sha256": "6e92e1f532b7aae24b29b80c01b9e9cfa3e205f6580e1281001cc2846084d85d"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/triangulation-7980ed3a520d099c",
+      "sha256": "91c4dcb7bce37d9d05705a8428a308e2a4c9070075a8d89f2eb3ef207f934ff7"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/visual-60ad3c84d4afbf00",
+      "sha256": "423dc188eb6a093519acfee74034129122eaba08a11478f740bf3c6db2b990ea"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/visual_publication-4206f522d8c10179",
+      "sha256": "cb02a5099e20e18c4e04d0d397f6a3f9928c76abd87632357bba7db9fee0f681"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/wal_dependency-4f99fccd3a3aecef",
+      "sha256": "d65dd5136a1d9c64a0cf27be128ca46eed67470c187b94d03c7f7a7e3a87877b"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/warp-4d6384b69969e67f",
+      "sha256": "4f291014a889f0e34d1243fa1aff58e972ecb6eac89eedd2b407727cbaca8086"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/white_anchored-1c048c3373b330a6",
+      "sha256": "ac0cbe94c06238071aec5fed028c20e0d5828a2e9f7908bc9eda95c6832acdf9"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/white_anchored_files-68f566cc39414b51",
+      "sha256": "50c2795621bbac7f7116e377d943c8e76a37b6294091f2e072d226997266aa78"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/white_anchored_filter-355db3f170393840",
+      "sha256": "abfb74962e643159305d5126b83090573a0cca2a359500e06869d9472e4119bc"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/worker-b1f4f6ac9b323189",
+      "sha256": "ddf30eb72f14aeba2b42149414fb3526725a52906741840cd5d163ef9438ec81"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/target/debug/deps/worker_group-4f54176ba899a242",
+      "sha256": "b86c7794e9f56394eee08b4b5fd3b2c9eb7685ab2c99315ea797fc5a77b408a5"
+    }
+  ],
+  "scope": "Complete selected no-default --tests run on local macOS, source pins unchanged.121 zero-test binaries do not qualify gated features. Original2 manual timing tests ignored. No decode/raster/LoFTR, other-platform, wholeworkspace, format parity, hardRSS or performance qualification."
+}

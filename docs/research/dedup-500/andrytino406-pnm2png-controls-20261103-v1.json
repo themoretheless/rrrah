@@ -1,0 +1,75 @@
+{
+  "compile_command": [
+    "clang",
+    "-DPNG_ARM_NEON_OPT=0",
+    "-include",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/pngtest-control-20261103-modern-math.h",
+    "-std=gnu99",
+    "-Dfdopen=fdopen",
+    "-I",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623",
+    "-I",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/png.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngerror.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngget.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngmem.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngpread.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngread.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngrio.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngrtran.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngrutil.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngset.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngtrans.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngwio.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngwrite.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngwtran.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/pngwutil.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/zlib128-example/libz128.dylib",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/lpng1623/contrib/pngminus/pnm2png.c",
+    "-lm",
+    "-o",
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/png1623/pnm2png"
+  ],
+  "compile_exit_code": 0,
+  "stderr": "",
+  "source_sha256": "85504b47a9ee1795088376ebd54398b329b8364552e19815a15da015200413ba",
+  "runs": [
+    {
+      "case": "gray8",
+      "input_hex": "50320a3420310a3235350a3020383520313730203235350a",
+      "exit_code": 0,
+      "stderr": "",
+      "independent_pillow": "{\"mode\": \"L\", \"size\": [4, 1], \"pixels\": [[0, 0, 0, 255], [85, 85, 85, 255], [170, 170, 170, 255], [255, 255, 255, 255]]}\n",
+      "probe_exit_code": 0,
+      "output_sha256": "0c98b0282901d5d658c32e086d4b2e97e30b6f2dec42c98e32affd6e66e986bd"
+    },
+    {
+      "case": "gray2",
+      "input_hex": "50320a3420310a330a302031203220330a",
+      "exit_code": 0,
+      "stderr": "",
+      "independent_pillow": "{\"mode\": \"L\", \"size\": [4, 1], \"pixels\": [[0, 0, 0, 255], [0, 0, 0, 255], [0, 0, 0, 255], [0, 0, 0, 255]]}\n",
+      "probe_exit_code": 0,
+      "output_sha256": "e0dbc5f7f2bceda9d57a73936e2a44667a5e0119b5cf665064b2128e433b4c3c"
+    },
+    {
+      "case": "truncated-gray8",
+      "input_hex": "50350a3420310a3235350a00",
+      "exit_code": 0,
+      "stderr": "",
+      "independent_pillow": "{\"mode\": \"L\", \"size\": [4, 1], \"pixels\": [[0, 0, 0, 255], [255, 255, 255, 255], [255, 255, 255, 255], [255, 255, 255, 255]]}\n",
+      "probe_exit_code": 0,
+      "output_sha256": "ed2b0310cceab6147f2c816cc156394cc95317fdf912758dd95e123b32eee87a"
+    },
+    {
+      "case": "rgb16",
+      "input_hex": "50360a3120310a36353533350a123456789abc",
+      "exit_code": 0,
+      "stderr": "",
+      "independent_pillow": "{\"mode\": \"RGB\", \"size\": [1, 1], \"pixels\": [[18, 86, 0, 255]]}\n",
+      "probe_exit_code": 0,
+      "output_sha256": "aa3e4b71d380c1a83e3cf0846ddf07894506e4824a23176d2f104977f604d575"
+    }
+  ]
+}

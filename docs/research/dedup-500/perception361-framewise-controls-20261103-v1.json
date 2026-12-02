@@ -1,0 +1,27 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "0d65c27b3f08b64476d1777d7726556962b854987fbe735419196c6767f1fa38",
+  "execution": "Original FramewiseHasher class body with explicit frame-hasher/video-reader adapters and actual NumPy; no video decoder executed",
+  "controls": {
+    "frames": [
+      0,
+      10,
+      11
+    ],
+    "threshold": 5,
+    "retained": [
+      0.0,
+      10.0,
+      11.0
+    ],
+    "previous_after_last": 0.0,
+    "batch_size_requested": 2,
+    "observed_batch_lengths": [
+      3,
+      2
+    ]
+  },
+  "finding": "previous remains initial accepted hash, so filtering is against first retained frame rather than latest retained frame. Batch flush uses > and emits batch_size+1. Negative Euclidean threshold accepted.",
+  "upstream_suite_run": false
+}

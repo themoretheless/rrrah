@@ -1,0 +1,11 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "command": "PYTHONPATH=<isolated deps>:<pinned repo> <Python3.12 venv> -m pytest tests/test_github_analyzer_cache.py tests/test_github_scoring.py tests/test_github_analyzer_schemas.py -q -p no:cacheprovider",
+  "cwd_scope": "Test paths supplied under complete pinned checkout, project cwd rrrah",
+  "passed": 86,
+  "failed": 0,
+  "exit_code": 0,
+  "tracked_blobs_post_run_git_verified": 152,
+  "limitations": "Selected original test modules only; no current remote service or quality corpus proof. Package imports original; 404 test mocks GithubAPI.get_repo; no analyzer live request. Previous43test run is separate, not rerun."
+}

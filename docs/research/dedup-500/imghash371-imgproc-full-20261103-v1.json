@@ -1,0 +1,214 @@
+{
+  "exit_code": 0,
+  "passed": [
+    "TestGetGaussianKernel/kernel=7;sigma=0",
+    "TestGetGaussianKernel/kernel=7;sigma=1",
+    "TestGetGaussianKernel/kernel=6;sigma=1",
+    "TestGetGaussianKernel/kernel=5;sigma=2",
+    "TestGetGaussianKernel/kernel=7;sigma=2",
+    "TestGetGaussianKernel/kernel=3;sigma=1",
+    "TestGetGaussianKernel/kernel=9;sigma=1",
+    "TestGetGaussianKernel/kernel=1;sigma=0.5",
+    "TestGetGaussianKernel/kernel=3;sigma=0.8",
+    "TestGetGaussianKernel",
+    "TestGaussianBlur_gray",
+    "TestGaussianBlur_rgba",
+    "TestGaussianBlur_autoKernel",
+    "TestGrayscale_nil",
+    "TestGrayscale_valid",
+    "TestYCrCb_nil",
+    "TestYCrCb_valid",
+    "TestHSV_nil",
+    "TestHSV_valid",
+    "TestRgbToYCbCr/white",
+    "TestRgbToYCbCr/black",
+    "TestRgbToYCbCr/red",
+    "TestRgbToYCbCr/green",
+    "TestRgbToYCbCr/blue",
+    "TestRgbToYCbCr",
+    "TestRgbToHSV/white",
+    "TestRgbToHSV/black",
+    "TestRgbToHSV/red",
+    "TestRgbToHSV/green",
+    "TestRgbToHSV/blue",
+    "TestRgbToHSV/yellow",
+    "TestRgbToHSV/mid_gray",
+    "TestRgbToHSV",
+    "TestMean/nil_image",
+    "TestMean/single_pixel",
+    "TestMean/2x2_uniform",
+    "TestMean/2x2_varied",
+    "TestMean/empty_image",
+    "TestMean",
+    "TestMedian/nil_image",
+    "TestMedian/single_pixel",
+    "TestMedian/3_pixels_odd",
+    "TestMedian/empty_image",
+    "TestMedian",
+    "TestGetSize",
+    "TestCvRound",
+    "TestNormalize",
+    "TestNormalize_uniform",
+    "TestGrayToF32",
+    "TestGrayToF32_singlePixel",
+    "TestEqualizeHist",
+    "TestEqualizeHist_uniform",
+    "TestBorderReflect101/inside",
+    "TestBorderReflect101/left_edge",
+    "TestBorderReflect101/right_edge",
+    "TestBorderReflect101/top_edge",
+    "TestBorderReflect101/bottom_edge",
+    "TestBorderReflect101/corner",
+    "TestBorderReflect101",
+    "TestFilter2DGray",
+    "TestSepFilter2DGray",
+    "TestSepFilter2D",
+    "TestGetMoments_gray",
+    "TestGetMoments_rgba",
+    "TestHuMoments",
+    "TestHuMoments_rgba",
+    "TestGetMoments_blackImage",
+    "TestResize/NearestNeighbor_rgba",
+    "TestResize/NearestNeighbor_gray",
+    "TestResize/Bilinear_rgba",
+    "TestResize/Bilinear_gray",
+    "TestResize/Bicubic_rgba",
+    "TestResize/Bicubic_gray",
+    "TestResize/MitchellNetravali_rgba",
+    "TestResize/MitchellNetravali_gray",
+    "TestResize/Lanczos2_rgba",
+    "TestResize/Lanczos2_gray",
+    "TestResize/Lanczos3_rgba",
+    "TestResize/Lanczos3_gray",
+    "TestResize/BilinearExact_rgba",
+    "TestResize/BilinearExact_gray",
+    "TestResize",
+    "TestResize_invalidInterpolatorPanics",
+    "TestMitchellNetravaliAt",
+    "TestLanczosAt",
+    "TestSaturateCastF32ToUI8/zero",
+    "TestSaturateCastF32ToUI8/mid",
+    "TestSaturateCastF32ToUI8/max",
+    "TestSaturateCastF32ToUI8/above_max",
+    "TestSaturateCastF32ToUI8/below_min",
+    "TestSaturateCastF32ToUI8/round_up",
+    "TestSaturateCastF32ToUI8/round_down",
+    "TestSaturateCastF32ToUI8",
+    "TestSaturateCastIToUI8/zero",
+    "TestSaturateCastIToUI8/mid",
+    "TestSaturateCastIToUI8/max",
+    "TestSaturateCastIToUI8/above_max",
+    "TestSaturateCastIToUI8/below_min",
+    "TestSaturateCastIToUI8",
+    "TestSaturateCastUI8ToF32/zero",
+    "TestSaturateCastUI8ToF32/mid",
+    "TestSaturateCastUI8ToF32/max",
+    "TestSaturateCastUI8ToF32",
+    "TestDCT",
+    "TestDCT_1x1",
+    "TestDctOrthogonal",
+    "TestTranspose",
+    "TestMatf32Tof64",
+    "TestMatf64Tof32",
+    "TestHaarDWT2D_oneLevel",
+    "TestHaarDWT2D_twoLevels",
+    "TestHaarDWT2D_empty"
+  ],
+  "source_pins": [
+    {
+      "path": "go.mod",
+      "sha256": "e155ca7b213c76b13193f85a6ce94d4ba92ded37540c479cd1321a9a98a3d8f0"
+    },
+    {
+      "path": "internal/imgproc/convert.go",
+      "sha256": "6929cf1952f04f15f188e4395e1be7dd2ad83a45d41ef86a0778ea3e50b5d610"
+    },
+    {
+      "path": "internal/imgproc/resize.go",
+      "sha256": "4683d07ec3527def507817121ab77ed5b2f40748a6f6edccadde3e3ca23b9641"
+    },
+    {
+      "path": "internal/imgproc/transform.go",
+      "sha256": "af0a947067b4e1da8959fb1be9d0c242b62be2ff4f852f82736b72ff926324de"
+    },
+    {
+      "path": "internal/imgproc/color.go",
+      "sha256": "54de7dfb4ffb178e72c0592fed2e1a3a684d2093730f7cb55a3cbac03f55dfff"
+    },
+    {
+      "path": "internal/imgproc/common.go",
+      "sha256": "6c3ba02f8f9a0afd7f17f49cbe579a80f9c3bdc33a26eff776dd411bc7eac654"
+    },
+    {
+      "path": "internal/imgproc/saturatecast.go",
+      "sha256": "ed7a4b100556d1da7b24a20c66d4f7bd9ed91e9c8e48fe169863c67ed2392dfe"
+    },
+    {
+      "path": "internal/imgproc/transform_test.go",
+      "sha256": "a7a60ea7fe6a71c8bdd6f0b6fea965882c72cc683f157cfcc06c6f2f84df52c3"
+    },
+    {
+      "path": "internal/imgproc/color_test.go",
+      "sha256": "a41c09cadc55501313e9780d119ba7d7de4fa18770eecac2706c737fcb7e52fa"
+    },
+    {
+      "path": "internal/imgproc/common_test.go",
+      "sha256": "a78d4d464f5894f9b993204c40eac278e23089f7e21b1902b013144780e23b43"
+    },
+    {
+      "path": "internal/imgproc/convert_test.go",
+      "sha256": "a3723e3d0f3c67a5e2c7f9b89a98edf792838a1761c43130c0a9ff4f6d43ec36"
+    },
+    {
+      "path": "internal/imgproc/saturatecast_test.go",
+      "sha256": "26ce24dcbecea90b63ca81ac8a3db69026bb30ee7f6b13726af00cc659e8ea50"
+    },
+    {
+      "path": "internal/imgproc/blur.go",
+      "sha256": "31ce03ef2c0b95c4b411fa35a56f328c0855bdbd3e1261e291e9997b5a69c97c"
+    },
+    {
+      "path": "internal/imgproc/jarosz.go",
+      "sha256": "3a9d2ee8322b0882d07112dc7f31d2a3cfdf1292810f9e755a68ecc89c0d448b"
+    },
+    {
+      "path": "internal/imgproc/filter.go",
+      "sha256": "12d87281a3e0016cd0ed278e878f84338f3fa91d83ba50dc509fe5bf467a4e61"
+    },
+    {
+      "path": "internal/imgproc/blur_test.go",
+      "sha256": "dfe9a74186a05e5bebd42f0856790359befbce690999c25414e4da5ee3717a52"
+    },
+    {
+      "path": "internal/imgproc/filter_test.go",
+      "sha256": "449cb1708d99065e6e1d7c04f1c71f196fdba53ec50518e1b43292b9c3495caa"
+    },
+    {
+      "path": "internal/imgproc/moments.go",
+      "sha256": "0bee3ead702b34d8c5bc407c9b0204cb02b4deafcb296e68810127b76b6d0507"
+    },
+    {
+      "path": "internal/imgproc/moments_test.go",
+      "sha256": "a2516856ff63f66f221625ddbb374c6d3f6bb89b9994bf5d489ab7d3fd3d2d85"
+    },
+    {
+      "path": "internal/imgproc/equalize.go",
+      "sha256": "0b32644a3c8bced7c75e144eed78f23c983f967a50ceff42947d1d35b6a167f4"
+    },
+    {
+      "path": "internal/imgproc/equalize_test.go",
+      "sha256": "b19b6457a5e17c138f4c576f8313d83282a86b23b951cb6ceae7ef67cbc455f2"
+    },
+    {
+      "path": "go.sum",
+      "sha256": "9a74d55c71b49d7537dc84e4d409bc00c00b7894abf18c7bbfa9170fe54359ff"
+    },
+    {
+      "path": "internal/imgproc/resize_test.go",
+      "sha256": "0b093471370d7270ede5a495a522ca7d9951e2467505e23c273b968d33c8b16a"
+    }
+  ],
+  "scope": "Complete original internal/imgproc package tests, no authored controls included. Go1.25 darwin arm64, original go.mod/go.sum readonly, GOWORKoff. Not root image hash qualification.",
+  "log": ".dedup-work/imghash371-imgproc-full-20261103.log",
+  "log_sha256": "a2c21c9590445de78e178c52e4a9d073aeaaafd2c592c774fd89384dce557797"
+}

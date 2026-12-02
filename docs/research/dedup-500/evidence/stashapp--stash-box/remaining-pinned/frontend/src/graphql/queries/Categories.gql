@@ -1,0 +1,11 @@
+query Categories {
+  queryTagCategories {
+    count
+    tag_categories {
+      id
+      name
+      description
+      group
+    }
+  }
+}

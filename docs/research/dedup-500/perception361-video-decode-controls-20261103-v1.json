@@ -1,0 +1,165 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "execution": "Actual FFmpeg full primary-video decode with xerror; unchanged original tools FFmpeg reader at1fps, queue disabled. Audio/attached-picture decoding not qualified. No full visual viewing or upstream test suite claim.",
+  "tools_sha256": "0767a1519fcf9df0ca5c89d9f4be163857512786073eabd3fccc773fcb5432b8",
+  "ffmpeg_version": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+  "results": [
+    {
+      "path": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/testing/videos/extra_channel_attached_pic.mp4",
+      "sha256": "d37aecb6e22109f7a1f0fb950309035d67d4f719624610a41fce753cbf288d5a",
+      "streams": [
+        {
+          "index": 0,
+          "type": "video",
+          "codec": "h264",
+          "attached_pic": 0
+        },
+        {
+          "index": 1,
+          "type": "video",
+          "codec": "png",
+          "attached_pic": 1
+        }
+      ],
+      "duration": "10.010000",
+      "full_primary_video_decode_exit": 0,
+      "decode_stderr": "",
+      "original_ffmpeg_reader_1fps_count": 0,
+      "timestamps": [],
+      "indexes": [],
+      "first_frame_shape": null,
+      "original_reader_error": {
+        "type": "ValueError",
+        "message": "Error parsing video:  Error splitting the argument list: Option not found\n"
+      }
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/testing/videos/extra_channel_attached_pic_audio.mp4",
+      "sha256": "9f336c671f5bf37d79fd6d8d111026f3da6219dce8e92c985e8e9d754bb297e1",
+      "streams": [
+        {
+          "index": 0,
+          "type": "video",
+          "codec": "h264",
+          "attached_pic": 0
+        },
+        {
+          "index": 1,
+          "type": "audio",
+          "codec": "aac",
+          "attached_pic": 0
+        },
+        {
+          "index": 2,
+          "type": "video",
+          "codec": "png",
+          "attached_pic": 1
+        }
+      ],
+      "duration": "10.010000",
+      "full_primary_video_decode_exit": 0,
+      "decode_stderr": "",
+      "original_ffmpeg_reader_1fps_count": 0,
+      "timestamps": [],
+      "indexes": [],
+      "first_frame_shape": null,
+      "original_reader_error": {
+        "type": "ValueError",
+        "message": "Error parsing video:  Error splitting the argument list: Option not found\n"
+      }
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/testing/videos/rgb.m4v",
+      "sha256": "e726a035d1b7c32b170247aad16881142c7f8ebd8c49ef820afe4053bf682d9d",
+      "streams": [
+        {
+          "index": 0,
+          "type": "video",
+          "codec": "h264",
+          "attached_pic": 0
+        }
+      ],
+      "duration": "6.006000",
+      "full_primary_video_decode_exit": 0,
+      "decode_stderr": "",
+      "original_ffmpeg_reader_1fps_count": 0,
+      "timestamps": [],
+      "indexes": [],
+      "first_frame_shape": null,
+      "original_reader_error": {
+        "type": "ValueError",
+        "message": "Error parsing video:  Error splitting the argument list: Option not found\n"
+      }
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/testing/videos/v1.m4v",
+      "sha256": "8c185d51c04cedfe440cf23ed6f78702c1b1b9b6e05116ee41ee594402ff2e1b",
+      "streams": [
+        {
+          "index": 0,
+          "type": "video",
+          "codec": "h264",
+          "attached_pic": 0
+        }
+      ],
+      "duration": "4.967000",
+      "full_primary_video_decode_exit": 0,
+      "decode_stderr": "",
+      "original_ffmpeg_reader_1fps_count": 0,
+      "timestamps": [],
+      "indexes": [],
+      "first_frame_shape": null,
+      "original_reader_error": {
+        "type": "ValueError",
+        "message": "Error parsing video:  Error splitting the argument list: Option not found\n"
+      }
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/testing/videos/v2.m4v",
+      "sha256": "00a98690659a9202477c9701fecaee9c3c54390843690e5da0d9e7a1eb9d006a",
+      "streams": [
+        {
+          "index": 0,
+          "type": "video",
+          "codec": "h264",
+          "attached_pic": 0
+        }
+      ],
+      "duration": "6.229000",
+      "full_primary_video_decode_exit": 0,
+      "decode_stderr": "",
+      "original_ffmpeg_reader_1fps_count": 0,
+      "timestamps": [],
+      "indexes": [],
+      "first_frame_shape": null,
+      "original_reader_error": {
+        "type": "ValueError",
+        "message": "Error parsing video:  Error splitting the argument list: Option not found\n"
+      }
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/thorn-oss--perception/remaining-pinned/perception/testing/videos/v2s.mov",
+      "sha256": "60b934aaeb9b54c911b7cb5c3728582db911f460aa2ae2c09909e948f5d4d695",
+      "streams": [
+        {
+          "index": 0,
+          "type": "video",
+          "codec": "h264",
+          "attached_pic": 0
+        }
+      ],
+      "duration": "3.331125",
+      "full_primary_video_decode_exit": 0,
+      "decode_stderr": "[null @ 0xc46c14500] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 36 >= 36\n",
+      "original_ffmpeg_reader_1fps_count": 0,
+      "timestamps": [],
+      "indexes": [],
+      "first_frame_shape": null,
+      "original_reader_error": {
+        "type": "ValueError",
+        "message": "Error parsing video:  Error splitting the argument list: Option not found\n"
+      }
+    }
+  ]
+}

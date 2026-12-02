@@ -1,0 +1,36 @@
+{
+  "method": "unchanged original GIST class, generated constant float32 arrays, current NumPy/Pillow; no TensorFlow/model",
+  "results": [
+    {
+      "shape": [
+        32,
+        32
+      ],
+      "status": "ok",
+      "output_shape": [
+        512
+      ],
+      "finite": true
+    },
+    {
+      "shape": [
+        32,
+        48
+      ],
+      "status": "ok",
+      "output_shape": [
+        512
+      ],
+      "finite": true
+    },
+    {
+      "shape": [
+        48,
+        32
+      ],
+      "status": "error",
+      "error_type": "ValueError",
+      "message": "operands could not be broadcast together with shapes (58,42) (58,58) "
+    }
+  ]
+}

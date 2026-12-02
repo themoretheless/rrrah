@@ -1,0 +1,70 @@
+{
+  "path": "doc/super-duper-nes-architecture.xlsx",
+  "sha256": "366b4f702ee275923af494191d894dc210cfbc7205d95d1ba3e736e98014987b",
+  "extraction": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/remaining-xlsx-cells-20261102-v1/super-duper-nes-architecture.json",
+  "extraction_sha256": "4d53d353455c42300fd0d08a63c001dd8ed6f6e245f692be029900cc8db2f2e4",
+  "populated_cells_read": 778,
+  "worksheet_count": 12,
+  "drawing_text_read": true,
+  "formulas_read": [
+    {
+      "sheet": "xl/worksheets/sheet12.xml",
+      "cell": "G10",
+      "value": "5555.5555555555557",
+      "formula": " 1000000/180"
+    }
+  ],
+  "embedded_images_pending": [
+    "xl/media/image9.png",
+    "xl/media/image10.png",
+    "xl/media/image11.png",
+    "xl/media/image12.png",
+    "xl/media/image8.png",
+    "xl/media/image7.png",
+    "xl/media/image1.jpeg",
+    "xl/media/image3.png",
+    "xl/media/image4.png",
+    "xl/media/image5.png",
+    "xl/media/image6.png",
+    "xl/media/image2.png"
+  ],
+  "full_manual_review": false,
+  "findings": [
+    "Read all12worksheet cell streams and drawing text: NES/FPGA/BeagleBone topology,256byte FIFOs,0xfff8status/0xfff9data registers, CPU map, connector routing,clock/state sequences and I2C byte timing. Hardware transport architecture, not file duplicate detection.",
+    "Sheet12 G10 formula1000000/180 corresponds to stated18I2C clocks per one-byte address+data transaction at100kHz; cached5555.56 is not a runtime throughput measurement. No recalculation or hardware benchmark performed.",
+    "Sheet5 BD37..BG37 labels29:CHR-D0 through26:CHR-D3 conflict with same sheet J54..J57 mapping26:CHR-D0 through29:CHR-D3. BA47 says35:PRG-A12 whereas O31 says33:PRG-A12. Source-note inconsistencies only, not verified physical wiring faults.",
+    "Sheet11 quoted GPIO prose mentions groups0..2 while its own later notes use gpio3_19=115; historical reference text not current platform qualification.",
+    "16embedded images, rendered layout and binary printer settings remain pending. No workbook instructions/URLs executed."
+  ],
+  "embedded_images_viewed": [
+    {
+      "member": "xl/media/image16.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/architecture-xlsx-images-20261102-v1/image16.png",
+      "sha256": "002d74f174ee40f5cb78d2b9016b1ed3e94bbb9aabd4871d734a70d130ce9c09",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "Cropped connector pin-table excerpt with GPIO1_17,V14,pin23; GPIO3_21,A14,pin25; GPIO3_19,C13,pin27 and partial UART2 row. Partial reference, not current GPIO qualification."
+    },
+    {
+      "member": "xl/media/image15.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/architecture-xlsx-images-20261102-v1/image15.png",
+      "sha256": "7f2a09892688aa0006283de96752476eceb9180315bb2bcc0a09b9ffa5582c16",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "Scanned historical MCS6500 timing prose: address/RW stabilization in phase one, transfers in phase two and example1MHz nanosecond constraints. Reference excerpt only, no timing measurement."
+    },
+    {
+      "member": "xl/media/image14.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/architecture-xlsx-images-20261102-v1/image14.png",
+      "sha256": "254dbcc1894eba696b6ab0bee7f8eb6c1004e8ff98a5adcc7d25def7fd4a17b6",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "Scanned MCS6500 system-concepts bus-structure section describing16bit address bus,8bit bidirectional data bus,R/W and two-phase clock. Hardware architecture excerpt, no duplicate search."
+    },
+    {
+      "member": "xl/media/image13.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/architecture-xlsx-images-20261102-v1/image13.png",
+      "sha256": "ae583b9af5295abf763f0733de0398143de8a4ef794ff39096ccfa9d2e9db35d",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "Scanned peripheral microprocessor write-timing diagram with enable,address,R/W,data/peripheral traces and1MHz nanosecond note. Reference diagram only, not executed simulation or timing closure."
+    }
+  ],
+  "previous_review": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/architecture-xlsx-content-review-20261102-v1.json"
+}

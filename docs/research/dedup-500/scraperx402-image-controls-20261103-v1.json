@@ -1,0 +1,39 @@
+{
+  "source_sha256": "491907c898214a70d769acff89677b9a88633dab09a970c8e2d30fae78727a3f",
+  "dependencies": {
+    "ImageHash": "4.3.2",
+    "Pillow": "13.0.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "fixtures": {
+    "black": {
+      "sha256": "fedf832c77cbfe90576d8b4a24b8b4db039e18ffc71f5d5059d1254b77dcf6e5",
+      "phash": "0000000000000000"
+    },
+    "white": {
+      "sha256": "74b0c61828abf9c34abcaef98e33d0512e72427975827ef36c41c73e4df479e5",
+      "phash": "8000000000000000"
+    },
+    "red": {
+      "sha256": "68eb562430b8508f014985a342ffc9f43e30a0f13577658c86260df838785d6c",
+      "phash": "8000000000000000"
+    },
+    "blue": {
+      "sha256": "80f25a8f7d3b0f0516ac4a63b7311963fd3abf03a435e168d8b8b525fcae12ca",
+      "phash": "8000000000000000"
+    }
+  },
+  "observations": {
+    "red_blue": {
+      "distance": 0,
+      "bytes_equal": false
+    },
+    "black_white": {
+      "distance": 1,
+      "bytes_equal": false
+    }
+  },
+  "malformed_input_returns_none": true,
+  "scope": "Original complete pinned module imported directly; real imagehash pHash on four authored opaque32x32PNG fixtures. No network/database or original test suite. Demonstrates low-information collision, not representative corpus quality."
+}

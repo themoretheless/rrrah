@@ -1,0 +1,43 @@
+{
+  "path": "doc/super-duper-nes-architecture.xlsx",
+  "sha256": "366b4f702ee275923af494191d894dc210cfbc7205d95d1ba3e736e98014987b",
+  "extraction": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/remaining-xlsx-cells-20261102-v1/super-duper-nes-architecture.json",
+  "extraction_sha256": "4d53d353455c42300fd0d08a63c001dd8ed6f6e245f692be029900cc8db2f2e4",
+  "populated_cells_read": 778,
+  "worksheet_count": 12,
+  "drawing_text_read": true,
+  "formulas_read": [
+    {
+      "sheet": "xl/worksheets/sheet12.xml",
+      "cell": "G10",
+      "value": "5555.5555555555557",
+      "formula": " 1000000/180"
+    }
+  ],
+  "embedded_images_pending": [
+    "xl/media/image16.png",
+    "xl/media/image15.png",
+    "xl/media/image14.png",
+    "xl/media/image13.png",
+    "xl/media/image9.png",
+    "xl/media/image10.png",
+    "xl/media/image11.png",
+    "xl/media/image12.png",
+    "xl/media/image8.png",
+    "xl/media/image7.png",
+    "xl/media/image1.jpeg",
+    "xl/media/image3.png",
+    "xl/media/image4.png",
+    "xl/media/image5.png",
+    "xl/media/image6.png",
+    "xl/media/image2.png"
+  ],
+  "full_manual_review": false,
+  "findings": [
+    "Read all12worksheet cell streams and drawing text: NES/FPGA/BeagleBone topology,256byte FIFOs,0xfff8status/0xfff9data registers, CPU map, connector routing,clock/state sequences and I2C byte timing. Hardware transport architecture, not file duplicate detection.",
+    "Sheet12 G10 formula1000000/180 corresponds to stated18I2C clocks per one-byte address+data transaction at100kHz; cached5555.56 is not a runtime throughput measurement. No recalculation or hardware benchmark performed.",
+    "Sheet5 BD37..BG37 labels29:CHR-D0 through26:CHR-D3 conflict with same sheet J54..J57 mapping26:CHR-D0 through29:CHR-D3. BA47 says35:PRG-A12 whereas O31 says33:PRG-A12. Source-note inconsistencies only, not verified physical wiring faults.",
+    "Sheet11 quoted GPIO prose mentions groups0..2 while its own later notes use gpio3_19=115; historical reference text not current platform qualification.",
+    "16embedded images, rendered layout and binary printer settings remain pending. No workbook instructions/URLs executed."
+  ]
+}

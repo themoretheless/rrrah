@@ -1,0 +1,19 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "source_sha256": "209c59ad9f3c84388180ddec1702f6077266d3399818667c94c67096ec1c114c",
+  "scope": "Original complete CLI module and real Tweet dataclass; authored in-memory object, search function replaced with empty list; stdout/stderr captured, no network/files/database or subprocess.",
+  "observations": {
+    "omitted_present_fields": [
+      "is_reply",
+      "conversation_id",
+      "author_verified"
+    ],
+    "empty_json_search_exit_code": 0,
+    "empty_json_search_stdout": "",
+    "empty_json_search_stderr": "No tweets found.\n"
+  },
+  "assertions_passed": true,
+  "post_run_verified_git_blobs": 152,
+  "limits": "Authored CLI boundary checks only; no new upstream test-suite execution, live provider or native duplicate quality qualification."
+}

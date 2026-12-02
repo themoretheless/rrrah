@@ -1,0 +1,49 @@
+{
+  "repository": "samvardhan03/Omnipulse",
+  "commit": "40ea823bcfedafab8e219e3796bf078671e78cfd",
+  "command": "OMNIPULSE_METAL_SHADERS=source cargo +1.98.1 run --locked -p omni-backend --release --features metal --example bench_cpu_vs_metal -j2",
+  "exit_code": 0,
+  "device": "Apple M4 Max",
+  "shader_path": "source",
+  "rows": [
+    {
+      "samples": 256,
+      "iterations": 200,
+      "cpu_mean_ms": 0.018,
+      "metal_mean_ms": 0.449
+    },
+    {
+      "samples": 1024,
+      "iterations": 200,
+      "cpu_mean_ms": 0.078,
+      "metal_mean_ms": 0.407
+    },
+    {
+      "samples": 4096,
+      "iterations": 100,
+      "cpu_mean_ms": 0.365,
+      "metal_mean_ms": 0.643
+    },
+    {
+      "samples": 16384,
+      "iterations": 50,
+      "cpu_mean_ms": 1.555,
+      "metal_mean_ms": 1.164
+    },
+    {
+      "samples": 65536,
+      "iterations": 20,
+      "cpu_mean_ms": 6.719,
+      "metal_mean_ms": 2.114
+    }
+  ],
+  "log": ".dedup-work/omnipulse377-m4-benchmark-20261103.log",
+  "log_sha256": "d594706d6d18cbc1719cb6a92e10299083a28fd30f92e93bf3fc92318e4b49c2",
+  "scope": "One original API timing run on deterministic synthetic inputs. CPU builds filter bank per call; GPU caches it. No rrrah implementation changed or benchmarked.",
+  "limitations": [
+    "No repeated independent trials/confidence intervals or controlled machine-load gate.",
+    "Original benchmark discards results and does not assert parity at these lengths. Prior parity only qualifies its own inputs.",
+    "device_info initializes shader library before first_call timer, so this timer is not full cold-source-compile latency.",
+    "No general acceleration, codec, accuracy, Managed-memory or resource-bound claim."
+  ]
+}

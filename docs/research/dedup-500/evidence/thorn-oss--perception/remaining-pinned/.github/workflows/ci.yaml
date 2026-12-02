@@ -1,0 +1,56 @@
+name: ci
+on:
+  push:
+    branches:
+      - "**"
+    tags-ignore:
+      - v*
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        os: ["ubuntu-latest", "ubuntu-24.04-arm", "windows-latest", "macos-latest"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+          cache-python: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
+          cache-suffix: ${{ matrix.os }}-${{ matrix.python-version }}
+      - name: Setup FFMPEG on Ubuntu
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Setup FFMPEG on Windows
+        if: startsWith(matrix.os, 'windows')
+        run: choco install ffmpeg --yes --no-progress
+      - name: Setup Dependencies with Homebrew
+        if: startsWith(matrix.os, 'macos')
+        run: |
+          brew install llvm ffmpeg
+          echo "CC=$(brew --prefix)/opt/llvm/bin/clang" >> $GITHUB_ENV
+          echo "CXX=$(brew --prefix)/opt/llvm/bin/clang++" >> $GITHUB_ENV
+      - name: Verify FFMPEG
+        run: |
+          ffmpeg -version
+          ffprobe -version
+      - name: Setup Project
+        run: uv sync --all-extras --frozen
+      - name: Run checks
+        run: |
+          uv lock --check
+          uv run ruff check perception tests
+          uv run mypy perception
+          uv run black --check .
+          uv run pytest tests/

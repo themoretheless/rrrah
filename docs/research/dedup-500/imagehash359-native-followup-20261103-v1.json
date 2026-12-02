@@ -1,0 +1,22 @@
+{
+  "command": "cargo +1.98.1 test -p rrrah-dedup --no-default-features --test pixels -j 2",
+  "exit_code": 0,
+  "passed": 13,
+  "failed": 0,
+  "ignored": 0,
+  "filtered": 0,
+  "source_sha256": {
+    "Cargo.lock": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b",
+    "crates/rrrah-dedup/Cargo.toml": "3973c2ad4c338a2c5f15a45eb3a19d27897142b23e46d97c5f38b06c3e88d5cb",
+    "crates/rrrah-dedup/src/pixels.rs": "89b074f4bf205a42e51e4406090c43705c3ab4fa8a4b4494afd27e705bc2dfc1",
+    "crates/rrrah-dedup/src/lib.rs": "b4f405262b7eb3af759dae7f69eedeb59aba44ccec8bceefda239458bbdef9a0",
+    "crates/rrrah-dedup/tests/pixels.rs": "c8f8f9f2421daec95af85c15e61bff5573e298169679d76c916367c6d7efbe37"
+  },
+  "source_drift": [],
+  "log": ".dedup-work/imagehash359-native-pixels-20261103.log",
+  "log_sha256": "6e0745beef7aa09b9d413964bebaa40afa5942d1e4d107c7719663698a1fe4f6",
+  "upstream_control": "docs/research/dedup-500/imagehash359-independent-controls-20261103-v1.json",
+  "native_test": "all_opaque_gray_levels_collide_only_as_uninformative_candidates",
+  "scope": "Actual current local macOS full pixels integration target. Existing256gray-level test covers65536ordered pairs: hash distance0/uninformative,256distinct pixel digests and exact pixel equality iff same shade. Validates candidate versus proof distinction; no allformats/nativeLoFTR/hugefile/Windows/resource-leak qualification.",
+  "remaining": "Upstream resource leak observation does not prove native descriptor lifecycle; separate in-process repeated scan/compare resource control remains to be executed."
+}

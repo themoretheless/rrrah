@@ -1,0 +1,64 @@
+{
+  "compile_command": [
+    "clang",
+    "-std=gnu99",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/contrib/puff/puff.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/contrib/puff/pufftest.c",
+    "-o",
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/puff/pufftest"
+  ],
+  "compile_exit_code": 0,
+  "stderr": "",
+  "sources_sha256": {
+    "puff.c": "099226fa987168a36825317cc6093111335a02bbdc85e2fe166d861103214686",
+    "puff.h": "969b7be2a930db0cdcb19b0e5b29ae6741f5a8f663b6dba6d647e12ec60cfa8e",
+    "pufftest.c": "8ee0da78a1221a3c2036e22eed06c2faa27a671a46565a60e10111d4ee9c30ee"
+  },
+  "runs": [
+    {
+      "case": "valid",
+      "flags": [
+        "-w"
+      ],
+      "input_sha256": "f6896f9eeb6c047dd8564449e9016806c2155e204425a191095729ff6e1c1e7a",
+      "exit_code": 0,
+      "output_length": 18000,
+      "output_matches_payload": true,
+      "stderr": "puff() succeeded uncompressing 18000 bytes\n"
+    },
+    {
+      "case": "truncated",
+      "flags": [
+        "-w"
+      ],
+      "input_sha256": "d1546bc40b9e3080fbd9a83d75f03d31f8da0c22b74a631a965aaa4d35095adb",
+      "exit_code": 2,
+      "output_length": 0,
+      "output_matches_payload": false,
+      "stderr": "puff() failed with return code 2\n"
+    },
+    {
+      "case": "trailing",
+      "flags": [
+        "-w"
+      ],
+      "input_sha256": "3312320911f429334f31d5dafc14fcb1052aa6aa721ce60f6c0f19c9e79d4d4c",
+      "exit_code": 0,
+      "output_length": 18000,
+      "output_matches_payload": true,
+      "stderr": "puff() succeeded uncompressing 18000 bytes\n5 compressed bytes unused\n"
+    },
+    {
+      "case": "short-output-control",
+      "flags": [
+        "-f"
+      ],
+      "input_sha256": "f6896f9eeb6c047dd8564449e9016806c2155e204425a191095729ff6e1c1e7a",
+      "exit_code": 0,
+      "output_length": 9000,
+      "output_matches_payload": false,
+      "stderr": "puff() succeeded uncompressing 18000 bytes\n"
+    }
+  ],
+  "scope": "Originalpuff implementation/testdriver compiled and4ownedfinite rawDEFLATE cases; puff.c compiledbutnotyetwhole-read. -f is intentionalcoverage mode withinsufficientoutputcapacity; no fullcodec/IO/OOMorstackboundqualification."
+}

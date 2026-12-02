@@ -1,0 +1,22 @@
+{
+  "command": "dotnet run --project .dedup-work/percepthash427-runtime-20261103/Controls.csproj --nologo",
+  "returncode": 0,
+  "method": "Original unchanged Attributes/PerceptHash/Enums compiled in net8harness; authored minimal PowerShell type adapters, ToHex primitive adapter matching original method. No actual PowerShell binder/module/ImageSharp runtime.",
+  "harness": ".dedup-work/percepthash427-runtime-20261103/Program.cs",
+  "harness_sha256": "853874b794cb8724734714f9c16064cb9929f74e26632096cd4a4166e32d562f",
+  "source_sha256": {
+    "src/PerceptHashLib/PerceptHash.cs": "30b3310e5ad2782eb67c1c17a8225f9ee837ba41a1903cad49fdb9c144cc8c50",
+    "src/PerceptHashLib/Attributes.cs": "c5234c1606c4873cf78ca495943f79119b532c606fd96b4caf0de7a745c13d86",
+    "src/PerceptHashLib/Enums.cs": "317e9cf392108929578eebc7571f35431a352f67c5fc0c50b279f0add042e1f3"
+  },
+  "observed": {
+    "F": "emptybytes",
+    "ABC": "AB",
+    "ABCD": "AB-CD",
+    "empty_string": "ArgumentOutOfRangeException",
+    "mutated_source_stored_hex": "00",
+    "mutated_source_transform_bytes": "FF",
+    "boxed_int_object_array": "InvalidCastException"
+  },
+  "limits": "Selected actual transform/value methods only; not upstream Pester or PowerShell binding/runtime. No production modifications."
+}

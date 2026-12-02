@@ -1,0 +1,23 @@
+{
+  "scope": "Unmodified original save_results.cpp built with minimal authored pHash/Image adapter (token to_string, no CUDA). Owned temporary output only; simulated compacted result shape supported by source pipeline review, not actual GPU execution.",
+  "command": [
+    "clang++",
+    "-std=c++17",
+    "-I",
+    ".dedup-work/cuda412-runtime-20261103/csv-adapter",
+    "-I",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/App/include",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/App/src/save_results.cpp",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/csv-controls-20261103.cpp",
+    "-o",
+    ".dedup-work/cuda412-runtime-20261103/csv-controls"
+  ],
+  "build_exit_code": 0,
+  "run_exit_code": 0,
+  "hash_csv": "filepath,phash_hex\n\"failed-a.jpg\",hash-for-b\n",
+  "similar_csv": "image_file,similar_to,estimated_difference\n\"name\"quote.jpg\",\"kept.jpg\",3\n",
+  "strict_csv_error": "',' expected after '\"'",
+  "strict_csv_rows": null,
+  "source_sha256": "7127e8bdd417049882d46e07e228b995cd3890c4d99750cc3cfaf19ca59c1e85",
+  "harness_sha256": "7cd56b78825924c5fc6796f0bf3e56d34f2b88b488d4854311e9109e44b45cf8"
+}

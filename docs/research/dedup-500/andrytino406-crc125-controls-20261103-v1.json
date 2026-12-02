@@ -1,0 +1,66 @@
+{
+  "results": [
+    {
+      "mode": "default",
+      "checksum_cases": 400,
+      "combine_cases": 100,
+      "negative_length_returns_first": true,
+      "compile_command": [
+        "clang",
+        "-std=gnu89",
+        "-shared",
+        "-fPIC",
+        "-Wno-deprecated-non-prototype",
+        "-Dfdopen=fdopen",
+        "-I",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/crc32.c",
+        "-o",
+        "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/crc125/crc-default.dylib"
+      ]
+    },
+    {
+      "mode": "bytewise",
+      "checksum_cases": 400,
+      "combine_cases": 100,
+      "negative_length_returns_first": true,
+      "compile_command": [
+        "clang",
+        "-std=gnu89",
+        "-shared",
+        "-fPIC",
+        "-Wno-deprecated-non-prototype",
+        "-Dfdopen=fdopen",
+        "-DNOBYFOUR",
+        "-I",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/crc32.c",
+        "-o",
+        "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/crc125/crc-bytewise.dylib"
+      ]
+    },
+    {
+      "mode": "dynamic",
+      "checksum_cases": 400,
+      "combine_cases": 100,
+      "negative_length_returns_first": true,
+      "compile_command": [
+        "clang",
+        "-std=gnu89",
+        "-shared",
+        "-fPIC",
+        "-Wno-deprecated-non-prototype",
+        "-Dfdopen=fdopen",
+        "-DDYNAMIC_CRC_TABLE",
+        "-I",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/crc32.c",
+        "-o",
+        "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/crc125/crc-dynamic.dylib"
+      ]
+    }
+  ],
+  "source_sha256": "29e0ca6e01be744d1c6ac019cf2845bea5e1198c23d7082b1e1de0f76d7f2e12",
+  "harness_sha256": "5c2c592891da8f7df3e374d61afca85aa03c5b5d6a8cade2eac2aa4d4da7ee44",
+  "scope": "Original source; independent bitwise reflected CRC32 oracle, same100payloads at4pointer alignments in3builds. Dynamic table preinitialized single-threaded; no concurrent initialization or big-endian qualification."
+}

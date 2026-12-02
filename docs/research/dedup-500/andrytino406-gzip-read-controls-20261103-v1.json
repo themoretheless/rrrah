@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "case": "valid",
+      "read_result": 330,
+      "payload_matches": true,
+      "error": 0,
+      "message": "",
+      "close_result": 0
+    },
+    {
+      "case": "plain",
+      "read_result": 330,
+      "payload_matches": true,
+      "error": 0,
+      "message": "",
+      "close_result": 0
+    },
+    {
+      "case": "trailing",
+      "read_result": 330,
+      "payload_matches": true,
+      "error": 0,
+      "message": "",
+      "close_result": 0
+    },
+    {
+      "case": "truncated_trailer",
+      "read_result": 330,
+      "payload_matches": true,
+      "error": -5,
+      "message": "unexpected end of file",
+      "close_result": -5
+    },
+    {
+      "case": "bad_crc",
+      "read_result": -1,
+      "payload_matches": false,
+      "error": -3,
+      "message": "incorrect data check",
+      "close_result": 0
+    }
+  ],
+  "scope": "Original bundled zlib1.2.8 via owned temporary fixtures; independent Python gzip generation. Transparent plain input and ignored trailing bytes are intentional gzread semantics, not strict whole-input validation. Truncated trailer surfaces Z_BUF_ERROR even when payload returned; badCRC Z_DATA_ERROR. No pHash image runtime qualification."
+}

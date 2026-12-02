@@ -1,0 +1,77 @@
+{
+  "compile_command": [
+    "clang",
+    "-shared",
+    "-fPIC",
+    "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/PHash/fft/ph_fft.c",
+    "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/PHash/fft/phcomplex.c",
+    "-o",
+    ".dedup-work/andrytino406-runtime-20261103/libfft.dylib"
+  ],
+  "compile_exit_code": 0,
+  "results": [
+    {
+      "n": 1,
+      "return_code": 0,
+      "max_absolute_error": 0.0,
+      "unchanged_sentinel_indices": []
+    },
+    {
+      "n": 2,
+      "return_code": 0,
+      "max_absolute_error": 8.878689293818311e-16,
+      "unchanged_sentinel_indices": []
+    },
+    {
+      "n": 4,
+      "return_code": 0,
+      "max_absolute_error": 2.220446049250313e-15,
+      "unchanged_sentinel_indices": []
+    },
+    {
+      "n": 8,
+      "return_code": 0,
+      "max_absolute_error": 2.780438251636946e-14,
+      "unchanged_sentinel_indices": []
+    },
+    {
+      "n": 16,
+      "return_code": 0,
+      "max_absolute_error": 1.6346344111649587e-13,
+      "unchanged_sentinel_indices": []
+    },
+    {
+      "n": 32,
+      "return_code": 0,
+      "max_absolute_error": 5.252732528980522e-13,
+      "unchanged_sentinel_indices": []
+    },
+    {
+      "n": 3,
+      "return_code": 0,
+      "max_absolute_error": 7753241.389790427,
+      "unchanged_sentinel_indices": [
+        2
+      ]
+    }
+  ],
+  "scope": "Unchanged original FFT/complex sources; independent positive-exponent unnormalized direct DFT oracle; unsupported non-power-of-two N3 control returns success while leaving output2 unwritten. N0/negative/allocation-failure cases not executed. Not original upstream suite.",
+  "sources": [
+    {
+      "path": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/PHash/fft/phcomplex.h",
+      "sha256": "1cdb39b3214c0c87345a5b5a5cca8d48b01b2f79a2160724f42cda18371d4c5b"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/PHash/fft/phcomplex.c",
+      "sha256": "d94f901eb96ce9620c71c488c1cea3423e1b0e923413974e29dcdd535d700db1"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/PHash/fft/ph_fft.h",
+      "sha256": "edb77a8cce311ff5a53ade05b52f7d59109139010bfaf98e20091671cf8e7b83"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/PHash/fft/ph_fft.c",
+      "sha256": "0b84c4233d59539acc04ab5a610d6ac3372b6f688c07514bbf42d6279d53baba"
+    }
+  ]
+}

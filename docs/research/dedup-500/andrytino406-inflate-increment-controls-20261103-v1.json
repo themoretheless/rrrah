@@ -1,0 +1,431 @@
+{
+  "compile_command": [
+    "clang",
+    "-shared",
+    "-fPIC",
+    "-DPOSTINC",
+    "-Dfdopen=fdopen",
+    "-std=gnu89",
+    "-DHAVE_UNISTD_H",
+    "-Wno-deprecated-non-prototype",
+    "-I",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/adler32.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/compress.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/crc32.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/deflate.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzclose.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzlib.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzread.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzwrite.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/infback.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/inffast.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/inflate.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/inftrees.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/trees.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/uncompr.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/zutil.c",
+    "-o",
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/zlib128-example/libz128-postinc.dylib"
+  ],
+  "compile_exit_code": 0,
+  "cases": [
+    {
+      "postinc": true,
+      "length": 0,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 0,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 0,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 1,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 1,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 1,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 5,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 5,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 5,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 6,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 6,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 6,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 257,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 257,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 257,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 258,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 258,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 258,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 259,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 259,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 259,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 32767,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 32767,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 32767,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 32768,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 32768,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 32768,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 32769,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 32769,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 32769,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 65536,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 65536,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": true,
+      "length": 65536,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 0,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 0,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 0,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 1,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 1,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 1,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 5,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 5,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 5,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 6,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 6,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 6,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 257,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 257,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 257,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 258,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 258,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 258,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 259,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 259,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 259,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 32767,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 32767,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 32767,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 32768,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 32768,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 32768,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 32769,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 32769,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 32769,
+      "pattern": "mixed",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 65536,
+      "pattern": "repeat",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 65536,
+      "pattern": "cycle",
+      "return_code": 0
+    },
+    {
+      "postinc": false,
+      "length": 65536,
+      "pattern": "mixed",
+      "return_code": 0
+    }
+  ],
+  "scope": "Whole original bundled zlib1.2.8 default andPOSTINC builds,66independent Pythoncompressed roundtrips. Boundary sizes6/258/32768 relevant to fastpath/window; actual branch execution not instrumented. No throughput, allfastpath branch or malformedstream qualification."
+}

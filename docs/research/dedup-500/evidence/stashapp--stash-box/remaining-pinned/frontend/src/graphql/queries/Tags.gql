@@ -1,0 +1,11 @@
+query Tags($input: TagQueryInput!) {
+  queryTags(input: $input) {
+    count
+    tags {
+      id
+      name
+      description
+      aliases
+    }
+  }
+}

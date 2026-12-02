@@ -1,0 +1,40 @@
+mutation AddScene($sceneData: SceneCreateInput!) {
+  sceneCreate(input: $sceneData) {
+    id
+    release_date
+    production_date
+    title
+    code
+    details
+    director
+    urls {
+      url
+      site {
+        id
+        name
+      }
+    }
+    studio {
+      id
+      name
+    }
+    performers {
+      performer {
+        name
+        id
+        gender
+        aliases
+      }
+    }
+    fingerprints {
+      hash
+      algorithm
+      duration
+    }
+    tags {
+      id
+      name
+      description
+    }
+  }
+}

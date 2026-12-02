@@ -1,0 +1,23 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "method": "Original np.testing.assert_allclose atol0.05 criterion evaluated on zero predictions against complete pinned golden score arrays. Does not replace or alter original test or golden.",
+  "results": {
+    "feat": {
+      "zero_prediction_passes_original_tolerance": true,
+      "max_expected_magnitude": 0.0012156994791416504,
+      "absolute_tolerance": 0.05
+    },
+    "feat_freq": {
+      "zero_prediction_passes_original_tolerance": false,
+      "max_expected_magnitude": 0.6232331239696008,
+      "absolute_tolerance": 0.05
+    },
+    "matrix": {
+      "zero_prediction_passes_original_tolerance": false,
+      "max_expected_magnitude": 0.4335376085337028,
+      "absolute_tolerance": 0.05
+    }
+  },
+  "finding": "feat expected scores are about0.0012, so all-zero feat scores pass atol0.05. Other normalization controls reject zeros. Overall hash cosine check remains separate and passed in prior test."
+}

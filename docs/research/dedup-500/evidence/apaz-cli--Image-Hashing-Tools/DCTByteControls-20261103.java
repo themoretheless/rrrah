@@ -1,0 +1,2 @@
+import hash.HalfDCTII;import java.util.Arrays;
+public class DCTByteControls {public static void main(String[] args){byte[] pixels=new byte[64];Arrays.fill(pixels,(byte)200);double[] result=HalfDCTII.halfDCTII(pixels,8,HalfDCTII.createHalfDCTIICoefficients(8));if(Math.abs(result[0]+448)>1e-9)throw new AssertionError();System.out.println("gray200_original_dc="+result[0]+";unsigned_orthonormal_dc=1600.0");}}

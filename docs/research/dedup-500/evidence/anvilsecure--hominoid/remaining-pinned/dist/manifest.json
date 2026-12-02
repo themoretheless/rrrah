@@ -1,0 +1,29 @@
+{
+    "manifest_version": 2,
+    "name": "Hominoid",
+    "description": "Hominoid - An anti-phishing plugin proof of concept by Anvil Ventures",
+    "version": "0.0.1",
+    "browser_action": {
+        "default_icon": "icon-32.png",
+        "default_popup": "popup.html"
+    },
+    "background": {
+        "scripts": [
+            "js/backgroundScript.js"
+        ]
+    },
+    "icons": {
+        "32": "icon-32.png"
+    },
+    "permissions": [
+        "<all_urls>",
+        "downloads",
+        "tabs",
+        "storage",
+        "activeTab",
+        "notifications",
+        "http://*/",
+        "https://*/",
+        "webNavigation"
+    ]
+}

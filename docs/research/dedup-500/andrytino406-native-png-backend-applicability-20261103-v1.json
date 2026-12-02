@@ -1,0 +1,46 @@
+{
+  "command": [
+    "cargo",
+    "+1.98.1",
+    "tree",
+    "--offline",
+    "-p",
+    "rrrah-decode",
+    "-i",
+    "png@0.18.1"
+  ],
+  "exit_code": 0,
+  "stdout": "png v0.18.1\n\u251c\u2500\u2500 image v0.25.10 (/Users/themoretheless/Documents/Sources/rrrah/vendor/image)\n\u2502   \u251c\u2500\u2500 hayro v0.7.1 (/Users/themoretheless/Documents/Sources/rrrah/vendor/hayro)\n\u2502   \u2502   \u2514\u2500\u2500 rrrah-vector v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-vector)\n\u2502   \u2502       \u251c\u2500\u2500 rrrah-animation v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-animation)\n\u2502   \u2502       \u2502   \u2514\u2500\u2500 rrrah-decode v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-decode)\n\u2502   \u2502       \u2514\u2500\u2500 rrrah-decode v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-decode)\n\u2502   \u251c\u2500\u2500 jxl-oxide v0.12.6 (/Users/themoretheless/Documents/Sources/rrrah/vendor/jxl-oxide)\n\u2502   \u2502   \u2514\u2500\u2500 rrrah-decode v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-decode)\n\u2502   \u251c\u2500\u2500 rrrah-animation v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-animation) (*)\n\u2502   \u251c\u2500\u2500 rrrah-decode v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-decode)\n\u2502   \u2514\u2500\u2500 rrrah-vector v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-vector) (*)\n\u251c\u2500\u2500 vello_common v0.0.8\n\u2502   \u2514\u2500\u2500 vello_cpu v0.0.8\n\u2502       \u2514\u2500\u2500 hayro v0.7.1 (/Users/themoretheless/Documents/Sources/rrrah/vendor/hayro) (*)\n\u2514\u2500\u2500 vello_cpu v0.0.8 (*)\n",
+  "sources": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "9339d9eaa0a9eeb6189a36d9b6ea5ab684713a97911d52bac0101cefac462eab"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b"
+    },
+    {
+      "path": "crates/rrrah-dedup/Cargo.toml",
+      "sha256": "3973c2ad4c338a2c5f15a45eb3a19d27897142b23e46d97c5f38b06c3e88d5cb"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/decode.rs",
+      "sha256": "2dece99dda3f49ab424b9090082430f480ae355305d751c20887098cba1df5fa"
+    },
+    {
+      "path": "crates/rrrah-decode/Cargo.toml",
+      "sha256": "9c079dae7e13cd340400f8905c78a519f996053955ff7fdc799fea08f2d821fc"
+    },
+    {
+      "path": "crates/rrrah-decode/src/raster.rs",
+      "sha256": "a0b177bc43162565ff8dc8448d2bc600d39467931c18423ac03bc1b130301c45"
+    },
+    {
+      "path": "vendor/image/src/codecs/png.rs",
+      "sha256": "7ffc63a00a82e9bc361af5f8167c86bbfd1c61e93f6a4a3657476aebb973d405"
+    }
+  ],
+  "conclusion": "Direct selected-framePNG adapter routes through patched image0.25.10 PngDecoder with Rustpng0.18.1. Foreign libpng1.4.19 pCAL late-ownership bug not demonstrated in this path; source implementation differs.",
+  "scope": "Static route plus current offline dependency graph. Does not prove entire application excludes all nativepnglibs, nor Rustdecoder OOM safety, semanticmetadata/precision or totalresource qualification. No production/test changes."
+}

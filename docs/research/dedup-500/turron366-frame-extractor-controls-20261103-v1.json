@@ -1,0 +1,18 @@
+{
+  "repository": "Fl1s/turron",
+  "commit": "c29206a56756309d721c930dde8e829c72b39d56",
+  "execution": "ActualJava17 original full extractor methods and ProcessBuilder with installedFFmpeg9.0.2; Spring/Lombok annotations removed, no-op/log-capture adapter supplied. Real pinned h264v1fixture, isolatedjava.io.tmpdir. No Kafka/Minio/service runtime.",
+  "source_sha256": "c31955de9808eea384783d46e2915db684ee43b4f5c12914385aaa8160f957f3",
+  "adapted_source_sha256": "d5c072e4baead3ff02410d8d09ed8a0268d4f678b350bd5c92a330b2b4d69043",
+  "harness_sha256": "f0f539271eef34465441ae575c0c9404dbef9328a25a79242a2b48a64fe3ffce",
+  "input_sha256": "8c185d51c04cedfe440cf23ed6f78702c1b1b9b6e05116ee41ee594402ff2e1b",
+  "output": "error=ffmpeg exited with code {}[8]\nerror=ffmpeg exited with code {}[8]\nreturned_frames=0\n",
+  "returned_frames": 0,
+  "ffmpeg_failures": 2,
+  "ffmpeg_exit_codes": [
+    8,
+    8
+  ],
+  "harness_exit": 0,
+  "finding": "Both I-frame and fallback commands fail on currentFFmpeg; method returns empty list normally, cannot distinguish decoderfailure from actual noframes. Not deployedcontainerFFmpegqualification."
+}

@@ -1,0 +1,23 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "1d9d084e4a08dd5f45857f1e571ef208b7e92098ef1317560f4595f472439fb1",
+  "execution": "Original package module, actual CPU FAISS, one thread; namespace shim avoids unrelated top-level initialization",
+  "controls": {
+    "initial": [
+      [
+        0,
+        1
+      ]
+    ],
+    "changed_vectors_same_count_cached": [
+      [
+        0,
+        1
+      ]
+    ],
+    "changed_vectors_fresh": []
+  },
+  "finding": "Cache validation checks vector count only; stale index with same count can return a false descriptor candidate absent from fresh index. This is not a final geometric or pixel duplicate confirmation.",
+  "upstream_suite_run": false
+}

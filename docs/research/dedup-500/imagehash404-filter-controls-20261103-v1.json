@@ -1,0 +1,23 @@
+{
+  "repository": "apaz-cli/Image-Hashing-Tools",
+  "commit": "b7d17d2d8bd27687c73db7b30996b26be6ebeb59",
+  "harness": {
+    "path": "docs/research/dedup-500/evidence/apaz-cli--Image-Hashing-Tools/FilterControls-20261103.java",
+    "sha256": "bf3bc8cc014fcb9a2baa444621618160495097b42f918d4a188d91cdbbc0c3ed"
+  },
+  "execution": {
+    "exit_code": 0,
+    "stdout": "requested_average_side3_actual=9; zero_kernel_normalizes_to_NaN=true; apply_stack_overflow=true; bilinear1x1_bounds_failure=true; gaussian3x3_opposite_corners_unequal=true\n",
+    "stderr": ""
+  },
+  "observations": {
+    "requested_average_side": 3,
+    "actual_average_side": 9,
+    "zero_kernel_normalizes_to_NaN": true,
+    "ordinary_apply_stack_overflow": true,
+    "bilinear1x1_bounds_failure": true,
+    "gaussian3x3_opposite_corners_unequal": true
+  },
+  "scope": "Original compiled classes JDK21, authored tiny in-memory inputs; bounded subprocess timeout20seconds and Java stack256KiB, StackOverflowError caught. No network/files/original tests. Opposite-corner asymmetry verifies off-center generated kernel, not general Gaussian reference accuracy.",
+  "post_run_verified_git_blobs": 88
+}

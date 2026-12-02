@@ -1,0 +1,26 @@
+{
+  "scope": "Actual unmodified arguments.cpp/header on owned temporary directory, no CUDA. freqFactor10,bitsPerTable65,threshold0 accepted; zero batch rejected. Confirms validation boundary only, not downstream execution.",
+  "command": [
+    "clang++",
+    "-std=c++20",
+    "-I",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/App/include",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/App/src/arguments.cpp",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/argument-controls-20261103.cpp",
+    "-o",
+    ".dedup-work/cuda412-runtime-20261103/argument-controls"
+  ],
+  "build_exit_code": 0,
+  "run_exit_code": 0,
+  "stdout": "10 65 0\nzero rejected\n",
+  "sources": [
+    {
+      "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/App/src/arguments.cpp",
+      "sha256": "c6c41c163bb4f682bb3f95edb65914fec0c5827ded2c40803b4aa8c31b7b542b"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/argument-controls-20261103.cpp",
+      "sha256": "94e61eddcbc79ee242672275df52f8702652e9f66f5641ab74add8b4bdb99951"
+    }
+  ]
+}

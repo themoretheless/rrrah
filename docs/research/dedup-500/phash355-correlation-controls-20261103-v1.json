@@ -1,0 +1,13 @@
+{
+  "repository": "aetilius/pHash",
+  "commit": "e5bdad184f88c6d0e43f188c634b5e2e10ab7779",
+  "source_sha256": "397905be47304694658e6f2e5cca495d33ebf9f2f9e88b7f55ddb95d8a78a834",
+  "extracted_function_sha256": "f6c4a3eeb2d6df037146e3625000a95c520b1c761f823e097cb296fbf74e7c22",
+  "adaptation": "Original complete ph_crosscorr function extracted unchanged; minimal layout-equivalent Digest declaration; no image decode or full library build",
+  "harness": "#include <cstdint>\n#include <cmath>\n#include <iostream>\nstruct Digest {char* id; uint8_t* coeffs; int size;};\nint ph_crosscorr(const Digest &x, const Digest &y, double &pcc,\n                 double threshold) {\n    pcc = 0;\n    if (x.coeffs == NULL || y.coeffs == NULL || x.size <= 0 ||\n        y.size != x.size) {\n        return -1;\n    }\n\n    int N = y.size;\n    uint8_t *x_coeffs = x.coeffs;\n    uint8_t *y_coeffs = y.coeffs;\n\n    double sumx = 0.0;\n    double sumy = 0.0;\n    for (int i = 0; i < N; i++) {\n        sumx += x_coeffs[i];\n        sumy += y_coeffs[i];\n    }\n    double meanx = sumx / N;\n    double meany = sumy / N;\n\n    // Denominators don't depend on lag d -- compute once. Both denoms are\n    // identical (same set of values, rearranged by a cyclic shift).\n    double den = 0.0;\n    for (int i = 0; i < N; i++) {\n        double dx = x_coeffs[i] - meanx;\n        den += dx * dx;\n    }\n    if (den <= 0.0) {\n        pcc = 0;\n        return 0;\n    }\n\n    double max = -1.0;\n    for (int d = 0; d < N; d++) {\n        double num = 0.0;\n        for (int i = 0; i < N; i++) {\n            num += (x_coeffs[i] - meanx) *\n                   (y_coeffs[(N + i - d) % N] - meany);\n        }\n        double r = num / den;\n        if (r > max) max = r;\n    }\n    pcc = max;\n    return (max > threshold) ? 1 : 0;\n}\n\nint main(){uint8_t a[]={0,1,2,3},b[]={0,2,4,6},c[]={7,7,7,7};Digest x={nullptr,a,4},y={nullptr,b,4},z={nullptr,c,4};double ab,ba,zz;int rab=ph_crosscorr(x,y,ab,.9),rba=ph_crosscorr(y,x,ba,.9),rzz=ph_crosscorr(z,z,zz,.9);std::cout<<\"ab=\"<<ab<<\" decision=\"<<rab<<\" ba=\"<<ba<<\" decision=\"<<rba<<\" constant_self=\"<<zz<<\" decision=\"<<rzz<<\"\\n\";if(std::abs(ab-2)>1e-12||std::abs(ba-.5)>1e-12||rab!=1||rba!=0||rzz!=0)return 1;}\n",
+  "stdout": "ab=2 decision=1 ba=0.5 decision=0 constant_self=0 decision=0\n",
+  "exit_code": 0,
+  "independent_normalized_correlation": 1.0,
+  "conclusion": "Order changes score2vs0.5 and decision1vs0 at0.9; identical constant digest rejected. Constant Pearson undefined; no oracle1 claim for constant case.",
+  "limits": "Synthetic uint8 digests only; not evidence these digests arise from real image pipeline. No sanitizer or invalid-memory input."
+}

@@ -1,0 +1,15 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "0767a1519fcf9df0ca5c89d9f4be163857512786073eabd3fccc773fcb5432b8",
+  "execution": "Original hash-tools module, actual OpenCV/NumPy; synthetic64x64uint8 grayscale arrays and malformed string; no network/video IO",
+  "controls": {
+    "uint8_checkerboard_quality": 0,
+    "float32_same_checkerboard_quality": 100,
+    "identical_pixel_values": true,
+    "malformed_base64_expected_vector_length": 1,
+    "malformed_base64_actual_vector_length": 0
+  },
+  "finding": "Exactly64x64uint8 bypasses float cast, so unsigned subtraction/multiplication wrap and identical pixels get different quality by dtype. String-length check plus nonstrict base64 decoder accepts!!!! as empty vector.",
+  "upstream_suite_run": false
+}

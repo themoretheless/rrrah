@@ -1,0 +1,42 @@
+{
+  "scope": "Six literal host-triplet invocations of unchanged pinned config.sub. No configure/compiler/build or pHash runtime. Legacy PHP helper only, not root CMake.",
+  "source_sha256": "76dae42e342b050c73d63a4c398703beecd0915d5350e8d667abcf0f746be6e2",
+  "cases": [
+    {
+      "input": "x86_64-pc-linux-gnu",
+      "exit": 0,
+      "stdout": "x86_64-pc-linux-gnu\n",
+      "stderr": ""
+    },
+    {
+      "input": "x86_64-apple-darwin",
+      "exit": 0,
+      "stdout": "x86_64-apple-darwin\n",
+      "stderr": ""
+    },
+    {
+      "input": "aarch64-apple-darwin",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Invalid configuration `aarch64-apple-darwin': machine `aarch64-apple' not recognized\n"
+    },
+    {
+      "input": "arm64-apple-darwin",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Invalid configuration `arm64-apple-darwin': machine `arm64-apple' not recognized\n"
+    },
+    {
+      "input": "riscv64-unknown-linux-gnu",
+      "exit": 0,
+      "stdout": "riscv64-unknown-linux-gnu\n",
+      "stderr": ""
+    },
+    {
+      "input": "inventedcpu-unknown-linux-gnu",
+      "exit": 0,
+      "stdout": "inventedcpu-unknown-linux-gnu\n",
+      "stderr": ""
+    }
+  ]
+}

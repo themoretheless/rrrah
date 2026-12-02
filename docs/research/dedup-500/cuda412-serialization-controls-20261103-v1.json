@@ -1,0 +1,17 @@
+{
+  "scope": "Exact original pHash struct/to_string extracted to C++20 harness with real std::format. Zero vs one significant low bit in kernel LSB packing per legal dimension. No CUDA execution.",
+  "source": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/CudapHash/include/phash_cuda.cuh",
+  "source_sha256": "0247352af21f286c2c1ccd18416841d7f5d9f3804616dee1411dcb0257d1c344",
+  "harness_sha256": "45271f05ee1cd341f3a8b20d1d3e24c47283c34cc187c0b23c0e3cf59e6bae8c",
+  "command": [
+    "clang++",
+    "-std=c++20",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/serialization-controls-20261103.cpp",
+    "-o",
+    ".dedup-work/cuda412-runtime-20261103/serialization-controls"
+  ],
+  "build_exit_code": 0,
+  "build_stderr": "",
+  "run_exit_code": 0,
+  "run_stdout": "5 0000000 0000000\n6 000000000 000000000\n7 0000000000000 0000000000000\n8 0000000000000000 0000000000000001\n9 000000000000000000000 000000000000000000000\n10 0000000000000000000000000 0000000000000000000000000\n11 0000000000000000000000000000000 0000000000000000000000000000000\n"
+}

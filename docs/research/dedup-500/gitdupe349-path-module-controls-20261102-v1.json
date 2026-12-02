@@ -1,0 +1,17 @@
+{
+  "repository": "BrianWeiHaoMa/git-dupe",
+  "commit": "780a471f0c26f0aeb05c39580cdd7bebd6dc3f3f",
+  "scope": "Original unchanged pure byte/path modules only; no Git process or upstream scenario suite",
+  "source_sha256": {
+    "operand": "ce96f915d53848d03e14a0ecf0b30f57655da04aec6e90496e0b2711b5b7fe68",
+    "pathspec": "4fcd27cf344e578b79fa434e851643127ad596383feb1215a8a0b738e30443c8",
+    "quoted": "8567288e293f10ab7575251239478df7f22766910a7424c1c8376248ff336626",
+    "scope": "5f6bda65e36820a79bb5630d3186ecc351824016463d21d3474121afc30c8fc9",
+    "stash": "37347595395dffb3a6a49224a281319700daf1f8d94ecf2c7044a83d7eb250ed"
+  },
+  "build_exit": 0,
+  "test_exit": 0,
+  "test_stdout": "\nrunning 17 tests\ntest operand::tests::a_word_holding_a_pattern_byte_or_beginning_with_a_colon_is_not_literal ... ok\ntest operand::tests::a_word_beginning_with_colon_slash_is_a_literal_path_from_the_root ... ok\ntest operand::tests::dots_and_repeated_and_trailing_slashes_are_removed ... ok\ntest operand::tests::every_other_byte_is_part_of_the_path ... ok\ntest operand::tests::an_ancestor_is_a_whole_leading_component_path_and_the_root_is_none ... ok\ntest operand::tests::a_relative_operand_is_joined_to_the_prefix_and_cleaned ... ok\ntest operand::tests::the_root_and_what_lies_outside_it_are_told_apart ... ok\ntest pathspec::tests::an_exact_exclusion_escapes_what_a_glob_reads_and_brackets_the_last_byte ... ok\ntest quoted::tests::every_control_byte_is_escaped_and_every_other_byte_kept ... ok\ntest pathspec::tests::a_path_is_written_after_the_magic_byte_for_byte ... ok\ntest stash::tests::not_untracked_after_m_in_a_negation_or_in_another_option ... ok\ntest scope::tests::the_root_is_every_region_path ... ok\ntest operand::tests::an_absolute_path_is_cleaned_the_same_way_and_dot_dot_at_the_top_is_the_top ... ok\ntest scope::tests::the_region_paths_at_or_below_a_path_or_the_path_below_a_region_path ... ok\ntest operand::tests::an_absolute_operand_is_cleaned_then_made_relative_to_the_root ... ok\ntest operand::tests::a_set_holds_a_path_at_or_below_another_by_whole_components ... ok\ntest stash::tests::untracked_in_full_as_a_prefix_or_in_a_bundle ... ok\n\ntest result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+  "source_unchanged": true,
+  "temporary_directory_removed": true
+}

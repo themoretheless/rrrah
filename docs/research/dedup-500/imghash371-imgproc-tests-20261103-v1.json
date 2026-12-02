@@ -1,0 +1,127 @@
+{
+  "exit_code": 0,
+  "passing_test_events": [
+    "TestObservedMedianFour",
+    "TestObservedMedianTwoPanic",
+    "TestObservedNormalizeConstantNaN",
+    "TestGrayscale_nil",
+    "TestGrayscale_valid",
+    "TestYCrCb_nil",
+    "TestYCrCb_valid",
+    "TestHSV_nil",
+    "TestHSV_valid",
+    "TestRgbToYCbCr/white",
+    "TestRgbToYCbCr/black",
+    "TestRgbToYCbCr/red",
+    "TestRgbToYCbCr/green",
+    "TestRgbToYCbCr/blue",
+    "TestRgbToYCbCr",
+    "TestRgbToHSV/white",
+    "TestRgbToHSV/black",
+    "TestRgbToHSV/red",
+    "TestRgbToHSV/green",
+    "TestRgbToHSV/blue",
+    "TestRgbToHSV/yellow",
+    "TestRgbToHSV/mid_gray",
+    "TestRgbToHSV",
+    "TestMean/nil_image",
+    "TestMean/single_pixel",
+    "TestMean/2x2_uniform",
+    "TestMean/2x2_varied",
+    "TestMean/empty_image",
+    "TestMean",
+    "TestMedian/nil_image",
+    "TestMedian/single_pixel",
+    "TestMedian/3_pixels_odd",
+    "TestMedian/empty_image",
+    "TestMedian",
+    "TestGetSize",
+    "TestCvRound",
+    "TestNormalize",
+    "TestNormalize_uniform",
+    "TestGrayToF32",
+    "TestGrayToF32_singlePixel",
+    "TestSaturateCastF32ToUI8/zero",
+    "TestSaturateCastF32ToUI8/mid",
+    "TestSaturateCastF32ToUI8/max",
+    "TestSaturateCastF32ToUI8/above_max",
+    "TestSaturateCastF32ToUI8/below_min",
+    "TestSaturateCastF32ToUI8/round_up",
+    "TestSaturateCastF32ToUI8/round_down",
+    "TestSaturateCastF32ToUI8",
+    "TestSaturateCastIToUI8/zero",
+    "TestSaturateCastIToUI8/mid",
+    "TestSaturateCastIToUI8/max",
+    "TestSaturateCastIToUI8/above_max",
+    "TestSaturateCastIToUI8/below_min",
+    "TestSaturateCastIToUI8",
+    "TestSaturateCastUI8ToF32/zero",
+    "TestSaturateCastUI8ToF32/mid",
+    "TestSaturateCastUI8ToF32/max",
+    "TestSaturateCastUI8ToF32",
+    "TestDCT",
+    "TestDCT_1x1",
+    "TestDctOrthogonal",
+    "TestTranspose",
+    "TestMatf32Tof64",
+    "TestMatf64Tof32",
+    "TestHaarDWT2D_oneLevel",
+    "TestHaarDWT2D_twoLevels",
+    "TestHaarDWT2D_empty"
+  ],
+  "scope": "Five unchanged original imgproc test files plus three authored earlier boundary controls. Go1.25 darwin arm64. Not complete imgproc or upstream suite.",
+  "files": [
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103/boundary_test.go",
+      "sha256": "6e10533a4bfcdf64e7dc22007069222c5388fb9fc85f5dee0fc3e07bb6afd671"
+    },
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103/color.go",
+      "sha256": "54de7dfb4ffb178e72c0592fed2e1a3a684d2093730f7cb55a3cbac03f55dfff"
+    },
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103/color_test.go",
+      "sha256": "a41c09cadc55501313e9780d119ba7d7de4fa18770eecac2706c737fcb7e52fa"
+    },
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103/common.go",
+      "sha256": "6c3ba02f8f9a0afd7f17f49cbe579a80f9c3bdc33a26eff776dd411bc7eac654"
+    },
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103/common_test.go",
+      "sha256": "a78d4d464f5894f9b993204c40eac278e23089f7e21b1902b013144780e23b43"
+    },
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103/convert.go",
+      "sha256": "6929cf1952f04f15f188e4395e1be7dd2ad83a45d41ef86a0778ea3e50b5d610"
+    },
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103/convert_test.go",
+      "sha256": "a3723e3d0f3c67a5e2c7f9b89a98edf792838a1761c43130c0a9ff4f6d43ec36"
+    },
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103/go.mod",
+      "sha256": "0d271f8a4597af61eaeb8f9ee784db8b45923b83fb0885d6b6d01998f4901bc6"
+    },
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103/saturatecast.go",
+      "sha256": "ed7a4b100556d1da7b24a20c66d4f7bd9ed91e9c8e48fe169863c67ed2392dfe"
+    },
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103/saturatecast_test.go",
+      "sha256": "26ce24dcbecea90b63ca81ac8a3db69026bb30ee7f6b13726af00cc659e8ea50"
+    },
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103/transform.go",
+      "sha256": "af0a947067b4e1da8959fb1be9d0c242b62be2ff4f852f82736b72ff926324de"
+    },
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103/transform_test.go",
+      "sha256": "a7a60ea7fe6a71c8bdd6f0b6fea965882c72cc683f157cfcc06c6f2f84df52c3"
+    },
+    {
+      "path": ".dedup-work/imghash371-imgproc-tests-20261103.log",
+      "sha256": "df20f895e914cadfcb553282d20a7767b10e63f9b283df80235c14c058e6b16b"
+    }
+  ]
+}

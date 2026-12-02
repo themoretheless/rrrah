@@ -1,0 +1,21 @@
+{
+  "source_sha256": "abdc3e469923fa6a4ade7a7bde1f553c3310a441ed2323d8cbaa720e9793cadb",
+  "control_source": "#include <cstdio>\n#include <cstring>\n#include <cstdint>\ntypedef uint64_t cimg_uint64;\n    bool isnan_double(\n        const double val) {  // Custom version that works with '-ffast-math'\n        if (sizeof(double) == 8) {\n            cimg_uint64 u;\n            std::memcpy(&u, &val, sizeof(double));\n            return ((unsigned int)(u >> 32) & 0x7fffffff) +\n                       ((unsigned int)u != 0) >\n                   0x7ff00000;\n        }\n#ifdef isnan\n        return (bool)isnan(val);\n#else\n        return !(val == val);\n#endif\n    }\n    bool isnan_float(\n        const float val) {  // Custom version that works with '-ffast-math'\n        if (sizeof(float) == 4) {\n            unsigned int u;\n            std::memcpy(&u, &val, sizeof(float));\n            return (u & 0x7fffffff) > 0x7f800000;\n        }\n#ifdef isnan\n        return (bool)isnan(val);\n#else\n        return !(val == val);\n#endif\n    }\nint main(){uint64_t d[]={0,0x8000000000000000ULL,1,0x8000000000000001ULL,0x3ff0000000000000ULL,0x7fefffffffffffffULL,0x7ff0000000000000ULL,0xfff0000000000000ULL,0x7ff0000000000001ULL,0x7ff8000000000000ULL,0xfff0000000000001ULL,0xfff8000000000000ULL};uint32_t f[]={0,0x80000000U,1,0x80000001U,0x3f800000U,0x7f7fffffU,0x7f800000U,0xff800000U,0x7f800001U,0x7fc00000U,0xff800001U,0xffc00000U};int errors=0;for(int i=0;i<12;++i){double x;std::memcpy(&x,d+i,8);bool want=((d[i]>>52)&2047)==2047 && (d[i]&0xfffffffffffffULL);errors+=isnan_double(x)!=want;float y;std::memcpy(&y,f+i,4);bool w=((f[i]>>23)&255)==255 && (f[i]&0x7fffffU);errors+=isnan_float(y)!=w;}std::printf(\"cases=24 errors=%d\\n\",errors);return errors?1:0;}\n",
+  "results": [
+    {
+      "flags": [
+        "-O2"
+      ],
+      "stdout": "cases=24 errors=0\n"
+    },
+    {
+      "flags": [
+        "-O2",
+        "-ffast-math"
+      ],
+      "stdout": "cases=24 errors=0\n"
+    }
+  ],
+  "method": "Verbatim original float/double is_nan functions; independent IEEE exponent/mantissa oracle, signed zeros/subnormals/finite/infinities/signaling and quiet NaN bit patterns. Native C++11, temporary files removed.",
+  "scope": "24 selected bit patterns under2 compiler configurations; not exhaustive, excludes half/long double, non-IEEE platforms/full CImg/pHash."
+}

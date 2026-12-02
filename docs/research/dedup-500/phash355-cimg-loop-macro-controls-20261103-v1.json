@@ -1,0 +1,43 @@
+{
+  "source_sha256": "abdc3e469923fa6a4ade7a7bde1f553c3310a441ed2323d8cbaa720e9793cadb",
+  "macro_slice_sha256": "a617b7d58550650e31e214b6fcc9fc7821992a6aa8e9ea206a99f2c039e95d75",
+  "scope": "Unchanged extracted macro block compiled with synthetic Img dimensions only. No full CImg or pHash build. No pointer or out-of-bounds controls. Temporary fixtures removed.",
+  "expected_intended_counts": {
+    "inside_xyzc_missing_channel": 24,
+    "yz_captured_x0": 4
+  },
+  "cases": [
+    {
+      "case": "yz_unbound_x0",
+      "compile_exit": 1,
+      "diagnostics": "<owned-temp>/yz_unbound_x0.cpp:251:30: error: use of undeclared identifier 'x0'\n  251 | int main(){Img img; int n=0; cimg_for_inYZ(img,0,1,1,2,y,z){++n;} return n;}\n      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/yz_unbound_x0.cpp:54:23: note: expanded from macro 'cimg_for_inYZ'\n   54 |     cimg_for_inZ(img, x0, z1, z) cimg_for_inY(img, y0, y1, y)\n      |                       ^~\n<owned-temp>/yz_unbound_x0.cpp:251:30: error: use of undeclared identifier 'x0'\n  251 | int main(){Img img; int n=0; cimg_for_inYZ(img,0,1,1,2,y,z){++n;} return n;}\n      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/yz_unbound_x0.cpp:54:23: note: expanded from macro 'cimg_for_inYZ'\n   54 |     cimg_for_inZ(img, x0, z1, z) cimg_for_inY(img, y0, y1, y)\n      |                       ^~\n2 errors generated.\n",
+      "fixture": "int main(){Img img; int n=0; cimg_for_inYZ(img,0,1,1,2,y,z){++n;} return n;}\n",
+      "fixture_sha256": "fd74c42ac68967135c550fb367396e6a7c93f05306d0c2f22957f24e49a25962"
+    },
+    {
+      "case": "xz_channel_unbound_y0",
+      "compile_exit": 1,
+      "diagnostics": "<owned-temp>/xz_channel_unbound_y0.cpp:251:30: error: use of undeclared identifier 'y0'\n  251 | int main(){Img img; int n=0; cimg_for_in2XZC(img,0,1,0,1,2,2,x,z,c){++n;} return n;}\n      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/xz_channel_unbound_y0.cpp:244:59: note: expanded from macro 'cimg_for_in2XZC'\n  244 |     cimg_for_in2C(img, c0, c1, c) cimg_for_in2XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n<owned-temp>/xz_channel_unbound_y0.cpp:251:30: error: use of undeclared identifier 'y0'\n  251 | int main(){Img img; int n=0; cimg_for_in2XZC(img,0,1,0,1,2,2,x,z,c){++n;} return n;}\n      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n<owned-temp>/xz_channel_unbound_y0.cpp:244:59: note: expanded from macro 'cimg_for_in2XZC'\n  244 |     cimg_for_in2C(img, c0, c1, c) cimg_for_in2XZ(img, x0, y0, x1, y1, x, z)\n      |                                                           ^~\n2 errors generated.\n",
+      "fixture": "int main(){Img img; int n=0; cimg_for_in2XZC(img,0,1,0,1,2,2,x,z,c){++n;} return n;}\n",
+      "fixture_sha256": "a6a12815c8e3a1938b801ac92566f6179981532b5d91fa9ccfe667e62f11fb6d"
+    },
+    {
+      "case": "inside_xyzc_missing_channel",
+      "compile_exit": 0,
+      "diagnostics": "",
+      "fixture": "int main(){Img img; int n=0; cimg_for_insideXYZC(img,x,y,z,c,1){++n;} std::printf(\"%d\\n\",n);}\n",
+      "fixture_sha256": "5f2ae6e18e088739163a196f7a0681f7ee803bfe044852d1aba0ed6ff4dd95fd",
+      "run_exit": 0,
+      "stdout": "8\n"
+    },
+    {
+      "case": "yz_captured_x0",
+      "compile_exit": 0,
+      "diagnostics": "",
+      "fixture": "int main(){Img img; int x0=0,n=0; cimg_for_inYZ(img,0,1,1,2,y,z){++n;} std::printf(\"%d\\n\",n);}\n",
+      "fixture_sha256": "87c8923cc1fb90db23e7ce9d3b5a38cfd1e892c67d8caabc67d0f1beb02da27d",
+      "run_exit": 0,
+      "stdout": "6\n"
+    }
+  ]
+}

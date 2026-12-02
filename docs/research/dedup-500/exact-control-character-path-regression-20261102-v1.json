@@ -1,0 +1,17 @@
+{
+  "command": "cargo +1.98.1 test -j 2 -p rrrah-dedup --no-default-features --test exact_files",
+  "exit_code": 0,
+  "passed": 53,
+  "failed": 0,
+  "ignored": 0,
+  "filtered": 0,
+  "test_seconds": 1.16,
+  "new_regression": "control_characters_in_roots_and_names_preserve_copy_partitions",
+  "scope": "Unix local filesystem; newline/tab/CR/quote/backslash/leading-dash names and roots, two authored byte families and equal-length negative, three overlapping root configurations, ordinary and verified scans, fixture contents unchanged. Does not qualify nonUTF8 creation on macOS or Windows.",
+  "source_sha256": {
+    "crates/rrrah-dedup/src/exact.rs": "51d326e34dc7373009843ee6ce996e726da950f731a46eb154151924664b030c",
+    "crates/rrrah-dedup/tests/exact_files.rs": "828fc749501d8ca7fc4e0ecb1fdd68640d37f0c6b2634ea667059b43da28c965"
+  },
+  "formatting_note": "Only line wrapping of new actual-partition expression changed while compilation was running; test logic identical.",
+  "production_code_changed": false
+}

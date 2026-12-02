@@ -1,0 +1,118 @@
+failat=8 calls=89 decoded=1 live=1 bytes=12 free_errors=0
+ALLOC call=1 size=1120
+0   transform-controls-oom-trace        0x0000000102b65674 allocate + 84
+1   transform-controls-oom-trace        0x0000000102b3fecc png_create_struct_2 + 144
+2   transform-controls-oom-trace        0x0000000102b43240 png_create_read_struct_2 + 76
+3   transform-controls-oom-trace        0x0000000102b65494 run + 184
+4   transform-controls-oom-trace        0x0000000102b653ac main + 68
+5   dyld                                0x0000000187f594e4 start + 6992
+ALLOC call=2 size=8192
+0   transform-controls-oom-trace        0x0000000102b65674 allocate + 84
+1   transform-controls-oom-trace        0x0000000102b400a4 png_malloc + 88
+2   transform-controls-oom-trace        0x0000000102b4029c png_malloc_warn + 80
+3   transform-controls-oom-trace        0x0000000102b4355c png_create_read_struct_2 + 872
+4   transform-controls-oom-trace        0x0000000102b65494 run + 184
+5   transform-controls-oom-trace        0x0000000102b653ac main + 68
+6   dyld                                0x0000000187f594e4 start + 6992
+ALLOC call=3 size=7152
+0   transform-controls-oom-trace        0x0000000102b65674 allocate + 84
+1   transform-controls-oom-trace        0x0000000102b400a4 png_malloc + 88
+2   transform-controls-oom-trace        0x0000000102b3c81c png_zalloc + 160
+3   libz128.dylib                       0x0000000102bb6350 inflateInit2_ + 236
+4   libz128.dylib                       0x0000000102bb6408 inflateInit_ + 44
+5   transform-controls-oom-trace        0x0000000102b435d4 png_create_read_struct_2 + 992
+6   transform-controls-oom-trace        0x0000000102b65494 run + 184
+7   transform-controls-oom-trace        0x0000000102b653ac main + 68
+8   dyld                                0x0000000187f594e4 start + 6992
+ALLOC call=4 size=368
+0   transform-controls-oom-trace        0x0000000102b65674 allocate + 84
+1   transform-controls-oom-trace        0x0000000102b3fecc png_create_struct_2 + 144
+2   transform-controls-oom-trace        0x0000000102b3c99c png_create_info_struct + 60
+3   transform-controls-oom-trace        0x0000000102b654d8 run + 252
+4   transform-controls-oom-trace        0x0000000102b653ac main + 68
+5   dyld                                0x0000000187f594e4 start + 6992
+ALLOC call=5 size=45
+0   transform-controls-oom-trace        0x0000000102b65674 allocate + 84
+1   transform-controls-oom-trace        0x0000000102b400a4 png_malloc + 88
+2   transform-controls-oom-trace        0x0000000102b4029c png_malloc_warn + 80
+3   transform-controls-oom-trace        0x0000000102b54e1c png_handle_pCAL + 216
+4   transform-controls-oom-trace        0x0000000102b43cd4 png_read_info + 1464
+5   transform-controls-oom-trace        0x0000000102b458fc png_read_png + 56
+6   transform-controls-oom-trace        0x0000000102b65520 run + 324
+7   transform-controls-oom-trace        0x0000000102b653ac main + 68
+8   dyld                                0x0000000187f594e4 start + 6992
+ALLOC call=6 size=16
+0   transform-controls-oom-trace        0x0000000102b65674 allocate + 84
+1   transform-controls-oom-trace        0x0000000102b400a4 png_malloc + 88
+2   transform-controls-oom-trace        0x0000000102b4029c png_malloc_warn + 80
+3   transform-controls-oom-trace        0x0000000102b551b0 png_handle_pCAL + 1132
+4   transform-controls-oom-trace        0x0000000102b43cd4 png_read_info + 1464
+5   transform-controls-oom-trace        0x0000000102b458fc png_read_png + 56
+6   transform-controls-oom-trace        0x0000000102b65520 run + 324
+7   transform-controls-oom-trace        0x0000000102b653ac main + 68
+8   dyld                                0x0000000187f594e4 start + 6992
+ALLOC call=7 size=12
+0   transform-controls-oom-trace        0x0000000102b65674 allocate + 84
+1   transform-controls-oom-trace        0x0000000102b400a4 png_malloc + 88
+2   transform-controls-oom-trace        0x0000000102b4029c png_malloc_warn + 80
+3   transform-controls-oom-trace        0x0000000102b593a8 png_set_pCAL + 108
+4   transform-controls-oom-trace        0x0000000102b55310 png_handle_pCAL + 1484
+5   transform-controls-oom-trace        0x0000000102b43cd4 png_read_info + 1464
+6   transform-controls-oom-trace        0x0000000102b458fc png_read_png + 56
+7   transform-controls-oom-trace        0x0000000102b65520 run + 324
+8   transform-controls-oom-trace        0x0000000102b653ac main + 68
+9   dyld                                0x0000000187f594e4 start + 6992
+ALLOC call=8 size=8
+0   transform-controls-oom-trace        0x0000000102b65674 allocate + 84
+1   transform-controls-oom-trace        0x0000000102b400a4 png_malloc + 88
+2   transform-controls-oom-trace        0x0000000102b4029c png_malloc_warn + 80
+3   transform-controls-oom-trace        0x0000000102b59438 png_set_pCAL + 252
+4   transform-controls-oom-trace        0x0000000102b55310 png_handle_pCAL + 1484
+5   transform-controls-oom-trace        0x0000000102b43cd4 png_read_info + 1464
+6   transform-controls-oom-trace        0x0000000102b458fc png_read_png + 56
+7   transform-controls-oom-trace        0x0000000102b65520 run + 324
+8   transform-controls-oom-trace        0x0000000102b653ac main + 68
+9   dyld                                0x0000000187f594e4 start + 6992
+libpng warning: Insufficient memory for pCAL units
+ALLOC call=9 size=10
+0   transform-controls-oom-trace        0x0000000102b65674 allocate + 84
+1   transform-controls-oom-trace        0x0000000102b400a4 png_malloc + 88
+2   transform-controls-oom-trace        0x0000000102b4029c png_malloc_warn + 80
+3   transform-controls-oom-trace        0x0000000102b55914 png_handle_tEXt + 256
+4   transform-controls-oom-trace        0x0000000102b43e08 png_read_info + 1772
+5   transform-controls-oom-trace        0x0000000102b458fc png_read_png + 56
+6   transform-controls-oom-trace        0x0000000102b65520 run + 324
+7   transform-controls-oom-trace        0x0000000102b653ac main + 68
+8   dyld                                0x0000000187f594e4 start + 6992
+ALLOC call=10 size=56
+0   transform-controls-oom-trace        0x0000000102b65674 allocate + 84
+1   transform-controls-oom-trace        0x0000000102b400a4 png_malloc + 88
+2   transform-controls-oom-trace        0x0000000102b4029c png_malloc_warn + 80
+3   transform-controls-oom-trace        0x0000000102b55a10 png_handle_tEXt + 508
+4   transform-controls-oom-trace        0x0000000102b43e08 png_read_info + 1772
+5   transform-controls-oom-trace        0x0000000102b458fc png_read_png + 56
+6   transform-controls-oom-trace        0x0000000102b65520 run + 324
+7   transform-controls-oom-trace        0x0000000102b653ac main + 68
+8   dyld                                0x0000000187f594e4 start + 6992
+ALLOC call=11 size=504
+0   transform-controls-oom-trace        0x0000000102b65674 allocate + 84
+1   transform-controls-oom-trace        0x0000000102b400a4 png_malloc + 88
+2   transform-controls-oom-trace        0x0000000102b4029c png_malloc_warn + 80
+3   transform-controls-oom-trace        0x0000000102b59e14 png_set_text_2 + 368
+4   transform-controls-oom-trace        0x0000000102b55aac png_handle_tEXt + 664
+5   transform-controls-oom-trace        0x0000000102b43e08 png_read_info + 1772
+6   transform-controls-oom-trace        0x0000000102b458fc png_read_png + 56
+7   transform-controls-oom-trace        0x0000000102b65520 run + 324
+8   transform-controls-oom-trace        0x0000000102b653ac main + 68
+9   dyld                                0x0000000187f594e4 start + 6992
+ALLOC call=12 size=12
+0   transform-controls-oom-trace        0x0000000102b65674 allocate + 84
+1   transform-controls-oom-trace        0x0000000102b400a4 png_malloc + 88
+2   transform-controls-oom-trace        0x0000000102b4029c png_malloc_warn + 80
+3   transform-controls-oom-trace        0x0000000102b5a0fc png_set_text_2 + 1112
+4   transform-controls-oom-trace        0x0000000102b55aac png_handle_tEXt + 664
+5   transform-controls-oom-trace        0x0000000102b43e08 png_read_info + 1772
+6   transform-controls-oom-trace        0x0000000102b458fc png_read_png + 56
+7   transform-controls-oom-trace        0x0000000102b65520 run + 324
+8   transform-controls-oom-trace        0x0000000102b653ac main + 68
+9   dyld                                0x0000000187f594e4 start + 6992

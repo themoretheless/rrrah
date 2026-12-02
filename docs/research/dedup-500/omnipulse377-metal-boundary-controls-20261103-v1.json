@@ -1,0 +1,80 @@
+{
+  "repository": "samvardhan03/Omnipulse",
+  "commit": "40ea823bcfedafab8e219e3796bf078671e78cfd",
+  "shader_path": "source",
+  "original_library_tests": {
+    "exit_code": 101,
+    "passed": 15,
+    "failed": 1,
+    "ignored": 0,
+    "failure": "kind::tests::auto_picks_cpu_in_this_build expects cpu but available auto backend is metal"
+  },
+  "authored_api_controls": {
+    "exit_code": 0,
+    "parameters": {
+      "j": 4,
+      "q": 4,
+      "depth": 2
+    },
+    "cases": [
+      {
+        "length": 1,
+        "relative_error": 0.0
+      },
+      {
+        "length": 2,
+        "relative_error": 0.0
+      },
+      {
+        "length": 3,
+        "relative_error": 0.0
+      },
+      {
+        "length": 5,
+        "relative_error": 0.0
+      },
+      {
+        "length": 7,
+        "relative_error": 1.0140427e-07
+      },
+      {
+        "length": 31,
+        "relative_error": 1.0179322e-06
+      },
+      {
+        "length": 127,
+        "relative_error": 3.0548003e-06
+      },
+      {
+        "length": 129,
+        "relative_error": 3.0052602e-06
+      },
+      {
+        "length": 255,
+        "relative_error": 6.0042744e-06
+      },
+      {
+        "length": 257,
+        "relative_error": 3.0765575e-06
+      },
+      {
+        "length": 513,
+        "relative_error": 4.178642e-06
+      }
+    ],
+    "checks": "Exact output lengths, all coefficients finite, CPU/Metal max absolute difference divided by CPU peak floor 1e-6 < 1e-4. One deterministic synthetic signal per length."
+  },
+  "logs": [
+    {
+      "path": ".dedup-work/omnipulse377-metal-unit-tests-20261103.log",
+      "sha256": "ef37f3e786ef9b1abbabce112b77fedb5f607860d61882fd0d2072f26b68e574"
+    },
+    {
+      "path": ".dedup-work/omnipulse377-metal-odd-controls-20261103.log",
+      "sha256": "e2c875659e2c6a30cd2c5078a3e701a4e5d03fc83a256d57a7dd5b337b5505fd"
+    }
+  ],
+  "harness": ".dedup-work/omnipulse377-upstream-20261103/crates/omni-backend/examples/rrrah_review_odd.rs",
+  "original_pinned_blobs_unchanged": 150,
+  "limitations": "Current local Apple GPU source path only. Boundary controls are authored, not upstream tests. Does not establish empirical accuracy, hard memory limits, Managed storage or full arbitrary-length correctness."
+}

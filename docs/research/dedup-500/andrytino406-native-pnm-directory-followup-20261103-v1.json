@@ -1,0 +1,46 @@
+{
+  "command": "cargo +1.98.1 test --offline -p rrrah-dedup --features decode --test pnm_decode -j2",
+  "exit_code": 0,
+  "passed": 4,
+  "failed": 0,
+  "ignored": 0,
+  "filtered_out": 0,
+  "new_test": "pnm_folder_search_finds_rescaled_pair_and_reports_corrupt_file",
+  "controls": {
+    "api": "scan_equal_pixel_roots",
+    "files": 4,
+    "layout": "Ownedtemporary root with nested subdirectory; 3healthyPGM and1truncatedPGM",
+    "pair_count": 6,
+    "equal_pairs": 1,
+    "different_pairs": 2,
+    "decode_issues": 3,
+    "all_decode_issues_involve_corrupt_file": true,
+    "traversal_issues": 0,
+    "source_issues": 0,
+    "aliases": 0,
+    "managed_used_after_return": 0
+  },
+  "sources": [
+    {
+      "path": "crates/rrrah-dedup/tests/pnm_decode.rs",
+      "sha256": "6b358cc37876ba134865cde02e398932982130051051100b912fbc8030f223e4"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/scan.rs",
+      "sha256": "810b2b2a7c6e4f5fe7e6c77c05ea5b85562c54908c9a72606a4dc19334f7ddd9"
+    },
+    {
+      "path": "crates/rrrah-decode/src/raster.rs",
+      "sha256": "455809feed9bb391cd48c1bf375e13c09cc86e5fa90c606f351ad6c6456906f1"
+    },
+    {
+      "path": "vendor/image/src/codecs/pnm/decoder.rs",
+      "sha256": "ea9e9ea002d92670d603f8bb716d776950283acb22ff0ecd0a40924ef8836151"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b"
+    }
+  ],
+  "scope": "Selected currentmacOS recursive pixel-equality folder search. Exhaustive6pairs for4ownedPGMs; no visualapproximate/grouping/CLI/Windows/globalcoverage claim. Previous3PNMintegration tests also passed."
+}

@@ -1,0 +1,71 @@
+{
+  "path": "doc/super-duper-display-image.xlsx",
+  "sha256": "505b50a1edbb152e6b8bfa51657a8db3541dd7571e96451930de3c1e802a312d",
+  "extraction": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/remaining-xlsx-cells-20261102-v1/super-duper-display-image.json",
+  "extraction_sha256": "55aa76fc3b301f1d3a39411cb456f1fd4d3c745f3d15ede27999808a47218901",
+  "populated_cells_read": 4828,
+  "worksheets_read": [
+    "xl/worksheets/sheet4.xml",
+    "xl/worksheets/sheet2.xml",
+    "xl/worksheets/sheet3.xml",
+    "xl/worksheets/sheet1.xml",
+    "xl/worksheets/sheet10.xml",
+    "xl/worksheets/sheet9.xml",
+    "xl/worksheets/sheet8.xml",
+    "xl/worksheets/sheet7.xml",
+    "xl/worksheets/sheet6.xml",
+    "xl/worksheets/sheet5.xml"
+  ],
+  "pending_worksheets": [],
+  "drawing_text_read": true,
+  "embedded_images_pending": [],
+  "full_manual_review": false,
+  "findings": [
+    "Read first8worksheet streams including2empty sheets: virtual keyboard variants,selection note, Japanese PPU/joypad register reference and ASCII0..127 table. All drawing text read: Internet/Game/Shell screen mockups,keyboard/cursor controls and ROM/CHR offset notes. Menu labels are UI design, not file-search implementation.",
+    "Remaining sheets5and6 each contain2044populated cells and have not been manually read.5embedded media assets and rendered layout remain pending.",
+    "Drawing offset note labels0x8010..0x10010 as CHR range, a32768byte interval. This does not itself prove a particular ROM layout or reconcile with8KBCHR asset previously structurally parsed. No ROM execution or source-byte inference from UI labels.",
+    "Both remaining2044cell sheets independently checked cell-by-cell against decimal32x30offset/hex0x2000address arithmetic including headers:4088stored values match,82formula texts retained. Combined display truncated, so not counted as complete manual reading or recalculation.5embedded images and rendered layout still pending.",
+    "All5embedded images individually viewed: three historical tile-editor screenshots, controller photo and sprite. No ROM execution; screenshots do not prove byte/pixel duplicate identity. Address grids retain automated-only coverage, rendered layout and formula recalculation remain open.",
+    "Individually read complete untruncated sheet6cell stream rows1..31,2044cells, and all16explicit formulas. Decimal offsets0..959 and corresponding0x2000..0x23BFaddress grid with row/column headers. Formula references increment prior offsets or DEC2HEX(8192+offset); no file traversal or duplicate grouping. Source formula caches not live recalculation. Sheet5 manual reading still pending.",
+    "Complete untruncated sheet5stream rows1..31read:2044cells and66explicit formula texts. Same0..959decimal/0x2000..0x23BFhex address grids with more formulas retained than sheet6. All4828populated cells/all drawing text and all5images now reviewed.82formula texts across both grids are source data; live spreadsheet recalculation/rendered layout/binary printer settings still not qualified."
+  ],
+  "previous_review": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/display-xlsx-content-review-20261102-v4.json",
+  "address_grid_control": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/display-address-grids-control-20261102-v1.json",
+  "embedded_images_viewed": [
+    {
+      "member": "xl/media/image5.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/display-xlsx-images-20261102-v1/image5.png",
+      "sha256": "73078e4c10a98e4b1065549a7179408653baf92d853b803854a33911dd0191f1",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "Historical YY-CHR screenshot of duper-rom.nes at008810/00A010 with symbol strip and selected horizontal filled tile pattern; screenshot only, no editor/ROM execution."
+    },
+    {
+      "member": "xl/media/image4.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/display-xlsx-images-20261102-v1/image4.png",
+      "sha256": "1f6f62b4174f2f0d73834a5ce31888826930e9456e620e3851273177abf840cd",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "Historical YY-CHR screenshot at008310/00A010 with character atlas and magnified numeric glyph; distinct selected offset and pattern."
+    },
+    {
+      "member": "xl/media/image3.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/display-xlsx-images-20261102-v1/image3.png",
+      "sha256": "ffcd3c13f22add71d10980b3680d5069fe18efb38e749700e161846e07c3bf97",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "Historical YY-CHR screenshot at008010/00A010 with alphabet/symbol atlas and blank selected tile; different editor view, not duplicate identity oracle."
+    },
+    {
+      "member": "xl/media/image2.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/display-xlsx-images-20261102-v1/image2.png",
+      "sha256": "faf54fd5472a84bfc7615886541e1601766a3ef4837815673a8a77ed8b0715ba",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "Cropped photograph of white Nintendo controller on dark desk with D-pad,SELECT/START and redA/Bbuttons."
+    },
+    {
+      "member": "xl/media/image1.png",
+      "local": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/astoria-d--super-duper-nes/display-xlsx-images-20261102-v1/image1.png",
+      "sha256": "de8ed6ff52b8aa695b11e1aab46d281f7b0c783ce53f173396a24a97e45254c1",
+      "method": "complete individual embedded PNG visual inspection",
+      "finding": "Small low-resolution pixel-art Mario-like sprite on blue background; visual asset only, no file-search code."
+    }
+  ]
+}

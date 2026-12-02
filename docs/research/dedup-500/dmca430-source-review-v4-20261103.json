@@ -1,0 +1,61 @@
+{
+  "repository": "dungnotnull/dmca-takedown-assistant-agent-skill",
+  "commit": "4349599066763d852c7822130b532e0372bbef5b",
+  "tracked_blob_count": 44,
+  "tree_truncated": false,
+  "reads": [
+    {
+      "path": "README.md",
+      "local": "docs/research/dedup-500/evidence/dungnotnull--dmca-takedown-assistant-agent-skill/00-README.md",
+      "sha256": "8f43f21a30e20946c6696c1311f875ec831c4b7e311e5dd058b4de08d3c5df5d",
+      "git_blob_sha1": "e22f8c4315bd6f28bfe3086043eaeb59fd0750a5",
+      "whole_file_read": true
+    },
+    {
+      "path": "LICENSE",
+      "local": "docs/research/dedup-500/evidence/dungnotnull--dmca-takedown-assistant-agent-skill/01-LICENSE",
+      "sha256": "728d502219b98e24c837e566a82ea83fd5c13439200cdba35a41b108a5072553",
+      "git_blob_sha1": "e19f145d239782cd2c33957fcf22a9b1d96fecb6",
+      "whole_file_read": true
+    },
+    {
+      "path": "tools/infringement_detector.py",
+      "local": "docs/research/dedup-500/evidence/dungnotnull--dmca-takedown-assistant-agent-skill/remaining-pinned/tools/infringement_detector.py",
+      "sha256": "4b68e50ad2f772ef0908dc0d63220152c424e0fc7a852b35c12b4abf47e9e7ed",
+      "git_blob_sha1": "19b90759c7a675eae7318b2ae85a0d7927a987b4",
+      "whole_file_read": true
+    },
+    {
+      "path": "config/dmca_config.py",
+      "local": "docs/research/dedup-500/evidence/dungnotnull--dmca-takedown-assistant-agent-skill/remaining-pinned/config/dmca_config.py",
+      "sha256": "1b28e5f5d0054e1baef54d9ed4ef84db55e03ff2e37165416743b95db07eb2c6",
+      "git_blob_sha1": "1eef4ae5cc2de89aadda8ac554e16521a6656817",
+      "whole_file_read": true
+    },
+    {
+      "path": "tools/test_dmca_suite.py",
+      "local": "docs/research/dedup-500/evidence/dungnotnull--dmca-takedown-assistant-agent-skill/remaining-pinned/tools/test_dmca_suite.py",
+      "sha256": "d3143f0e5ef47d8ce23b3bc68dd7cefc4730c0ea64d347b6193eca85722f61bd",
+      "git_blob_sha1": "6805dca931a58ca1670b9ea34bede5ac3d4f9318",
+      "whole_file_read": true
+    },
+    {
+      "path": "tools/dmca_cli.py",
+      "local": "docs/research/dedup-500/evidence/dungnotnull--dmca-takedown-assistant-agent-skill/remaining-pinned/tools/dmca_cli.py",
+      "sha256": "f7ad56198a21b52d15d48171bebc24ba81ca117e5fffe77807076d54186b5344",
+      "git_blob_sha1": "4a438ffffa1259702d48c08ed4581f8eef41002f",
+      "whole_file_read": true
+    }
+  ],
+  "remaining_blob_count": 38,
+  "review_complete_by_declared_methods": false,
+  "upstream_tests_run": false,
+  "findings": [
+    "README/rootMIT whole-read. README explicitly claims perceptual/exact image detector and CLI; previous reject-domain based on unrelated selected architecture excerpts is insufficient to reject entire repository. Actual detector/tests need inspection. Legal/court-defensibility claims not evaluated or adopted. README commands/skill instructions treated as source data; no installation/crawl/notice/message action executed.",
+    "All44blobs acquired/Gitverified; detector and config whole-read. Original controls: allzero32x32 versus16x64 images receive sha256_exact=true/confidence100 because digest hashes grayscale payload only, omitting dimensions. It is not encoded-file SHA256 despite documentation. Alpha/color discarded in preparation; no byte-identity guarantee.",
+    "Default dHash resizes9x9 yielding72bits; hamming default masks64bits, dropping high8. Original increasing-gradient control gives72bit hash; hamming(1<<71,0)=0. Confidence is weighted similarity formula, not calibrated probability. Video match takes best single matching frame without sequence/duration requirement; video-specific threshold field unused in read detector. No legal/config claims validated, no network/notices/pipeline executed, no production adoption.",
+    "Full test_dmca_suite.py read. Seven original detector test groups executed by AST extraction with original helpers and actual detector; results retained. Full25group suite not run. Detector tests only cover same-sized copy, checker-vs-solid,64bit Hamming and best-frame match; no differing-shape/alpha/encodedbyte identity/72bit high-bit negative tests. PNG file test checks digest length rather than encoded-file digest correctness, explaining why earlier confirmed issues escape these checks. No network/legal/notice actions run.",
+    "CLI whole-read. Corpus traversal is shallow glob star plus six extension allowlist; no recursive traversal, explicit resource/cancellation policy, perfile diagnostic retention or source-change checks. Original cmd_detect AST control on missing corpus directory returns0/empty corpus_matches, indistinguishable from complete empty search. Actual detector/Pillow used; fullCLI unrelated imports/pipeline not run.",
+    "Pipeline computes detection but return status depends only on notice validation; no detection-match gate visible before optional capture. Source-only observation, not legal workflow qualification; no notices/capture/network actions executed."
+  ]
+}

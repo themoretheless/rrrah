@@ -2,7 +2,7 @@
   "index": 361,
   "repository": "thorn-oss/perception",
   "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
-  "review_scope": "selected pinned source excerpts and file/test inventory; not a full-file audit or executed test run",
+  "review_scope": "86/94manual artifacts;8remain. Full unmodified frozen upstream suite59cases:57pass2FFmpeg-vsync failures,0skip;94sourcepins unchanged. Full visual/generated manual review incomplete.",
   "decision": "shortlist",
   "finding": "Local-descriptor dedup explicitly calls findHomography; strongest inspected crop/geometric verification reference, Apache-2.0.",
   "available_source_evidence": [
@@ -60,7 +60,7 @@
   "license_metadata": "Apache-2.0",
   "license_scope": "screening metadata; nested licenses require checking before copying",
   "tests_detected": 6,
-  "upstream_tests_run": false,
+  "upstream_tests_run": true,
   "tests_inventory_scope": "path-name detection only; not a validated test-count or test run",
   "tree_truncated": false,
   "available_readme_license_evidence": [
@@ -84,5 +84,8 @@
       "source": false,
       "test": false
     }
-  ]
+  ],
+  "latest_source_review": "docs/research/dedup-500/perception361-source-review-v37-20261103.json",
+  "full_manual_review": false,
+  "upstream_tests_passed": false
 }

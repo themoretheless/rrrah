@@ -1,0 +1,31 @@
+{
+  "repository": "apaz-cli/Image-Hashing-Tools",
+  "commit": "b7d17d2d8bd27687c73db7b30996b26be6ebeb59",
+  "harness": {
+    "path": "docs/research/dedup-500/evidence/apaz-cli--Image-Hashing-Tools/ImageIOControls-20261103.java",
+    "sha256": "04665eacebbb0fd60ed6dbe42532838bfef9e2867cb0b59e1146cbd314ce7a9a"
+  },
+  "executions": [
+    {
+      "mode": "save",
+      "exit_code": 0,
+      "stdout": "existing_target_overwritten=true; returned_path_exists=false; returned_path_is_requested_target=false\n",
+      "stderr": ""
+    },
+    {
+      "mode": "emplace",
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "THERE HAS BEEN A PROBLEM, AND THIS METHOD HAS BROKEN. PLEASE CREATE AN ISSUE ON GITHUB WITH THE FOLLOWING STACK TRACE: \njava.lang.NoSuchMethodException: image.implementations.GreyscaleImage.<init>(image.IImage,java.lang.String,boolean)\n\tat java.base/java.lang.Class.getConstructor0(Class.java:3763)\n\tat java.base/java.lang.Class.getConstructor(Class.java:2444)\n\tat image.implementations.SourcedImage.emplaceSubimage(SourcedImage.java:166)\n\tat ImageIOControls.main(ImageIOControls.java:4)\n"
+    }
+  ],
+  "observations": {
+    "existing_target_overwritten": true,
+    "reported_saved_path_exists": false,
+    "reported_path_differs_from_target": true,
+    "sourced_emplace_process_exit": 2,
+    "sourced_emplace_cause": "NoSuchMethodException for nonexistent image-class constructor"
+  },
+  "scope": "Original compiled classes on JDK21. Real image saving twice to owned temporary subdirectory PNG, black then white; pixels reread independently with ImageIO. Separate bounded JVM executes original emplace and observes library System.exit(2). No user files/network/UI; temporary tree removed.",
+  "post_run_verified_git_blobs": 88
+}

@@ -1,0 +1,64 @@
+{
+  "name": "@iocium/domhash",
+  "sideEffects": false,
+  "version": "0.2.0",
+  "description": "Structure- and layout-aware perceptual hashing for HTML/DOM trees.",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "browser": "dist/umd/index.umd.js",
+  "unpkg": "dist/umd/index.umd.js",
+  "jsdelivr": "dist/umd/index.umd.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./cli": {
+      "import": "./dist/cli.mjs",
+      "require": "./dist/cli.js"
+    }
+  },
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "test": "node ./scripts/runTests.js",
+    "test:coverage": "node ./scripts/runTests.js --coverage",
+    "typecheck": "tsc --noEmit",
+    "docs": "typedoc",
+    "profile": "node scripts/profile.js",
+    "benchmark": "node scripts/benchmark.js"
+  },
+  "bin": {
+    "domhash": "dist/cli.js"
+  },
+  "keywords": [
+    "hash",
+    "dom",
+    "layout",
+    "html",
+    "similarity",
+    "perceptual"
+  ],
+  "author": "iocium",
+  "license": "MIT",
+  "dependencies": {
+    "@noble/hashes": "^2.2.0",
+    "commander": "^15.0.0",
+    "diff": "^9.0.0",
+    "linkedom": "^0.18.11",
+    "puppeteer-core": "^25.0.2",
+    "typedoc": "^0.28.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.17",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.0.0",
+    "auto-changelog": "^2.5.0",
+    "jest": "^30.0.3",
+    "jest-environment-jsdom": "^30.0.2",
+    "miniflare": "^5.20260911.0-alpha",
+    "ts-jest": "^29.4.0",
+    "tsup": "^8.5.0",
+    "typescript": "^7.0.2"
+  }
+}

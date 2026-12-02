@@ -1,0 +1,14 @@
+{
+  "compile_command": [
+    "clang",
+    "docs/research/dedup-500/evidence/andry-tino--phash/png-malloc-warn-control-20261103.c",
+    "-o",
+    ".dedup-work/andrytino406-runtime-20261103/png-malloc-warn-control"
+  ],
+  "exit_code": 0,
+  "stdout": "allocation_failure_flags_restored=1 null_context_skips_allocator=1\n",
+  "harness": "docs/research/dedup-500/evidence/andry-tino--phash/png-malloc-warn-control-20261103.c",
+  "harness_sha256": "1a89cc38f66a54cec22e3e211139a475fd458e2192bf423b0937f5dbd3eecb8b",
+  "source_sha256": "cb4607980a97b4f5f71fccdb016c1f953ba7adeb43f574aa74cc86edb1bf1697",
+  "scope": "Exact original png_malloc_warn with minimal type/flag shim and authored failing allocator. Checks temporary flag and restored original bits; no real libpng allocation failure or longjmp/resource-lifetime qualification."
+}

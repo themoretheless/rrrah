@@ -1,0 +1,43 @@
+{
+  "repository": "AiLECS/netPDQContainer",
+  "commit": "52fb7a10bc785b55d505dba78b924e6c78e1cbf8",
+  "method": "All raw bytes SHA256/Gitblob verified; complete normalized line scan, length/hex/blank/duplicate inventory. Hash text only, no corresponding images acquired or semantic category/provenance validation.",
+  "datasets": [
+    {
+      "path": "hashes/ignorable.PDQ",
+      "local": "docs/research/dedup-500/evidence/AiLECS--netPDQContainer/remaining-pinned/hashes/ignorable.PDQ",
+      "bytes": 57976750,
+      "sha256": "5279c64e40b34ee46c76434321247b49193b081b6dc41ec9562cb827869e4066",
+      "git_blob_sha1": "acf3916720707da75d6298806a6b471da955e12e",
+      "rows": 891950,
+      "valid64hex": 891950,
+      "blank": 0,
+      "invalid": 0,
+      "duplicate_normalized_rows": 85654,
+      "unique_normalized_rows": 806296,
+      "normalized_length_counts": {
+        "64": 891950
+      },
+      "normalized_set_sha256": "879b61b5112b280af5aefb95693c0a22e2aa0a9e4f685cb569bb68a407c79de9"
+    },
+    {
+      "path": "hashes/porn.PDQ",
+      "local": "docs/research/dedup-500/evidence/AiLECS--netPDQContainer/remaining-pinned/hashes/porn.PDQ",
+      "bytes": 20961785,
+      "sha256": "368f0fae3f9bc0154f9f941d4cc3d21aa136c11efada2e268d2410323e2df23f",
+      "git_blob_sha1": "4ada86defac179698813207f55aa3b1e0df527db",
+      "rows": 322489,
+      "valid64hex": 322489,
+      "blank": 0,
+      "invalid": 0,
+      "duplicate_normalized_rows": 2479,
+      "unique_normalized_rows": 320010,
+      "normalized_length_counts": {
+        "64": 322489
+      },
+      "normalized_set_sha256": "857d6527c1b2f7fc78d823e8ce962c158f396cdbd557139429a925d50dd64e2d"
+    }
+  ],
+  "cross_dataset_unique_hash_overlap": 5,
+  "interpretation": "Repeated hash values and cross-category overlap do not prove equal images or incorrect categories. Source netMIH implementation and its duplicate/category aggregation behavior remain unqualified."
+}

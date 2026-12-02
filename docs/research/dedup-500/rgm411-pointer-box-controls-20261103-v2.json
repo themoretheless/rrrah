@@ -1,0 +1,21 @@
+{
+  "scope": "Exact original one-line void* boxing helper extracted to Foundation harness; no full framework/header/runner execution. v1 harness quoting failure corrected.",
+  "source": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/remaining-pinned/Lagrangian/Lagrangian/L3Types.h",
+  "sha256": "0678ecf5a951b1400abc7f33c74cf7e381d5d5726f6e7e28fd4646fcf8b21511",
+  "harness": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/pointer-box-controls-20261103.m",
+  "harness_sha256": "51a87d72c73d4f007f1a99e6a29a4b8a5dd043103b13a3f55e29fb0ff07c0fa6",
+  "command": [
+    "clang",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/pointer-box-controls-20261103.m",
+    "-o",
+    ".dedup-work/rgm411-runtime-20261103/pointer-box-controls"
+  ],
+  "build_exit_code": 0,
+  "run_exit_code": 0,
+  "run_stdout": "1 1\n",
+  "distinct_nonnull_pointers_equal_after_boxing": true,
+  "boxed_pointer_is_null": true
+}

@@ -1,0 +1,22 @@
+{
+  "repository": "alexfcoding/ImageCleaner",
+  "commit": "6f8af04223d30ae6a77880e280b1ef53f71f8a4e",
+  "source_sha256": "94cfdc6089b6ff326a90211cc9ede1a5c5e5c893d3d074160fc2a97edbcb3bc7",
+  "python_version": "3.12.14 (main, Aug 25 2026, 13:50:33) [Clang 22.1.3 ]",
+  "opencv_version": "4.14.0",
+  "results": {
+    "solid_red_blue_hamming": 0,
+    "hash_elements": 256,
+    "hash_unique_values": [
+      255
+    ],
+    "rectangular_grab": "IndexError",
+    "threshold0_solid_colors": {
+      "retained": 1,
+      "moved": 1
+    },
+    "invalid_input": "cv2.error",
+    "missing_output": "FileNotFoundError"
+  },
+  "scope": "Original function definitions extracted via AST; argparse/top-level clean_folder not executed. GUI imshow/waitKey replaced with noops; real OpenCV resize/decode and real rename limited to temporary fixtures, cleaned afterward. Not full interactive runtime or accuracy qualification."
+}

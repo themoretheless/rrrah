@@ -1,0 +1,585 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DMCA Takedown Assistant - Skill Schemas",
+  "description": "JSON schemas for skill inputs, outputs, and configuration",
+  "version": "1.1.0",
+  "definitions": {
+    "ExecutionContext": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Unique identifier for this analysis case"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "vi"],
+          "description": "Output language"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Analysis start timestamp"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Additional metadata"
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Shared state between skills"
+        },
+        "evidence_chain": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EvidenceEntry"
+          },
+          "description": "Chain of evidence entries"
+        },
+        "degradation_level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Current data degradation level"
+        }
+      },
+      "required": ["case_id", "language", "start_time"]
+    },
+    "EvidenceEntry": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Source of evidence"
+        },
+        "content": {
+          "description": "Evidence content"
+        },
+        "tier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "description": "Evidence tier (1=highest, 4=lowest)"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When evidence was collected"
+        }
+      },
+      "required": ["source", "content", "tier", "timestamp"]
+    },
+    "SkillDescriptor": {
+      "type": "object",
+      "properties": {
+        "skill_id": {
+          "type": "string",
+          "description": "Unique skill identifier"
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable skill name"
+        },
+        "description": {
+          "type": "string",
+          "description": "Skill description"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Semantic version"
+        },
+        "author": {
+          "type": "string",
+          "description": "Skill author"
+        },
+        "input_schema": {
+          "$ref": "#/definitions/Schema"
+        },
+        "output_schema": {
+          "$ref": "#/definitions/Schema"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Required skills"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["CRITICAL", "HIGH", "NORMAL", "LOW"],
+          "description": "Execution priority"
+        },
+        "timeout_s": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Timeout in seconds"
+        },
+        "retry_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Maximum retry attempts"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Skill tags"
+        },
+        "requires_tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Required tools"
+        },
+        "produces_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Output artifacts"
+        }
+      },
+      "required": ["skill_id", "name", "description", "version"]
+    },
+    "Schema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["object", "array", "string", "number", "boolean", "null"]
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/Schema"
+          }
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "items": {
+          "$ref": "#/definitions/Schema"
+        },
+        "description": {
+          "type": "string"
+        },
+        "enum": {
+          "type": "array",
+          "items": true
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "minItems": {
+          "type": "integer"
+        },
+        "maxItems": {
+          "type": "integer"
+        }
+      },
+      "required": ["type"]
+    },
+    "RequirementsInput": {
+      "type": "object",
+      "properties": {
+        "raw_user_message": {
+          "type": "string",
+          "description": "User's initial request"
+        },
+        "provided_materials": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional file paths or URLs"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "vi"],
+          "description": "Preferred output language"
+        }
+      },
+      "required": ["raw_user_message"]
+    },
+    "RequirementsOutput": {
+      "type": "object",
+      "properties": {
+        "object_of_analysis": {
+          "type": "string",
+          "description": "The specific asset or case being analyzed"
+        },
+        "scope": {
+          "type": "string",
+          "description": "Analysis scope and boundaries"
+        },
+        "timeframe": {
+          "type": "string",
+          "description": "Applicable timeframe"
+        },
+        "available_inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Available input materials"
+        },
+        "target_audience": {
+          "type": "string",
+          "description": "Intended audience"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "vi"]
+        },
+        "analysis_type": {
+          "type": "string",
+          "enum": [
+            "infringement_detection",
+            "notice_generation",
+            "evidence_collection",
+            "jurisdiction_classification",
+            "full_analysis"
+          ]
+        }
+      },
+      "required": ["object_of_analysis", "language", "analysis_type"]
+    },
+    "CoreAnalysisInput": {
+      "type": "object",
+      "properties": {
+        "copyrighted_asset": {
+          "type": "string",
+          "description": "Path or URL to copyrighted asset"
+        },
+        "ownership_proof": {
+          "type": "object",
+          "description": "Documentation of ownership"
+        },
+        "infringing_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "URLs suspected of infringement"
+        },
+        "jurisdiction": {
+          "type": "string",
+          "description": "Target jurisdiction (optional)"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "vi"]
+        }
+      },
+      "required": ["copyrighted_asset", "ownership_proof", "infringing_urls"]
+    },
+    "CoreAnalysisOutput": {
+      "type": "object",
+      "properties": {
+        "infringement_report": {
+          "type": "object",
+          "description": "Detailed infringement detection results"
+        },
+        "notice": {
+          "type": "object",
+          "description": "Jurisdiction-correct takedown notice"
+        },
+        "evidence_record": {
+          "type": "object",
+          "description": "Tamper-evident evidence chain"
+        },
+        "counter_notice_process": {
+          "type": "object",
+          "description": "Counter-notice procedure"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "Takedown Ready",
+            "Partial (some jurisdictions)",
+            "Insufficient Evidence",
+            "Inconclusive"
+          ]
+        }
+      },
+      "required": ["infringement_report", "notice", "evidence_record", "verdict"]
+    },
+    "InfringementDetection": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["pHash", "dHash", "aHash", "SHA-256", "video_keyframe"]
+        },
+        "hash_distance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64,
+          "description": "Hamming distance for perceptual hashes"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Confidence percentage"
+        },
+        "match": {
+          "type": "boolean",
+          "description": "Whether infringement was detected"
+        }
+      },
+      "required": ["url", "method", "confidence", "match"]
+    },
+    "JurisdictionInfo": {
+      "type": "object",
+      "properties": {
+        "country_code": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "description": "ISO 3166-1 alpha-2 country code"
+        },
+        "regime": {
+          "type": "string",
+          "description": "Legal regime governing copyright"
+        },
+        "agent_registry": {
+          "type": "string",
+          "format": "uri",
+          "description": "Designated agent registry URL"
+        },
+        "counter_notice_window_days": {
+          "type": "string",
+          "description": "Counter-notice response window"
+        },
+        "language": {
+          "type": "string",
+          "description": "Official language"
+        }
+      },
+      "required": ["country_code", "regime"]
+    },
+    "TakedownNotice": {
+      "type": "object",
+      "properties": {
+        "complainant_signature": {
+          "type": "string",
+          "description": "Physical or electronic signature"
+        },
+        "owner_identification": {
+          "type": "string",
+          "description": "Identification of copyrighted work"
+        },
+        "infringing_material_location": {
+          "type": "string",
+          "description": "URL or identification of infringing material"
+        },
+        "contact_info": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            }
+          }
+        },
+        "good_faith_statement": {
+          "type": "boolean",
+          "description": "Good faith belief statement included"
+        },
+        "accuracy_perjury_statement": {
+          "type": "boolean",
+          "description": "Accuracy under penalty of perjury statement included"
+        },
+        "jurisdiction": {
+          "type": "string",
+          "description": "Notice jurisdiction"
+        },
+        "platform_agent": {
+          "type": "string",
+          "description": "Designated agent information"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "complainant_signature",
+        "owner_identification",
+        "infringing_material_location",
+        "contact_info",
+        "good_faith_statement",
+        "accuracy_perjury_statement"
+      ]
+    },
+    "EvidenceRecord": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "chain_of_custody": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EvidenceEntry"
+          }
+        },
+        "sealed": {
+          "type": "boolean",
+          "description": "Whether evidence chain is cryptographically sealed"
+        },
+        "integrity_verified": {
+          "type": "boolean",
+          "description": "Whether integrity verification passed"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["case_id", "chain_of_custody", "sealed", "integrity_verified"]
+    },
+    "QualityGateResult": {
+      "type": "object",
+      "properties": {
+        "gate_id": {
+          "type": "string",
+          "enum": ["U1", "U2", "U3", "U4", "U5", "U6", "G1", "G2", "G3", "G4"]
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "auto_fix_attempted": {
+          "type": "boolean"
+        },
+        "retry_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "error_message": {
+          "type": "string"
+        }
+      },
+      "required": ["gate_id", "passed"]
+    },
+    "AnalysisReport": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "vi"]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "Takedown Ready",
+            "Partial (some jurisdictions)",
+            "Insufficient Evidence",
+            "Inconclusive"
+          ]
+        },
+        "requirements": {
+          "$ref": "#/definitions/RequirementsOutput"
+        },
+        "evidence_collected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EvidenceEntry"
+          }
+        },
+        "infringement_detections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/InfringementDetection"
+          }
+        },
+        "jurisdictions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/JurisdictionInfo"
+          }
+        },
+        "notice": {
+          "$ref": "#/definitions/TakedownNotice"
+        },
+        "evidence_record": {
+          "$ref": "#/definitions/EvidenceRecord"
+        },
+        "quality_gates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/QualityGateResult"
+          }
+        },
+        "degradation_level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "disclosure": {
+          "type": "string",
+          "description": "Mandatory disclosure notice"
+        },
+        "recommended_actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "timeline": {
+                "type": "string"
+              },
+              "priority": {
+                "type": "string",
+                "enum": ["HIGH", "MEDIUM", "LOW"]
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "case_id",
+        "timestamp",
+        "language",
+        "verdict",
+        "notice",
+        "evidence_record",
+        "quality_gates",
+        "degradation_level",
+        "disclosure"
+      ]
+    }
+  }
+}

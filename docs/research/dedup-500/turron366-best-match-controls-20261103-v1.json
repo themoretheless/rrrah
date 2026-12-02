@@ -1,0 +1,19 @@
+{
+  "repository": "Fl1s/turron",
+  "commit": "c29206a56756309d721c930dde8e829c72b39d56",
+  "execution": "ActualJava17 unchanged extracted findBestMatch and calculateSlidingDistanceWithEarlyExit method bodies, unchanged score body with static modifier for Lombok utility semantics. Explicit local cache/repository/entity adapters; no Spring/DB/Kafka/Minio.",
+  "source_sha256": "802c7248447bc5678a7c16af927b04656a61464e8834aecc43941766e88cc255",
+  "harness_sha256": "32451fda5a2beaa82fcc38f41f71507e5151f1095c94c00e89fe97a5b63f7ec7",
+  "score_adapted_sha256": "7b5f25a740db375321343e2a1943a872b9c657dbac92e688626ddf30974cd11b",
+  "control": {
+    "snippet_frames": 4,
+    "source_frames": 4,
+    "each_frame_hamming": 63,
+    "all_windows_rejected": true,
+    "returned_source": "bad-source",
+    "captured_persisted_score": "Double.MAX_VALUE"
+  },
+  "output": "returned=bad-source\npersisted_score=Double.MAX_VALUE\nall_window_distances=63\n",
+  "finding": "All rejected alignments still produce selected/persisted source because MAX_VALUE score admitted to empty top5 and no final acceptance threshold.",
+  "upstream_tests_run": false
+}

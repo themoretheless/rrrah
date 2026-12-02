@@ -1,0 +1,16 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "311817cac7f8beedb2bc3798a294a7ec0f0101f9650d25a7104c7807ae8ab530",
+  "execution": "Original class/function AST; actual pandas, explicit no-op persistence and synthetic failing transform/empty synchronized-hasher adapters; no process pool or video decoder exercised",
+  "controls": {
+    "empty_multihash_output_rows": 0,
+    "errors_raise_returned_rows": 2,
+    "recorded_errors": [
+      "synthetic transform failure",
+      "synthetic transform failure"
+    ]
+  },
+  "finding": "errors=raise is unused and transform exceptions become rows. Successful empty multihash removes video from resulting hashes rather than preserving unknown row.",
+  "upstream_suite_run": false
+}

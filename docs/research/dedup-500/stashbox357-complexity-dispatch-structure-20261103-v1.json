@@ -1,0 +1,5139 @@
+{
+  "source": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/internal/models/generated_exec.go",
+  "source_sha256": "3507753a4ff752b1ad6daf5661850342f850966a0445434c3b44c4e9107e6310",
+  "case_count": 513,
+  "mismatches": [],
+  "checks": [
+    {
+      "field": "BodyModification.description",
+      "selector": [
+        [
+          "BodyModification",
+          "Description"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "BodyModification.location",
+      "selector": [
+        [
+          "BodyModification",
+          "Location"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ClusterMember.hash",
+      "selector": [
+        [
+          "ClusterMember",
+          "Hash"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ClusterMember.scene_submissions",
+      "selector": [
+        [
+          "ClusterMember",
+          "SceneSubmissions"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ClusterOshash.hash",
+      "selector": [
+        [
+          "ClusterOshash",
+          "Hash"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ClusterOshash.reports",
+      "selector": [
+        [
+          "ClusterOshash",
+          "Reports"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ClusterOshash.submissions",
+      "selector": [
+        [
+          "ClusterOshash",
+          "Submissions"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ClusterSceneSubmission.durations",
+      "selector": [
+        [
+          "ClusterSceneSubmission",
+          "Durations"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ClusterSceneSubmission.linked_fingerprints",
+      "selector": [
+        [
+          "ClusterSceneSubmission",
+          "LinkedFingerprints"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ClusterSceneSubmission.reports",
+      "selector": [
+        [
+          "ClusterSceneSubmission",
+          "Reports"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ClusterSceneSubmission.scene",
+      "selector": [
+        [
+          "ClusterSceneSubmission",
+          "Scene"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ClusterSceneSubmission.submissions",
+      "selector": [
+        [
+          "ClusterSceneSubmission",
+          "Submissions"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "CommentCommentedEdit.comment",
+      "selector": [
+        [
+          "CommentCommentedEdit",
+          "Comment"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "CommentOwnEdit.comment",
+      "selector": [
+        [
+          "CommentOwnEdit",
+          "Comment"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "CommentVotedEdit.comment",
+      "selector": [
+        [
+          "CommentVotedEdit",
+          "Comment"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "DownvoteOwnEdit.edit",
+      "selector": [
+        [
+          "DownvoteOwnEdit",
+          "Edit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Draft.created",
+      "selector": [
+        [
+          "Draft",
+          "Created"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Draft.data",
+      "selector": [
+        [
+          "Draft",
+          "Data"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Draft.expires",
+      "selector": [
+        [
+          "Draft",
+          "Expires"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Draft.id",
+      "selector": [
+        [
+          "Draft",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "DraftEntity.id",
+      "selector": [
+        [
+          "DraftEntity",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "DraftEntity.name",
+      "selector": [
+        [
+          "DraftEntity",
+          "Name"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "DraftFingerprint.algorithm",
+      "selector": [
+        [
+          "DraftFingerprint",
+          "Algorithm"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "DraftFingerprint.duration",
+      "selector": [
+        [
+          "DraftFingerprint",
+          "Duration"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "DraftFingerprint.hash",
+      "selector": [
+        [
+          "DraftFingerprint",
+          "Hash"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "DraftSubmissionStatus.id",
+      "selector": [
+        [
+          "DraftSubmissionStatus",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "DurationCount.count",
+      "selector": [
+        [
+          "DurationCount",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "DurationCount.duration",
+      "selector": [
+        [
+          "DurationCount",
+          "Duration"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.applied",
+      "selector": [
+        [
+          "Edit",
+          "Applied"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.bot",
+      "selector": [
+        [
+          "Edit",
+          "Bot"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.closed",
+      "selector": [
+        [
+          "Edit",
+          "Closed"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.comments",
+      "selector": [
+        [
+          "Edit",
+          "Comments"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.created",
+      "selector": [
+        [
+          "Edit",
+          "Created"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.destructive",
+      "selector": [
+        [
+          "Edit",
+          "Destructive"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.details",
+      "selector": [
+        [
+          "Edit",
+          "Details"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.expires",
+      "selector": [
+        [
+          "Edit",
+          "Expires"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.id",
+      "selector": [
+        [
+          "Edit",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.merge_sources",
+      "selector": [
+        [
+          "Edit",
+          "MergeSources"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.old_details",
+      "selector": [
+        [
+          "Edit",
+          "OldDetails"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.operation",
+      "selector": [
+        [
+          "Edit",
+          "Operation"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.options",
+      "selector": [
+        [
+          "Edit",
+          "Options"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.passing",
+      "selector": [
+        [
+          "Edit",
+          "Passing"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.status",
+      "selector": [
+        [
+          "Edit",
+          "Status"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.target",
+      "selector": [
+        [
+          "Edit",
+          "Target"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.target_type",
+      "selector": [
+        [
+          "Edit",
+          "TargetType"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.updatable",
+      "selector": [
+        [
+          "Edit",
+          "Updatable"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.update_count",
+      "selector": [
+        [
+          "Edit",
+          "UpdateCount"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.updated",
+      "selector": [
+        [
+          "Edit",
+          "Updated"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.user",
+      "selector": [
+        [
+          "Edit",
+          "User"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.vote_count",
+      "selector": [
+        [
+          "Edit",
+          "VoteCount"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Edit.votes",
+      "selector": [
+        [
+          "Edit",
+          "Votes"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "EditComment.comment",
+      "selector": [
+        [
+          "EditComment",
+          "Comment"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "EditComment.date",
+      "selector": [
+        [
+          "EditComment",
+          "Date"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "EditComment.edit",
+      "selector": [
+        [
+          "EditComment",
+          "Edit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "EditComment.hidden",
+      "selector": [
+        [
+          "EditComment",
+          "Hidden"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "EditComment.id",
+      "selector": [
+        [
+          "EditComment",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "EditComment.updated",
+      "selector": [
+        [
+          "EditComment",
+          "Updated"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "EditComment.user",
+      "selector": [
+        [
+          "EditComment",
+          "User"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "EditVote.date",
+      "selector": [
+        [
+          "EditVote",
+          "Date"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "EditVote.user",
+      "selector": [
+        [
+          "EditVote",
+          "User"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "EditVote.vote",
+      "selector": [
+        [
+          "EditVote",
+          "Vote"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FailedOwnEdit.edit",
+      "selector": [
+        [
+          "FailedOwnEdit",
+          "Edit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FavoritePerformerEdit.edit",
+      "selector": [
+        [
+          "FavoritePerformerEdit",
+          "Edit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FavoritePerformerScene.scene",
+      "selector": [
+        [
+          "FavoritePerformerScene",
+          "Scene"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FavoriteStudioEdit.edit",
+      "selector": [
+        [
+          "FavoriteStudioEdit",
+          "Edit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FavoriteStudioScene.scene",
+      "selector": [
+        [
+          "FavoriteStudioScene",
+          "Scene"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Fingerprint.algorithm",
+      "selector": [
+        [
+          "Fingerprint",
+          "Algorithm"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Fingerprint.created",
+      "selector": [
+        [
+          "Fingerprint",
+          "Created"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Fingerprint.duration",
+      "selector": [
+        [
+          "Fingerprint",
+          "Duration"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Fingerprint.hash",
+      "selector": [
+        [
+          "Fingerprint",
+          "Hash"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Fingerprint.reports",
+      "selector": [
+        [
+          "Fingerprint",
+          "Reports"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Fingerprint.submissions",
+      "selector": [
+        [
+          "Fingerprint",
+          "Submissions"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Fingerprint.updated",
+      "selector": [
+        [
+          "Fingerprint",
+          "Updated"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Fingerprint.user_reported",
+      "selector": [
+        [
+          "Fingerprint",
+          "UserReported"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Fingerprint.user_submitted",
+      "selector": [
+        [
+          "Fingerprint",
+          "UserSubmitted"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FingerprintCluster.members",
+      "selector": [
+        [
+          "FingerprintCluster",
+          "Members"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FingerprintClustersResult.clusters",
+      "selector": [
+        [
+          "FingerprintClustersResult",
+          "Clusters"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FingerprintClustersResult.truncated",
+      "selector": [
+        [
+          "FingerprintClustersResult",
+          "Truncated"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FingerprintMovedScene.fingerprint_hash",
+      "selector": [
+        [
+          "FingerprintMovedScene",
+          "FingerprintHash"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FingerprintMovedScene.source_scene",
+      "selector": [
+        [
+          "FingerprintMovedScene",
+          "SourceScene"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FingerprintMovedScene.target_scene",
+      "selector": [
+        [
+          "FingerprintMovedScene",
+          "TargetScene"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FingerprintSubmissionResult.error",
+      "selector": [
+        [
+          "FingerprintSubmissionResult",
+          "Error"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FingerprintSubmissionResult.hash",
+      "selector": [
+        [
+          "FingerprintSubmissionResult",
+          "Hash"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FingerprintSubmissionResult.scene_id",
+      "selector": [
+        [
+          "FingerprintSubmissionResult",
+          "SceneID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FingerprintedSceneEdit.edit",
+      "selector": [
+        [
+          "FingerprintedSceneEdit",
+          "Edit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FuzzyDate.accuracy",
+      "selector": [
+        [
+          "FuzzyDate",
+          "Accuracy"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "FuzzyDate.date",
+      "selector": [
+        [
+          "FuzzyDate",
+          "Date"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "GenderFacet.count",
+      "selector": [
+        [
+          "GenderFacet",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "GenderFacet.gender",
+      "selector": [
+        [
+          "GenderFacet",
+          "Gender"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Image.height",
+      "selector": [
+        [
+          "Image",
+          "Height"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Image.id",
+      "selector": [
+        [
+          "Image",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Image.url",
+      "selector": [
+        [
+          "Image",
+          "URL"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Image.width",
+      "selector": [
+        [
+          "Image",
+          "Width"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "InviteKey.expires",
+      "selector": [
+        [
+          "InviteKey",
+          "Expires"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "InviteKey.id",
+      "selector": [
+        [
+          "InviteKey",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "InviteKey.uses",
+      "selector": [
+        [
+          "InviteKey",
+          "Uses"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Measurements.band_size",
+      "selector": [
+        [
+          "Measurements",
+          "BandSize"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Measurements.cup_size",
+      "selector": [
+        [
+          "Measurements",
+          "CupSize"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Measurements.hip",
+      "selector": [
+        [
+          "Measurements",
+          "Hip"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Measurements.waist",
+      "selector": [
+        [
+          "Measurements",
+          "Waist"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ModAudit.action",
+      "selector": [
+        [
+          "ModAudit",
+          "Action"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ModAudit.created_at",
+      "selector": [
+        [
+          "ModAudit",
+          "CreatedAt"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ModAudit.data",
+      "selector": [
+        [
+          "ModAudit",
+          "Data"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ModAudit.id",
+      "selector": [
+        [
+          "ModAudit",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ModAudit.reason",
+      "selector": [
+        [
+          "ModAudit",
+          "Reason"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ModAudit.target_id",
+      "selector": [
+        [
+          "ModAudit",
+          "TargetID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ModAudit.target_type",
+      "selector": [
+        [
+          "ModAudit",
+          "TargetType"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "ModAudit.user",
+      "selector": [
+        [
+          "ModAudit",
+          "User"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.activateNewUser",
+      "selector": [
+        [
+          "Mutation",
+          "ActivateNewUser"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.amendEdit",
+      "selector": [
+        [
+          "Mutation",
+          "AmendEdit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.approveEdit",
+      "selector": [
+        [
+          "Mutation",
+          "ApproveEdit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.cancelEdit",
+      "selector": [
+        [
+          "Mutation",
+          "CancelEdit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.changePassword",
+      "selector": [
+        [
+          "Mutation",
+          "ChangePassword"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.confirmChangeEmail",
+      "selector": [
+        [
+          "Mutation",
+          "ConfirmChangeEmail"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.deleteEdit",
+      "selector": [
+        [
+          "Mutation",
+          "DeleteEdit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.destroyDraft",
+      "selector": [
+        [
+          "Mutation",
+          "DestroyDraft"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.editComment",
+      "selector": [
+        [
+          "Mutation",
+          "EditComment"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.editVote",
+      "selector": [
+        [
+          "Mutation",
+          "EditVote"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.favoritePerformer",
+      "selector": [
+        [
+          "Mutation",
+          "FavoritePerformer"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.favoriteStudio",
+      "selector": [
+        [
+          "Mutation",
+          "FavoriteStudio"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.generateInviteCode",
+      "selector": [
+        [
+          "Mutation",
+          "GenerateInviteCode"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.generateInviteCodes",
+      "selector": [
+        [
+          "Mutation",
+          "GenerateInviteCodes"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.grantInvite",
+      "selector": [
+        [
+          "Mutation",
+          "GrantInvite"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.hideEditComment",
+      "selector": [
+        [
+          "Mutation",
+          "HideEditComment"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.imageCreate",
+      "selector": [
+        [
+          "Mutation",
+          "ImageCreate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.imageDestroy",
+      "selector": [
+        [
+          "Mutation",
+          "ImageDestroy"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.markNotificationsRead",
+      "selector": [
+        [
+          "Mutation",
+          "MarkNotificationsRead"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.newUser",
+      "selector": [
+        [
+          "Mutation",
+          "NewUser"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.performerCreate",
+      "selector": [
+        [
+          "Mutation",
+          "PerformerCreate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.performerDestroy",
+      "selector": [
+        [
+          "Mutation",
+          "PerformerDestroy"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.performerEdit",
+      "selector": [
+        [
+          "Mutation",
+          "PerformerEdit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.performerEditUpdate",
+      "selector": [
+        [
+          "Mutation",
+          "PerformerEditUpdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.performerUpdate",
+      "selector": [
+        [
+          "Mutation",
+          "PerformerUpdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.regenerateAPIKey",
+      "selector": [
+        [
+          "Mutation",
+          "RegenerateAPIKey"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.requestChangeEmail",
+      "selector": [
+        [
+          "Mutation",
+          "RequestChangeEmail"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.rescindInviteCode",
+      "selector": [
+        [
+          "Mutation",
+          "RescindInviteCode"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.resetPassword",
+      "selector": [
+        [
+          "Mutation",
+          "ResetPassword"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.revokeInvite",
+      "selector": [
+        [
+          "Mutation",
+          "RevokeInvite"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.sceneCreate",
+      "selector": [
+        [
+          "Mutation",
+          "SceneCreate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.sceneDeleteFingerprintSubmissions",
+      "selector": [
+        [
+          "Mutation",
+          "SceneDeleteFingerprintSubmissions"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.sceneDestroy",
+      "selector": [
+        [
+          "Mutation",
+          "SceneDestroy"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.sceneEdit",
+      "selector": [
+        [
+          "Mutation",
+          "SceneEdit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.sceneEditUpdate",
+      "selector": [
+        [
+          "Mutation",
+          "SceneEditUpdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.sceneMoveFingerprintSubmissions",
+      "selector": [
+        [
+          "Mutation",
+          "SceneMoveFingerprintSubmissions"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.sceneUpdate",
+      "selector": [
+        [
+          "Mutation",
+          "SceneUpdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.siteCategoryCreate",
+      "selector": [
+        [
+          "Mutation",
+          "SiteCategoryCreate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.siteCategoryDestroy",
+      "selector": [
+        [
+          "Mutation",
+          "SiteCategoryDestroy"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.siteCategoryUpdate",
+      "selector": [
+        [
+          "Mutation",
+          "SiteCategoryUpdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.siteCreate",
+      "selector": [
+        [
+          "Mutation",
+          "SiteCreate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.siteDestroy",
+      "selector": [
+        [
+          "Mutation",
+          "SiteDestroy"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.siteUpdate",
+      "selector": [
+        [
+          "Mutation",
+          "SiteUpdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.studioCreate",
+      "selector": [
+        [
+          "Mutation",
+          "StudioCreate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.studioDestroy",
+      "selector": [
+        [
+          "Mutation",
+          "StudioDestroy"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.studioEdit",
+      "selector": [
+        [
+          "Mutation",
+          "StudioEdit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.studioEditUpdate",
+      "selector": [
+        [
+          "Mutation",
+          "StudioEditUpdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.studioUpdate",
+      "selector": [
+        [
+          "Mutation",
+          "StudioUpdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.submitFingerprint",
+      "selector": [
+        [
+          "Mutation",
+          "SubmitFingerprint"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.submitFingerprints",
+      "selector": [
+        [
+          "Mutation",
+          "SubmitFingerprints"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.submitPerformerDraft",
+      "selector": [
+        [
+          "Mutation",
+          "SubmitPerformerDraft"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.submitSceneDraft",
+      "selector": [
+        [
+          "Mutation",
+          "SubmitSceneDraft"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.tagCategoryCreate",
+      "selector": [
+        [
+          "Mutation",
+          "TagCategoryCreate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.tagCategoryDestroy",
+      "selector": [
+        [
+          "Mutation",
+          "TagCategoryDestroy"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.tagCategoryUpdate",
+      "selector": [
+        [
+          "Mutation",
+          "TagCategoryUpdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.tagCreate",
+      "selector": [
+        [
+          "Mutation",
+          "TagCreate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.tagDestroy",
+      "selector": [
+        [
+          "Mutation",
+          "TagDestroy"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.tagEdit",
+      "selector": [
+        [
+          "Mutation",
+          "TagEdit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.tagEditUpdate",
+      "selector": [
+        [
+          "Mutation",
+          "TagEditUpdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.tagUpdate",
+      "selector": [
+        [
+          "Mutation",
+          "TagUpdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.updateEditComment",
+      "selector": [
+        [
+          "Mutation",
+          "UpdateEditComment"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.updateNotificationSubscriptions",
+      "selector": [
+        [
+          "Mutation",
+          "UpdateNotificationSubscriptions"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.userCreate",
+      "selector": [
+        [
+          "Mutation",
+          "UserCreate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.userDestroy",
+      "selector": [
+        [
+          "Mutation",
+          "UserDestroy"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.userUpdate",
+      "selector": [
+        [
+          "Mutation",
+          "UserUpdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Mutation.validateChangeEmail",
+      "selector": [
+        [
+          "Mutation",
+          "ValidateChangeEmail"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Notification.created",
+      "selector": [
+        [
+          "Notification",
+          "Created"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Notification.data",
+      "selector": [
+        [
+          "Notification",
+          "Data"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Notification.level",
+      "selector": [
+        [
+          "Notification",
+          "Level"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Notification.read",
+      "selector": [
+        [
+          "Notification",
+          "Read"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.age",
+      "selector": [
+        [
+          "Performer",
+          "Age"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.aliases",
+      "selector": [
+        [
+          "Performer",
+          "Aliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.band_size",
+      "selector": [
+        [
+          "Performer",
+          "BandSize"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.birth_date",
+      "selector": [
+        [
+          "Performer",
+          "BirthDate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.birthdate",
+      "selector": [
+        [
+          "Performer",
+          "Birthdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.breast_type",
+      "selector": [
+        [
+          "Performer",
+          "BreastType"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.career_end_year",
+      "selector": [
+        [
+          "Performer",
+          "CareerEndYear"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.career_start_year",
+      "selector": [
+        [
+          "Performer",
+          "CareerStartYear"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.country",
+      "selector": [
+        [
+          "Performer",
+          "Country"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.created",
+      "selector": [
+        [
+          "Performer",
+          "Created"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.cup_size",
+      "selector": [
+        [
+          "Performer",
+          "CupSize"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.death_date",
+      "selector": [
+        [
+          "Performer",
+          "DeathDate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.deleted",
+      "selector": [
+        [
+          "Performer",
+          "Deleted"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.disambiguation",
+      "selector": [
+        [
+          "Performer",
+          "Disambiguation"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.edits",
+      "selector": [
+        [
+          "Performer",
+          "Edits"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.ethnicity",
+      "selector": [
+        [
+          "Performer",
+          "Ethnicity"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.eye_color",
+      "selector": [
+        [
+          "Performer",
+          "EyeColor"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.gender",
+      "selector": [
+        [
+          "Performer",
+          "Gender"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.hair_color",
+      "selector": [
+        [
+          "Performer",
+          "HairColor"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.height",
+      "selector": [
+        [
+          "Performer",
+          "Height"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.hip_size",
+      "selector": [
+        [
+          "Performer",
+          "HipSize"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.id",
+      "selector": [
+        [
+          "Performer",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.images",
+      "selector": [
+        [
+          "Performer",
+          "Images"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.is_favorite",
+      "selector": [
+        [
+          "Performer",
+          "IsFavorite"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.measurements",
+      "selector": [
+        [
+          "Performer",
+          "Measurements"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.merged_ids",
+      "selector": [
+        [
+          "Performer",
+          "MergedIds"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.merged_into_id",
+      "selector": [
+        [
+          "Performer",
+          "MergedIntoID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.name",
+      "selector": [
+        [
+          "Performer",
+          "Name"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.piercings",
+      "selector": [
+        [
+          "Performer",
+          "Piercings"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.queryScenes",
+      "selector": [
+        [
+          "Performer",
+          "QueryScenes"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.scene_count",
+      "selector": [
+        [
+          "Performer",
+          "SceneCount"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.scenes",
+      "selector": [
+        [
+          "Performer",
+          "Scenes"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.studios",
+      "selector": [
+        [
+          "Performer",
+          "Studios"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.tattoos",
+      "selector": [
+        [
+          "Performer",
+          "Tattoos"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.updated",
+      "selector": [
+        [
+          "Performer",
+          "Updated"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.urls",
+      "selector": [
+        [
+          "Performer",
+          "Urls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Performer.waist_size",
+      "selector": [
+        [
+          "Performer",
+          "WaistSize"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerAppearance.as",
+      "selector": [
+        [
+          "PerformerAppearance",
+          "As"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerAppearance.performer",
+      "selector": [
+        [
+          "PerformerAppearance",
+          "Performer"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.aliases",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Aliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.birthdate",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Birthdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.breast_type",
+      "selector": [
+        [
+          "PerformerDraft",
+          "BreastType"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.career_end_year",
+      "selector": [
+        [
+          "PerformerDraft",
+          "CareerEndYear"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.career_start_year",
+      "selector": [
+        [
+          "PerformerDraft",
+          "CareerStartYear"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.country",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Country"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.deathdate",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Deathdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.disambiguation",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Disambiguation"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.ethnicity",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Ethnicity"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.eye_color",
+      "selector": [
+        [
+          "PerformerDraft",
+          "EyeColor"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.gender",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Gender"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.hair_color",
+      "selector": [
+        [
+          "PerformerDraft",
+          "HairColor"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.height",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Height"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.id",
+      "selector": [
+        [
+          "PerformerDraft",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.image",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Image"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.measurements",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Measurements"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.name",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Name"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.piercings",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Piercings"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.tattoos",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Tattoos"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerDraft.urls",
+      "selector": [
+        [
+          "PerformerDraft",
+          "Urls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.added_aliases",
+      "selector": [
+        [
+          "PerformerEdit",
+          "AddedAliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.added_images",
+      "selector": [
+        [
+          "PerformerEdit",
+          "AddedImages"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.added_piercings",
+      "selector": [
+        [
+          "PerformerEdit",
+          "AddedPiercings"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.added_tattoos",
+      "selector": [
+        [
+          "PerformerEdit",
+          "AddedTattoos"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.added_urls",
+      "selector": [
+        [
+          "PerformerEdit",
+          "AddedUrls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.aliases",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Aliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.band_size",
+      "selector": [
+        [
+          "PerformerEdit",
+          "BandSize"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.birthdate",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Birthdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.breast_type",
+      "selector": [
+        [
+          "PerformerEdit",
+          "BreastType"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.career_end_year",
+      "selector": [
+        [
+          "PerformerEdit",
+          "CareerEndYear"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.career_start_year",
+      "selector": [
+        [
+          "PerformerEdit",
+          "CareerStartYear"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.country",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Country"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.cup_size",
+      "selector": [
+        [
+          "PerformerEdit",
+          "CupSize"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.deathdate",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Deathdate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.disambiguation",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Disambiguation"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.draft_id",
+      "selector": [
+        [
+          "PerformerEdit",
+          "DraftID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.ethnicity",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Ethnicity"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.eye_color",
+      "selector": [
+        [
+          "PerformerEdit",
+          "EyeColor"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.gender",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Gender"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.hair_color",
+      "selector": [
+        [
+          "PerformerEdit",
+          "HairColor"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.height",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Height"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.hip_size",
+      "selector": [
+        [
+          "PerformerEdit",
+          "HipSize"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.images",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Images"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.name",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Name"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.piercings",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Piercings"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.removed_aliases",
+      "selector": [
+        [
+          "PerformerEdit",
+          "RemovedAliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.removed_images",
+      "selector": [
+        [
+          "PerformerEdit",
+          "RemovedImages"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.removed_piercings",
+      "selector": [
+        [
+          "PerformerEdit",
+          "RemovedPiercings"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.removed_tattoos",
+      "selector": [
+        [
+          "PerformerEdit",
+          "RemovedTattoos"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.removed_urls",
+      "selector": [
+        [
+          "PerformerEdit",
+          "RemovedUrls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.tattoos",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Tattoos"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.urls",
+      "selector": [
+        [
+          "PerformerEdit",
+          "Urls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEdit.waist_size",
+      "selector": [
+        [
+          "PerformerEdit",
+          "WaistSize"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEditOptions.set_merge_aliases",
+      "selector": [
+        [
+          "PerformerEditOptions",
+          "SetMergeAliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerEditOptions.set_modify_aliases",
+      "selector": [
+        [
+          "PerformerEditOptions",
+          "SetModifyAliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerSearchFacets.genders",
+      "selector": [
+        [
+          "PerformerSearchFacets",
+          "Genders"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerStudio.scene_count",
+      "selector": [
+        [
+          "PerformerStudio",
+          "SceneCount"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "PerformerStudio.studio",
+      "selector": [
+        [
+          "PerformerStudio",
+          "Studio"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.fetchSiteFavicons",
+      "selector": [
+        [
+          "Query",
+          "FetchSiteFavicons"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findDraft",
+      "selector": [
+        [
+          "Query",
+          "FindDraft"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findDrafts",
+      "selector": [
+        [
+          "Query",
+          "FindDrafts"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findEdit",
+      "selector": [
+        [
+          "Query",
+          "FindEdit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findPerformer",
+      "selector": [
+        [
+          "Query",
+          "FindPerformer"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findPerformers",
+      "selector": [
+        [
+          "Query",
+          "FindPerformers"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findScene",
+      "selector": [
+        [
+          "Query",
+          "FindScene"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findScenes",
+      "selector": [
+        [
+          "Query",
+          "FindScenes"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findScenesBySceneFingerprints",
+      "selector": [
+        [
+          "Query",
+          "FindScenesBySceneFingerprints"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findSite",
+      "selector": [
+        [
+          "Query",
+          "FindSite"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findSiteCategory",
+      "selector": [
+        [
+          "Query",
+          "FindSiteCategory"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findStudio",
+      "selector": [
+        [
+          "Query",
+          "FindStudio"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findStudios",
+      "selector": [
+        [
+          "Query",
+          "FindStudios"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findTag",
+      "selector": [
+        [
+          "Query",
+          "FindTag"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findTagCategory",
+      "selector": [
+        [
+          "Query",
+          "FindTagCategory"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findTagOrAlias",
+      "selector": [
+        [
+          "Query",
+          "FindTagOrAlias"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findTags",
+      "selector": [
+        [
+          "Query",
+          "FindTags"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.findUser",
+      "selector": [
+        [
+          "Query",
+          "FindUser"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.fingerprintClusters",
+      "selector": [
+        [
+          "Query",
+          "FingerprintClusters"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.getConfig",
+      "selector": [
+        [
+          "Query",
+          "GetConfig"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.getUnreadNotificationCount",
+      "selector": [
+        [
+          "Query",
+          "GetUnreadNotificationCount"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.me",
+      "selector": [
+        [
+          "Query",
+          "Me"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.queryEdits",
+      "selector": [
+        [
+          "Query",
+          "QueryEdits"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.queryExistingPerformer",
+      "selector": [
+        [
+          "Query",
+          "QueryExistingPerformer"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.queryExistingScene",
+      "selector": [
+        [
+          "Query",
+          "QueryExistingScene"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.queryModAudits",
+      "selector": [
+        [
+          "Query",
+          "QueryModAudits"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.queryNotifications",
+      "selector": [
+        [
+          "Query",
+          "QueryNotifications"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.queryPerformers",
+      "selector": [
+        [
+          "Query",
+          "QueryPerformers"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.queryScenes",
+      "selector": [
+        [
+          "Query",
+          "QueryScenes"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.querySiteCategories",
+      "selector": [
+        [
+          "Query",
+          "QuerySiteCategories"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.querySites",
+      "selector": [
+        [
+          "Query",
+          "QuerySites"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.queryStudios",
+      "selector": [
+        [
+          "Query",
+          "QueryStudios"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.queryTagCategories",
+      "selector": [
+        [
+          "Query",
+          "QueryTagCategories"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.queryTags",
+      "selector": [
+        [
+          "Query",
+          "QueryTags"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.queryUsers",
+      "selector": [
+        [
+          "Query",
+          "QueryUsers"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.searchPerformer",
+      "selector": [
+        [
+          "Query",
+          "SearchPerformer"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.searchPerformers",
+      "selector": [
+        [
+          "Query",
+          "SearchPerformers"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.searchScene",
+      "selector": [
+        [
+          "Query",
+          "SearchScene"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.searchScenes",
+      "selector": [
+        [
+          "Query",
+          "SearchScenes"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.searchStudio",
+      "selector": [
+        [
+          "Query",
+          "SearchStudio"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.searchTag",
+      "selector": [
+        [
+          "Query",
+          "SearchTag"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Query.version",
+      "selector": [
+        [
+          "Query",
+          "Version"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryEditsResultType.count",
+      "selector": [
+        [
+          "QueryEditsResultType",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryEditsResultType.edits",
+      "selector": [
+        [
+          "QueryEditsResultType",
+          "Edits"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryExistingPerformerResult.edits",
+      "selector": [
+        [
+          "QueryExistingPerformerResult",
+          "Edits"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryExistingPerformerResult.performers",
+      "selector": [
+        [
+          "QueryExistingPerformerResult",
+          "Performers"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryExistingSceneResult.edits",
+      "selector": [
+        [
+          "QueryExistingSceneResult",
+          "Edits"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryExistingSceneResult.scenes",
+      "selector": [
+        [
+          "QueryExistingSceneResult",
+          "Scenes"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryModAuditsResultType.audits",
+      "selector": [
+        [
+          "QueryModAuditsResultType",
+          "Audits"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryModAuditsResultType.count",
+      "selector": [
+        [
+          "QueryModAuditsResultType",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryNotificationsResult.count",
+      "selector": [
+        [
+          "QueryNotificationsResult",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryNotificationsResult.notifications",
+      "selector": [
+        [
+          "QueryNotificationsResult",
+          "Notifications"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryPerformersResultType.count",
+      "selector": [
+        [
+          "QueryPerformersResultType",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryPerformersResultType.facets",
+      "selector": [
+        [
+          "QueryPerformersResultType",
+          "Facets"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryPerformersResultType.performers",
+      "selector": [
+        [
+          "QueryPerformersResultType",
+          "Performers"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryScenesResultType.count",
+      "selector": [
+        [
+          "QueryScenesResultType",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryScenesResultType.scenes",
+      "selector": [
+        [
+          "QueryScenesResultType",
+          "Scenes"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QuerySiteCategoriesResultType.count",
+      "selector": [
+        [
+          "QuerySiteCategoriesResultType",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QuerySiteCategoriesResultType.site_categories",
+      "selector": [
+        [
+          "QuerySiteCategoriesResultType",
+          "SiteCategories"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QuerySitesResultType.count",
+      "selector": [
+        [
+          "QuerySitesResultType",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QuerySitesResultType.sites",
+      "selector": [
+        [
+          "QuerySitesResultType",
+          "Sites"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryStudiosResultType.count",
+      "selector": [
+        [
+          "QueryStudiosResultType",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryStudiosResultType.studios",
+      "selector": [
+        [
+          "QueryStudiosResultType",
+          "Studios"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryTagCategoriesResultType.count",
+      "selector": [
+        [
+          "QueryTagCategoriesResultType",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryTagCategoriesResultType.tag_categories",
+      "selector": [
+        [
+          "QueryTagCategoriesResultType",
+          "TagCategories"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryTagsResultType.count",
+      "selector": [
+        [
+          "QueryTagsResultType",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryTagsResultType.tags",
+      "selector": [
+        [
+          "QueryTagsResultType",
+          "Tags"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryUsersResultType.count",
+      "selector": [
+        [
+          "QueryUsersResultType",
+          "Count"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "QueryUsersResultType.users",
+      "selector": [
+        [
+          "QueryUsersResultType",
+          "Users"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.code",
+      "selector": [
+        [
+          "Scene",
+          "Code"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.created",
+      "selector": [
+        [
+          "Scene",
+          "Created"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.date",
+      "selector": [
+        [
+          "Scene",
+          "Date"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.deleted",
+      "selector": [
+        [
+          "Scene",
+          "Deleted"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.details",
+      "selector": [
+        [
+          "Scene",
+          "Details"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.director",
+      "selector": [
+        [
+          "Scene",
+          "Director"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.duration",
+      "selector": [
+        [
+          "Scene",
+          "Duration"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.edits",
+      "selector": [
+        [
+          "Scene",
+          "Edits"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.fingerprints",
+      "selector": [
+        [
+          "Scene",
+          "Fingerprints"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.id",
+      "selector": [
+        [
+          "Scene",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.images",
+      "selector": [
+        [
+          "Scene",
+          "Images"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.performers",
+      "selector": [
+        [
+          "Scene",
+          "Performers"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.production_date",
+      "selector": [
+        [
+          "Scene",
+          "ProductionDate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.release_date",
+      "selector": [
+        [
+          "Scene",
+          "ReleaseDate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.studio",
+      "selector": [
+        [
+          "Scene",
+          "Studio"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.tags",
+      "selector": [
+        [
+          "Scene",
+          "Tags"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.title",
+      "selector": [
+        [
+          "Scene",
+          "Title"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.updated",
+      "selector": [
+        [
+          "Scene",
+          "Updated"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Scene.urls",
+      "selector": [
+        [
+          "Scene",
+          "Urls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.code",
+      "selector": [
+        [
+          "SceneDraft",
+          "Code"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.date",
+      "selector": [
+        [
+          "SceneDraft",
+          "Date"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.details",
+      "selector": [
+        [
+          "SceneDraft",
+          "Details"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.director",
+      "selector": [
+        [
+          "SceneDraft",
+          "Director"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.fingerprints",
+      "selector": [
+        [
+          "SceneDraft",
+          "Fingerprints"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.id",
+      "selector": [
+        [
+          "SceneDraft",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.image",
+      "selector": [
+        [
+          "SceneDraft",
+          "Image"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.performers",
+      "selector": [
+        [
+          "SceneDraft",
+          "Performers"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.production_date",
+      "selector": [
+        [
+          "SceneDraft",
+          "ProductionDate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.studio",
+      "selector": [
+        [
+          "SceneDraft",
+          "Studio"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.tags",
+      "selector": [
+        [
+          "SceneDraft",
+          "Tags"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.title",
+      "selector": [
+        [
+          "SceneDraft",
+          "Title"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneDraft.urls",
+      "selector": [
+        [
+          "SceneDraft",
+          "URLs"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.added_fingerprints",
+      "selector": [
+        [
+          "SceneEdit",
+          "AddedFingerprints"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.added_images",
+      "selector": [
+        [
+          "SceneEdit",
+          "AddedImages"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.added_performers",
+      "selector": [
+        [
+          "SceneEdit",
+          "AddedPerformers"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.added_tags",
+      "selector": [
+        [
+          "SceneEdit",
+          "AddedTags"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.added_urls",
+      "selector": [
+        [
+          "SceneEdit",
+          "AddedUrls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.code",
+      "selector": [
+        [
+          "SceneEdit",
+          "Code"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.date",
+      "selector": [
+        [
+          "SceneEdit",
+          "Date"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.details",
+      "selector": [
+        [
+          "SceneEdit",
+          "Details"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.director",
+      "selector": [
+        [
+          "SceneEdit",
+          "Director"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.draft_id",
+      "selector": [
+        [
+          "SceneEdit",
+          "DraftID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.duration",
+      "selector": [
+        [
+          "SceneEdit",
+          "Duration"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.fingerprints",
+      "selector": [
+        [
+          "SceneEdit",
+          "Fingerprints"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.images",
+      "selector": [
+        [
+          "SceneEdit",
+          "Images"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.performers",
+      "selector": [
+        [
+          "SceneEdit",
+          "Performers"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.production_date",
+      "selector": [
+        [
+          "SceneEdit",
+          "ProductionDate"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.removed_fingerprints",
+      "selector": [
+        [
+          "SceneEdit",
+          "RemovedFingerprints"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.removed_images",
+      "selector": [
+        [
+          "SceneEdit",
+          "RemovedImages"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.removed_performers",
+      "selector": [
+        [
+          "SceneEdit",
+          "RemovedPerformers"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.removed_tags",
+      "selector": [
+        [
+          "SceneEdit",
+          "RemovedTags"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.removed_urls",
+      "selector": [
+        [
+          "SceneEdit",
+          "RemovedUrls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.studio",
+      "selector": [
+        [
+          "SceneEdit",
+          "Studio"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.tags",
+      "selector": [
+        [
+          "SceneEdit",
+          "Tags"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.title",
+      "selector": [
+        [
+          "SceneEdit",
+          "Title"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SceneEdit.urls",
+      "selector": [
+        [
+          "SceneEdit",
+          "Urls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Site.category",
+      "selector": [
+        [
+          "Site",
+          "Category"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Site.created",
+      "selector": [
+        [
+          "Site",
+          "Created"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Site.description",
+      "selector": [
+        [
+          "Site",
+          "Description"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Site.highlighted",
+      "selector": [
+        [
+          "Site",
+          "Highlighted"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Site.id",
+      "selector": [
+        [
+          "Site",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Site.icon",
+      "selector": [
+        [
+          "Site",
+          "Icon"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Site.name",
+      "selector": [
+        [
+          "Site",
+          "Name"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Site.regex",
+      "selector": [
+        [
+          "Site",
+          "Regex"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Site.url",
+      "selector": [
+        [
+          "Site",
+          "URL"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Site.updated",
+      "selector": [
+        [
+          "Site",
+          "Updated"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Site.valid_types",
+      "selector": [
+        [
+          "Site",
+          "ValidTypes"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SiteCategory.description",
+      "selector": [
+        [
+          "SiteCategory",
+          "Description"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SiteCategory.id",
+      "selector": [
+        [
+          "SiteCategory",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SiteCategory.name",
+      "selector": [
+        [
+          "SiteCategory",
+          "Name"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SiteCategory.sort_order",
+      "selector": [
+        [
+          "SiteCategory",
+          "SortOrder"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SiteFavicon.image",
+      "selector": [
+        [
+          "SiteFavicon",
+          "Image"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "SiteFavicon.url",
+      "selector": [
+        [
+          "SiteFavicon",
+          "URL"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StashBoxConfig.edit_update_limit",
+      "selector": [
+        [
+          "StashBoxConfig",
+          "EditUpdateLimit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StashBoxConfig.guidelines_url",
+      "selector": [
+        [
+          "StashBoxConfig",
+          "GuidelinesURL"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StashBoxConfig.host_url",
+      "selector": [
+        [
+          "StashBoxConfig",
+          "HostURL"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StashBoxConfig.min_destructive_voting_period",
+      "selector": [
+        [
+          "StashBoxConfig",
+          "MinDestructiveVotingPeriod"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StashBoxConfig.require_activation",
+      "selector": [
+        [
+          "StashBoxConfig",
+          "RequireActivation"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StashBoxConfig.require_invite",
+      "selector": [
+        [
+          "StashBoxConfig",
+          "RequireInvite"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StashBoxConfig.require_scene_draft",
+      "selector": [
+        [
+          "StashBoxConfig",
+          "RequireSceneDraft"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StashBoxConfig.require_tag_role",
+      "selector": [
+        [
+          "StashBoxConfig",
+          "RequireTagRole"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StashBoxConfig.vote_application_threshold",
+      "selector": [
+        [
+          "StashBoxConfig",
+          "VoteApplicationThreshold"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StashBoxConfig.vote_cron_interval",
+      "selector": [
+        [
+          "StashBoxConfig",
+          "VoteCronInterval"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StashBoxConfig.vote_promotion_threshold",
+      "selector": [
+        [
+          "StashBoxConfig",
+          "VotePromotionThreshold"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StashBoxConfig.voting_period",
+      "selector": [
+        [
+          "StashBoxConfig",
+          "VotingPeriod"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.aliases",
+      "selector": [
+        [
+          "Studio",
+          "Aliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.child_studios",
+      "selector": [
+        [
+          "Studio",
+          "ChildStudios"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.created",
+      "selector": [
+        [
+          "Studio",
+          "Created"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.deleted",
+      "selector": [
+        [
+          "Studio",
+          "Deleted"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.id",
+      "selector": [
+        [
+          "Studio",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.images",
+      "selector": [
+        [
+          "Studio",
+          "Images"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.is_favorite",
+      "selector": [
+        [
+          "Studio",
+          "IsFavorite"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.name",
+      "selector": [
+        [
+          "Studio",
+          "Name"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.parent",
+      "selector": [
+        [
+          "Studio",
+          "Parent"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.performers",
+      "selector": [
+        [
+          "Studio",
+          "Performers"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.sub_studios",
+      "selector": [
+        [
+          "Studio",
+          "SubStudios"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.updated",
+      "selector": [
+        [
+          "Studio",
+          "Updated"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Studio.urls",
+      "selector": [
+        [
+          "Studio",
+          "Urls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StudioEdit.added_aliases",
+      "selector": [
+        [
+          "StudioEdit",
+          "AddedAliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StudioEdit.added_images",
+      "selector": [
+        [
+          "StudioEdit",
+          "AddedImages"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StudioEdit.added_urls",
+      "selector": [
+        [
+          "StudioEdit",
+          "AddedUrls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StudioEdit.images",
+      "selector": [
+        [
+          "StudioEdit",
+          "Images"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StudioEdit.name",
+      "selector": [
+        [
+          "StudioEdit",
+          "Name"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StudioEdit.parent",
+      "selector": [
+        [
+          "StudioEdit",
+          "Parent"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StudioEdit.removed_aliases",
+      "selector": [
+        [
+          "StudioEdit",
+          "RemovedAliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StudioEdit.removed_images",
+      "selector": [
+        [
+          "StudioEdit",
+          "RemovedImages"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StudioEdit.removed_urls",
+      "selector": [
+        [
+          "StudioEdit",
+          "RemovedUrls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "StudioEdit.urls",
+      "selector": [
+        [
+          "StudioEdit",
+          "Urls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Tag.aliases",
+      "selector": [
+        [
+          "Tag",
+          "Aliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Tag.category",
+      "selector": [
+        [
+          "Tag",
+          "Category"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Tag.created",
+      "selector": [
+        [
+          "Tag",
+          "Created"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Tag.deleted",
+      "selector": [
+        [
+          "Tag",
+          "Deleted"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Tag.description",
+      "selector": [
+        [
+          "Tag",
+          "Description"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Tag.edits",
+      "selector": [
+        [
+          "Tag",
+          "Edits"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Tag.id",
+      "selector": [
+        [
+          "Tag",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Tag.name",
+      "selector": [
+        [
+          "Tag",
+          "Name"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Tag.updated",
+      "selector": [
+        [
+          "Tag",
+          "Updated"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "TagCategory.description",
+      "selector": [
+        [
+          "TagCategory",
+          "Description"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "TagCategory.group",
+      "selector": [
+        [
+          "TagCategory",
+          "Group"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "TagCategory.id",
+      "selector": [
+        [
+          "TagCategory",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "TagCategory.name",
+      "selector": [
+        [
+          "TagCategory",
+          "Name"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "TagEdit.added_aliases",
+      "selector": [
+        [
+          "TagEdit",
+          "AddedAliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "TagEdit.aliases",
+      "selector": [
+        [
+          "TagEdit",
+          "Aliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "TagEdit.category",
+      "selector": [
+        [
+          "TagEdit",
+          "Category"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "TagEdit.description",
+      "selector": [
+        [
+          "TagEdit",
+          "Description"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "TagEdit.name",
+      "selector": [
+        [
+          "TagEdit",
+          "Name"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "TagEdit.removed_aliases",
+      "selector": [
+        [
+          "TagEdit",
+          "RemovedAliases"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "URL.site",
+      "selector": [
+        [
+          "URL",
+          "Site"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "URL.type",
+      "selector": [
+        [
+          "URL",
+          "Type"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "URL.url",
+      "selector": [
+        [
+          "URL",
+          "URL"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UnreadNotificationCount.total",
+      "selector": [
+        [
+          "UnreadNotificationCount",
+          "Total"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UnreadNotificationCount.urgent",
+      "selector": [
+        [
+          "UnreadNotificationCount",
+          "Urgent"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UpdatedEdit.edit",
+      "selector": [
+        [
+          "UpdatedEdit",
+          "Edit"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.api_calls",
+      "selector": [
+        [
+          "User",
+          "APICalls"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.api_key",
+      "selector": [
+        [
+          "User",
+          "APIKey"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.active_invite_codes",
+      "selector": [
+        [
+          "User",
+          "ActiveInviteCodes"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.edit_count",
+      "selector": [
+        [
+          "User",
+          "EditCount"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.email",
+      "selector": [
+        [
+          "User",
+          "Email"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.id",
+      "selector": [
+        [
+          "User",
+          "ID"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.invite_codes",
+      "selector": [
+        [
+          "User",
+          "InviteCodes"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.invite_tokens",
+      "selector": [
+        [
+          "User",
+          "InviteTokens"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.invited_by",
+      "selector": [
+        [
+          "User",
+          "InvitedBy"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.name",
+      "selector": [
+        [
+          "User",
+          "Name"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.notification_subscriptions",
+      "selector": [
+        [
+          "User",
+          "NotificationSubscriptions"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.roles",
+      "selector": [
+        [
+          "User",
+          "Roles"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "User.vote_count",
+      "selector": [
+        [
+          "User",
+          "VoteCount"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.accepted",
+      "selector": [
+        [
+          "UserEditCount",
+          "Accepted"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.accepted_bot",
+      "selector": [
+        [
+          "UserEditCount",
+          "AcceptedBot"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.canceled",
+      "selector": [
+        [
+          "UserEditCount",
+          "Canceled"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.canceled_bot",
+      "selector": [
+        [
+          "UserEditCount",
+          "CanceledBot"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.failed",
+      "selector": [
+        [
+          "UserEditCount",
+          "Failed"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.failed_bot",
+      "selector": [
+        [
+          "UserEditCount",
+          "FailedBot"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.immediate_accepted",
+      "selector": [
+        [
+          "UserEditCount",
+          "ImmediateAccepted"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.immediate_accepted_bot",
+      "selector": [
+        [
+          "UserEditCount",
+          "ImmediateAcceptedBot"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.immediate_rejected",
+      "selector": [
+        [
+          "UserEditCount",
+          "ImmediateRejected"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.immediate_rejected_bot",
+      "selector": [
+        [
+          "UserEditCount",
+          "ImmediateRejectedBot"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.pending",
+      "selector": [
+        [
+          "UserEditCount",
+          "Pending"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.pending_bot",
+      "selector": [
+        [
+          "UserEditCount",
+          "PendingBot"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.rejected",
+      "selector": [
+        [
+          "UserEditCount",
+          "Rejected"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserEditCount.rejected_bot",
+      "selector": [
+        [
+          "UserEditCount",
+          "RejectedBot"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserVoteCount.abstain",
+      "selector": [
+        [
+          "UserVoteCount",
+          "Abstain"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserVoteCount.accept",
+      "selector": [
+        [
+          "UserVoteCount",
+          "Accept"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserVoteCount.immediate_accept",
+      "selector": [
+        [
+          "UserVoteCount",
+          "ImmediateAccept"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserVoteCount.immediate_reject",
+      "selector": [
+        [
+          "UserVoteCount",
+          "ImmediateReject"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "UserVoteCount.reject",
+      "selector": [
+        [
+          "UserVoteCount",
+          "Reject"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Version.build_time",
+      "selector": [
+        [
+          "Version",
+          "BuildTime"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Version.build_type",
+      "selector": [
+        [
+          "Version",
+          "BuildType"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Version.hash",
+      "selector": [
+        [
+          "Version",
+          "Hash"
+        ]
+      ],
+      "guard_matches": true
+    },
+    {
+      "field": "Version.version",
+      "selector": [
+        [
+          "Version",
+          "Version"
+        ]
+      ],
+      "guard_matches": true
+    }
+  ],
+  "scope": "Automated source-structure check of generated Complexity dispatch only; not manual reading of skipped lines, execution, query limit configuration, or whole-file credit."
+}

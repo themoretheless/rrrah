@@ -1,0 +1,36 @@
+{
+  "commands": [
+    {
+      "command": "cargo +1.98.1 test -p rrrah-dedup --no-default-features --test exact_files non_utf8 -j2",
+      "exit_code": 0,
+      "passed": 1,
+      "filtered_out": 52,
+      "tests": [
+        "unavailable_non_utf8_path_preserves_diagnostic_bytes"
+      ]
+    },
+    {
+      "command": "cargo +1.98.1 test -p rrrah-dedup --no-default-features --test exact_resources -j2",
+      "exit_code": 0,
+      "passed": 1,
+      "tests": [
+        "exact_operations_release_descriptors_on_success_error_and_cancellation"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "path": "crates/rrrah-dedup/tests/exact_files.rs",
+      "sha256": "828fc749501d8ca7fc4e0ecb1fdd68640d37f0c6b2634ea667059b43da28c965"
+    },
+    {
+      "path": "crates/rrrah-dedup/tests/exact_resources.rs",
+      "sha256": "a10e8adfd547191da799c1775ddec8166c5fe9f6866ce9ad9a19bd54b05ee5d4"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/exact.rs",
+      "sha256": "51d326e34dc7373009843ee6ce996e726da950f731a46eb154151924664b030c"
+    }
+  ],
+  "scope": "Current macOS original native tests; resource test checks32repeat cycles and all observed cancellation checkpoints, descriptor detector positive control. Two nonUTF8 actual-file tests cfg excluded on macOS, not executed. No WindowsUnicode/errorEOF or broad coverage qualification. Existing dirty tests preserved, no code edits."
+}

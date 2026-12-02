@@ -1,0 +1,90 @@
+{
+  "exit_code": 0,
+  "passed": [
+    "TestAttention_IdentityQKVProj",
+    "TestAttention_BiasApplied",
+    "TestPatchEmbed_SingleChannelIdentityWeight",
+    "TestPatchEmbed_BiasApplied",
+    "TestGELU_KnownValues",
+    "TestGELU_AsymptoteHigh",
+    "TestGELU_AsymptoteLow",
+    "TestLayerNorm_ZeroMeanUnitVar",
+    "TestLayerNorm_GammaBeta",
+    "TestLayerNorm_KnownValues",
+    "TestGemm",
+    "TestGemmNT",
+    "TestAddRowBias",
+    "TestSoftmaxRow_BasicSum",
+    "TestSoftmaxRow_NumericalStability",
+    "TestScaleRows",
+    "TestAddInPlace",
+    "TestMLP_IdentityNoOpBias",
+    "TestMLP_BiasApplied"
+  ],
+  "source_pins": [
+    {
+      "path": "go.mod",
+      "sha256": "e155ca7b213c76b13193f85a6ce94d4ba92ded37540c479cd1321a9a98a3d8f0"
+    },
+    {
+      "path": "internal/vit/block.go",
+      "sha256": "3bfc2f60b0d71d040470abc427e053ab4ab84e2221cf0acb5447b32d86b4518f"
+    },
+    {
+      "path": "internal/vit/mlp.go",
+      "sha256": "eab568e41e86c389ca6120f80680b68a5e36868b6e9e959bb0cdfca4d43cfff8"
+    },
+    {
+      "path": "internal/vit/model.go",
+      "sha256": "071905fdb939101b62967e81dd09be292daca12220cd5a82609463f538d245b5"
+    },
+    {
+      "path": "internal/vit/attention.go",
+      "sha256": "2679828c1aba1ee99857d99d24053375dd7d1a75797dac6cb507d5c94ee9050e"
+    },
+    {
+      "path": "internal/vit/embed.go",
+      "sha256": "6353685804d0702158146b5add9430995c57efa12fb8cd1fcea2d3af079f1531"
+    },
+    {
+      "path": "internal/vit/gelu.go",
+      "sha256": "89208f1a1b93158a80b091863fea97b62c7fb566c9454882e691dfc76215a864"
+    },
+    {
+      "path": "internal/vit/layernorm.go",
+      "sha256": "46d9ee00babe80439e31fb08296d5d5bcfc13f852113fc46abb48c97834680bd"
+    },
+    {
+      "path": "internal/vit/matmul.go",
+      "sha256": "64236b0d326174b5d5c13c40cc504918b75a9a2315e9c14001e9e0738a79bb64"
+    },
+    {
+      "path": "internal/vit/gelu_test.go",
+      "sha256": "658206fc5c8954b0c9cb878154b136f4dc9f08d7f80086e513c123a95af8d061"
+    },
+    {
+      "path": "internal/vit/layernorm_test.go",
+      "sha256": "4d35422aee5bcc02bacbfa4d37be66c84644101d2b27bd7f679c40ddb82646a0"
+    },
+    {
+      "path": "internal/vit/matmul_test.go",
+      "sha256": "b0f92ddbe5567d4161cd63a83dd7631412d94eda1f4f2d6088226e8d399a96ca"
+    },
+    {
+      "path": "internal/vit/attention_test.go",
+      "sha256": "cf7235370d5bbb19d110ddad5958374ad9006a3cf80a6357a7927959881031f0"
+    },
+    {
+      "path": "internal/vit/embed_test.go",
+      "sha256": "c90e5817c29db5353930e081ee959c78eb7f95cfd8728e17f224be11be1ef487"
+    },
+    {
+      "path": "internal/vit/mlp_test.go",
+      "sha256": "0379e49bd358fc930d66618af246b1e8e5c19df43824f1dbeec83aef04781bdc"
+    }
+  ],
+  "scope": "All six original test files of pinned internal/vit package, unchanged. Go1.25 darwin arm64, Gonum0.17.0 from pinned go.mod, GOWORKoff. Not model weights/full root suite/PyTorch parity or race qualification.",
+  "log": ".dedup-work/imghash371-vit-tests-20261103.log",
+  "log_sha256": "13cabdd8fe3b31dd7cc52940470fcb07e9d149df0340dad12a272bcdc2a31fbf",
+  "generated_go_sum_sha256": "35b457d687d87fa5ce9c30f1f018e5fa67240cbcd86c4144b8162809c9531825"
+}

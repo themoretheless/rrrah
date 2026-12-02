@@ -1,0 +1,27 @@
+{
+  "command": "cargo +1.98.1 test -p rrrah-dedup --no-default-features --test visual --test cache -j2",
+  "exit_code": 0,
+  "targets": {
+    "visual": {
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    "cache": {
+      "passed": 19,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0,
+      "includes_process_child_entrypoint": true
+    }
+  },
+  "scope": "Current local macOS no-default integration targets only; cache child entrypoint is not an independent substantive check. No all-format/platform/scale/quality corpus or whole-workspace claim. No production changes.",
+  "post_run_source_sha256": {
+    "crates/rrrah-dedup/src/pixels.rs": "89b074f4bf205a42e51e4406090c43705c3ab4fa8a4b4494afd27e705bc2dfc1",
+    "crates/rrrah-dedup/src/visual.rs": "6352224709d8f52d5f071bdb320d9595c647b8662c009eca8893a4e99d111400",
+    "crates/rrrah-dedup/src/cache.rs": "aa9e54f0dfe6a6f62ec7374f391f0d1c6516c5da430d257592ecffb222ecf601",
+    "crates/rrrah-dedup/tests/visual.rs": "b7170d538a2db38f21c1501ee1f99ff704780a06161e5c5566062f47310f59f2",
+    "crates/rrrah-dedup/tests/cache.rs": "a54d4c31cc27ea6dac88ef953a2784f368fbb259ef04ad8a70370d9d0886c5a2"
+  }
+}

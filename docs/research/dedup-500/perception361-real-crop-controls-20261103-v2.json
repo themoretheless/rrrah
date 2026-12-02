@@ -1,0 +1,164 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "execution": "Original complete local-descriptor and approximate modules, real OpenCV SIFT/AKAZE and pinned images. Package namespace shim skips distribution export initialization only. No AST method adapters; no FAISS candidate discovery or full upstream suite.",
+  "source_sha256": "c2750d14e3a20961b6f1f3b6578e92a4d6119e5991bd09fc437049e070294495",
+  "opencv_version": "4.14.0",
+  "max_size": 1000,
+  "validation_policy": {
+    "ratio": 0.5,
+    "minimum_match": 0.04,
+    "minimum_intersection": 0.04,
+    "minimum_inliers": 6
+  },
+  "results": [
+    {
+      "hasher": "SIFT",
+      "right": "tests/images/chair.png",
+      "left_count": 256,
+      "right_count": 256,
+      "forward": true,
+      "reverse": true,
+      "forward_stats": {
+        "match": 1.0,
+        "intersection": 1.0,
+        "inliers": 256.0,
+        "bounds_intersection": 0.9999999999999991
+      }
+    },
+    {
+      "hasher": "SIFT",
+      "right": "tests/images/chair-square.png",
+      "left_count": 256,
+      "right_count": 257,
+      "forward": false,
+      "reverse": false,
+      "forward_stats": {
+        "match": 0.019455252918287938,
+        "intersection": null,
+        "inliers": null,
+        "bounds_intersection": null
+      }
+    },
+    {
+      "hasher": "SIFT",
+      "right": "tests/images/chair-tall.png",
+      "left_count": 256,
+      "right_count": 256,
+      "forward": false,
+      "reverse": false,
+      "forward_stats": {
+        "match": 0.01953125,
+        "intersection": null,
+        "inliers": null,
+        "bounds_intersection": null
+      }
+    },
+    {
+      "hasher": "SIFT",
+      "right": "tests/images/chair3.png",
+      "left_count": 256,
+      "right_count": 256,
+      "forward": true,
+      "reverse": true,
+      "forward_stats": {
+        "match": 0.2265625,
+        "intersection": 0.5063886046409607,
+        "inliers": 57.0,
+        "bounds_intersection": 0.32838838030585316
+      }
+    },
+    {
+      "hasher": "SIFT",
+      "right": "perception/testing/images/image2.jpg",
+      "left_count": 256,
+      "right_count": 235,
+      "forward": false,
+      "reverse": false,
+      "forward_stats": {
+        "match": 0.0,
+        "intersection": null,
+        "inliers": null,
+        "bounds_intersection": null
+      }
+    },
+    {
+      "hasher": "AKAZE",
+      "right": "tests/images/chair.png",
+      "left_count": 4857,
+      "right_count": 4857,
+      "forward": true,
+      "reverse": true,
+      "forward_stats": {
+        "match": 1.0,
+        "intersection": 1.0,
+        "inliers": 4857.0,
+        "bounds_intersection": 0.9999999999999949
+      }
+    },
+    {
+      "hasher": "AKAZE",
+      "right": "tests/images/chair-square.png",
+      "left_count": 4857,
+      "right_count": 1795,
+      "forward": false,
+      "reverse": false,
+      "forward_stats": {
+        "match": 0.005353098620547663,
+        "intersection": null,
+        "inliers": null,
+        "bounds_intersection": null
+      }
+    },
+    {
+      "hasher": "AKAZE",
+      "right": "tests/images/chair-tall.png",
+      "left_count": 4857,
+      "right_count": 1071,
+      "forward": false,
+      "reverse": false,
+      "forward_stats": {
+        "match": 0.0020588840848260242,
+        "intersection": null,
+        "inliers": null,
+        "bounds_intersection": null
+      }
+    },
+    {
+      "hasher": "AKAZE",
+      "right": "tests/images/chair3.png",
+      "left_count": 4857,
+      "right_count": 1619,
+      "forward": true,
+      "reverse": true,
+      "forward_stats": {
+        "match": 0.13279802347127856,
+        "intersection": 0.2948884963989258,
+        "inliers": 597.0,
+        "bounds_intersection": 0.3287060979144857
+      }
+    },
+    {
+      "hasher": "AKAZE",
+      "right": "perception/testing/images/image2.jpg",
+      "left_count": 4857,
+      "right_count": 213,
+      "forward": false,
+      "reverse": false,
+      "forward_stats": {
+        "match": 0.0,
+        "intersection": null,
+        "inliers": null,
+        "bounds_intersection": null
+      }
+    }
+  ],
+  "input_sha256": {
+    "tests/images/chair.png": "6d0398fd945e8745fa73dfbdc842733e52cc9658b3dc59e5f7cbae89ecbdc2dd",
+    "tests/images/chair-square.png": "7c01763559b31fc2b6ba0bce768ef2aed82f8b7556cabf5ced97907500198ed4",
+    "tests/images/chair-tall.png": "8bbc5f9daddd319eaeea13c8b339a733db8423d48ce6cfaa4419ce6111ba3ce8",
+    "tests/images/chair3.png": "e391e1433f5c7102d8bbd5cd581d4c2bf6bca6e58b2306af33b004d86e4b8492",
+    "perception/testing/images/image2.jpg": "9884bcbbc2fb8225e42abf9a5b3021eb6e734299e7bb5d7e088247be8bcdb064"
+  },
+  "scope": "Geometric local-match decisions only; no final pixel or encoded-byte identity proof."
+}

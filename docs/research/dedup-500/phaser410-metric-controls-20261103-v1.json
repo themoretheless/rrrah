@@ -1,0 +1,52 @@
+{
+  "source_sha256": "c1ed3ce304f98d1e83e3ba04c89fd305c74cb83321c58d3561e62a6e72c25e79",
+  "method": "OriginalASTMetricMaker/calc_eer/pred_at_threshold withactualNumPy/SciPy/sklearn, nofullmodule/frameworkimports",
+  "initial_attempt": "sklearnunavailable; isolatedtargetwheels added scikit-learn1.6.1/joblib1.4.2/threadpoolctl3.6.0, noexistingvenvmodified",
+  "versions": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "sklearn": "1.6.1"
+  },
+  "runs": [
+    {
+      "case": "separated",
+      "auc": 1.0,
+      "eer": 0.0,
+      "threshold_repr": "0.9",
+      "threshold_is_finite": true,
+      "cm_at_eer": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "case": "tied",
+      "auc": 0.5,
+      "eer": 0.5,
+      "threshold_repr": "inf",
+      "threshold_is_finite": false,
+      "cm_at_eer": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "documented_list_input",
+      "error": "TypeError",
+      "message": "'>=' not supported between instances of 'list' and 'float'"
+    }
+  ],
+  "scope": "Threeownedfinitecontrols; constanttieEERthresholdnonfinite anddocumentedlistCMTypeError confirmed. Adaptedcurrentdependencyversionsnotoriginalrequirements pins; noallROCcases orheldoutaccuracyqualification."
+}

@@ -1,0 +1,37 @@
+{
+  "command": "cargo +1.98.1 test --offline -p rrrah-dedup --features decode --test pnm_decode -j2",
+  "exit_code": 0,
+  "passed": 3,
+  "failed": 0,
+  "ignored": 0,
+  "filtered_out": 0,
+  "controls": [
+    "P2max1000sample857 equals P5max65535sample56163 by same_selected_frame and digest; P5sample56164 unequal by both.",
+    "Typed/untyped PAM16 depths1..4 same_selected_frame and digest equal under explicit assume_untagged_srgb=true for both sides.",
+    "InvalidrangePGM and truncated16bitPGM both error; budgetused0 after each failure; healthyreplacement decodes and drops to0."
+  ],
+  "scope": "Selected-frame equality through current native rrrah-dedup public decode adapter. Not full folder scan/grouping, byteidentity, untaggedcolor inference, arbitrary malformedinput, allformats or RSS qualification.",
+  "sources": [
+    {
+      "path": "crates/rrrah-dedup/tests/pnm_decode.rs",
+      "sha256": "afdf289da2f73addc9a9df9a2b0187d1a2b3d10f5027e90136858fe2f9c59176"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/decode.rs",
+      "sha256": "2dece99dda3f49ab424b9090082430f480ae355305d751c20887098cba1df5fa"
+    },
+    {
+      "path": "crates/rrrah-decode/src/raster.rs",
+      "sha256": "455809feed9bb391cd48c1bf375e13c09cc86e5fa90c606f351ad6c6456906f1"
+    },
+    {
+      "path": "vendor/image/src/codecs/pnm/decoder.rs",
+      "sha256": "ea9e9ea002d92670d603f8bb716d776950283acb22ff0ecd0a40924ef8836151"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b"
+    }
+  ],
+  "diff_check": "passed for3changed source files"
+}

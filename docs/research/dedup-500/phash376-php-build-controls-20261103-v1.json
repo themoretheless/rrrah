@@ -1,0 +1,19 @@
+{
+  "repository": "starkdg/phash",
+  "commit": "1386cec19d67238536d54499613446eacc72c7ab",
+  "scope": "Original AWK source scanner, two authored input controls only; no PHP extension build or upstream PHPT execution.",
+  "cases": [
+    {
+      "case": "single",
+      "input": "LTLIBRARY_SOURCES = one.c two.cpp\n",
+      "stdout": " one.c two.cpp\n",
+      "exit_code": 0
+    },
+    {
+      "case": "multiline",
+      "input": "LTLIBRARY_SOURCES = one.c \\\n two.c \\\n three.cpp\n",
+      "stdout": " one.c  two.c  three.cpp\n",
+      "exit_code": 0
+    }
+  ]
+}

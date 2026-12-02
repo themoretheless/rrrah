@@ -1,0 +1,48 @@
+{
+  "source": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/frontend/src/utils/diff.ts",
+  "source_sha256": "27703bbbcd25b8f998725a1b62cf80996b5156c85e99c7b74dfe966663f8ec00",
+  "harness": "docs/research/dedup-500/stashbox357-diff-control-20261103-v1.mjs",
+  "harness_sha256": "a69340d228416d5aede773162eaf8b2fd6c388b1dc4c49c350bcb8028ca93dff",
+  "command": [
+    "node",
+    "--experimental-strip-types",
+    "docs/research/dedup-500/stashbox357-diff-control-20261103-v1.mjs"
+  ],
+  "exit_code": 0,
+  "results": {
+    "sameNameDifferentIDs": [
+      [],
+      []
+    ],
+    "sameIDRenamed": [
+      [
+        {
+          "url": "https://example.org/item",
+          "site": {
+            "id": "same",
+            "name": "New",
+            "icon": "icon"
+          }
+        }
+      ],
+      [
+        {
+          "url": "https://example.org/item",
+          "site": {
+            "id": "same",
+            "name": "Old",
+            "icon": "icon"
+          }
+        }
+      ]
+    ],
+    "changedToZero": null,
+    "changedToFalse": null,
+    "duplicateMultiplicity": [
+      [],
+      []
+    ]
+  },
+  "scope": "Original TypeScript utility directly imported using Node type stripping; no React/GraphQL/browser or full upstream suite",
+  "upstream_tests_run": false
+}

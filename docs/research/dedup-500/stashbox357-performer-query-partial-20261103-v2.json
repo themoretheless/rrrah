@@ -1,0 +1,25 @@
+{
+  "repository": "stashapp/stash-box",
+  "commit": "bad1b8d69f2d1ac49b540f582ce555dc8007427f",
+  "source": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/internal/queries/performer.sql.go",
+  "sha256": "e7fe874259fd0b7cc760253e631cb02dac4c1279d8fb251a80f67d62ecf9ecdf",
+  "git_blob_sha1": "c06ec572f396bcd0c20a17db0b93f6d2b3cf9fe5",
+  "read_line_ranges": [
+    [
+      1,
+      750
+    ]
+  ],
+  "total_lines": 1243,
+  "whole_file_read": false,
+  "upstream_tests_run": false,
+  "findings": [
+    "Lines1-350: FindExistingPerformers matches trimmed lowercase name+disambiguation OR exact URL text; SQL has no deleted filter in this query. Null disambiguation accepts only null/empty stored, not whitespace-only stored. This is candidate matching, not proven entity identity.",
+    "Favorite creation uses ON CONFLICT DO NOTHING for performer/user pair; redirect creation has no local cycle guard. Deletion helpers use Exec and discard affected counts. Parameterized wrappers propagate errors; caller transaction controls relation replacement.",
+    "Search count uses ParadeDB name/phrase/disambiguation/alias queries and optional gender filter, returns untyped aggregate. Main search rows and rest of generated file not yet read; no full-file credit.",
+    "Lines351-750: name/alias single-row lookup compares UPPER and excludes deleted but no explicit order/disambiguation; multiple legitimate same-name matches need caller policy. Bulk IDs and relation reads have no explicit ordering; mapping to requested order must happen outside SQL.",
+    "FindPerformerWithRedirect UNIONs live original with direct live target, nonrecursive and no preference order. Merge target/source ID queries return direct edges only. Query alone does not qualify chain resolution/cycle behavior.",
+    "Favorites bulk query returns only present favorites, not false rows for missing keys; loader fetch must align/default. Multirow wrappers propagate scan/iteration errors and close cursors. No original Go/Postgres execution."
+  ],
+  "previous_audit": "docs/research/dedup-500/stashbox357-performer-query-partial-20261103-v1.json"
+}

@@ -1,0 +1,82 @@
+{
+  "repository": "ZovcIfzm/DeepHashing",
+  "commit": "f7e07feb6b26a55ae2ca8dc4d131a6613a768410",
+  "tracked_blob_count": 30,
+  "tree_truncated": false,
+  "reads": [
+    {
+      "path": "EvaluateCIFAR.py",
+      "local": "docs/research/dedup-500/evidence/ZovcIfzm--DeepHashing/02-EvaluateCIFAR.py",
+      "sha256": "a6449c8672f078da7f57609174439edbfce9619f57ea839c571ef1cfbb6534f9",
+      "git_blob_sha1": "eca3d2329c7fbb495534b10a9dfa4f7cd208f12b",
+      "whole_file_read": true
+    },
+    {
+      "path": "EvaluateMNIST.py",
+      "local": "docs/research/dedup-500/evidence/ZovcIfzm--DeepHashing/03-EvaluateMNIST.py",
+      "sha256": "de8fd3e029d3401253d5ce9bb93657b2082d0afc9f59117735bfbcf9257d36ea",
+      "git_blob_sha1": "7acf20f189f9322c67ee24e71d5b34ba8e187989",
+      "whole_file_read": true
+    },
+    {
+      "path": "EvaluateMalaria.py",
+      "local": "docs/research/dedup-500/evidence/ZovcIfzm--DeepHashing/04-EvaluateMalaria.py",
+      "sha256": "67fc89bc949a8efe538140958fa368567a2d9dfd25784345bd7518390e1718f2",
+      "git_blob_sha1": "d056f700f3ffec882fb6733f97d70682dee5af99",
+      "whole_file_read": true
+    },
+    {
+      "path": "README.md",
+      "local": "docs/research/dedup-500/evidence/ZovcIfzm--DeepHashing/00-README.md",
+      "sha256": "bc8e8f0587c1fc1bd5cfeec81ae6a17938aa90f2113b051d9bd10c55b75a2141",
+      "git_blob_sha1": "0c5429a8dbd2358a64b00321293f5bda7c3e758e",
+      "whole_file_read": true
+    },
+    {
+      "path": "LICENSE",
+      "local": "docs/research/dedup-500/evidence/ZovcIfzm--DeepHashing/01-LICENSE",
+      "sha256": "fed5de918d916a2019e9cc7c988ee105c4b9e432eef67c31f418effeb6457571",
+      "git_blob_sha1": "dd5aa7ab8b230dcb3ee040e3413f7c349c18f5b6",
+      "whole_file_read": true
+    },
+    {
+      "path": "evaluation_metrics.py",
+      "local": "docs/research/dedup-500/evidence/ZovcIfzm--DeepHashing/remaining-pinned/evaluation_metrics.py",
+      "sha256": "8f0abcf388e9c953533ea41f753dc9f916c4f6cd49d71b443efe2690b33bc14d",
+      "git_blob_sha1": "f055a6c544f474eadceb0a1051e3d83c3c468c73",
+      "whole_file_read": true
+    },
+    {
+      "path": "dataset.py",
+      "local": "docs/research/dedup-500/evidence/ZovcIfzm--DeepHashing/remaining-pinned/dataset.py",
+      "sha256": "27e285681710732498f98c6ea51a370a80e28daf65f911160b9656c2a089ed32",
+      "git_blob_sha1": "5d734f7373f5e40c7281a61b79f124172ff2fe3b",
+      "whole_file_read": true
+    },
+    {
+      "path": "experiments.py",
+      "local": "docs/research/dedup-500/evidence/ZovcIfzm--DeepHashing/remaining-pinned/experiments.py",
+      "sha256": "f55afc650d20e1206e84785a149f121fe6b531ce084c917a1e51f75af45b4752",
+      "git_blob_sha1": "e0b6adb2db5021d9dd72d034ada1b18c19227847",
+      "whole_file_read": true
+    },
+    {
+      "path": "constants.py",
+      "local": "docs/research/dedup-500/evidence/ZovcIfzm--DeepHashing/remaining-pinned/constants.py",
+      "sha256": "6edbf93fa5ce4d4e7fcfac016bd4331d94ca5b5502ec8e62f909738e145db35f",
+      "git_blob_sha1": "0275fa6f2f1fe9d2abc413ec2952ed27fc4921d6",
+      "whole_file_read": true
+    }
+  ],
+  "remaining_blob_count": 21,
+  "review_complete_by_declared_methods": false,
+  "upstream_tests_run": false,
+  "findings": [
+    "README consists of nine report-page image links, not setup or API instructions; linked images not yet viewed. Root MIT2020AlexRuan read; nested licenses not yet checked.",
+    "CIFAR and MNIST whole scripts read: unversioned current-directory pickle caches without source/recipe validation. MNIST assumes fixed70000x784 reshape. CIFAR prints unsupervised but invokes supervised runExperiment; reporting mismatch, not evidence of execution. No imports/training run.",
+    "Malaria whole script read: top-level preprocessing/training executes on import; square resize min(height,width) distorts aspect rather than crops. Grayscale GIST discards color. Dataset-level class labels do not prove copy identity. Actual metric/dataset/network implementations not yet reviewed; no production adoption.",
+    "All30blobs acquired and verified against pinned Git tree. Four more whole source files read. precision_at_sample selects up to N neighbors but divides by N-1; original AST function executed with3sameclass items,N2 returns2 instead1. It skips first sorted index instead of explicitly excluding self, unsafe under zero-distance ties. Radius metric uses strict<r and returns precision1 for empty retrieval; original AST control confirms latter.",
+    "splitDataset appends100labels per class regardless actual query count when class has fewer100items. Supervised pairs generated from full class dictionary after split can include query samples. experiments evaluates query-to-query distances, not query-to-gallery retrieval. These are source findings; actual model/training/mAP not run."
+  ],
+  "acquisition_receipt": "docs/research/dedup-500/evidence/ZovcIfzm--DeepHashing/acquisition-20261103-v1.json"
+}

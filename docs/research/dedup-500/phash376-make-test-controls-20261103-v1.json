@@ -1,0 +1,21 @@
+{
+  "repository": "starkdg/phash",
+  "commit": "1386cec19d67238536d54499613446eacc72c7ab",
+  "source": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/bindings/php/Makefile.global",
+  "source_sha256": "41f84cd618810646bee6e44a7f7ce192a2c57a977c65a6ab255818439173a1b2",
+  "scope": "Exact original test recipe extracted into isolated Makefile; authored fake PHP executable exits 7 only for runner invocation. No real PHP extension or PHPT tests executed.",
+  "cases": [
+    {
+      "case": "runner_failure",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "RUNNER_EXIT_7\n"
+    },
+    {
+      "case": "missing_cli",
+      "exit_code": 0,
+      "stdout": "ERROR: Cannot run tests without CLI sapi.\n",
+      "stderr": ""
+    }
+  ]
+}

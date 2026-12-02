@@ -1,0 +1,54 @@
+{
+  "reference_audit": "docs/research/dedup-500/stashbox357-source-review-v108-20261103.json",
+  "source_pins": [
+    {
+      "path": "crates/rrrah-dedup/src/cache.rs",
+      "sha256": "aa9e54f0dfe6a6f62ec7374f391f0d1c6516c5da430d257592ecffb222ecf601",
+      "read_line_ranges": [
+        [
+          1,
+          160
+        ]
+      ]
+    },
+    {
+      "path": "crates/rrrah-dedup/src/pixels.rs",
+      "sha256": "89b074f4bf205a42e51e4406090c43705c3ab4fa8a4b4494afd27e705bc2dfc1",
+      "read_line_ranges": [
+        [
+          1,
+          100
+        ]
+      ]
+    },
+    {
+      "path": "crates/rrrah-dedup/src/decode.rs",
+      "sha256": "2dece99dda3f49ab424b9090082430f480ae355305d751c20887098cba1df5fa",
+      "read_line_ranges": [
+        [
+          250,
+          300
+        ]
+      ]
+    },
+    {
+      "path": "crates/rrrah-dedup/src/exact.rs",
+      "sha256": "51d326e34dc7373009843ee6ce996e726da950f731a46eb154151924664b030c",
+      "read_line_ranges": [
+        [
+          850,
+          950
+        ]
+      ]
+    }
+  ],
+  "findings": [
+    "Native CacheKey combines full content digest, recipe digest and frame_index. Recipe contract explicitly includes algorithm/options, decoder/color versions, orientation and compositing. It is caller supplied and completeness is not enforced by these types alone.",
+    "Native pixel Fingerprint is one fixed four-u64 per-transform hash representation, not a mixed string algorithm registry; equal hashes are documented candidates only.",
+    "Exact compare_files returns positive only after streaming byte comparison plus final source verification; sampled perceptual hashes are not its identity proof.",
+    "No direct equivalent of upstream pending-scene string-hash query appears in inspected native contracts; importing that candidate query behavior into exact grouping is not justified."
+  ],
+  "fresh_tests_run": false,
+  "production_changes": false,
+  "completion_proven": false
+}

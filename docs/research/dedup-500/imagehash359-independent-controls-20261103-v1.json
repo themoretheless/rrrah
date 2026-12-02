@@ -1,0 +1,21 @@
+{
+  "exit_code": 0,
+  "result": {
+    "hammingCases": 577,
+    "flatCases": 256,
+    "mutationCases": 256,
+    "uniformAverageHash": 18446744073709551615,
+    "uniformDifferenceHash": 0,
+    "scope": "Original upstream DLL and ImageSharp2.1.9 on net8; generated opaque uniform images, not decode/files/corpus/native parity."
+  },
+  "artifact_sha256": {
+    ".dedup-work/imagehash359-controls-20261103/Program.cs": "b46af284e5e42df881360530ebdd03eddad27ca70e2e7d2d2bf355a604f2cdd3",
+    ".dedup-work/imagehash359-controls-20261103/Controls.csproj": "594f8c6672d80913d9ea380fa400f548cec4904baab395be6398a22bdacd6bf2",
+    ".dedup-work/imagehash359-controls-20261103/global.json": "2f188a820c75f03477050f238d792bfb0e283d84fec502d04ef49e3c0f287de9",
+    ".dedup-work/imagehash359-controls-20261103/control.log": "f49e0699c9219183f0f9fdcaa9341ffceb0888185c1f1a9e0a7c3b1ea0be15c8",
+    ".dedup-work/imagehash359-upstream-20261103/tests/ImageHash.Test/bin/Debug/net6/CoenM.ImageSharp.ImageHash.dll": "f654261377205eca8c56d13d30addd138974de0b79cf4e4be8fef6c06bbc214b",
+    ".dedup-work/imagehash359-upstream-20261103/tests/ImageHash.Test/bin/Debug/net6/SixLabors.ImageSharp.dll": "4a397985c92fdcc5284b67f0a55bd500c0f113c840c190f94687ffa54ce24254"
+  },
+  "conclusion": "Original upstream methods match independent popcount on577pairs, including all65distances;256distinct opaque brightness levels collide under average and difference hashes. Original image Hash mutates dimensions as observed in256cases.",
+  "scope": "Separate authored net8 harness calling actual original DLL/ImageSharp2.1.9. No upstream source edits or native code adoption; no full decoder/corpus/platform/performance claim."
+}

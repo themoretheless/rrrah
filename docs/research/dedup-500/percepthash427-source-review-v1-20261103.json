@@ -1,0 +1,45 @@
+{
+  "repository": "joshooaj/PerceptHash",
+  "commit": "889322bb36f3577722255012d091c4bf815baed2",
+  "tracked_blob_count": 70,
+  "tree_truncated": false,
+  "reads": [
+    {
+      "path": "src/PerceptHashLib/ComparePerceptHashCommand.cs",
+      "local": "docs/research/dedup-500/evidence/joshooaj--PerceptHash/02-ComparePerceptHashCommand.cs",
+      "sha256": "644872d7faf2c88af48f01f223c0bd638eae291c6f32456d2086bcbd8670eaa8",
+      "git_blob_sha1": "5ac143c9052af3baa5c0c65d09f3094bb438b419",
+      "whole_file_read": true
+    },
+    {
+      "path": "src/PerceptHashLib/GetPerceptHashCommand.cs",
+      "local": "docs/research/dedup-500/evidence/joshooaj--PerceptHash/03-GetPerceptHashCommand.cs",
+      "sha256": "633f2bc62e6c0d37a01d04c1effffa7783b19f51f9ee5e95f1a19581d0da1c87",
+      "git_blob_sha1": "0d745391a10842f9994979d24322f05b3d539baa",
+      "whole_file_read": true
+    },
+    {
+      "path": "src/PerceptHashLib/PerceptHash.cs",
+      "local": "docs/research/dedup-500/evidence/joshooaj--PerceptHash/04-PerceptHash.cs",
+      "sha256": "30b3310e5ad2782eb67c1c17a8225f9ee837ba41a1903cad49fdb9c144cc8c50",
+      "git_blob_sha1": "6ecac87402119c775a6abe1a332a77f66e6902e4",
+      "whole_file_read": true
+    },
+    {
+      "path": "tests/Compare-PerceptHash.tests.ps1",
+      "local": "docs/research/dedup-500/evidence/joshooaj--PerceptHash/05-Compare-PerceptHash.tests.ps1",
+      "sha256": "6c79c7d32175ec18f5303cb23c51294dedeafbfa5eeebbd3740f6eab18c53850",
+      "git_blob_sha1": "44b8e806394fddd82575dbbb216f10f2b73a0967",
+      "whole_file_read": true
+    }
+  ],
+  "remaining_blob_count": 66,
+  "review_complete_by_declared_methods": false,
+  "upstream_tests_run": false,
+  "findings": [
+    "Compare cmdlet XORpopcounts bytearrays and explicitly rejects unequal lengths; casts can yieldnull then dereference, transformation/parameter binding contract pending Attributes.cs. Empty equal arrays produce0 by source. No PowerShell runtime executed.",
+    "PerceptHash stores original mutable byte[] reference and separately cached hex string; caller mutation can desynchronize displayedHash and future comparison via internal bytes. Source-only until transformation/runtime checked. Algorithm identity not passed to numeric comparer in reviewed code.",
+    "Get cmdlet supports path/literalpath/stream and onlydhash, using-disposes file streams. LiteralPath processed with System.IO.GetFullPath rather than provider resolution; PowerShell semantics not qualified. OutputType string attribute differs actual PerceptHash object.",
+    "Compare tests include two authored known64bit distances and multiple input representations; no incompatible/empty/null/algorithm-mismatch negative tests in read file. Test imports commented and harness dependencies pending. Four complete pinned source/test reads;66remaining; no production adoption."
+  ]
+}

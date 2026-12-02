@@ -1,0 +1,51 @@
+{
+  "observations": [
+    {
+      "tokens": [
+        "Label",
+        "12garbage"
+      ],
+      "result": [
+        "Label",
+        [
+          "12garbage"
+        ]
+      ]
+    },
+    {
+      "tokens": [
+        "Сектор",
+        "12"
+      ],
+      "result": [
+        "",
+        [
+          "12"
+        ]
+      ]
+    },
+    {
+      "tokens": [
+        "Label",
+        "1e3"
+      ],
+      "result": [
+        "Label",
+        [
+          "1e3"
+        ]
+      ]
+    },
+    {
+      "tokens": [
+        "Label",
+        "(12.5)"
+      ],
+      "result": [
+        "Label",
+        []
+      ]
+    }
+  ],
+  "scope": "Original pure token classifier on authored tiny strings. Prefix numeric match admits nonnumeric suffix; nonASCII label not recognized; parenthesized negatives omitted. No real PDF extraction or dedup identity qualification."
+}

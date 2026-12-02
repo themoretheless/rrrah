@@ -1,0 +1,45 @@
+{
+  "files": [
+    {
+      "path": "PHash/libpng-1419/zlib-1.2.5/gzclose.c",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/gzclose.c",
+      "git_blob_sha1": "caeb99a3177f477d622870255a00ac2b72f10cad",
+      "sha256": "94446cf8cde67c30e64d0a335b0c941fd3fbad2e77f30180d12e61f9c2a5a6b8",
+      "reference_path": "PHash/lpng1623/zlib-1.2.8/gzclose.c",
+      "reference_sha256": "94446cf8cde67c30e64d0a335b0c941fd3fbad2e77f30180d12e61f9c2a5a6b8",
+      "method": "Exact byte equality to whole-read reference",
+      "diff": ""
+    },
+    {
+      "path": "PHash/libpng-1419/zlib-1.2.5/compress.c",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/compress.c",
+      "git_blob_sha1": "ea4dfbe9d7b3ee2b7b380cc435973aca1976d4c0",
+      "sha256": "dfc5354f2fc5ad23af198562c244dbae6279907f4b566b842c6699a8834a985f",
+      "reference_path": "PHash/lpng1623/zlib-1.2.8/compress.c",
+      "reference_sha256": "0f05c385cf9f052e5fa1ae478b492ee4e04a60bc39d173c4ca4f58d799d5d1ab",
+      "method": "Complete line diff against whole-read reference; every changed hunk inspected",
+      "diff": "--- PHash/lpng1623/zlib-1.2.8/compress.c\n+++ PHash/libpng-1419/zlib-1.2.5/compress.c\n@@ -29,7 +29,7 @@\n     z_stream stream;\n     int err;\n \n-    stream.next_in = (z_const Bytef *)source;\n+    stream.next_in = (Bytef*)source;\n     stream.avail_in = (uInt)sourceLen;\n #ifdef MAXSEG_64K\n     /* Check for source > 64K on 16-bit machine: */\n"
+    },
+    {
+      "path": "PHash/libpng-1419/zlib-1.2.5/uncompr.c",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/uncompr.c",
+      "git_blob_sha1": "ad98be3a5d88afd479d3442cd234747ca259c60d",
+      "sha256": "5c325a0a28c5fd5814dbd191a7a08e700f8c20e048127306388fb500250c5d62",
+      "reference_path": "PHash/lpng1623/zlib-1.2.8/uncompr.c",
+      "reference_sha256": "454902e5c47baf75e946b999fb93b9f8a3f6bbac68c5c51b3e0fe8f54542123e",
+      "method": "Complete line diff against whole-read reference; every changed hunk inspected",
+      "diff": "--- PHash/lpng1623/zlib-1.2.8/uncompr.c\n+++ PHash/libpng-1419/zlib-1.2.5/uncompr.c\n@@ -30,7 +30,7 @@\n     z_stream stream;\n     int err;\n \n-    stream.next_in = (z_const Bytef *)source;\n+    stream.next_in = (Bytef*)source;\n     stream.avail_in = (uInt)sourceLen;\n     /* Check for source > 64K on 16-bit machine: */\n     if ((uLong)stream.avail_in != sourceLen) return Z_BUF_ERROR;\n"
+    },
+    {
+      "path": "PHash/libpng-1419/zlib-1.2.5/adler32.c",
+      "local": "docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/adler32.c",
+      "git_blob_sha1": "65ad6a5adc44c00428b35eb15ff26d16f9ef209b",
+      "sha256": "81600f9eaf1f57ab1529d898920250d671684da5d74aaa157c96cc0abf4acddd",
+      "reference_path": "PHash/lpng1623/zlib-1.2.8/adler32.c",
+      "reference_sha256": "341d49ae2703037d2d10c8486f1a1ca3b65e0f10cc9e5fead6bfbbc0b34564ba",
+      "method": "Complete line diff against whole-read reference; every changed hunk inspected",
+      "diff": "--- PHash/lpng1623/zlib-1.2.8/adler32.c\n+++ PHash/libpng-1419/zlib-1.2.5/adler32.c\n@@ -1,5 +1,5 @@\n /* adler32.c -- compute the Adler-32 checksum of a data stream\n- * Copyright (C) 1995-2011 Mark Adler\n+ * Copyright (C) 1995-2007 Mark Adler\n  * For conditions of distribution and use, see copyright notice in zlib.h\n  */\n \n@@ -9,9 +9,9 @@\n \n #define local static\n \n-local uLong adler32_combine_ OF((uLong adler1, uLong adler2, z_off64_t len2));\n+local uLong adler32_combine_(uLong adler1, uLong adler2, z_off64_t len2);\n \n-#define BASE 65521      /* largest prime smaller than 65536 */\n+#define BASE 65521UL    /* largest prime smaller than 65536 */\n #define NMAX 5552\n /* NMAX is the largest n such that 255n(n+1)/2 + (n+1)(BASE-1) <= 2^32-1 */\n \n@@ -21,44 +21,39 @@\n #define DO8(buf,i)  DO4(buf,i); DO4(buf,i+4);\n #define DO16(buf)   DO8(buf,0); DO8(buf,8);\n \n-/* use NO_DIVIDE if your processor does not do division in hardware --\n-   try it both ways to see which is faster */\n+/* use NO_DIVIDE if your processor does not do division in hardware */\n #ifdef NO_DIVIDE\n-/* note that this assumes BASE is 65521, where 65536 % 65521 == 15\n-   (thank you to John Reiser for pointing this out) */\n-#  define CHOP(a) \\\n+#  define MOD(a) \\\n     do { \\\n-        unsigned long tmp = a >> 16; \\\n-        a &= 0xffffUL; \\\n-        a += (tmp << 4) - tmp; \\\n-    } while (0)\n-#  define MOD28(a) \\\n-    do { \\\n-        CHOP(a); \\\n+        if (a >= (BASE << 16)) a -= (BASE << 16); \\\n+        if (a >= (BASE << 15)) a -= (BASE << 15); \\\n+        if (a >= (BASE << 14)) a -= (BASE << 14); \\\n+        if (a >= (BASE << 13)) a -= (BASE << 13); \\\n+        if (a >= (BASE << 12)) a -= (BASE << 12); \\\n+        if (a >= (BASE << 11)) a -= (BASE << 11); \\\n+        if (a >= (BASE << 10)) a -= (BASE << 10); \\\n+        if (a >= (BASE << 9)) a -= (BASE << 9); \\\n+        if (a >= (BASE << 8)) a -= (BASE << 8); \\\n+        if (a >= (BASE << 7)) a -= (BASE << 7); \\\n+        if (a >= (BASE << 6)) a -= (BASE << 6); \\\n+        if (a >= (BASE << 5)) a -= (BASE << 5); \\\n+        if (a >= (BASE << 4)) a -= (BASE << 4); \\\n+        if (a >= (BASE << 3)) a -= (BASE << 3); \\\n+        if (a >= (BASE << 2)) a -= (BASE << 2); \\\n+        if (a >= (BASE << 1)) a -= (BASE << 1); \\\n         if (a >= BASE) a -= BASE; \\\n     } while (0)\n-#  define MOD(a) \\\n+#  define MOD4(a) \\\n     do { \\\n-        CHOP(a); \\\n-        MOD28(a); \\\n-    } while (0)\n-#  define MOD63(a) \\\n-    do { /* this assumes a is not negative */ \\\n-        z_off64_t tmp = a >> 32; \\\n-        a &= 0xffffffffL; \\\n-        a += (tmp << 8) - (tmp << 5) + tmp; \\\n-        tmp = a >> 16; \\\n-        a &= 0xffffL; \\\n-        a += (tmp << 4) - tmp; \\\n-        tmp = a >> 16; \\\n-        a &= 0xffffL; \\\n-        a += (tmp << 4) - tmp; \\\n+        if (a >= (BASE << 4)) a -= (BASE << 4); \\\n+        if (a >= (BASE << 3)) a -= (BASE << 3); \\\n+        if (a >= (BASE << 2)) a -= (BASE << 2); \\\n+        if (a >= (BASE << 1)) a -= (BASE << 1); \\\n         if (a >= BASE) a -= BASE; \\\n     } while (0)\n #else\n #  define MOD(a) a %= BASE\n-#  define MOD28(a) a %= BASE\n-#  define MOD63(a) a %= BASE\n+#  define MOD4(a) a %= BASE\n #endif\n \n /* ========================================================================= */\n@@ -97,7 +92,7 @@\n         }\n         if (adler >= BASE)\n             adler -= BASE;\n-        MOD28(sum2);            /* only added so many BASE's */\n+        MOD4(sum2);             /* only added so many BASE's */\n         return adler | (sum2 << 16);\n     }\n \n@@ -142,13 +137,8 @@\n     unsigned long sum2;\n     unsigned rem;\n \n-    /* for negative len, return invalid adler32 as a clue for debugging */\n-    if (len2 < 0)\n-        return 0xffffffffUL;\n-\n     /* the derivation of this formula is left as an exercise for the reader */\n-    MOD63(len2);                /* assumes len2 >= 0 */\n-    rem = (unsigned)len2;\n+    rem = (unsigned)(len2 % BASE);\n     sum1 = adler1 & 0xffff;\n     sum2 = rem * sum1;\n     MOD(sum2);\n"
+    }
+  ],
+  "scope": "1exact duplicate and3complete comparative reads; distinct from independent whole-file reads. Original1.2.8 tests do not qualify1.2.5 runtime."
+}

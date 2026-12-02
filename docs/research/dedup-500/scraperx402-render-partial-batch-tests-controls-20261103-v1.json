@@ -1,0 +1,24 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "upstream_tests": {
+    "module": "tests/test_docs_crawler_stealth.py",
+    "command": "PYTHONPATH=<pinned-root> .dedup-work/perception361-runtime-20261103/bin/python -m pytest <pinned-root>/tests/test_docs_crawler_stealth.py -q -p no:cacheprovider",
+    "passed": 20,
+    "exit_code": 0,
+    "output": "20 passed in 0.07s",
+    "scope": "Original module with upstream substituted batch generator; no real browser/network/profile opened."
+  },
+  "authored_control": {
+    "scope": "Original render_shells and _write_digest; owned temporary directory; injected local generator yields one long HTML page then raises ValueError.",
+    "generator_closed": true,
+    "in_memory_shells": 0,
+    "page_file_updated": true,
+    "persisted_queue_stale": true,
+    "exception_propagated": true,
+    "assertions_passed": true,
+    "interpretation": "Mid-batch defect leaves earlier page writes committed and saved digest/queue outdated, despite correct generator close."
+  },
+  "post_run_verified_git_blobs": 152,
+  "limitations": "Does not qualify real browser lifecycle, runtime transport or native duplicate completeness."
+}

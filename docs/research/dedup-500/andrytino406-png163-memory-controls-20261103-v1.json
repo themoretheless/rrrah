@@ -1,0 +1,14 @@
+{
+  "compile_command": [
+    "clang",
+    "docs/research/dedup-500/evidence/andry-tino--phash/png163-array-allocation-control-20261103.c",
+    "-o",
+    ".dedup-work/andrytino406-runtime-20261103/png163-array-allocation-control"
+  ],
+  "stdout": "overflow_refused_before_allocator=2 exact_product_forwarded=2\n",
+  "exit_code": 0,
+  "harness": "docs/research/dedup-500/evidence/andry-tino--phash/png163-array-allocation-control-20261103.c",
+  "harness_sha256": "910759b7e38a3b29a04012e258b601c3d2efbf4e0074711761412d059e9384a3",
+  "source_sha256": "33bb3a99e0c506a88676f15e156b22925788f4d19650aba1aed3c49f5f30d36c",
+  "scope": "Exact original checked-array helper with explicit LP64size_t/SIZE_MAX shim and recording allocator returningNULL. Twooverflow requests never reach allocator, twoexact products forwarded; no huge memory allocated. Not full libpng1.6.23 or realOOM qualification."
+}

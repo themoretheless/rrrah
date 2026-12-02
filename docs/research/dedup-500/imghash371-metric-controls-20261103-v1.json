@@ -1,0 +1,26 @@
+{
+  "repository": "ajdnik/imghash",
+  "commit": "0ea3b5186df26a118933ae285ef3df3c259d0110",
+  "execution": "ActualGo1.25darwinarm64, unchanged selectedhashtype/metric files and two originaltestfiles, one authoredboundarytest. Isolatedsubsetmodule,GOWORKoff,GOTOOLCHAINlocal; no imagepipeline/DINO/dependencies/fullsuitequalification.",
+  "passed_top_level_tests_and_examples": [
+    "TestObservedBoundaryControls",
+    "TestCosineUint8",
+    "TestCosineFloat64",
+    "TestHamming",
+    "TestHamming_notBinary",
+    "ExampleCosine",
+    "ExampleHamming"
+  ],
+  "authored_boundary_assertions": 4,
+  "controls": {
+    "hamming_equal_prefix_different_length": 0,
+    "cosine_zero_vs_nonzero": 0,
+    "cosine_empty_vs_nonempty": 0,
+    "Float64_NaN_equal_123": true
+  },
+  "log": ".dedup-work/imghash371-metric-controls-20261103.log",
+  "log_sha256": "ad7ac0bb35c23a524e89588ceb75bfe0ac30e9bf1dbf68a85253acebdc47236b",
+  "harness_sha256": "1fd2a7df54fdc1554ca2ce49d5d594a1afa0d0fcfe0660c5ec1446e915bb01ef",
+  "original_test_semantics": "Originaltests explicitly expect Hammingdifferent-lengthtruncation and cosineonezerodistance0; these are definedmetricsemantics, incompatible with strictidentity, not asserted unintendedregressions.",
+  "upstream_full_suite_run": false
+}

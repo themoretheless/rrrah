@@ -1,0 +1,91 @@
+{
+  "library": "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/zlib128-example/libz128.dylib",
+  "library_sha256": "3b0496f880f89fc80104bd4ce36f1c95e9e7a5537b0d7a086019dbb71808bf62",
+  "runs": [
+    {
+      "case": "normal",
+      "events": [
+        [
+          "writeabc",
+          3
+        ],
+        [
+          "close",
+          0
+        ]
+      ],
+      "independent_python_gzip_equal": true,
+      "decoded_hex": "616263",
+      "output_sha256": "207858fd35b9bd259f76bdb0f2628bc3f99a09449715251b9b0d1c1f7cb3c50b"
+    },
+    {
+      "case": "finish-member",
+      "events": [
+        [
+          "writeabc",
+          3
+        ],
+        [
+          "finish",
+          0
+        ],
+        [
+          "writedef",
+          3
+        ],
+        [
+          "close",
+          0
+        ]
+      ],
+      "independent_python_gzip_equal": true,
+      "decoded_hex": "616263646566",
+      "output_sha256": "39d3e5c8a073de6217afa5707703a8456db158379b6f54cc40d513753d88df58"
+    },
+    {
+      "case": "seek-zeros",
+      "events": [
+        [
+          "writeabc",
+          3
+        ],
+        [
+          "seek8",
+          8
+        ],
+        [
+          "writeX",
+          1
+        ],
+        [
+          "close",
+          0
+        ]
+      ],
+      "independent_python_gzip_equal": true,
+      "decoded_hex": "616263000000000058",
+      "output_sha256": "3d0bd361e9b838af24867ce18a31f28ada226e47c0e52a021671a8adeae3553c"
+    },
+    {
+      "case": "invalid-params",
+      "events": [
+        [
+          "writeabc",
+          3
+        ],
+        [
+          "setlevel99",
+          0
+        ],
+        [
+          "close",
+          0
+        ]
+      ],
+      "independent_python_gzip_equal": true,
+      "decoded_hex": "616263",
+      "output_sha256": "d467483225545d1107e456c9d18c25bf57019fab4f6ef5b6116f0ac070798dba"
+    }
+  ],
+  "scope": "Actual pinnedzlib1.2.8 library publicAPI viactypes,currentLP64macOS; fourownedfinite outputs independently decodedbyPythongzip. No IO/OOM/shortwrite faultinjection or fullsuite."
+}

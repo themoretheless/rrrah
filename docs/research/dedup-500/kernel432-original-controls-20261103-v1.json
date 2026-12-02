@@ -1,0 +1,48 @@
+{
+  "source_sha256": "c395d8919cfeae844c3e3f93b572ec13e09b756d17194076fd2eecb335e37991",
+  "method": "Four original pure AST function bodies unchanged, real math; no module side effects, parser or native ELF execution.",
+  "window_permutation_collision": {
+    "inputs": [
+      "abcdefghijklmnop",
+      "ijklmnopabcdefgh"
+    ],
+    "hashes": [
+      [
+        "caccced0d2d4d6d8"
+      ],
+      [
+        "caccced0d2d4d6d8"
+      ]
+    ],
+    "distance": 0.0
+  },
+  "overwidth_65bit_distance": 0,
+  "independent_integer_xor_popcount": 1,
+  "empty_lists": "ZeroDivisionError",
+  "paragraph_boundary_hashes": {
+    "0": [
+      "0000000000000000"
+    ],
+    "8": [
+      "6161616161616161"
+    ],
+    "79": [
+      "cacacacacacaca89",
+      "0000000000000000"
+    ],
+    "80": [
+      "cacacacacacacaca",
+      "0000000000000000"
+    ],
+    "81": [
+      "cacacacacacacaca",
+      "6120202020202020"
+    ],
+    "160": [
+      "cacacacacacacaca",
+      "cacacacacacacaca",
+      "0000000000000000"
+    ]
+  },
+  "interpretation": "Exact80character multiples append an all-zero empty paragraph; empty text produces an all-zero paragraph. Algorithm behavior evidence, not a native image defect."
+}

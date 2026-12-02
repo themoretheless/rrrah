@@ -1,0 +1,59 @@
+{
+  "repository": "aikidos/Perceptash",
+  "commit": "4d18979f4d8ae6eee4b674bf5b71f19f307f613f",
+  "tracked_blob_count": 38,
+  "tree_truncated": false,
+  "reads": [
+    {
+      "path": "src/Perceptash/IImageHasher.cs",
+      "local": "docs/research/dedup-500/evidence/aikidos--Perceptash/02-IImageHasher.cs",
+      "sha256": "6c3b8260a69f930ed8fc3c98b9a04f2bd8253df4fe4d911cd0255051a180b950",
+      "git_blob_sha1": "03f1a304751154de66abab2e4ade5425baff9ceb",
+      "whole_file_read": true
+    },
+    {
+      "path": "src/Perceptash/ImageHasher.cs",
+      "local": "docs/research/dedup-500/evidence/aikidos--Perceptash/03-ImageHasher.cs",
+      "sha256": "a89b00d2d02ab30e8af8f882231332b381e2e82e3c29cd4304a5a819fa9a13b4",
+      "git_blob_sha1": "e0f1906a07a57ca55e5d8a9538a2debbfb52dca0",
+      "whole_file_read": true
+    },
+    {
+      "path": "src/Perceptash/Computers/HashComputers.cs",
+      "local": "docs/research/dedup-500/evidence/aikidos--Perceptash/04-HashComputers.cs",
+      "sha256": "9b8cf38b2129ef7dd72087ac882e59321fcd65a411f38f6acf374d8f9c7d6e2d",
+      "git_blob_sha1": "1df847d3af2c8c511bb81f700012f65e6130539c",
+      "whole_file_read": true
+    },
+    {
+      "path": "tests/Perceptash.Benchmarks/CalculateHash.cs",
+      "local": "docs/research/dedup-500/evidence/aikidos--Perceptash/05-CalculateHash.cs",
+      "sha256": "5dfaaaa69d7998d2ba667443751f4c84d1248a2746dbf6ec4c9ea577e2bc87ff",
+      "git_blob_sha1": "7c70cb163c44a7a5e020f251d78d25cc267d1386",
+      "whole_file_read": true
+    },
+    {
+      "path": "README.md",
+      "local": "docs/research/dedup-500/evidence/aikidos--Perceptash/00-README.md",
+      "sha256": "cd33bf19a92a5f6974dd3ff73e5e663e32ea94fcdca5d146a73a4935bcd601ae",
+      "git_blob_sha1": "8593e6675888a86368ea651c64272ea86c1aed93",
+      "whole_file_read": true
+    },
+    {
+      "path": "LICENSE",
+      "local": "docs/research/dedup-500/evidence/aikidos--Perceptash/01-LICENSE",
+      "sha256": "8e24f2f83688e809cd386e04c6f4df4f84079ae661bd115e3ac1be088cbdfeca",
+      "git_blob_sha1": "a5274617c6291331daf8426b5bbc301b5e82b6d8",
+      "whole_file_read": true
+    }
+  ],
+  "remaining_blob_count": 32,
+  "review_complete_by_declared_methods": false,
+  "upstream_tests_run": false,
+  "findings": [
+    "ImageHasher validates null transformer/stream/computer and delegates to typed computer; no byte/pixel confirmation supplied by this wrapper. Hash types statically separate64/256/average contracts, internals pending.",
+    "Static HashComputers holds reusable instances; concurrency/state contract pending implementations. Bench source compares two transformers with three algorithms using oneJPEG buffered in memory, iteration stream setup/disposal. No current benchmark executed or performance claim accepted.",
+    "README historical timing table lacks machine/runtime artifact in read file; rotation example similarity0.46875 demonstrates variant sensitivity rather than universal rotation invariance. RootMIT2020aikidos read; no production adoption.",
+    "All6available files fully read/Gitverified;32remaining tracked artifacts pending."
+  ]
+}

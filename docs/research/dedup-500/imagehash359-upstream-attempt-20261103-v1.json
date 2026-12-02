@@ -1,0 +1,12 @@
+{
+  "command": "DOTNET_ROLL_FORWARD=Major DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet test tests/ImageHash.Test/ImageHash.Test.csproj --framework net6 --logger trx;LogFileName=upstream-net6-rollforward.trx",
+  "exit_code": 1,
+  "phase": "restore failed before test execution",
+  "reason": "Current NuGet package audit NU1902/NU1903 warnings promoted to errors by upstream TreatWarningsAsErrors for pinned ImageSharp2.1.9.",
+  "log": ".dedup-work/imagehash359-upstream-20261103/test-net6-rollforward.log",
+  "log_sha256": "9a688771281cb20d236d889c90d17bac035e3a9eac3cbe1ebf19628a6bdd1f8a",
+  "source_files_verified": 76,
+  "source_drift": false,
+  "upstream_tests_executed": false,
+  "scope": "Original source files unchanged; added SDK8global.json and runtime roll-forward setting. No passing suite or original runtime parity claim."
+}

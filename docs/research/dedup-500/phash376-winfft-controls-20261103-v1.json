@@ -1,0 +1,77 @@
+{
+  "repository": "starkdg/phash",
+  "commit": "1386cec19d67238536d54499613446eacc72c7ab",
+  "source_pins": [
+    {
+      "path": "phash-win32/src/ph_fft.c",
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/phash-win32/src/ph_fft.c",
+      "sha256": "2081b72791b57b1b64dd499265117004d2ada4b8d47035af2146d24c15bf8500",
+      "git_blob_sha1": "e1b3688858f5f0565b1f234268beb03c92b1740c",
+      "read_line_ranges": [
+        [
+          1,
+          63
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "phash-win32/src/ph_fft.h",
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/phash-win32/src/ph_fft.h",
+      "sha256": "741a6c34e3ab3d7076de1fdde928b2b300b4778e0ced87e7555a6e70874cc318",
+      "git_blob_sha1": "959a78831251edaa14125e236e9f1e055ef2ede9",
+      "read_line_ranges": [
+        [
+          1,
+          36
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "phash-win32/src/phcomplex.c",
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/phash-win32/src/phcomplex.c",
+      "sha256": "ea5143e847b9304261189fc3c21b556e8c3f6ff03b5f1f655a8b58c6156c8913",
+      "git_blob_sha1": "66aae7a0d3585f0c2997aed68ddbbb312262c862",
+      "read_line_ranges": [
+        [
+          1,
+          27
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "phash-win32/src/phcomplex.h",
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/phash-win32/src/phcomplex.h",
+      "sha256": "a12e4a6473ed3b8968e613feaea10684dee2f4a349003918906d8ceb535e3fae",
+      "git_blob_sha1": "d1c94f7ad2b8706b1a0838cab1adaea2cee649c4",
+      "read_line_ranges": [
+        [
+          1,
+          20
+        ]
+      ],
+      "whole_file_read": true
+    }
+  ],
+  "harness": ".dedup-work/phash376-winfft-controls-20261103/control.c",
+  "harness_sha256": "7b863a6cf382e8450db63461b76de1b9f91706af4d8d5b2613710adc1e9f27cb",
+  "compiler": "clang -std=c11 macOS arm64",
+  "exit_code": 0,
+  "results": {
+    "lengths": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "signal_families": 3,
+    "dft_coefficients_checked": 381,
+    "max_absolute_complex_error": 1.8701730807413076e-12
+  },
+  "scope": "UnchangedoriginalportableCFFT/complexunits fromWindows subtree comparedwithindependent directpositive-exponentDFT. Not WindowsABI/runtime/build qualification, no invalidlength recursion executed."
+}

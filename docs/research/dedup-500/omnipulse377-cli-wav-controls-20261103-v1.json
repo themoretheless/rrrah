@@ -1,0 +1,70 @@
+{
+  "repository": "samvardhan03/Omnipulse",
+  "commit": "40ea823bcfedafab8e219e3796bf078671e78cfd",
+  "build_command": "cargo +1.98.1 build --locked -p omnipulse-fp -j2",
+  "build_exit_code": 0,
+  "binary_sha256": "bc123df1a353e38002b6154757268e821f53fdbfb621c208fef155c45acd4b78",
+  "method": "Original public CPU CLI on authored 256-frame 22050 Hz WAV files, j2/q2/depth2. No original source changed.",
+  "cases": [
+    {
+      "case": "mono16_self",
+      "exit_code": 0,
+      "stdout": "sw1_distance: 0.000000\nnote: this is a raw SW1 distance, not a verdict. The platform's calibrated thresholds that map a distance to Exact / Perceptual / Miss are not public.\n",
+      "stderr": "file A: 256 samples at 22050 Hz -> 256 at 22050 Hz (backend=cpu)\nfile B: 256 samples at 22050 Hz -> 256 at 22050 Hz\nfingerprint A: 256 coefficients  digest=8b6715869d58e609\nfingerprint B: 256 coefficients  digest=8b6715869d58e609\n"
+    },
+    {
+      "case": "mono8_self",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Error: no audio samples decoded from /Users/themoretheless/Documents/Sources/rrrah/.dedup-work/omnipulse377-cli-fixtures-20261103/mono8.wav\n"
+    },
+    {
+      "case": "mono24_self",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Error: no audio samples decoded from /Users/themoretheless/Documents/Sources/rrrah/.dedup-work/omnipulse377-cli-fixtures-20261103/mono24.wav\n"
+    },
+    {
+      "case": "opposed_channels_vs_silence",
+      "exit_code": 0,
+      "stdout": "sw1_distance: 0.000000\nnote: this is a raw SW1 distance, not a verdict. The platform's calibrated thresholds that map a distance to Exact / Perceptual / Miss are not public.\n",
+      "stderr": "file A: 256 samples at 22050 Hz -> 256 at 22050 Hz (backend=cpu)\nfile B: 256 samples at 22050 Hz -> 256 at 22050 Hz\nfingerprint A: 256 coefficients  digest=6841b2c10aa6e5f7\nfingerprint B: 256 coefficients  digest=6841b2c10aa6e5f7\n"
+    }
+  ],
+  "fixtures": [
+    {
+      "path": ".dedup-work/omnipulse377-cli-fixtures-20261103/opposed-stereo16.wav",
+      "sha256": "6ba57d646f4ce5fd2d4b4592b0ea3b622ca133fe362bb31ff5cc5f4c5b59e389"
+    },
+    {
+      "path": ".dedup-work/omnipulse377-cli-fixtures-20261103/silence16.wav",
+      "sha256": "69cfa5f38a34c73109ce1ede75080dc35ce3f161b316b1b3c5e790376569ec4b"
+    },
+    {
+      "path": ".dedup-work/omnipulse377-cli-fixtures-20261103/mono24.wav",
+      "sha256": "514dc3ddcc3b34b6b663b0598a98c5d139fb8dd1c5e2172f0ebf012c6386ec30"
+    },
+    {
+      "path": ".dedup-work/omnipulse377-cli-fixtures-20261103/mono16.wav",
+      "sha256": "b4afbf5abf21bc3cf1f57402a9dad5319508249b01e76dded25a8af635aa5032"
+    },
+    {
+      "path": ".dedup-work/omnipulse377-cli-fixtures-20261103/mono8.wav",
+      "sha256": "6bc0b3143dc4ccb5a18da555e252b0a2aef487e30c310cd1a5f4ad2e31d076db"
+    }
+  ],
+  "limitations": "Finite synthetic files only; raw distance has no verdict. Stereo averaging loses channel cancellation; no real-world retrieval accuracy or broad codec qualification.",
+  "independent_modern_ffmpeg_decode": [
+    {
+      "fixture": ".dedup-work/omnipulse377-cli-fixtures-20261103/mono8.wav",
+      "exit_code": 0,
+      "stderr": ""
+    },
+    {
+      "fixture": ".dedup-work/omnipulse377-cli-fixtures-20261103/mono24.wav",
+      "exit_code": 0,
+      "stderr": ""
+    }
+  ],
+  "pinned_original_blobs_unchanged": 150
+}

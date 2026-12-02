@@ -1,0 +1,38 @@
+{
+  "prior_review": "docs/research/dedup-500/perceptual418-complete-source-review-20261021.json",
+  "verified_pinned_files": [
+    ".gitattributes",
+    ".gitignore",
+    "Hash/Hash256Item.cs",
+    "Hash/Hash256LookupItem.cs",
+    "Hash/Hash64Item.cs",
+    "Hash/HashList.cs",
+    "Hash/IHashItem.cs",
+    "LICENSE",
+    "NutzCode.Libraries.PerceptualImage.csproj",
+    "NutzCode.Libraries.PerceptualImage.sln",
+    "PerceptualImageHash.cs",
+    "Properties/AssemblyInfo.cs",
+    "Tree/IDynamicTree.cs",
+    "Tree/ITree.cs",
+    "Tree/VantagePoint/DynamicVPTree.cs",
+    "Tree/VantagePoint/Node.cs",
+    "Tree/VantagePoint/VPTree.cs"
+  ],
+  "build_command": "dotnet build docs/research/dedup-500/perceptual418-controls-v2-20261021/Controls.csproj --no-restore --artifacts-path .dedup-work/perceptual418-build-v2-20261021 --nologo",
+  "build_exit_code": 0,
+  "sdk": "11.0.100-preview.5.26302.115",
+  "target": "net8.0",
+  "run_exit_code": 0,
+  "controls_passed": 5,
+  "controls": [
+    "all256 scalar onehot distances/byte roundtrips",
+    "scalar full256bit distance",
+    "9coefficients silently truncate lastbit",
+    "empty coefficient array throws",
+    "integer image pipeline deterministic32bytes"
+  ],
+  "harness_sha256": "a1f7687a27fd475f7d4737941bf33aed0ed903b1f76e312cdecb015c9770f846",
+  "artifact_sha256": "06c94fdebcd59209c712e534500af31de655c53ce7acf3ff62a61e69e4053202",
+  "limits": "Selected original sources rebuilt in authored harness. v1 five tree/lookup controls historical, not rerun this turn. No original multitarget package, encoded decoding, independent DCT oracle, heldoutquality or performance qualification."
+}

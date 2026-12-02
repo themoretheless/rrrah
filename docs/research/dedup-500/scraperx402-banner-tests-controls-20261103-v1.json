@@ -1,0 +1,25 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "original_tests": {
+    "command": "PYTHONPATH=<pinned repo> <Python3.12 venv> -m pytest <pinned repo>/tests/test_cookie_banner.py -q -p no:cacheprovider",
+    "passed": 16,
+    "failed": 0,
+    "exit_code": 0
+  },
+  "authored_control": {
+    "command": "node .dedup-work/scraperx402-controls-20261103/banner_controls.cjs",
+    "harness_sha256": "7842d0ed2056376f98cb54289446441433f64cebcb2967e3f3b82f33d37b4fa8",
+    "exit_code": 0,
+    "queries": [
+      "#first"
+    ],
+    "clicks": [
+      "#first"
+    ],
+    "second_selector_tried": false,
+    "method": "Exact original_PROBE_JS assigned from Python ASTliteral; NodeauthoredDOMstub firstclickthrows."
+  },
+  "post_run_verified_git_blobs": 152,
+  "scope": "Original test Page stubs and authored Node document stub; no browser/sites/consent interaction or current selector validity proof."
+}

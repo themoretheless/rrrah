@@ -1,0 +1,33 @@
+{
+  "command": "cargo +1.98.1 test -p rrrah-dedup --no-default-features --test exact_files -j2",
+  "exit_code": 0,
+  "passed": 53,
+  "failed": 0,
+  "ignored": 0,
+  "filtered_out": 0,
+  "test_seconds": 1.16,
+  "platform": "current native macOS",
+  "sources": [
+    {
+      "path": "crates/rrrah-dedup/src/exact.rs",
+      "sha256": "51d326e34dc7373009843ee6ce996e726da950f731a46eb154151924664b030c"
+    },
+    {
+      "path": "crates/rrrah-dedup/tests/exact_files.rs",
+      "sha256": "828fc749501d8ca7fc4e0ecb1fdd68640d37f0c6b2634ea667059b43da28c965"
+    },
+    {
+      "path": "crates/rrrah-dedup/Cargo.toml",
+      "sha256": "3973c2ad4c338a2c5f15a45eb3a19d27897142b23e46d97c5f38b06c3e88d5cb"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b"
+    }
+  ],
+  "permission_prerequisite": {
+    "euid": 501,
+    "separate_owned_mode000_read_denied": true
+  },
+  "scope": "Current full exact_files integration target only. Includes source mutation, overlap/depth/admission, cancel/retry, byte negatives, hardlink/symlink, special entries and path edge cases. Two nonUTF8 existing-file tests cfg excluded on macOS and not counted. Permission prerequisite separately verified, no instrumented branch tracing. Does not qualify Windows, visual/decode, total RSS or entire library goal. Existing dirty work preserved; no production/test edits."
+}

@@ -1,0 +1,27 @@
+{
+  "repository": "starkdg/phash",
+  "commit": "1386cec19d67238536d54499613446eacc72c7ab",
+  "source": {
+    "path": "phash-win32/examples/build_mvptree_mh.cpp",
+    "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/phash-win32/examples/build_mvptree_mh.cpp",
+    "sha256": "ebaac4c7049ee1baa3f812462498c89f43ff4473ce05840771c3d543d531482e",
+    "git_blob_sha1": "bd63a2162ef4518b549bba194ced07fb9b8bcdf1",
+    "read_line_ranges": [
+      [
+        1,
+        98
+      ]
+    ],
+    "whole_file_read": true
+  },
+  "harness": ".dedup-work/phash376-mvp-metric-controls-20261103/control.cpp",
+  "harness_sha256": "e89ee6b224a9114515485e9036ef73ad17a13439d908df9e5aa16dc53ccae92c",
+  "exit_code": 0,
+  "results": {
+    "one_bit_distance_approx": 22025.5,
+    "two_bit_distance_approx": 485165000,
+    "triangle_inequality_violated": true,
+    "nine_bit_distance_infinite": true
+  },
+  "scope": "Exact original MH example distancefunc callback, supplied independent simple Hamming-popcount backend on2bytearrays. Confirms callback transform arithmetic/floatoverflow, NOT nativeWindows backend/indexexecution, queryrecall or persistedindexcompatibility."
+}

@@ -1,0 +1,25 @@
+{
+  "repository": "stashapp/stash-box",
+  "commit": "bad1b8d69f2d1ac49b540f582ce555dc8007427f",
+  "source": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/internal/service/edit/service.go",
+  "sha256": "30185c57d486d9a5111630d7ae2111655f6092b9a1d352f796a3c51d5bf6a4ab",
+  "read_line_ranges": [
+    [
+      181,
+      292
+    ],
+    [
+      410,
+      460
+    ]
+  ],
+  "whole_file_read": false,
+  "findings": [
+    "AmendEdit parses stored JSON and passes removal indices directly to removeArrayItems on added_/removed_ arrays; no name sorting or ID remapping occurs in this path.",
+    "removeArrayItems sorts indices descending then deletes array positions; repeated valid indices are not deduplicated and can delete successive entries, while removed audit items are collected before deletion.",
+    "Combined with frontend sorted tag display, original [Zulu,Alpha] displayed [Alpha,Zulu] emits index0 for Alpha while server deletes original position0 Zulu, conditional on unsorted stored/resolved tag order. Full production order provenance remains to verify.",
+    "Only edit JSON is updated in inspected amendment transaction, with optional audit creation in same transaction; no entity update appears here."
+  ],
+  "upstream_tests_run": false,
+  "full_service_file_review": false
+}

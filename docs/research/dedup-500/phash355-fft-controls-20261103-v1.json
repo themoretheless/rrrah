@@ -1,0 +1,11 @@
+{
+  "repository": "aetilius/pHash",
+  "commit": "e5bdad184f88c6d0e43f188c634b5e2e10ab7779",
+  "source_sha256": "c0ee8710fa8039809f4c2d7cda5e880bfa4bbb31185c6482f2037d391fa368ef",
+  "harness": "#include \"ph_fft.h\"\n#include <vector>\n#include <iostream>\nint main(){int checks=0; for(int n: {1,2,4,8,16,32,64}) for(int sample=0;sample<8;sample++){std::vector<double>x(n);std::vector<std::complex<double>>out(n);for(int j=0;j<n;j++)x[j]=std::sin(j*(sample+1)*.37)+j%3-.5; if(fft(x.data(),n,out.data()))return 1;for(int k=0;k<n;k++){std::complex<double>expected{};for(int j=0;j<n;j++)expected+=x[j]*std::polar(1.0,2*std::acos(-1.0)*j*k/n);if(std::abs(out[k]-expected)>1e-9)return 2;checks++;}}double x=1;std::complex<double>out;for(int n:{0,-1,3,5,6}){if(fft(&x,n,&out)!=-1)return 3;checks++;}if(fft(nullptr,1,&out)!=-1||fft(&x,1,nullptr)!=-1)return 4;checks+=2;std::cout<<checks<<\" checks passed\\n\";}\n",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+  "compile_stderr": "",
+  "run_stdout": "1023 checks passed\n",
+  "exit_code": 0,
+  "scope": "Unchanged C++ FFT only:56 signals,1016 DFT bins,7 argument checks. Positive-exponent convention. Not original stale test, full library, Windows, sanitizer or audio pipeline qualification."
+}

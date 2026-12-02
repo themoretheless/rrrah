@@ -1,0 +1,1040 @@
+{
+  "index": 372,
+  "repository": "alexfcoding/ImageCleaner",
+  "commit": "6f8af04223d30ae6a77880e280b1ef53f71f8a4e",
+  "tracked_blob_count": 196,
+  "reads": [
+    {
+      "path": "README.md",
+      "local": "docs/research/dedup-500/evidence/alexfcoding--ImageCleaner/00-README.md",
+      "sha256": "2e6108fc876ae478da75fa8302938728d420963c85c69f7d90dee717e43c5605",
+      "git_blob_sha1": "44cab9a6eee2fc3ec02d92c96490af6de745f4c2",
+      "read_line_ranges": [
+        [
+          1,
+          50
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "LICENSE",
+      "local": "docs/research/dedup-500/evidence/alexfcoding--ImageCleaner/01-LICENSE",
+      "sha256": "0a17a3164a7c93cc9d0aca64f8d67b0a2f970102864a6e770fdd665642658288",
+      "git_blob_sha1": "3f60bd79f88e24c6c3573ccdaac5395b1ce72584",
+      "read_line_ranges": [
+        [
+          1,
+          21
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": "image_hash.py",
+      "local": "docs/research/dedup-500/evidence/alexfcoding--ImageCleaner/02-image_hash.py",
+      "sha256": "94cfdc6089b6ff326a90211cc9ede1a5c5e5c893d3d074160fc2a97edbcb3bc7",
+      "git_blob_sha1": "30d74244a5b02c6feb50bcd52ed90a1ea8ee76ce",
+      "read_line_ranges": [
+        [
+          1,
+          141
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": ".gitignore",
+      "local": "docs/research/dedup-500/evidence/alexfcoding--ImageCleaner/remaining-pinned/.gitignore",
+      "sha256": "01b58b69f8484dd170ef028fa8dea06c2f4d817db0d3ac3d87b436b70c024123",
+      "git_blob_sha1": "033d7c9e7c3be9b9161ac30ebf34122fdb378f27",
+      "read_line_ranges": [
+        [
+          1,
+          6
+        ]
+      ],
+      "whole_file_read": true
+    },
+    {
+      "path": ".idea/.gitignore",
+      "local": "docs/research/dedup-500/evidence/alexfcoding--ImageCleaner/remaining-pinned/.idea/.gitignore",
+      "sha256": "a9e54fc4f08bc97d82c04bd86ff37d3af84ba9ef4ad87fcfcb438dab622e8aaa",
+      "git_blob_sha1": "26d33521af10bcc7fd8cea344038eaaeb78d0ef5",
+      "read_line_ranges": [
+        [
+          1,
+          3
+        ]
+      ],
+      "whole_file_read": true
+    }
+  ],
+  "asset_reviews": [],
+  "remaining_inventory": [
+    {
+      "path": "assets/2.jpg",
+      "bytes": 239153,
+      "git_blob_sha1": "a6328dc0bf83ffc326b4d8761bd3e69e00a82b8f"
+    },
+    {
+      "path": "assets/33.jpg",
+      "bytes": 261554,
+      "git_blob_sha1": "12435fc3706f3bfc71eb43739ca2db7c6eff0f87"
+    },
+    {
+      "path": "assets/hashed_harold.gif",
+      "bytes": 1155440,
+      "git_blob_sha1": "ad76cd6ddf9025727b895ec0d984ee1b153c8e49"
+    },
+    {
+      "path": "assets/move_similar.gif",
+      "bytes": 1874883,
+      "git_blob_sha1": "9a2abfff796327839b7ff184088af9d6ad0f9d9f"
+    },
+    {
+      "path": "assets/search_similar.gif",
+      "bytes": 5074553,
+      "git_blob_sha1": "f43c69624817d56fde574856a59aaf25ad130dc4"
+    },
+    {
+      "path": "images/input_images/bus3504.jpg",
+      "bytes": 8383,
+      "git_blob_sha1": "4a48fab10414a275f03bb006a080fedaab68928c"
+    },
+    {
+      "path": "images/input_images/bus3531.jpg",
+      "bytes": 9255,
+      "git_blob_sha1": "a608ea7576966598b347b14f2c191cafd093fd5e"
+    },
+    {
+      "path": "images/input_images/bus3559.jpg",
+      "bytes": 8556,
+      "git_blob_sha1": "78406925c8edfa6c1697ff2ded16c476598056bf"
+    },
+    {
+      "path": "images/input_images/bus3586.jpg",
+      "bytes": 8768,
+      "git_blob_sha1": "2e599f20082aa40d280b56fadddbe98e2da62ca4"
+    },
+    {
+      "path": "images/input_images/bus3617.jpg",
+      "bytes": 10893,
+      "git_blob_sha1": "66ea1efbecb6bb5e184bbb36fe6e891e78f09a54"
+    },
+    {
+      "path": "images/input_images/bus3641.jpg",
+      "bytes": 11184,
+      "git_blob_sha1": "70a7fa38f05466fb66473aa3f01b329b6abb52e9"
+    },
+    {
+      "path": "images/input_images/bus3669.jpg",
+      "bytes": 12462,
+      "git_blob_sha1": "1e5454f07a279b36495a5dda11c9b25a50ffe7af"
+    },
+    {
+      "path": "images/input_images/bus3693.jpg",
+      "bytes": 12161,
+      "git_blob_sha1": "5b522669197fc0de5b37cecb3d0fd09c29e11e44"
+    },
+    {
+      "path": "images/input_images/bus3715.jpg",
+      "bytes": 12295,
+      "git_blob_sha1": "4e80cc08ce917bf87251efcad22de633485b31ff"
+    },
+    {
+      "path": "images/input_images/bus3740.jpg",
+      "bytes": 14004,
+      "git_blob_sha1": "a5a3969d6eb12f2b04429418d2214f7218e90281"
+    },
+    {
+      "path": "images/input_images/bus3763.jpg",
+      "bytes": 13920,
+      "git_blob_sha1": "bdf1fc3f0ca3ad72c0421483752f2dd89c5751c4"
+    },
+    {
+      "path": "images/input_images/car2744.jpg",
+      "bytes": 8236,
+      "git_blob_sha1": "f6ac24c3d6201cd7c867ea5cfd41eee58777b9a9"
+    },
+    {
+      "path": "images/input_images/car2798.jpg",
+      "bytes": 8344,
+      "git_blob_sha1": "70596c621e32ba806006fd27c86df03830e9373a"
+    },
+    {
+      "path": "images/input_images/car2821.jpg",
+      "bytes": 9017,
+      "git_blob_sha1": "ca24927250b12716e3293ca4b589f411539c94fd"
+    },
+    {
+      "path": "images/input_images/car2847.jpg",
+      "bytes": 8724,
+      "git_blob_sha1": "edfe5f881156784c6a4ae381104928dca9f51d86"
+    },
+    {
+      "path": "images/input_images/car2871.jpg",
+      "bytes": 8722,
+      "git_blob_sha1": "eca3d8a36db4ff2df781cc98328ca01a1eeb46ce"
+    },
+    {
+      "path": "images/input_images/car2880.jpg",
+      "bytes": 8370,
+      "git_blob_sha1": "4f861cc61d45133a58105f5075f6bcaa41d949a9"
+    },
+    {
+      "path": "images/input_images/car2903.jpg",
+      "bytes": 9731,
+      "git_blob_sha1": "02809ee96f126391f154d0e23871f21f9b46c80f"
+    },
+    {
+      "path": "images/input_images/car2926.jpg",
+      "bytes": 9726,
+      "git_blob_sha1": "aaf80815d8f625db98ebf9d1304f1c41e887ba83"
+    },
+    {
+      "path": "images/input_images/car2951.jpg",
+      "bytes": 9860,
+      "git_blob_sha1": "a54128b662c6619b30fdc08cc09ddd762c86da8b"
+    },
+    {
+      "path": "images/input_images/car2976.jpg",
+      "bytes": 9117,
+      "git_blob_sha1": "13e59ff35cf68d4e73d4c52cd53da232e7e4a1f3"
+    },
+    {
+      "path": "images/input_images/car3001.jpg",
+      "bytes": 8858,
+      "git_blob_sha1": "2190d36114710a380def27e0eb7f8a1bcb688b40"
+    },
+    {
+      "path": "images/input_images/car3027.jpg",
+      "bytes": 8566,
+      "git_blob_sha1": "f6f544754db18afb69fb3c5e1f111c1013fc236f"
+    },
+    {
+      "path": "images/input_images/car3053.jpg",
+      "bytes": 8879,
+      "git_blob_sha1": "c701e3af7184157c2f765d14d27d52aa8363c6f6"
+    },
+    {
+      "path": "images/input_images/car3080.jpg",
+      "bytes": 8935,
+      "git_blob_sha1": "6b644e19eb0a02666afa82500683f6ff7947e2ca"
+    },
+    {
+      "path": "images/input_images/car3107.jpg",
+      "bytes": 8687,
+      "git_blob_sha1": "5275db36e6ced6818b9d1f117c9e0930650f6300"
+    },
+    {
+      "path": "images/input_images/car3132.jpg",
+      "bytes": 8917,
+      "git_blob_sha1": "7036fcc56a739557c24c562d96428924a480fba2"
+    },
+    {
+      "path": "images/input_images/car3159.jpg",
+      "bytes": 8675,
+      "git_blob_sha1": "d342c35e8ea9a2a152f65531a60e10a8ecc88e40"
+    },
+    {
+      "path": "images/input_images/car3160.jpg",
+      "bytes": 8243,
+      "git_blob_sha1": "760dc6cf490a3af103d7b38f2de15a1c2b94ddf7"
+    },
+    {
+      "path": "images/input_images/car3185.jpg",
+      "bytes": 8478,
+      "git_blob_sha1": "8af089b801a089d918628671e85d378bfd551a9b"
+    },
+    {
+      "path": "images/input_images/car3186.jpg",
+      "bytes": 8499,
+      "git_blob_sha1": "5044200c03a1ac30a1982b800a11be61ef8be660"
+    },
+    {
+      "path": "images/input_images/car3211.jpg",
+      "bytes": 8512,
+      "git_blob_sha1": "b19c794259bbf76ac08714b74421cff10b6a98c3"
+    },
+    {
+      "path": "images/input_images/car3237.jpg",
+      "bytes": 8745,
+      "git_blob_sha1": "df5c32820b4238675b2aaf33e0530e1e09dac3b3"
+    },
+    {
+      "path": "images/input_images/car3264.jpg",
+      "bytes": 8493,
+      "git_blob_sha1": "fdc3a800b241f621675647a31f2838a915f0b624"
+    },
+    {
+      "path": "images/input_images/car3290.jpg",
+      "bytes": 8311,
+      "git_blob_sha1": "6b6db02c604bba1fc884f8d20600c9e76f254433"
+    },
+    {
+      "path": "images/input_images/car3423.jpg",
+      "bytes": 8251,
+      "git_blob_sha1": "fa5e1e8fa1b5a053bcb9caddb49eca5f9042dd14"
+    },
+    {
+      "path": "images/input_images/car3450.jpg",
+      "bytes": 8237,
+      "git_blob_sha1": "5fe7e76dbf056cc4bb510fd3a31b3097a942e078"
+    },
+    {
+      "path": "images/input_images/car3476.jpg",
+      "bytes": 8565,
+      "git_blob_sha1": "67704d4feacb196e31d7e999072ca05da97e8196"
+    },
+    {
+      "path": "images/input_images/car3505.jpg",
+      "bytes": 8295,
+      "git_blob_sha1": "bec3f033022181a0c1b29fc3858e0f38126838b3"
+    },
+    {
+      "path": "images/input_images/car3532.jpg",
+      "bytes": 8780,
+      "git_blob_sha1": "d69d1f7d0c47b6da7084a4b0c4964e89795b719f"
+    },
+    {
+      "path": "images/input_images/car3560.jpg",
+      "bytes": 9126,
+      "git_blob_sha1": "ab9eb91380d3c54938afd182a8698593925782a6"
+    },
+    {
+      "path": "images/input_images/car3642.jpg",
+      "bytes": 10336,
+      "git_blob_sha1": "285194b3bce801cd9b6e50e8ef4602b113d6b758"
+    },
+    {
+      "path": "images/input_images/car3685.jpg",
+      "bytes": 9098,
+      "git_blob_sha1": "fdeaf27ba01060ed2e70a1a86be75b707d623d2e"
+    },
+    {
+      "path": "images/input_images/person0.jpg",
+      "bytes": 12161,
+      "git_blob_sha1": "ec16bd67719bc496dad9f83f599284707b4ed412"
+    },
+    {
+      "path": "images/input_images/person1.jpg",
+      "bytes": 17148,
+      "git_blob_sha1": "bc7b71725eab7b975c4f458465fd0e1a3284ffed"
+    },
+    {
+      "path": "images/input_images/person1005.jpg",
+      "bytes": 70036,
+      "git_blob_sha1": "4ff4288f30b36b421f9a361c334783236c818b10"
+    },
+    {
+      "path": "images/input_images/person1016.jpg",
+      "bytes": 70465,
+      "git_blob_sha1": "b3ada5f8fcbb95a230b84e1e8573407da35d005f"
+    },
+    {
+      "path": "images/input_images/person1018.jpg",
+      "bytes": 18452,
+      "git_blob_sha1": "3980b9a4fda6f41d3da326ee690be233048b1532"
+    },
+    {
+      "path": "images/input_images/person1027.jpg",
+      "bytes": 69594,
+      "git_blob_sha1": "e36c69fa350c71515fe6f26e0485985e17352b1b"
+    },
+    {
+      "path": "images/input_images/person1038.jpg",
+      "bytes": 69276,
+      "git_blob_sha1": "eb23aa61e0bb5224a8c3099a199a75de1508a9df"
+    },
+    {
+      "path": "images/input_images/person105.jpg",
+      "bytes": 41563,
+      "git_blob_sha1": "cb0f6c7457cf33f5c037bc44ddaa9cb8dd20d10e"
+    },
+    {
+      "path": "images/input_images/person1050.jpg",
+      "bytes": 68787,
+      "git_blob_sha1": "629abded65a1e2c9e619438146fe3a76ddb6a8e5"
+    },
+    {
+      "path": "images/input_images/person1055.jpg",
+      "bytes": 8687,
+      "git_blob_sha1": "7173458de306a00ffa9385e43c52d5f213f155eb"
+    },
+    {
+      "path": "images/input_images/person117.jpg",
+      "bytes": 41503,
+      "git_blob_sha1": "01b1d697d12a74f71b775e8498caf8ac023a5df2"
+    },
+    {
+      "path": "images/input_images/person13.jpg",
+      "bytes": 24487,
+      "git_blob_sha1": "1029c9ec7b5791ea69580c2b3c93efe43f1839a6"
+    },
+    {
+      "path": "images/input_images/person130.jpg",
+      "bytes": 43473,
+      "git_blob_sha1": "3e2fd20ff5752e673b017d7f576013e6b65381b1"
+    },
+    {
+      "path": "images/input_images/person143.jpg",
+      "bytes": 44554,
+      "git_blob_sha1": "9286dfbb9e2d39ca9e85f14e9c29ca9bd12368c0"
+    },
+    {
+      "path": "images/input_images/person157.jpg",
+      "bytes": 43739,
+      "git_blob_sha1": "41f8c0760c0b0f205b5658a3c37e8d811fa754b8"
+    },
+    {
+      "path": "images/input_images/person170.jpg",
+      "bytes": 45159,
+      "git_blob_sha1": "6e0569f7df90c765c0e484c81798bb036705ed5d"
+    },
+    {
+      "path": "images/input_images/person18.jpg",
+      "bytes": 27129,
+      "git_blob_sha1": "f9ebe3dbb8346007dc061137dac0fe32fddadcee"
+    },
+    {
+      "path": "images/input_images/person183.jpg",
+      "bytes": 46383,
+      "git_blob_sha1": "7616dd02ddbac941f4f572c6be80dd3461217df3"
+    },
+    {
+      "path": "images/input_images/person196.jpg",
+      "bytes": 46690,
+      "git_blob_sha1": "10368bbf64b0ed3a24df50a2c21481cb2ed37576"
+    },
+    {
+      "path": "images/input_images/person2.jpg",
+      "bytes": 18048,
+      "git_blob_sha1": "e6d2021b64878c331f709509b6dd0917a944f0a7"
+    },
+    {
+      "path": "images/input_images/person208.jpg",
+      "bytes": 48889,
+      "git_blob_sha1": "8326ecbb556fa6c5ae4603cebe0f5d1722def183"
+    },
+    {
+      "path": "images/input_images/person221.jpg",
+      "bytes": 49416,
+      "git_blob_sha1": "24cf30e445169583f7d584756f5162eeed068c14"
+    },
+    {
+      "path": "images/input_images/person233.jpg",
+      "bytes": 48778,
+      "git_blob_sha1": "9ba0805eb28ab26cb317fce850b00c8f3b814e80"
+    },
+    {
+      "path": "images/input_images/person247.jpg",
+      "bytes": 50495,
+      "git_blob_sha1": "a2298e8dce2092000ec116319795e835458d5d99"
+    },
+    {
+      "path": "images/input_images/person25.jpg",
+      "bytes": 27501,
+      "git_blob_sha1": "7c3f5dd0e2858a4391bca691b438145140d29060"
+    },
+    {
+      "path": "images/input_images/person260.jpg",
+      "bytes": 57496,
+      "git_blob_sha1": "b170db92834e9765ba1d9af845a65bc45fa06e52"
+    },
+    {
+      "path": "images/input_images/person274.jpg",
+      "bytes": 53879,
+      "git_blob_sha1": "e166c190697758f586770577b0d6e28fd805b8e0"
+    },
+    {
+      "path": "images/input_images/person286.jpg",
+      "bytes": 54356,
+      "git_blob_sha1": "73e16e42bd18045532ae8d4c32c4a11d5ea8fdae"
+    },
+    {
+      "path": "images/input_images/person300.jpg",
+      "bytes": 54731,
+      "git_blob_sha1": "b62d75dc88d10c46d142be3bdbec6b3b600225e5"
+    },
+    {
+      "path": "images/input_images/person315.jpg",
+      "bytes": 56020,
+      "git_blob_sha1": "7bda516354fcb3262845e71ef8e1048a6b2f4815"
+    },
+    {
+      "path": "images/input_images/person328.jpg",
+      "bytes": 55954,
+      "git_blob_sha1": "891f372c1066cbca174f41040a8f7595fc787244"
+    },
+    {
+      "path": "images/input_images/person33.jpg",
+      "bytes": 29864,
+      "git_blob_sha1": "f1246670facb4d7dca23a1ec2356ddeb81c08066"
+    },
+    {
+      "path": "images/input_images/person341.jpg",
+      "bytes": 56779,
+      "git_blob_sha1": "8323a1e6e755725a126024f6afd586c04c8ccf70"
+    },
+    {
+      "path": "images/input_images/person354.jpg",
+      "bytes": 57491,
+      "git_blob_sha1": "25aef662eb4c336b53b45ef90816a172f0f6d065"
+    },
+    {
+      "path": "images/input_images/person367.jpg",
+      "bytes": 61068,
+      "git_blob_sha1": "e5ec2052f4497d873ffd28f25dd8539e7c68e4e9"
+    },
+    {
+      "path": "images/input_images/person381.jpg",
+      "bytes": 62159,
+      "git_blob_sha1": "ab923bf90037ce7e7ca3aa7c6d90e2b37af59955"
+    },
+    {
+      "path": "images/input_images/person3822.jpg",
+      "bytes": 76828,
+      "git_blob_sha1": "3cef852631a993de8d7b1f65666f45224c9b8f5d"
+    },
+    {
+      "path": "images/input_images/person3823.jpg",
+      "bytes": 76804,
+      "git_blob_sha1": "f55ec3b9f3dc4a6ec70859172d916f92feb79d4a"
+    },
+    {
+      "path": "images/input_images/person3824.jpg",
+      "bytes": 76786,
+      "git_blob_sha1": "d8bb950d7214788061ab0c43ee3588f09cd5cc0a"
+    },
+    {
+      "path": "images/input_images/person3825.jpg",
+      "bytes": 75660,
+      "git_blob_sha1": "d2c83137034d522a4eb4098ad8708c4b35cd3efa"
+    },
+    {
+      "path": "images/input_images/person3826.jpg",
+      "bytes": 76589,
+      "git_blob_sha1": "147cc3d98f087884ff6775a585ad66aad86bca01"
+    },
+    {
+      "path": "images/input_images/person3827.jpg",
+      "bytes": 74921,
+      "git_blob_sha1": "ef7a2fd96c945995e96e916f6a35f9dc1f9cb81a"
+    },
+    {
+      "path": "images/input_images/person3828.jpg",
+      "bytes": 71471,
+      "git_blob_sha1": "78cd355e42beddf94c441407092eb97728db94e7"
+    },
+    {
+      "path": "images/input_images/person3829.jpg",
+      "bytes": 72788,
+      "git_blob_sha1": "1950b451fdf3d89bf170cb1e1e7c035576e7a69f"
+    },
+    {
+      "path": "images/input_images/person3830.jpg",
+      "bytes": 69971,
+      "git_blob_sha1": "06b369bd94523a65a620f50decea7a08a0ecd264"
+    },
+    {
+      "path": "images/input_images/person3831.jpg",
+      "bytes": 70506,
+      "git_blob_sha1": "d912a60b5b0e565b69660a71503433d7f8c90375"
+    },
+    {
+      "path": "images/input_images/person3832.jpg",
+      "bytes": 73081,
+      "git_blob_sha1": "683f2f63a18117c580bcc0e07e918b211590a264"
+    },
+    {
+      "path": "images/input_images/person3833.jpg",
+      "bytes": 75730,
+      "git_blob_sha1": "eeeb0a7f8f6c2b3f04c1f57f1a8ef142ee47e800"
+    },
+    {
+      "path": "images/input_images/person3834.jpg",
+      "bytes": 74572,
+      "git_blob_sha1": "66eec88184dee8f28e34cba0d68badf652473de6"
+    },
+    {
+      "path": "images/input_images/person3835.jpg",
+      "bytes": 76504,
+      "git_blob_sha1": "3445e05f4d5a4501f7eaddd1d5492be5f1a41c83"
+    },
+    {
+      "path": "images/input_images/person3836.jpg",
+      "bytes": 78167,
+      "git_blob_sha1": "e32b5f95baba15be06b6ac6905865fcd8ebfccf8"
+    },
+    {
+      "path": "images/input_images/person3837.jpg",
+      "bytes": 80675,
+      "git_blob_sha1": "5e2f24fe02ff36b001704d177e119938d95e2406"
+    },
+    {
+      "path": "images/input_images/person3838.jpg",
+      "bytes": 87213,
+      "git_blob_sha1": "fa4c4ac0b4034d7aa74f54ae7a80b1f717867901"
+    },
+    {
+      "path": "images/input_images/person3839.jpg",
+      "bytes": 84990,
+      "git_blob_sha1": "df9d45c5d8f572d4b795e8e2365c33b8ceb4bb2c"
+    },
+    {
+      "path": "images/input_images/person3840.jpg",
+      "bytes": 86316,
+      "git_blob_sha1": "ddcf9b8cd5467a31d34e61402c230ee4c5b06488"
+    },
+    {
+      "path": "images/input_images/person3841.jpg",
+      "bytes": 94899,
+      "git_blob_sha1": "991c6a8f086dc32fdf803b306711c5f5b7937f78"
+    },
+    {
+      "path": "images/input_images/person3842.jpg",
+      "bytes": 95792,
+      "git_blob_sha1": "29a53b30ab6f98f0336281613a741e2b54a6a778"
+    },
+    {
+      "path": "images/input_images/person3843.jpg",
+      "bytes": 24555,
+      "git_blob_sha1": "9412deb41c943c892e4bc9e2624f8ad58553af44"
+    },
+    {
+      "path": "images/input_images/person3846.jpg",
+      "bytes": 13079,
+      "git_blob_sha1": "8d61c86710b520b5ef3882df4abf07e7361fa0b3"
+    },
+    {
+      "path": "images/input_images/person3847.jpg",
+      "bytes": 25132,
+      "git_blob_sha1": "bbe57ae1566393a33b103ca05c0a8bfea5bb06bf"
+    },
+    {
+      "path": "images/input_images/person3848.jpg",
+      "bytes": 49398,
+      "git_blob_sha1": "ac016c2b69feb35de173c993e2c69da47729ae26"
+    },
+    {
+      "path": "images/input_images/person3849.jpg",
+      "bytes": 26134,
+      "git_blob_sha1": "372cb2e8782f68acbf11f801c0b6d09c6802e415"
+    },
+    {
+      "path": "images/input_images/person3850.jpg",
+      "bytes": 26329,
+      "git_blob_sha1": "f96adf762826bf850fa33a1a99438a534bd87ef8"
+    },
+    {
+      "path": "images/input_images/person3851.jpg",
+      "bytes": 50063,
+      "git_blob_sha1": "be655918d95811e461879f75a3bfb52d099c446b"
+    },
+    {
+      "path": "images/input_images/person3852.jpg",
+      "bytes": 54191,
+      "git_blob_sha1": "66d15a356baf55298db38f15d3f3206ac7838c0b"
+    },
+    {
+      "path": "images/input_images/person3856.jpg",
+      "bytes": 20679,
+      "git_blob_sha1": "3c07ad0dd5a6e0615c8c33f52fb9ce4dfd9c35bd"
+    },
+    {
+      "path": "images/input_images/person3857.jpg",
+      "bytes": 22940,
+      "git_blob_sha1": "3cf38733367d5c8c9b8adb76c6316a4befc850d8"
+    },
+    {
+      "path": "images/input_images/person3858.jpg",
+      "bytes": 51050,
+      "git_blob_sha1": "c49c054ef65e6ae3a6d6ad67a289e958e34f8168"
+    },
+    {
+      "path": "images/input_images/person393.jpg",
+      "bytes": 63189,
+      "git_blob_sha1": "60bec9e87ed6781b8d16a30ae62e25a97e976cf2"
+    },
+    {
+      "path": "images/input_images/person407.jpg",
+      "bytes": 62530,
+      "git_blob_sha1": "b058791e3549877afcabe722beb73d5ef13ce351"
+    },
+    {
+      "path": "images/input_images/person41.jpg",
+      "bytes": 33484,
+      "git_blob_sha1": "2a556aaf132750781edc4901067f0797eae0dd13"
+    },
+    {
+      "path": "images/input_images/person420.jpg",
+      "bytes": 60463,
+      "git_blob_sha1": "a8bceddc9d67fd3ec38b77e95ed72b41da21dafe"
+    },
+    {
+      "path": "images/input_images/person434.jpg",
+      "bytes": 60766,
+      "git_blob_sha1": "6346a367407617b75a039f6e90ba04fd1e26a58b"
+    },
+    {
+      "path": "images/input_images/person447.jpg",
+      "bytes": 61517,
+      "git_blob_sha1": "c3666280feb1d0021cf035d24af90568417e8922"
+    },
+    {
+      "path": "images/input_images/person459.jpg",
+      "bytes": 62266,
+      "git_blob_sha1": "8309df3194c355501844a0a01fd8e0a586b13283"
+    },
+    {
+      "path": "images/input_images/person471.jpg",
+      "bytes": 61219,
+      "git_blob_sha1": "5777870243fa8bb4465c5bb866f75518d8c8891d"
+    },
+    {
+      "path": "images/input_images/person483.jpg",
+      "bytes": 62870,
+      "git_blob_sha1": "acd997ccdc29c1d57e0e4d5d21a3bb2b094c7465"
+    },
+    {
+      "path": "images/input_images/person495.jpg",
+      "bytes": 65074,
+      "git_blob_sha1": "73d23e51506f158f85d08d48e91cdef7674c6e17"
+    },
+    {
+      "path": "images/input_images/person496.jpg",
+      "bytes": 10098,
+      "git_blob_sha1": "f0f549b097ab49dcf30948abd7d4cef60408d57a"
+    },
+    {
+      "path": "images/input_images/person5.jpg",
+      "bytes": 19714,
+      "git_blob_sha1": "31cad44e8c65c9a3727429924266ed03862a45f8"
+    },
+    {
+      "path": "images/input_images/person50.jpg",
+      "bytes": 33590,
+      "git_blob_sha1": "54885d873f8e2239a5794985346a06a7b53d131d"
+    },
+    {
+      "path": "images/input_images/person507.jpg",
+      "bytes": 64457,
+      "git_blob_sha1": "9f575ac79c5df93954eae66ff48321da94b1df0b"
+    },
+    {
+      "path": "images/input_images/person519.jpg",
+      "bytes": 63010,
+      "git_blob_sha1": "24debe85ae360ba1c1d7e81ef54178b672d2286d"
+    },
+    {
+      "path": "images/input_images/person530.jpg",
+      "bytes": 64105,
+      "git_blob_sha1": "b72cd6448b7fd7dc6b07fa4141a2023b349a66a7"
+    },
+    {
+      "path": "images/input_images/person542.jpg",
+      "bytes": 64927,
+      "git_blob_sha1": "1f110b61c5224f63d5123e897f79f4a6d169138e"
+    },
+    {
+      "path": "images/input_images/person552.jpg",
+      "bytes": 64255,
+      "git_blob_sha1": "77fe376a0aa824ffb4198f72d348e33cf11c8e60"
+    },
+    {
+      "path": "images/input_images/person563.jpg",
+      "bytes": 63402,
+      "git_blob_sha1": "5af1d8b1201bb02db82b03e633d2a0f9400e3e2d"
+    },
+    {
+      "path": "images/input_images/person572.jpg",
+      "bytes": 62235,
+      "git_blob_sha1": "4bd1ec86c03f0ccc5987eff8e7ee8606ca21cdbe"
+    },
+    {
+      "path": "images/input_images/person582.jpg",
+      "bytes": 62500,
+      "git_blob_sha1": "44e8aa0d4b153061c90807406d03bb3d6789018f"
+    },
+    {
+      "path": "images/input_images/person592.jpg",
+      "bytes": 62089,
+      "git_blob_sha1": "4df2aa7fa3fbd77bbfe335f6d1162bbab9847ac1"
+    },
+    {
+      "path": "images/input_images/person593.jpg",
+      "bytes": 12979,
+      "git_blob_sha1": "cfc9373393e52c5cf8f4069b31b799a33397174f"
+    },
+    {
+      "path": "images/input_images/person60.jpg",
+      "bytes": 35462,
+      "git_blob_sha1": "1e0797aedad1c563a47bc9bff4f8f1acf198de29"
+    },
+    {
+      "path": "images/input_images/person603.jpg",
+      "bytes": 61879,
+      "git_blob_sha1": "acb8ba5fd3ca02b933dec98da7d5bdb1abf516a5"
+    },
+    {
+      "path": "images/input_images/person604.jpg",
+      "bytes": 13348,
+      "git_blob_sha1": "e62e5c1d83e4a5635119b5b95452cd5e2ca022c6"
+    },
+    {
+      "path": "images/input_images/person612.jpg",
+      "bytes": 61521,
+      "git_blob_sha1": "f166e970763a2bc0d69abcaa8dc25b5be2f1a5b3"
+    },
+    {
+      "path": "images/input_images/person621.jpg",
+      "bytes": 62145,
+      "git_blob_sha1": "6b8e9631a256c49ff8325116974b3f74de2b92cd"
+    },
+    {
+      "path": "images/input_images/person631.jpg",
+      "bytes": 61443,
+      "git_blob_sha1": "8d25fe563f7ae4f85d79530f4ad88a8e7fcb422a"
+    },
+    {
+      "path": "images/input_images/person641.jpg",
+      "bytes": 64451,
+      "git_blob_sha1": "221f026d559366f332c89f45029f1ebaeeccc559"
+    },
+    {
+      "path": "images/input_images/person643.jpg",
+      "bytes": 12852,
+      "git_blob_sha1": "2fe3fc5fabae7b853f23fab03d913deda1b9cddd"
+    },
+    {
+      "path": "images/input_images/person652.jpg",
+      "bytes": 64916,
+      "git_blob_sha1": "b6656cb3fa18d6fa23804f09f36428cbce5c25da"
+    },
+    {
+      "path": "images/input_images/person654.jpg",
+      "bytes": 12921,
+      "git_blob_sha1": "16f99599023855b22afadbc88a81b7dda65d8bc6"
+    },
+    {
+      "path": "images/input_images/person663.jpg",
+      "bytes": 65848,
+      "git_blob_sha1": "8b304a38e5fd18015becc38a63d7a4af039660ec"
+    },
+    {
+      "path": "images/input_images/person675.jpg",
+      "bytes": 66635,
+      "git_blob_sha1": "a0c3449997d4bcbf63807a9998d4cc01b25c6970"
+    },
+    {
+      "path": "images/input_images/person686.jpg",
+      "bytes": 68743,
+      "git_blob_sha1": "3d4203fea0b6f79c2f2d5646664c2093a15a0fdc"
+    },
+    {
+      "path": "images/input_images/person687.jpg",
+      "bytes": 15698,
+      "git_blob_sha1": "68a4825f77094b8b51557e4144156e39cddb1a58"
+    },
+    {
+      "path": "images/input_images/person696.jpg",
+      "bytes": 67570,
+      "git_blob_sha1": "16d16fc1a4c73052edcc95c4a4fca5a58d796ce9"
+    },
+    {
+      "path": "images/input_images/person697.jpg",
+      "bytes": 15854,
+      "git_blob_sha1": "77997d72a232bfab172668ee87fa9bdf91b4031c"
+    },
+    {
+      "path": "images/input_images/person708.jpg",
+      "bytes": 70030,
+      "git_blob_sha1": "5b3ba6486b144f1b61a4aae5c29442ea1bfc3344"
+    },
+    {
+      "path": "images/input_images/person709.jpg",
+      "bytes": 15843,
+      "git_blob_sha1": "43432089801823e1d8e791015b6142a38a851b36"
+    },
+    {
+      "path": "images/input_images/person71.jpg",
+      "bytes": 37923,
+      "git_blob_sha1": "a558be5391296bab5ea04e40652327a47a1df380"
+    },
+    {
+      "path": "images/input_images/person719.jpg",
+      "bytes": 69678,
+      "git_blob_sha1": "e7741d38109467f6fe410b280e05b621c4063d0d"
+    },
+    {
+      "path": "images/input_images/person721.jpg",
+      "bytes": 15830,
+      "git_blob_sha1": "012b9a45bd4296d9f3374cfd4c338b0213e1a9c5"
+    },
+    {
+      "path": "images/input_images/person731.jpg",
+      "bytes": 73311,
+      "git_blob_sha1": "9ee9f0dfed6cfe942558fb3cc0e7c900037b29cc"
+    },
+    {
+      "path": "images/input_images/person742.jpg",
+      "bytes": 75009,
+      "git_blob_sha1": "21e67ce8b84a2993c84d19db3e69c1af56347bfb"
+    },
+    {
+      "path": "images/input_images/person743.jpg",
+      "bytes": 22190,
+      "git_blob_sha1": "6c03e13c18d0cda21b21057a5451eff0ff5d66dd"
+    },
+    {
+      "path": "images/input_images/person754.jpg",
+      "bytes": 76213,
+      "git_blob_sha1": "3e55567fae80f6205f9089d9a4603560720a7143"
+    },
+    {
+      "path": "images/input_images/person765.jpg",
+      "bytes": 75024,
+      "git_blob_sha1": "308c6790297397856251571faf92c458e44e7db8"
+    },
+    {
+      "path": "images/input_images/person777.jpg",
+      "bytes": 74800,
+      "git_blob_sha1": "0716f133f62f07d7f64eac4904f537a3206c099a"
+    },
+    {
+      "path": "images/input_images/person790.jpg",
+      "bytes": 74516,
+      "git_blob_sha1": "bb4b077105ebc2373ff7492489b279c87d57c4b7"
+    },
+    {
+      "path": "images/input_images/person791.jpg",
+      "bytes": 22312,
+      "git_blob_sha1": "f88a24e408daa8f8815a4b3481c5aeebfd22ec1b"
+    },
+    {
+      "path": "images/input_images/person8.jpg",
+      "bytes": 23512,
+      "git_blob_sha1": "157dfbc3452ccf37893dcc43a60cd678bce5db77"
+    },
+    {
+      "path": "images/input_images/person805.jpg",
+      "bytes": 70233,
+      "git_blob_sha1": "493b39eed1b0c06eac05c8f7cba331a33562d248"
+    },
+    {
+      "path": "images/input_images/person819.jpg",
+      "bytes": 71659,
+      "git_blob_sha1": "43132ed78c15efa4b5a0cf451f490f961c1261c2"
+    },
+    {
+      "path": "images/input_images/person82.jpg",
+      "bytes": 37564,
+      "git_blob_sha1": "ec3008511903de8a449275ff1a70beb22513f08a"
+    },
+    {
+      "path": "images/input_images/person820.jpg",
+      "bytes": 22751,
+      "git_blob_sha1": "d6c05532ed74df37d9dfffdf3d6a9f765b4df76d"
+    },
+    {
+      "path": "images/input_images/person831.jpg",
+      "bytes": 70294,
+      "git_blob_sha1": "856b79d2f88eb6f5d79403b61a7ffcdba1e34720"
+    },
+    {
+      "path": "images/input_images/person844.jpg",
+      "bytes": 69274,
+      "git_blob_sha1": "e851f550c998288721dc1ca1771981e477bd784c"
+    },
+    {
+      "path": "images/input_images/person857.jpg",
+      "bytes": 68785,
+      "git_blob_sha1": "e98db91f11e10c76059a07fe9a04e70bf4b55599"
+    },
+    {
+      "path": "images/input_images/person869.jpg",
+      "bytes": 69921,
+      "git_blob_sha1": "91c8821842d2359bcbf07aa1e307cbbce38dd264"
+    },
+    {
+      "path": "images/input_images/person881.jpg",
+      "bytes": 70509,
+      "git_blob_sha1": "6a6c395dfc27de8f264f164101d7451743632e80"
+    },
+    {
+      "path": "images/input_images/person882.jpg",
+      "bytes": 23929,
+      "git_blob_sha1": "5b2ffab08eca27a5c081ac84a86c2c1fe5b1678a"
+    },
+    {
+      "path": "images/input_images/person893.jpg",
+      "bytes": 69632,
+      "git_blob_sha1": "57509f5e1be81a90224c0abb3c0be4c8e9738848"
+    },
+    {
+      "path": "images/input_images/person894.jpg",
+      "bytes": 23772,
+      "git_blob_sha1": "d3a344f10084a069eeae3f9d50506a71ccf16025"
+    },
+    {
+      "path": "images/input_images/person906.jpg",
+      "bytes": 68661,
+      "git_blob_sha1": "fe2e9b092ea8c43c5f86e3e57cc7952792da9d02"
+    },
+    {
+      "path": "images/input_images/person919.jpg",
+      "bytes": 69049,
+      "git_blob_sha1": "1cb04b4bb8b7351a2e17cc99b366533b0a5f26be"
+    },
+    {
+      "path": "images/input_images/person932.jpg",
+      "bytes": 69916,
+      "git_blob_sha1": "0e711ace4f38a9407670cdfb7d1dee108a6345a8"
+    },
+    {
+      "path": "images/input_images/person94.jpg",
+      "bytes": 41277,
+      "git_blob_sha1": "3d0104d76944a89ce13021cefa509781c34d7b2f"
+    },
+    {
+      "path": "images/input_images/person942.jpg",
+      "bytes": 9758,
+      "git_blob_sha1": "8d079f002a698f71d212f635fd8d17a4541b92ef"
+    },
+    {
+      "path": "images/input_images/person947.jpg",
+      "bytes": 69659,
+      "git_blob_sha1": "628c9f25510482b637beae371df44b7a3289ddd4"
+    },
+    {
+      "path": "images/input_images/person960.jpg",
+      "bytes": 69695,
+      "git_blob_sha1": "60dac47d807a4b312f6c2807b0dca038912090f5"
+    },
+    {
+      "path": "images/input_images/person972.jpg",
+      "bytes": 69653,
+      "git_blob_sha1": "86d3d2c44cd73f448538ff56108a6f9b776406b6"
+    },
+    {
+      "path": "images/input_images/person983.jpg",
+      "bytes": 70261,
+      "git_blob_sha1": "0577cf935a7a33ba16d52dd125833497fe4bd787"
+    },
+    {
+      "path": "images/input_images/person995.jpg",
+      "bytes": 67715,
+      "git_blob_sha1": "a7c59959d3ab0d7d805acd8a0d0d3c1ef7c62ba6"
+    }
+  ],
+  "full_manual_review": false,
+  "upstream_tests_run": false,
+  "controls": "docs/research/dedup-500/imagecleaner372-controls-20261103-v1.json",
+  "findings": [
+    "All5textblobs whollyread and Gitblobverified. Remaining191blobs are images/animations, not yet individually reviewed. README claims186imagevariations/11objects are dataset assertions, not independently labeled accuracy proof. MIT root license read; no code adopted.",
+    "Hash recipe OpenCV default resize thenBGR2GRAY, loop NxN with pixel>=floatingmean =>0/255 list rather than packedbits. Uniform red and blue both256ones; actual Hamming0. Original clean_folder atthreshold0 moved one distinct-color fixture. Perceptual equality cannot establish byte identity; no byte confirmation in script.",
+    "Actual isolated original functions: rectangular2x3 grab IndexError; corrupt file aborts cv2.error; absent output folder aborts FileNotFoundError. Output folder is notcreated. CLI has no size/threshold range validation, no recursive traversal/filter/cancel/budgets/dryrun/collision protection. os.listdir order drives greedy retainedseed grouping; eachpair rereads/resizes candidate so O(n^2) decoding.",
+    "Top-level argparse and clean_folder execute onimport; no main guard/test suite or dependency lock. GUI always used. rename can overwrite existing destination onPOSIX, no revalidation or rollback. Test harness only executed moves within automatically cleaned temporary fixtures, GUI calls replaced bynoops; fullGUI/186imagequality unqualified."
+  ]
+}

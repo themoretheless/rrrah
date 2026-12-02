@@ -1,0 +1,78 @@
+{
+  "path": "doc/universal-board-test.xlsx",
+  "sha256": "65d7e65e2fa7094d7f6741cd4c260c13fb2e7cceefc1c2098688c8a973316ce0",
+  "extraction": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/remaining-xlsx-cells-20261102-v1/universal-board-test.json",
+  "extraction_sha256": "0380b84b652f768008604e216909727fb7d15f14841ac467bc0610958effb807",
+  "populated_cells_read": 1383,
+  "worksheets_read": [
+    "xl/worksheets/sheet4.xml",
+    "xl/worksheets/sheet1.xml",
+    "xl/worksheets/sheet3.xml",
+    "xl/worksheets/sheet2.xml",
+    "xl/worksheets/sheet8.xml",
+    "xl/worksheets/sheet6.xml",
+    "xl/worksheets/sheet7.xml"
+  ],
+  "pending_worksheets": [
+    {
+      "member": "xl/worksheets/sheet5.xml",
+      "populated_cells": 2948
+    }
+  ],
+  "drawing_text_read": true,
+  "embedded_images_pending": [
+    "xl/media/image28.png",
+    "xl/media/image29.png",
+    "xl/media/image30.png",
+    "xl/media/image27.png",
+    "xl/media/image26.png",
+    "xl/media/image22.png",
+    "xl/media/image23.png",
+    "xl/media/image24.png",
+    "xl/media/image25.png",
+    "xl/media/image20.png",
+    "xl/media/image21.png",
+    "xl/media/image18.png",
+    "xl/media/image1.png",
+    "xl/media/image2.png",
+    "xl/media/image3.png",
+    "xl/media/image4.png",
+    "xl/media/image5.png",
+    "xl/media/image6.png",
+    "xl/media/image7.png",
+    "xl/media/image19.png",
+    "xl/media/image17.png",
+    "xl/media/image15.png",
+    "xl/media/image16.png",
+    "xl/media/image8.png",
+    "xl/media/image14.png",
+    "xl/media/image12.png",
+    "xl/media/image9.png",
+    "xl/media/image13.png",
+    "xl/media/image11.png",
+    "xl/media/image10.png"
+  ],
+  "full_manual_review": false,
+  "findings": [
+    "Read247populated cells across5worksheet streams including2empty sheets. Voltage-divider/diode/FPGA input test labels,GPIO LED/switch/button direction panel and cartridge/header/JP connector mappings. No file-dedup algorithm.",
+    "All drawing text read: historical reset/NMI/IRQ vector notes, suspected timing/ground/noise faults and level-shifter layout labels. These suspicions are author notes, not reproduced current failures or qualification. No test ROM or hardware operation executed.",
+    "Remaining sheets5/6/7 contain2948/438/448cells;30embedded media assets and rendered layout still pending.",
+    "Read sheet6all438cells and sheet7all448cells without truncated output. Sheet6containsASCII0..127table and8KBCHR/16byte tile/512character notes. Sheet7contains cartridge/perfboard front/back pin-layout labels with unresolved???notes and repeated58:CHR-A6 labels, distinct from earlier D6 mappings elsewhere. Historical source notes only; no hardware fault reproduction or electrical qualification. Last2948cell sheet5,30images and rendered layout still pending.",
+    "First250sheet5cells individually read: heading plus historical6502trace, reset entrySEI/stack initialization, PPU control/palette writes and repeated VRAM text/palette loops. Initial500cell display truncated and not counted beyond subsequently untruncated0..249range. No emulator/ROM/hardware execution or file-dedup behavior inferred.2698cells and30images still pending."
+  ],
+  "previous_review": "docs/research/dedup-500/evidence/astoria-d--super-duper-nes/universal-board-xlsx-content-review-20261102-v2.json",
+  "partial_worksheet_reads": [
+    {
+      "member": "xl/worksheets/sheet5.xml",
+      "cell_stream_indices_inclusive": [
+        0,
+        249
+      ],
+      "first_cell": "A67",
+      "last_cell": "A354",
+      "cells_read": 250,
+      "remaining_cells": 2698,
+      "method": "Complete untruncated display with whitespace collapsed for instruction-trace readability; original extraction retained"
+    }
+  ]
+}

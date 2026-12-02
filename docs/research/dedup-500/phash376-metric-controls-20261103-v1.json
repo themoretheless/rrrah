@@ -1,0 +1,30 @@
+{
+  "repository": "starkdg/phash",
+  "commit": "1386cec19d67238536d54499613446eacc72c7ab",
+  "source": {
+    "path": "src/pHash.cpp",
+    "local": "docs/research/dedup-500/evidence/starkdg--phash/05-pHash.cpp",
+    "sha256": "a3ff13fb2ee1405432bc226bedcf7fe81eb5415b0fffa8b36776d2dc75b18f63",
+    "git_blob_sha1": "3affb455da4cf54ae9dcec087d204172d2d7b8aa",
+    "read_line_ranges": [
+      [
+        1,
+        771
+      ]
+    ],
+    "whole_file_read": true
+  },
+  "harness": ".dedup-work/phash376-metric-controls-20261103/control.cpp",
+  "harness_sha256": "840de1a1ac6dd22f619dd57fe1baab7b75f37bdbf4e097069eacc11380ab9873",
+  "exit_code": 0,
+  "results": {
+    "cyclic_pcc": 1,
+    "constant_self_pcc": 0,
+    "hamming_bytes": 8,
+    "mismatch_rejected": true,
+    "empty_hamming_rejected": true,
+    "contained_clip_similarity": 1,
+    "empty_video_score_is_nan": true
+  },
+  "scope": "Exact extracted original functions ph_hamming_distance/ph_bitcount8/ph_hammingdistance2/ph_peakcrosscorr/ph_dct_videohash_dist; ClangC++17 VLAextension warnings. Tiny bounded arrays only. No decoding or fullpHash CMake/upstreamtest qualification."
+}

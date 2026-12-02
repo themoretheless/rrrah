@@ -1,0 +1,14 @@
+{
+  "compile_command": [
+    "clang",
+    "docs/research/dedup-500/evidence/andry-tino--phash/png-read-control-20261103.c",
+    "-o",
+    ".dedup-work/andrytino406-runtime-20261103/png-read-control"
+  ],
+  "stdout": "short_read_error=1 exact_read_pass=1\n",
+  "exit_code": 0,
+  "source_sha256": "23354c9273e6c0e052f43a2889aa8c81ad04969aca13a7ea27dbc13816cef920",
+  "harness": "docs/research/dedup-500/evidence/andry-tino--phash/png-read-control-20261103.c",
+  "harness_sha256": "ec08a3820eb12275d7d5708683825642d5d262a8e3ed3d35c743e810b7f12a34",
+  "scope": "Exact extracted original normal-stdio png_default_read_data with minimal type shim and authored png_error longjmp recorder; owned3byte temp file. Not linked whole libpng; no PNG parser or original pngtest execution."
+}

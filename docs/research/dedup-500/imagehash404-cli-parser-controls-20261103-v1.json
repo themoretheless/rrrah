@@ -1,0 +1,22 @@
+{
+  "repository": "apaz-cli/Image-Hashing-Tools",
+  "commit": "b7d17d2d8bd27687c73db7b30996b26be6ebeb59",
+  "cli_compile": {
+    "source_files": 15,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "Note: Some input files use or override a deprecated API.\nNote: Recompile with -Xlint:deprecation for details.\n",
+    "scope": "Compilation only, no CLI entrypoint/actions/GUI executed."
+  },
+  "harness": {
+    "path": "docs/research/dedup-500/evidence/apaz-cli--Image-Hashing-Tools/ArgParserControls-20261103.java",
+    "sha256": "ac66fd0265449042aadb91e059830bfe1e397dbb89b05cc9075855413f381c79"
+  },
+  "execution": {
+    "exit_code": 0,
+    "stdout": "unknown_option_silently_consumed=true; dash_separator_filename_lost=true; missing_option_value_consumes_next_switch=true\n",
+    "stderr": ""
+  },
+  "scope": "All15CLI sources compile against original full-library classes JDK21; no entrypoint, actions, GUI, filesystem or network execution. Authored in-memory parser-only strings confirm unknown switch loss, unsupported -- separator, next-switch value consumption.",
+  "post_run_verified_git_blobs": 88
+}

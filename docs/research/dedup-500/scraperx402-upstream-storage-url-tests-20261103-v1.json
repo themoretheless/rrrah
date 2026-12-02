@@ -1,0 +1,23 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "python": "3.12.14",
+  "commands": [
+    "PYTHONPATH=<isolated ImageHash deps>:<pinned repo> <perception361 venv python> -m pytest <pinned repo>/tests/test_sqlite_pragmas.py <pinned repo>/tests/test_reverse_image.py -q -p no:cacheprovider",
+    "PYTHONPATH=<same> <same python> -m pytest <pinned repo>/tests/test_social_db.py -q -p no:cacheprovider"
+  ],
+  "results": [
+    {
+      "passed": 31,
+      "failed": 0,
+      "exit_code": 0
+    },
+    {
+      "passed": 12,
+      "failed": 0,
+      "exit_code": 0
+    }
+  ],
+  "tracked_blobs_post_run_git_verified": 152,
+  "scope": "Original unmodified selected test files, original package import and constructors; temporary test databases and mocked fetch. No original avatar-quality tests or whole-suite/cross-platform qualification. Git pins verified after execution only; no concurrent-mutation interval proof."
+}

@@ -1,0 +1,85 @@
+{
+  "images": [
+    {
+      "path": "bindings/java/phash-jni/src/test/resources/img1.jpg",
+      "git_blob_sha1": "f03258a295b6c9d3cae426c6f02b9aed121dd308",
+      "bytes": 25967,
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/bindings/java/phash-jni/src/test/resources/img1.jpg",
+      "sha256": "6f34888d085865bbbbcc83b270c6ad6ef3a7007a2f5bc67290892584728b223c",
+      "method": "exactbyteidentity verified against individually viewed resources/img1.jpg"
+    },
+    {
+      "path": "bindings/java/phash-jni/src/test/resources/img2.jpg",
+      "git_blob_sha1": "e8b40525654b46ad30088804b9eddf8fbeaef0d8",
+      "bytes": 82775,
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/bindings/java/phash-jni/src/test/resources/img2.jpg",
+      "sha256": "9aceedfb34f7dbe66a74a7a37ba16e13e993d27dddfed1dda915c23158f97818",
+      "method": "exactbyteidentity verified against individually viewed resources/img2.jpg"
+    },
+    {
+      "path": "bindings/java/phash-jni/src/test/resources/img3.jpg",
+      "git_blob_sha1": "5a4579601c3e8c840dd4f7132acaf6d558efc274",
+      "bytes": 59728,
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/bindings/java/phash-jni/src/test/resources/img3.jpg",
+      "sha256": "114bc0ceb2465d3b03c197572dab47578cb6c37540dd87f6243c8cee0bacbf8e",
+      "method": "exactbyteidentity verified against individually viewed resources/img3.jpg"
+    },
+    {
+      "path": "pHash.png",
+      "git_blob_sha1": "b723418ab64f5390d408e9be2ace6ff48587ed7d",
+      "bytes": 49651,
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/pHash.png",
+      "sha256": "f916d5b00bf7dff2331f96cbcaabe31e4e15d1d66d0b96660f6d6d3de51d0714",
+      "method": "individually viewed original image"
+    },
+    {
+      "path": "resources/img1.jpg",
+      "git_blob_sha1": "f03258a295b6c9d3cae426c6f02b9aed121dd308",
+      "bytes": 25967,
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/resources/img1.jpg",
+      "sha256": "6f34888d085865bbbbcc83b270c6ad6ef3a7007a2f5bc67290892584728b223c",
+      "method": "individually viewed original image"
+    },
+    {
+      "path": "resources/img2.jpg",
+      "git_blob_sha1": "e8b40525654b46ad30088804b9eddf8fbeaef0d8",
+      "bytes": 82775,
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/resources/img2.jpg",
+      "sha256": "9aceedfb34f7dbe66a74a7a37ba16e13e993d27dddfed1dda915c23158f97818",
+      "method": "individually viewed original image"
+    },
+    {
+      "path": "resources/img3.jpg",
+      "git_blob_sha1": "5a4579601c3e8c840dd4f7132acaf6d558efc274",
+      "bytes": 59728,
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/resources/img3.jpg",
+      "sha256": "114bc0ceb2465d3b03c197572dab47578cb6c37540dd87f6243c8cee0bacbf8e",
+      "method": "individually viewed original image"
+    },
+    {
+      "path": "resources/imghash-test-results.png",
+      "git_blob_sha1": "f86b4cf8cdd56b5fbd6b2d72fa005d2b00ca7dc8",
+      "bytes": 128056,
+      "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/resources/imghash-test-results.png",
+      "sha256": "acb53def57c5e8a291e57fdc8d533a3867aacf72bae7bee6d53405450508c895",
+      "method": "individually viewed original image"
+    }
+  ],
+  "generated_logo": {
+    "path": "bindings/php/pHash_logos.h",
+    "git_blob_sha1": "7b83f6632f7586cb9840aa849b3fccd863ef99b7",
+    "bytes": 260668,
+    "local": "docs/research/dedup-500/evidence/starkdg--phash/remaining-pinned/bindings/php/pHash_logos.h",
+    "sha256": "1c71b0ad753a8be109891785f96fcddce8580907d6ca1d4a87dabc5c41476f8b",
+    "method": "all decimalbytetokens parsed; exactbyteidentity with individuallyviewed pHash.png",
+    "decoded_bytes": 49651,
+    "decoded_sha256": "f916d5b00bf7dff2331f96cbcaabe31e4e15d1d66d0b96660f6d6d3de51d0714",
+    "whole_file_manual_read": false
+  },
+  "scope": "Fiveuniqueimagesindividuallyviewed; threeJavafixturecopiesexactbyteidentity; generateddecimalheaderalltokens machineverified, notmanualnumericliteralreview.",
+  "findings": [
+    "img1building/img2samebuildingwithvisiblenoise, img3differentrock/waterlandscape. No exhaustivegroundtruthdataset ortransformationmetadata.",
+    "Reporttable depicts4hashes/15transformations withthresholdsfromdissimilarsamplemeanminus1/2SD; largeerrorsforrotation/shear/crop/horizontalverticalflip, radialbrightness/dark/equalizationloss. Staticpublishedtable notfreshmeasurements or datasetreproduction.",
+    "Fingerprint-style pHashlogo purelybranding. EmbeddedPHPheader exactly49651PNGbytes, matches PHP_MINIT suppliedlength."
+  ]
+}

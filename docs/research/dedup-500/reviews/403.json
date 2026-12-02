@@ -2,9 +2,9 @@
   "index": 403,
   "repository": "nihas101/pHash",
   "commit": "e98831e34240417a8d5f9006407dc2ea43c906b8",
-  "review_scope": "selected pinned source excerpts and file/test inventory; not a full-file audit or executed test run",
+  "review_scope": "All114 blobs reviewed by declared methods;123 original tests/1024assertions pass. Independent authored DCT coefficients match scaled SciPy within4.01e-12. Full92image pair matrix per algorithm: wHash649zero-distance different-stem pairs/4048; a/d/p zero such exact collisions on this finite corpus. Native parity/general quality unqualified.",
   "decision": "reference",
-  "finding": "Clojure aHash/dHash/pHash/wHash strategy source and tests; useful language-independent vector comparison after full math review.",
+  "finding": "Reference only. Complete finite-corpus controls expose severe wHash collisions despite green original tests; preserve independent oracle and explicit recipe/threshold tests.",
   "available_source_evidence": [
     {
       "path": "src/de/nihas101/phash/a_hash.clj",
@@ -50,7 +50,7 @@
   "license_metadata": "EPL-2.0",
   "license_scope": "screening metadata; nested licenses require checking before copying",
   "tests_detected": 9,
-  "upstream_tests_run": false,
+  "upstream_tests_run": true,
   "tests_inventory_scope": "path-name detection only; not a validated test-count or test run",
   "tree_truncated": false,
   "available_readme_license_evidence": [
@@ -74,5 +74,10 @@
       "source": false,
       "test": false
     }
-  ]
+  ],
+  "latest_source_review": "docs/research/dedup-500/phash403-source-review-v9-20261103.json",
+  "review_complete_by_declared_methods": true,
+  "full_manual_review": false,
+  "upstream_tests_scope": "docs/research/dedup-500/phash403-original-suite-20261103-v1.json",
+  "review_conclusion": "docs/research/dedup-500/phash403-review-conclusion-20261103.md"
 }

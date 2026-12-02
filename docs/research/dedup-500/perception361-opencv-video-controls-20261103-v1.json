@@ -1,0 +1,97 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "execution": "Actual unchanged OpenCV read_video on six pinned videos at1fps, queueFalse; separate exact FFmpeg option diagnostic. Not full visual viewing or upstream suite.",
+  "source_sha256": "0767a1519fcf9df0ca5c89d9f4be163857512786073eabd3fccc773fcb5432b8",
+  "opencv_reader_results": [
+    {
+      "name": "extra_channel_attached_pic.mp4",
+      "frames_1fps": 10,
+      "timestamps": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0
+      ]
+    },
+    {
+      "name": "extra_channel_attached_pic_audio.mp4",
+      "frames_1fps": 10,
+      "timestamps": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0
+      ]
+    },
+    {
+      "name": "rgb.m4v",
+      "frames_1fps": 6,
+      "timestamps": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ]
+    },
+    {
+      "name": "v1.m4v",
+      "frames_1fps": 5,
+      "timestamps": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ]
+    },
+    {
+      "name": "v2.m4v",
+      "frames_1fps": 7,
+      "timestamps": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0
+      ]
+    },
+    {
+      "name": "v2s.mov",
+      "frames_1fps": 4,
+      "timestamps": [
+        0.0,
+        1.0,
+        2.0,
+        3.0
+      ]
+    }
+  ],
+  "ffmpeg_option_diagnostic": {
+    "command": [
+      "/opt/homebrew/bin/ffmpeg",
+      "-hide_banner",
+      "-vsync",
+      "0",
+      "-version"
+    ],
+    "exit": 8,
+    "stderr": "Unrecognized option 'vsync'.\nError splitting the argument list: Option not found\n"
+  }
+}

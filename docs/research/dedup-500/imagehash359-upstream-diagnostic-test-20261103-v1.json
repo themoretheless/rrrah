@@ -1,0 +1,216 @@
+{
+  "command": "DOTNET_ROLL_FORWARD=Major dotnet test tests/ImageHash.Test/ImageHash.Test.csproj --framework net6 -p:WarningsNotAsErrors=NU1902%3BNU1903 --logger trx;LogFileName=upstream-net6-diagnostic.trx",
+  "exit_code": 0,
+  "passed": 49,
+  "failed": 0,
+  "skipped": 0,
+  "tests": [
+    {
+      "name": "CoenM.ImageHash.Test.CompareHashTest.NullArgumentShouldThrowArgumentNullExceptionTest(hash1IsNull: False, hash2IsNull: True)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.PerceptualHashTest.HashImagesTest(filename: \"github_1.jpg\", expectedHash: 13719320793338945348)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.AverageHashTest.ImageWithFilterShouldHaveAlmostOrExactly100Similarity1Test",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.CompareHashTest.OneBitDifferenceShouldResultInAlmost99PercentSimilarityTest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.PerceptualHashTest.HashImagesTest(filename: \"Alyson_Hannigan_200x200_0.jpg\", expectedHash: 17839823311430827566)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.AverageHashTest.HashImagesTest3(filename: \"Alyson_Hannigan_200x200_0.jpg\", expectedHash: 16701559372735380200)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.PerceptualHashTest.HashImagesTest(filename: \"github_2.jpg\", expectedHash: 13783795072850083657)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.DifferenceHashTest.HashImagesTest(filename: \"Alyson_Hannigan_4x4_0.jpg\", expectedHash: 2242545344976519395)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.DifferenceHashTest.HashImagesTest(filename: \"Alyson_Hannigan_200x200_0.jpg\", expectedHash: 10346094587896157266)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.DifferenceHashTest.HashImagesTest(filename: \"github_1.jpg\", expectedHash: 3609409886373023246)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.ImageHashExtensionsTest.NullArgumentShouldThrowArgumentNullExceptionTest(hashImplIsNull: False, streamIsNull: True)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.AverageHashTest.HashImagesTest3(filename: \"github_2.jpg\", expectedHash: 15835645411202688999)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.AverageHashTest.ResizedImageShouldHaveAlmostOrExactly100Similarity2Test",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.CompareHashTest.SimilarityThrowsExceptionOnWrongInputSizeArgument(size: 7)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.AverageHashTest.TwoDifferentImagesOfGithubArePrettySimilarTests",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.PerceptualHashTest.ImageWithFilterShouldHaveAlmostOrExactly100Similarity1Test",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.CompareHashTest.NullArgumentShouldThrowArgumentNullExceptionTest(hash1IsNull: True, hash2IsNull: True)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.AverageHashTest.ComparingExtremelySmallImageShouldDecreaseSimilarityTest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.AverageHashTest.NotAnImageShouldThrowExceptionTest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.DifferenceHashTest.NotAnImageShouldThrowExceptionTest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.CompareHashTest.SimilarityThrowsExceptionOnWrongInputSizeArgument(size: 9)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.PerceptualHashTest.HashImagesTest(filename: \"Alyson_Hannigan_4x4_0.jpg\", expectedHash: 17409736169531453642)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.DifferenceHashTest.ComparingExtremelySmallImageShouldDecreaseSimilarityTest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.CompareHashTest.NullArgumentShouldThrowArgumentNullExceptionTest(hash1IsNull: True, hash2IsNull: False)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.ImageHashExtensionsTest.NullArgumentShouldThrowArgumentNullExceptionTest(hashImplIsNull: True, streamIsNull: True)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.DifferenceHashTest.TwoDifferentImagesOfGithubArePrettySimilarTests",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.PerceptualHashTest.ResizedImageShouldHaveAlmostOrExactly100Similarity2Test",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.ImageHashExtensionsTest.HashStreamShouldReadStreamAsImageAndPassDataToHashAlgorithmTest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.DifferenceHashTest.HashImagesTest(filename: \"Alyson_Hannigan_500x500_0.jpg\", expectedHash: 10346094587359286354)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.PerceptualHashTest.NullArgumentShouldThrowArgumentNullExceptionTest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.PerceptualHashTest.NotAnImageShouldThrowExceptionTest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.DifferenceHashTest.HashImagesTest(filename: \"github_2.jpg\", expectedHash: 3604624846665550860)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.ImageHashExtensionsTest.NullArgumentShouldThrowArgumentNullExceptionTest(hashImplIsNull: True, streamIsNull: False)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.DifferenceHashTest.HashImagesTest(filename: \"Alyson_Hannigan_500x500_1.jpg\", expectedHash: 10346094587359286354)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.AverageHashTest.HashImagesTest3(filename: \"github_1.jpg\", expectedHash: 15835643108028573695)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.CompareHashTest.SameHashShouldResultIn100PercentSimilarityTest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.AverageHashTest.NullArgumentShouldThrowArgumentNullExceptionTest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.DifferenceHashTest.ImageWithFilterShouldHaveAlmostOrExactly100Similarity1Test",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.AverageHashTest.HashImagesTest3(filename: \"Alyson_Hannigan_500x500_1.jpg\", expectedHash: 16701559372735380200)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.PerceptualHashTest.TwoDifferentImagesOfGithubArePrettySimilarTests",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.AverageHashTest.HashImagesTest3(filename: \"Alyson_Hannigan_4x4_0.jpg\", expectedHash: 14395694381845246192)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.PerceptualHashTest.HashImagesTest(filename: \"Alyson_Hannigan_500x500_0.jpg\", expectedHash: 17839823311430827566)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.CompareHashTest.SimilarityThrowsExceptionOnWrongInputSizeArgument(size: 0)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.DifferenceHashTest.NullArgumentShouldThrowArgumentNullExceptionTest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.AverageHashTest.HashImagesTest3(filename: \"Alyson_Hannigan_500x500_0.jpg\", expectedHash: 16701559372735380200)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.CompareHashTest.SimilarityThrowsExceptionOnWrongInputSizeArgument(size: 1)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.DifferenceHashTest.ResizedImageShouldHaveAlmostOrExactly100Similarity2Test",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.PerceptualHashTest.ComparingSmallImageShouldDecreaseSimilarityTest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "CoenM.ImageHash.Test.Algorithms.PerceptualHashTest.HashImagesTest(filename: \"Alyson_Hannigan_500x500_1.jpg\", expectedHash: 17839823311430827566)",
+      "outcome": "Passed"
+    }
+  ],
+  "source_files_verified": 76,
+  "source_drift": false,
+  "log": ".dedup-work/imagehash359-upstream-20261103/test-net6-diagnostic.log",
+  "log_sha256": "831c5bbd1804813caed2ae28098edf22cc2f625bff29a1067faa8ccab714e290",
+  "trx": ".dedup-work/imagehash359-upstream-20261103/tests/ImageHash.Test/TestResults/upstream-net6-diagnostic.trx",
+  "trx_sha256": "78999c34aff04df03b87097169a2bd27ed13f8888b7061526462eb0a30a3a283",
+  "assets_sha256": {
+    ".dedup-work/imagehash359-upstream-20261103/src/ImageHash/obj/project.assets.json": "69210afab8346da1eb382696dac94a255c46b5f930b140ad90ca716ae43c88be",
+    ".dedup-work/imagehash359-upstream-20261103/tests/ImageHash.Test/obj/project.assets.json": "006586921dd0602e5a0f301c251d4d4242b02d411f66d2149b5272ec5a983601"
+  },
+  "scope": "All discovered49 original test cases pass on original source. SDK8.0.427, net6target with Major runtime roll-forward; exact actual testhost runtime not independently logged. Only NuGet audit warnings demoted, retained in log. Not original-runtime/Windows/WPF or broad-quality qualification."
+}

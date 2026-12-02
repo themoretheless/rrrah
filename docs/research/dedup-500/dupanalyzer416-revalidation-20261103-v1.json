@@ -1,0 +1,40 @@
+{
+  "repository": "Paulogb98/DupFile-Analyzer",
+  "commit": "6493e51481e5c495969ef1cf8b9a27d5e614ebf3",
+  "prior_review": "docs/research/dedup-500/dupanalyzer416-complete-source-review-20261021.json",
+  "verified_local_blobs": [
+    "Cargo.toml",
+    "LICENSE",
+    "src/dedupe.rs",
+    "src/hashing/content.rs",
+    "src/hashing/mod.rs",
+    "tests/scan.rs",
+    "src/scanner.rs",
+    "src/config.rs",
+    ".gitignore",
+    "Cargo.lock",
+    "README.md",
+    "src/app.rs",
+    "src/error.rs",
+    "src/export.rs",
+    "src/hashing/perceptual.rs",
+    "src/lib.rs",
+    "src/main.rs",
+    "src/report.rs"
+  ],
+  "prior_review_methods": "17whole text +1structuralCargo.lock; fullmanualfalse",
+  "historical_logs_read_now": [
+    {
+      "path": "docs/research/dedup-500/dupanalyzer416-upstream-tests-20261021.log",
+      "sha256": "867ed6669e37e0b45523bb1cd41bdc5ed61a5dbeaa8ceb241187ad5e25756ef8"
+    },
+    {
+      "path": "docs/research/dedup-500/dupanalyzer416-controls-v2-20261021/run.log",
+      "sha256": "698ccbd424aab9a33c68c77199ebf46407000459fe52de1a77eae13284fdcae7"
+    }
+  ],
+  "historical_upstream_result": "20261021:4integrationpassed0failed0ignored; other targets0tests",
+  "historical_controls": "Hardlink alias overcount, file-symlink included despite follow_symlinks=false, JSON exporter omits authored scan errors",
+  "tests_rerun_this_turn": false,
+  "limits": "Fresh file identity verification plus stored evidence inspection; historical test results are not a new current run. No runtime/quality/platform completion beyond original scope."
+}

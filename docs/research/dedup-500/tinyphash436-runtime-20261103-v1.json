@@ -1,0 +1,128 @@
+{
+  "repository": "Wassasin/tinyphash",
+  "commit": "7c7c503d331cc8fd5507db58e5813398f3939189",
+  "all8_source_hashes_reverified": true,
+  "method": "Recompiled existing reviewed authored C harness including whole unchanged original tinyphash.c; direct double-cosine reference independent of original helpers.",
+  "compile_command": [
+    "/usr/bin/clang",
+    "-O1",
+    "-g",
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer",
+    "/Users/themoretheless/.codex/tmp/rrrah-tinyphash-controls-20261013/controls.c",
+    "-o",
+    ".dedup-work/tinyphash436-runtime-20261103/controls-sanitized",
+    "-lm"
+  ],
+  "compile_stderr": "",
+  "exit_code": 0,
+  "stderr": "",
+  "result": {
+    "crop_first_actual": 9.0,
+    "crop_first_expected": 33,
+    "median_actual": 0.0,
+    "median_expected": 32.5,
+    "equal_comparator": 1,
+    "cases": [
+      {
+        "index": 0,
+        "actual": "0aa45c9235ee0b8c",
+        "reference": "48c69363383d7e9c",
+        "distance": 30
+      },
+      {
+        "index": 1,
+        "actual": "6ec5a79a86a113d0",
+        "reference": "cde831d1b4536734",
+        "distance": 32
+      },
+      {
+        "index": 2,
+        "actual": "cbf47652bd5a5ac4",
+        "reference": "29e2c17467c8a71f",
+        "distance": 37
+      },
+      {
+        "index": 3,
+        "actual": "ac48961fe8f11764",
+        "reference": "0fb268b0d06bb4dd",
+        "distance": 39
+      },
+      {
+        "index": 4,
+        "actual": "9404f142aa3a2aea",
+        "reference": "a1750e9c72c86e97",
+        "distance": 39
+      },
+      {
+        "index": 5,
+        "actual": "fa0254bc1d77fa4e",
+        "reference": "5e2771818c71cdf1",
+        "distance": 31
+      },
+      {
+        "index": 6,
+        "actual": "697fa5d03932b370",
+        "reference": "e8b887ca920f1fc9",
+        "distance": 31
+      },
+      {
+        "index": 7,
+        "actual": "a4d10bc8b2345c2a",
+        "reference": "e51507e6791c1b0f",
+        "distance": 25
+      },
+      {
+        "index": 8,
+        "actual": "7c1100b2f33214b2",
+        "reference": "595876c2672fa073",
+        "distance": 28
+      },
+      {
+        "index": 9,
+        "actual": "cb847e676025aba0",
+        "reference": "33d06cc5e03f94d9",
+        "distance": 28
+      },
+      {
+        "index": 10,
+        "actual": "b10756edd02df96a",
+        "reference": "76b533cc80f7841b",
+        "distance": 32
+      },
+      {
+        "index": 11,
+        "actual": "82e2777ff9b954ee",
+        "reference": "bf77c0cfa7505201",
+        "distance": 37
+      },
+      {
+        "index": 12,
+        "actual": "be9e617be3d81332",
+        "reference": "bd991c84d8ee1725",
+        "distance": 33
+      },
+      {
+        "index": 13,
+        "actual": "f05789ca580d8b82",
+        "reference": "e5c15a38913ded0b",
+        "distance": 30
+      },
+      {
+        "index": 14,
+        "actual": "a2b4c3d80174af14",
+        "reference": "ec8a57ead220c71e",
+        "distance": 28
+      },
+      {
+        "index": 15,
+        "actual": "edf20872bd4845ee",
+        "reference": "39777418c09cddcc",
+        "distance": 31
+      }
+    ],
+    "mismatches": 16
+  },
+  "harness_sha256": "522e924a1bdd5d908896eac4c848f51a63ba03f5f1d0e4a0e72fa386588872b3",
+  "limits": "Finite16owned38x38grayscale vectors and helper controls; no CLI/libpnglite/platform/quality/performance qualification."
+}

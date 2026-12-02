@@ -1,0 +1,40 @@
+{
+  "trigger": "Original source443 candidatefilter omitted24576of32640two-bit neighbors despite finalsimilar acceptance.",
+  "native_test": "every_two_bit_change_survives_complete_recipe_candidate_retrieval",
+  "test_file": "crates/rrrah-dedup/tests/visual.rs",
+  "command": "cargo +1.98.1 test --offline -p rrrah-dedup --test visual -j2",
+  "exit_code": 0,
+  "passed": 12,
+  "failed": 0,
+  "ignored": 0,
+  "new_regression": {
+    "entries": 32640,
+    "width_bits": 256,
+    "construction": "Every unordered pair of distinct bit positions set around zero across four64bit words; all8variants equal, distinct descendingapplication IDs.",
+    "insertion_orders": 2,
+    "transform_modes": 2,
+    "radii": [
+      1,
+      2
+    ],
+    "expected": "Radius1empty;radius2all32640IDs deterministic sorted order with distance2.",
+    "retrieval_calls": 8
+  },
+  "sources": [
+    {
+      "path": "crates/rrrah-dedup/tests/visual.rs",
+      "sha256": "84fddc7433d910a5dac3ebf3f770c851f68d94faef1cc4f84f563641e27d7084"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/visual.rs",
+      "sha256": "6352224709d8f52d5f071bdb320d9595c647b8662c009eca8893a4e99d111400"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/pixels.rs",
+      "sha256": "89b074f4bf205a42e51e4406090c43705c3ab4fa8a4b4494afd27e705bc2dfc1"
+    }
+  ],
+  "implementation_finding": "Native retrieval unions four64bit index searches using pigeonhole radiusR/4 and exact complete256bit verification. No threeexactquarter prefilter; no production fix required for demonstrated source443case.",
+  "limits": "Finite syntheticfingerprint regression; no actual imagequality, arbitraryvariant or allplatform claim.",
+  "production_changes": false
+}

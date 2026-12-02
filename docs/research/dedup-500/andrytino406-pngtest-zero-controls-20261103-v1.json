@@ -1,0 +1,14 @@
+{
+  "compile_command": [
+    "clang",
+    "docs/research/dedup-500/evidence/andry-tino--phash/pngtest-zero-counter-control-20261103.c",
+    "-o",
+    ".dedup-work/andrytino406-runtime-20261103/pngtest-zero-counter-control"
+  ],
+  "stdout": "all_nonzero_2bit_count=1 all_nonzero_4bit_count=1 expected=0,0\n",
+  "exit_code": 0,
+  "harness": "docs/research/dedup-500/evidence/andry-tino--phash/pngtest-zero-counter-control-20261103.c",
+  "harness_sha256": "71aa19a17f12d9140a6a769664d3e2892f4b803549247ce1d7c88d350f6170cc",
+  "source_sha256": "57a2d9b056d5d9e2870713409ed95c60d6b17172bd906f10aedf9b5dbd286fdf",
+  "scope": "Original exact count_zero_samples extraction with minimal row type; all0xff packed2bit and4bit inputs each falsely count1zero. Diagnostic counter only, not image decoder bug or full pngtest run."
+}

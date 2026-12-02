@@ -1,0 +1,16 @@
+{
+  "repository": "matteodg/blockhash-java",
+  "commit": "ef7b1526ebf12dfe9b6a8c52450805cae61c2eed",
+  "prior_review": "docs/research/dedup-500/blockhash-java-complete-source-review-v2-20261013.json",
+  "all_six_artifact_hashes_reverified": true,
+  "original_junit_passed": 5,
+  "original_junit_failed": 0,
+  "runtime_evidence": "docs/research/dedup-500/blockhash435-runtime-20261103-v1.json",
+  "findings": [
+    "Whole original Java compiles against actual declared Guava23.0; five original JUnit4.12 helper tests pass.",
+    "Owned32x32 BufferedImage causes both public blockhash and blockhashEven to throw UnsupportedOperationException. Thus passing helper tests do not establish a functioning hash path.",
+    "Empty median throws ArrayIndexOutOfBoundsException; named red getter returns0 for opaque ARGBred. RGBtotal sum unaffected by red/blue label reversal."
+  ],
+  "production_changes": false,
+  "full_quality_qualified": false
+}

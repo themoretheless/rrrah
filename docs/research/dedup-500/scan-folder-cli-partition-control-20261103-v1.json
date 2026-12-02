@@ -1,0 +1,36 @@
+{
+  "seed": 73003,
+  "binary_sha256": "c8ce68e146adbee69c8de42e9b038d276189b4e395409950d98bbadc44343f64",
+  "source_sha256": {
+    "Cargo.lock": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b",
+    "crates/rrrah-dedup/src/exact.rs": "51d326e34dc7373009843ee6ce996e726da950f731a46eb154151924664b030c",
+    "crates/rrrah-dedup/examples/scan_folder.rs": "a0a3df0ced4bb52c9d63d04a5d8db658a7356c8d5e60261cfebc60654ca5b3c0"
+  },
+  "source_pins_unchanged": true,
+  "file_count": 33,
+  "distinct_contents": 14,
+  "expected_duplicate_groups": 10,
+  "oracle": "Independent Python grouping by complete authored byte strings; exact path-set equality required, including no extra groups.",
+  "fixture_contents_unchanged": true,
+  "cases": [
+    {
+      "name": "two_roots",
+      "exit_code": 0,
+      "verified_group_count": 10,
+      "stderr": "Scan complete: 33 files observed, 10 duplicate groups, 5694231 bytes read, 0 diagnostics\n"
+    },
+    {
+      "name": "reversed_roots",
+      "exit_code": 0,
+      "verified_group_count": 10,
+      "stderr": "Scan complete: 33 files observed, 10 duplicate groups, 5694231 bytes read, 0 diagnostics\n"
+    },
+    {
+      "name": "overlapping_roots",
+      "exit_code": 0,
+      "verified_group_count": 10,
+      "stderr": "Scan complete: 33 files observed, 10 duplicate groups, 5694231 bytes read, 0 diagnostics\n"
+    }
+  ],
+  "scope": "Local macOS debug CLI only; no scalability, visual matching, other-platform or release qualification."
+}

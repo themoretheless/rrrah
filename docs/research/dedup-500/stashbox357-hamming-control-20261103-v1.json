@@ -1,0 +1,32 @@
+{
+  "repository": "stashapp/stash-box",
+  "commit": "bad1b8d69f2d1ac49b540f582ce555dc8007427f",
+  "command": "node --disable-warning=ExperimentalWarning docs/research/dedup-500/stashbox357-hamming-control-20261103-v1.cjs",
+  "exit_code": 0,
+  "script_sha256": "3522ce89749908b2e0f843061d45ba2176a9de97b2476e704a49da244545db02",
+  "source": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/frontend/src/pages/scenes/fingerprintClusters/clusterLayout.ts",
+  "source_sha256": "e51d32a038b2059f353e85acacb12759abf376ee7e39683d87c0e5025a8f0555",
+  "excerpt_sha256": "9d345e2707253185058fb2120093d2b66d7d9e56ccc684cf416cf26c045aa135",
+  "node_version": "v22.23.4",
+  "canonical_pairs_checked": 14324,
+  "canonical_mismatches": 0,
+  "independent_oracle": "BigInt XOR and per-bit count",
+  "invalid_examples": [
+    {
+      "a": "zzzzzzzzzzzzzzzz",
+      "b": "0000000000000000",
+      "observed_distance": 0
+    },
+    {
+      "a": "00000000000000001",
+      "b": "0000000000000000",
+      "observed_distance": 0
+    },
+    {
+      "a": "",
+      "b": "0000000000000000",
+      "observed_distance": 0
+    }
+  ],
+  "scope": "Observed isolated arithmetic run, not full upstream tests/browser/Go/DB. Exact pinned popcount32+hammingHex excerpt, Node built-in TypeScript annotation stripping, no dependencies installed. Receipt transcribed from successful command output."
+}

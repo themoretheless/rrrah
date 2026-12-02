@@ -1,0 +1,65 @@
+{
+  "receipt": "docs/research/dedup-500/decode-tests-revalidation-20261103-v1.json",
+  "receipt_sha256": "a96a89a75a0cb60e7c36a379c66731547a5b9601241f59ca838694f7ae7c44aa",
+  "exit_code": 0,
+  "targets": 170,
+  "passed": 1116,
+  "failed": 0,
+  "ignored": 8,
+  "filtered": 0,
+  "source_pin_count": 788,
+  "current_source_drift": [
+    {
+      "path": "Cargo.lock",
+      "before": "a020e36e00203badaca46653a7f4a9d1285f48800abdd730692a49fecc139b0f",
+      "current": "269ee18a7c598fccbafc00c4cb5bddcfd5d83d6b83b382343a402eaf02a4f12b"
+    },
+    {
+      "path": "crates/rrrah-decode/Cargo.toml",
+      "before": "2838423b1107a3a833ff6b7a3012aa42b492d4bb74b6fb8e102f6e0ce5ef5dad",
+      "current": "9c079dae7e13cd340400f8905c78a519f996053955ff7fdc799fea08f2d821fc"
+    },
+    {
+      "path": "crates/rrrah-decode/src/lib.rs",
+      "before": "05d2974e70411325e9d0a64bdf757a1f37ea2fa5a7b15a714094b8d62c7bc935",
+      "current": "113023a164d2f316fb393085a4355cd56d79492c1c334223a2024a05919a7307"
+    },
+    {
+      "path": "crates/rrrah-gpu/src/lib.rs",
+      "before": "b3f69ea9ae7f6ba78a77470c4d545c63f7883603a80eb7d9d2f06d220e3d79f9",
+      "current": "6a948c29e9be435c8cd5860dfd0efbc024bc0b978bb86fdaa7c64cedb7201c61"
+    },
+    {
+      "path": "crates/rrrah-mesh/src/glb.rs",
+      "before": "37a0602b2fcedd10335a97809369e81ccc24df723f6fbc40131c6252320c2e27",
+      "current": "1c0d804e300e0d5e5e6b3c3b24971ab85b0583c29b12c1fbef672fe56f8d4b03"
+    },
+    {
+      "path": "crates/rrrah-mesh/src/glb_json.rs",
+      "before": "a911e2f8a8d14ef2c3f4dd10f92f79cf5586f59a417c95f1e34d56a2a203a239",
+      "current": "ef2cf7b9470befab826161b435c273ad42c714716d7b49ff40beff95b7abcc8d"
+    },
+    {
+      "path": "crates/rrrah-mesh/src/glb_material.rs",
+      "before": "bc339adc6eaaa42ac6ee027bf63e03222764edb36ed326796ce51acf19035cfc",
+      "current": "15dae3f820513b249363a316df83b2660d9898b8f1cc9df3e9e68708fcce6b89"
+    },
+    {
+      "path": "crates/rrrah-mesh/src/glb_primitive.rs",
+      "before": "159e5acfa6ce9b6d3b92003a31000cc486bd2975ccbc8b0ddd492575abc8dad8",
+      "current": "d52e46a5a127fde217dde058765ccc445fd64abdf7518001b0f54e07dd6f1f2f"
+    },
+    {
+      "path": "crates/rrrah-mesh/src/glb_scene.rs",
+      "before": "72696b7b698bbc6a2da677508fc409a136790d227c01199c78c42af53ce19fbd",
+      "current": "54f2bbb30c69a7620a8522870bbcceb7cadf64a309ddebbafc87f1f13613ef53"
+    },
+    {
+      "path": "crates/rrrah-mesh/src/lib.rs",
+      "before": "0aad3d360a9d4f7f6c9f56d32599359ba10d05809589cec4307ac29105b373c1",
+      "current": "b026a0d744c5f3c136bc7e68edc006d1dfa0fdb2819aa317706603876a270d49"
+    }
+  ],
+  "qualification": "Successful completed run against mutable sources. Ten captured source pins changed during run; does not qualify a single immutable snapshot or current full decode source. No restart performed.",
+  "scope": "Local macOS decode-enabled lib/integration campaign. No LoFTR feature, other-platform, all-format or corpus/performance qualification; ignored tests remain unexecuted."
+}

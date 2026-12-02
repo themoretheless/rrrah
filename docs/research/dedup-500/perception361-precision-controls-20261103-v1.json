@@ -1,0 +1,25 @@
+{
+  "repository": "thorn-oss/perception",
+  "commit": "23faec2e703349c921bbbc8341bdabab6e880b77",
+  "source_sha256": "e0c57d41ae40136935f61bd3df2a3a6199f041541e4f9e15a4b3e4a64e2958a2",
+  "execution": "Unchanged original threshold function AST, actual NumPy and independent selected-threshold event counts",
+  "controls": {
+    "positive_distances": [
+      1.0,
+      2.0
+    ],
+    "negative_distances": [
+      1.5,
+      3.0
+    ],
+    "requested_min_precision": 50,
+    "selected_threshold": 2.0,
+    "reported_precision": 100,
+    "independent_tp": 2,
+    "independent_fp": 1,
+    "independent_precision": 66.66666666666667,
+    "reported_recall": 100
+  },
+  "finding": "No-bad-threshold branch returns precision100 despite one false-positive event at selected threshold. This tests function metrics, not corpus model quality.",
+  "upstream_suite_run": false
+}

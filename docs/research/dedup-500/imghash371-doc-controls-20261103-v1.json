@@ -1,0 +1,547 @@
+{
+  "repository": "ajdnik/imghash",
+  "commit": "0ea3b5186df26a118933ae285ef3df3c259d0110",
+  "exit_code": 0,
+  "harness": ".dedup-work/imghash371-doc-controls-20261103/main.go",
+  "harness_sha256": "6186f7445b9fbe679c9fd24ee852739720a9612f8e1880fc36b2b9d086e5de38",
+  "source_asset_pins": [
+    {
+      "path": "compare_validation.go",
+      "sha256": "5f6f78b591fddc5825fc0ec5f521557e52c13d0f7ec82434cc04872e64dd2d0b"
+    },
+    {
+      "path": "hashtype/hash.go",
+      "sha256": "5943ffe7dfc32b61626444bfe3d7a5d8a87850cccdaccf27e3487ad0eacf5183"
+    },
+    {
+      "path": "similarity/hamming.go",
+      "sha256": "dc73153587aaee642aeb5f9ab758716b58a3c7c96847d4d31a4a4978c492abca"
+    },
+    {
+      "path": "similarity/cosine.go",
+      "sha256": "d34f6d0c0d36d6b6feb5a06a36222619f47dc469543789804de3d9775e2706eb"
+    },
+    {
+      "path": "hashtype/binary.go",
+      "sha256": "9470aa641fefd53936b4a32967f9658fbb3e7cccddd4978f648a2193d700717b"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "e155ca7b213c76b13193f85a6ce94d4ba92ded37540c479cd1321a9a98a3d8f0"
+    },
+    {
+      "path": "similarity/distance.go",
+      "sha256": "dfc40db79c04a7d960f0724915c4d596537c542358905cdc72d0e5ed32fdb0e3"
+    },
+    {
+      "path": "hashtype/float64.go",
+      "sha256": "6dd2447d1eacfd5f1257c6f99d8264d168c9e17b0bb1ad85e00984bbc7e56072"
+    },
+    {
+      "path": "hashtype/uint8.go",
+      "sha256": "1c308c852ba12d53b890e01c971da1fdee3de722f6841b671bc6e07d47c0de2d"
+    },
+    {
+      "path": "similarity/hamming_test.go",
+      "sha256": "0b2e3e1b41c72cad05227bd5054873c70fe6440be90df32039483d5d7c782686"
+    },
+    {
+      "path": "similarity/cosine_test.go",
+      "sha256": "d9f7d99fa8f91cea7da16fbe4a54e1402f6d0a94ba0756c5ef6a2e53503d4c6a"
+    },
+    {
+      "path": "imghash.go",
+      "sha256": "c9bcaa341831ca5b5448ec94340a3ce142363e9a5b43949a60968a97b26473ae"
+    },
+    {
+      "path": "average.go",
+      "sha256": "d85cb033456cc501afa2729b3579f411337dd69437d920984d0924cff4c77466"
+    },
+    {
+      "path": "threshold.go",
+      "sha256": "4372d37804ce55241ea4678609c9d15d0503b5d4b8c7d4ee123e3a10eeab184a"
+    },
+    {
+      "path": "similarity/weighted_hamming.go",
+      "sha256": "953cd99162cfd4e0890ba739e64720a58fccbd0aa07b70afe3f9f11ca7f4a23d"
+    },
+    {
+      "path": "similarity/jaccard.go",
+      "sha256": "67ae5545e66b8dcebfc40fb9f6593c05187a3d3f41d98d8dd8e7acaf59253b57"
+    },
+    {
+      "path": "similarity/l1.go",
+      "sha256": "4994bc18c4af5d2e699c5d9b0980fa05c2314256d433147c483273390c05f2a4"
+    },
+    {
+      "path": "similarity/l2.go",
+      "sha256": "ddd0bf20113f0718124267bf081ccd9c509d8dfe0d354a58c13ba6ab9fc4ffee"
+    },
+    {
+      "path": "similarity/pcc.go",
+      "sha256": "f76e39cd44482cff92ad790d967146e2503f8ead0b4e186f0f083b0d130d9073"
+    },
+    {
+      "path": "similarity/chisquare.go",
+      "sha256": "711d69bae7bb85457cd8ae86ca3ffca1493d352c901eb85c4691c5b328f8805e"
+    },
+    {
+      "path": "similarity/chisquare_test.go",
+      "sha256": "189b865ff8ddbde9f4a46dec29292101da93bbc026f7366005519d4eb0126647"
+    },
+    {
+      "path": "similarity/l1_test.go",
+      "sha256": "fa2c0bb67b54323778c92dadf5e0fa8c3a215ea419a125795a0607df2afa4c14"
+    },
+    {
+      "path": "similarity/l2_test.go",
+      "sha256": "9b2eea9b322ecad437b12a7b9b568eca200b325224824bfa30fea25744d02209"
+    },
+    {
+      "path": "similarity/pcc_test.go",
+      "sha256": "68a8b9460449eff3839f1b075d48078d35d1759cca16f72e817caf64a777f05e"
+    },
+    {
+      "path": "colorhash.go",
+      "sha256": "1565aecb70e8ae544bce83cc4a85301256b2155ac82db53cdfe6bbb77bf77e53"
+    },
+    {
+      "path": "difference.go",
+      "sha256": "1ccadaca2fb0f08b78aa5c755a530d36ea2c02bcc2c46926cf1b1b588375df37"
+    },
+    {
+      "path": "medianhash.go",
+      "sha256": "40ecc01f96dd4cff380c5c8fa0f7642fe49ba8332132cc603db9ac7e51e0647b"
+    },
+    {
+      "path": "phash.go",
+      "sha256": "8ade9dfecbb573778c5fd569bfd589d19d316213cffb7f71353dbbdac87c4297"
+    },
+    {
+      "path": "interpolation.go",
+      "sha256": "2529eb7d1e2ab6f39efb60ef9e60c519ff8f8120252ac68c074cbc61aa9775f9"
+    },
+    {
+      "path": "options.go",
+      "sha256": "9694f213abf1f26dc2cad18122fb1c15c43a83969e5c94872de35dd9354f7a5d"
+    },
+    {
+      "path": "internal/imgproc/convert.go",
+      "sha256": "6929cf1952f04f15f188e4395e1be7dd2ad83a45d41ef86a0778ea3e50b5d610"
+    },
+    {
+      "path": "internal/imgproc/resize.go",
+      "sha256": "4683d07ec3527def507817121ab77ed5b2f40748a6f6edccadde3e3ca23b9641"
+    },
+    {
+      "path": "internal/imgproc/transform.go",
+      "sha256": "af0a947067b4e1da8959fb1be9d0c242b62be2ff4f852f82736b72ff926324de"
+    },
+    {
+      "path": "internal/imgproc/color.go",
+      "sha256": "54de7dfb4ffb178e72c0592fed2e1a3a684d2093730f7cb55a3cbac03f55dfff"
+    },
+    {
+      "path": "internal/imgproc/common.go",
+      "sha256": "6c3ba02f8f9a0afd7f17f49cbe579a80f9c3bdc33a26eff776dd411bc7eac654"
+    },
+    {
+      "path": "internal/imgproc/saturatecast.go",
+      "sha256": "ed7a4b100556d1da7b24a20c66d4f7bd9ed91e9c8e48fe169863c67ed2392dfe"
+    },
+    {
+      "path": "internal/imgproc/transform_test.go",
+      "sha256": "a7a60ea7fe6a71c8bdd6f0b6fea965882c72cc683f157cfcc06c6f2f84df52c3"
+    },
+    {
+      "path": "internal/imgproc/color_test.go",
+      "sha256": "a41c09cadc55501313e9780d119ba7d7de4fa18770eecac2706c737fcb7e52fa"
+    },
+    {
+      "path": "internal/imgproc/common_test.go",
+      "sha256": "a78d4d464f5894f9b993204c40eac278e23089f7e21b1902b013144780e23b43"
+    },
+    {
+      "path": "internal/imgproc/convert_test.go",
+      "sha256": "a3723e3d0f3c67a5e2c7f9b89a98edf792838a1761c43130c0a9ff4f6d43ec36"
+    },
+    {
+      "path": "internal/imgproc/saturatecast_test.go",
+      "sha256": "26ce24dcbecea90b63ca81ac8a3db69026bb30ee7f6b13726af00cc659e8ea50"
+    },
+    {
+      "path": "blockmean.go",
+      "sha256": "460dcd8590e0fab3b843d8b027472218117ceecda0c5a1a0ba745ffbaba26a80"
+    },
+    {
+      "path": "wavelet.go",
+      "sha256": "98acd6556b1dd5418ac31e4d0c3941552975686b968a5e5d85d3849d7e67a07c"
+    },
+    {
+      "path": "blockmean_test.go",
+      "sha256": "f536b437cdef93e018ed88e06afc1893c333fcb129ae5fd2c7476c23203f050d"
+    },
+    {
+      "path": "wavelet_test.go",
+      "sha256": "9dda1244786b5f0015e8df1b5bd7191c874f138967f240a14dd3cfce7372e59d"
+    },
+    {
+      "path": "pdq.go",
+      "sha256": "35cdd004c8733f01e3a00170e9a2bbf6941f27d328086231112d13cd94d24955"
+    },
+    {
+      "path": "radialvariance.go",
+      "sha256": "05b5193175cd771a5b20d5694eb6a09d5487c7100c2096b086320417232156eb"
+    },
+    {
+      "path": "internal/imgproc/blur.go",
+      "sha256": "31ce03ef2c0b95c4b411fa35a56f328c0855bdbd3e1261e291e9997b5a69c97c"
+    },
+    {
+      "path": "internal/imgproc/jarosz.go",
+      "sha256": "3a9d2ee8322b0882d07112dc7f31d2a3cfdf1292810f9e755a68ecc89c0d448b"
+    },
+    {
+      "path": "internal/imgproc/filter.go",
+      "sha256": "12d87281a3e0016cd0ed278e878f84338f3fa91d83ba50dc509fe5bf467a4e61"
+    },
+    {
+      "path": "internal/imgproc/blur_test.go",
+      "sha256": "dfe9a74186a05e5bebd42f0856790359befbce690999c25414e4da5ee3717a52"
+    },
+    {
+      "path": "internal/imgproc/filter_test.go",
+      "sha256": "449cb1708d99065e6e1d7c04f1c71f196fdba53ec50518e1b43292b9c3495caa"
+    },
+    {
+      "path": "hoghash.go",
+      "sha256": "11e2a1c642babc4377ecf050104b54a9adb3da25809337d76b4e72da76e3a60b"
+    },
+    {
+      "path": "lbp.go",
+      "sha256": "18b5812ea53a32aa235301952d51f1b61b6bbe4e7ff018695dcd912091a7e2ec"
+    },
+    {
+      "path": "cld.go",
+      "sha256": "01abdcbbb57d7c843f6421b8c1ff4f89400813ab266c4d131fa7218f2372c93f"
+    },
+    {
+      "path": "colormoment.go",
+      "sha256": "3ec7349556fd2bd2b8ee917f0157149dcc8d9ccab065fe63a70366ef67467ba3"
+    },
+    {
+      "path": "internal/imgproc/moments.go",
+      "sha256": "0bee3ead702b34d8c5bc407c9b0204cb02b4deafcb296e68810127b76b6d0507"
+    },
+    {
+      "path": "internal/imgproc/moments_test.go",
+      "sha256": "a2516856ff63f66f221625ddbb374c6d3f6bb89b9994bf5d489ab7d3fd3d2d85"
+    },
+    {
+      "path": "ehd.go",
+      "sha256": "a4e13786d008855744777428ddeb8f69788f6d20772a99b750edfbeb80f1df85"
+    },
+    {
+      "path": "rash.go",
+      "sha256": "5b5a8bca0d0f0679e0d678d5f7fd2211bef389aa7035b9c75e5957886fb9783d"
+    },
+    {
+      "path": "zernike.go",
+      "sha256": "43127c21ab85e93f9ff4b863a460c0c07cc8f8f737d80d26de9ecdd452ac8623"
+    },
+    {
+      "path": "binary_alignment_test.go",
+      "sha256": "bec59a0bec76cfc23af884709dbb53b70208d8291b11f9bf2190446cb046dcc1"
+    },
+    {
+      "path": "marrhildreth.go",
+      "sha256": "58e9b8d62f8de7afeb94247d88abad979f82ccbd6d09ad5e66c534a25ac29919"
+    },
+    {
+      "path": "convenience.go",
+      "sha256": "99c0730bc9667461c0a15a84a1f823619b1c0865e9c76cc15789c812b77fac76"
+    },
+    {
+      "path": "internal/imgproc/equalize.go",
+      "sha256": "0b32644a3c8bced7c75e144eed78f23c983f967a50ceff42947d1d35b6a167f4"
+    },
+    {
+      "path": "internal/imgproc/equalize_test.go",
+      "sha256": "b19b6457a5e17c138f4c576f8313d83282a86b23b951cb6ceae7ef67cbc455f2"
+    },
+    {
+      "path": "dinohash.go",
+      "sha256": "eff868765d26f220d1a6af62577a97b19258a75fbbb76e822f3db66fda5584f0"
+    },
+    {
+      "path": "internal/dinov2/preprocess.go",
+      "sha256": "2d6311fddad8342a947fe003c9b2b6adf842e9ab6661634fcc8896e20a8aeb93"
+    },
+    {
+      "path": "internal/dinov2/tensor.go",
+      "sha256": "fa9faef5e945dd4eb217f68cb0bb891461723ca694eeac98defe2e8395f3a7dd"
+    },
+    {
+      "path": "internal/dinov2/safetensors.go",
+      "sha256": "a6c4167dd20d91047e3d75e390c3a30e17d2297acfcc903bc916c1eb49c91780"
+    },
+    {
+      "path": "internal/dinov2/model.go",
+      "sha256": "2e1524e87089766a7993687cbe5f06acb12c7f430ff8d2e2a83e02f7ab245f75"
+    },
+    {
+      "path": "internal/vit/block.go",
+      "sha256": "3bfc2f60b0d71d040470abc427e053ab4ab84e2221cf0acb5447b32d86b4518f"
+    },
+    {
+      "path": "internal/vit/mlp.go",
+      "sha256": "eab568e41e86c389ca6120f80680b68a5e36868b6e9e959bb0cdfca4d43cfff8"
+    },
+    {
+      "path": "internal/vit/model.go",
+      "sha256": "071905fdb939101b62967e81dd09be292daca12220cd5a82609463f538d245b5"
+    },
+    {
+      "path": "internal/vit/attention.go",
+      "sha256": "2679828c1aba1ee99857d99d24053375dd7d1a75797dac6cb507d5c94ee9050e"
+    },
+    {
+      "path": "internal/vit/embed.go",
+      "sha256": "6353685804d0702158146b5add9430995c57efa12fb8cd1fcea2d3af079f1531"
+    },
+    {
+      "path": "internal/vit/gelu.go",
+      "sha256": "89208f1a1b93158a80b091863fea97b62c7fb566c9454882e691dfc76215a864"
+    },
+    {
+      "path": "internal/vit/layernorm.go",
+      "sha256": "46d9ee00babe80439e31fb08296d5d5bcfc13f852113fc46abb48c97834680bd"
+    },
+    {
+      "path": "internal/vit/matmul.go",
+      "sha256": "64236b0d326174b5d5c13c40cc504918b75a9a2315e9c14001e9e0738a79bb64"
+    },
+    {
+      "path": "internal/vit/gelu_test.go",
+      "sha256": "658206fc5c8954b0c9cb878154b136f4dc9f08d7f80086e513c123a95af8d061"
+    },
+    {
+      "path": "internal/vit/layernorm_test.go",
+      "sha256": "4d35422aee5bcc02bacbfa4d37be66c84644101d2b27bd7f679c40ddb82646a0"
+    },
+    {
+      "path": "internal/vit/matmul_test.go",
+      "sha256": "b0f92ddbe5567d4161cd63a83dd7631412d94eda1f4f2d6088226e8d399a96ca"
+    },
+    {
+      "path": "internal/vit/attention_test.go",
+      "sha256": "cf7235370d5bbb19d110ddad5958374ad9006a3cf80a6357a7927959881031f0"
+    },
+    {
+      "path": "internal/vit/embed_test.go",
+      "sha256": "c90e5817c29db5353930e081ee959c78eb7f95cfd8728e17f224be11be1ef487"
+    },
+    {
+      "path": "internal/vit/mlp_test.go",
+      "sha256": "0379e49bd358fc930d66618af246b1e8e5c19df43824f1dbeec83aef04781bdc"
+    },
+    {
+      "path": "internal/dinov2/bicubic.go",
+      "sha256": "229db9d9aff3fd43ee4f7d2461da5b2e9242237118c92c8801f2496cf8f13b8a"
+    },
+    {
+      "path": "internal/dinov2/bicubic_test.go",
+      "sha256": "56e8ef92208cbd992243d8cf4405909ee33dc94e11e9965c7130ddd6da07ae8f"
+    },
+    {
+      "path": "internal/dinov2/preprocess_test.go",
+      "sha256": "b1fbc5c48599a9b53a737b4a15a465b3c7b1caeb69eda784a2cbc204329d8264"
+    },
+    {
+      "path": "internal/dinov2/safetensors_test.go",
+      "sha256": "8b6135c88d2c1bf8ebfcda9963a4ae6eb2e7bdc74446035c5c14d7b6500778f6"
+    },
+    {
+      "path": "similarity/jaccard_test.go",
+      "sha256": "5afb7bb4825df1227305f6b947a4c1044dd5cf1c405d043d9a77d5daa050c439"
+    },
+    {
+      "path": "similarity/weighted_hamming_test.go",
+      "sha256": "1d5d6cde8d61696e2a7ac8b048305935b5e4d015be43a2594aa15555e5b012d4"
+    },
+    {
+      "path": "hashtype/float64_test.go",
+      "sha256": "5d06fc35e75a487c56c19623a4faaa142e3dcae1817f469ac914bcd7d4285c42"
+    },
+    {
+      "path": "hashtype/uint8_test.go",
+      "sha256": "2d7081077656c443a3ae031d7197964e0f724c754681f04c3d2c42061a891b34"
+    },
+    {
+      "path": "similarity/distance_test.go",
+      "sha256": "06e93fa2d5d0a8654dbd8f2f298ba2b4c20200c115dfa783b0cb8cf9d0cc30f9"
+    },
+    {
+      "path": "hashtype/binary_test.go",
+      "sha256": "76bae25f69801203ca69f91df9ec5a56a19adf7da2a09087a2c0005994eaa7e6"
+    },
+    {
+      "path": "gist.go",
+      "sha256": "19eed11ef553560a8939dd918d894fbd8036e7ff5b3a701631aac72cc32546cb"
+    },
+    {
+      "path": "gist_test.go",
+      "sha256": "d6ad2d3273361c8406c343b64cde84ced1849ec260623f89c538ccdc85bba15b"
+    },
+    {
+      "path": "distance_options_test.go",
+      "sha256": "069981b52101126b6ecd8fb9a13fbbe27836c71cba10dcdc5436436a2467dd13"
+    },
+    {
+      "path": "interpolation_validation_test.go",
+      "sha256": "459da19be6ee549ef7e57fb4feaab5bfeee043fff1825b380fe0a66b4132e536"
+    },
+    {
+      "path": "colorhash_test.go",
+      "sha256": "b9d144b08cb313a1bb4935429aad04c4a59aa64dc69c1e45cfcff38e301d8896"
+    },
+    {
+      "path": "dinohash_test.go",
+      "sha256": "0e88b2e9fbbb2527c07921a9575e2a5756ec50c99a16b12e6bf7c96b547cba9d"
+    },
+    {
+      "path": "go.sum",
+      "sha256": "9a74d55c71b49d7537dc84e4d409bc00c00b7894abf18c7bbfa9170fe54359ff"
+    },
+    {
+      "path": "internal/imgproc/resize_test.go",
+      "sha256": "0b093471370d7270ede5a495a522ca7d9951e2467505e23c273b968d33c8b16a"
+    },
+    {
+      "path": "interpolation_test.go",
+      "sha256": "1385ee960ad4422410feb794037669f2916e43c07e7af6aea76ede9e24223191"
+    },
+    {
+      "path": "convenience_test.go",
+      "sha256": "e776ce7ac105c38774824ee47fd1d86bd71b4633512f8e61479901ce105fc9f7"
+    },
+    {
+      "path": "bovw.go",
+      "sha256": "505b1e2dbbbf50d603626874ef57bf8d3d8334cc802e10cfa9a4e1dc03fdc964"
+    },
+    {
+      "path": "average_test.go",
+      "sha256": "d33d168c1e9c11a0e2c5f3fa11e7fb5791dd6dba7270fa007869597e4680bc09"
+    },
+    {
+      "path": "medianhash_test.go",
+      "sha256": "c2cb1d009be69c43e9fce77a7e5de7a47aeb2c5e67f1f708493a2904f8b3d972"
+    },
+    {
+      "path": "difference_test.go",
+      "sha256": "bd47e871d30a13803f4ccca61d4921e3f7e58e960c860503546bee7cb9a86c9f"
+    },
+    {
+      "path": "phash_test.go",
+      "sha256": "7b5126523c62dc294de096fc60fe5605615291bc2a77e62b3becc8228cbd1fc6"
+    },
+    {
+      "path": "pdq_test.go",
+      "sha256": "0ab3a474e0fd46d7036d2cb006f8be854d72d038295e7494871ee47ff014f7fa"
+    },
+    {
+      "path": "radialvariance_test.go",
+      "sha256": "f41ed3e46d760259c137846a6db47a35379e4a01b906809767b952e6ffa1a9f8"
+    },
+    {
+      "path": "rash_test.go",
+      "sha256": "bc5e15127f293bbe242194242f728e0ab5d5059bda8b9d0c8474154404e8a1be"
+    },
+    {
+      "path": "cld_test.go",
+      "sha256": "4be1e77760228d74b0404eb824f1ad584d3495cec2ef31bcf4aa4bf53e0551f7"
+    },
+    {
+      "path": "ehd_test.go",
+      "sha256": "96c5a199f8a7a8146b73dc869b3d0d9be3cadfdbfc9a2ed17f0d83401c29daec"
+    },
+    {
+      "path": "hoghash_test.go",
+      "sha256": "89f5915a9b73fb439e415d402bb0b74992d2f6cc192077d0baee07fe3dca45f7"
+    },
+    {
+      "path": "lbp_test.go",
+      "sha256": "954e1193456906b928e5e6c3b353400d00041c65df942e957929eef8d3aef9a6"
+    },
+    {
+      "path": "colormoment_test.go",
+      "sha256": "eb4de3e24df37c8b1139ba1fac561f7861e8360f5aa65f16780dca7bf1672d12"
+    },
+    {
+      "path": "marrhildreth_test.go",
+      "sha256": "6434e79540af3439f37e7346e7a898a6e0a87d8362a4496ac84d756f047b5b26"
+    },
+    {
+      "path": "zernike_test.go",
+      "sha256": "5e2f29d0c2ec8546af3eaa90e43dcc77de24174e05865a7d80b755eb9d7225da"
+    },
+    {
+      "path": "bovw_test.go",
+      "sha256": "0711a93a1b962360a82f60ad12f3be3af0898eb688108645acc1cada7cdbebfe"
+    },
+    {
+      "path": "fuzz_test.go",
+      "sha256": "bf4f67f10191ab404bab852fd87cb82f9159670e5c237ababe6daa5c25476b44"
+    },
+    {
+      "path": "example_test.go",
+      "sha256": "244762c64c2099da3608ebeaa293fd63a707ed4aa66b217a48c88dae4e371c8e"
+    },
+    {
+      "path": "options_typecheck_test.go",
+      "sha256": "67ec13804b71ce57bb3fb43d22b917269194e0aaddbe8f819db8aeeb90c7c5c6"
+    },
+    {
+      "path": "assets/baboon.jpg",
+      "sha256": "35bf098a9f0527bf82f4151e40dee887d8dfacd771315defa985516b38ba4fdd"
+    },
+    {
+      "path": "assets/cat.jpg",
+      "sha256": "582c8dca4f9f6ebefe3b918be0b6e10ee80d55999b503ddc6dca8c85a5f329dd"
+    },
+    {
+      "path": "assets/header.png",
+      "sha256": "69de4047a9bf5247e562dc4d65400730b714a7b02a67f91d7ea031f99a6e03ab"
+    },
+    {
+      "path": "assets/lena.jpg",
+      "sha256": "9d695ca6c9a00fcf684b76a945cba0960a3bda642ea6463458a7adac4f8f275a"
+    },
+    {
+      "path": "assets/logo.png",
+      "sha256": "efaefd891725571ed631487c982566ff0ed504f7e3590dc9773987205f91b2f4"
+    },
+    {
+      "path": "assets/monarch.jpg",
+      "sha256": "e4c6a613db37cf39516a764cb441a7dbf42e8b121d0c6b1b8cb0a0bbc9b1d10e"
+    },
+    {
+      "path": "assets/peppers.jpg",
+      "sha256": "df9b7209361e3b9ac412233e7fcba538ada1baf6630bd293e9b31fb1464e1d4e"
+    },
+    {
+      "path": "assets/tulips.jpg",
+      "sha256": "62229cec9a09f95ba2dd02adf52e87f92e1e980f0bd46ca81d4b8f3be6b26ebd"
+    }
+  ],
+  "source_pins_unchanged_after": true,
+  "results": {
+    "hog_default_len": 9216,
+    "colormoment_len": 42,
+    "zernike8_len": 24,
+    "zernike12_len": 48,
+    "blockmean_rotation_len": 768,
+    "blockmean_90degree_distance": 1056
+  },
+  "scope": "Actual original public APIs on deterministic 256x256 grayscale image and exact pixelwise90degree rotation, Go1.25 darwinarm64. One counterexample refutes identical rotation hashes; not accuracy benchmark."
+}

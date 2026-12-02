@@ -1,0 +1,119 @@
+{
+  "scope": "Actual original main.cpp/arguments.cpp and whole vendored argparse.hpp compiled. Only command handlers replaced with authored read-only argument-print adapters. No CUDA/deletion/hash/collection executed. Owned Unicode/spaces folder.",
+  "command": [
+    "clang++",
+    "-std=c++20",
+    "-I",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/App/include",
+    "-I",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/third_party",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/App/src/main.cpp",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/App/src/arguments.cpp",
+    "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/cli-handlers-20261103.cpp",
+    "-o",
+    ".dedup-work/cuda412-runtime-20261103/cli-controls"
+  ],
+  "build_exit_code": 0,
+  "build_stderr": "",
+  "cases": [
+    {
+      "args": [
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "Usage: phash [--help] [--version] {hash,similar}\n\nCUDA-accelerated perceptual hash calculator\n\nOptional arguments:\n  -h, --help     shows help message and exits \n  -v, --version  prints version information and exits \n\nSubcommands:\n  hash          Compute the perceptual hashes of images\n  similar       Compute hashes and calculate visual similarity\n\nExamples:\n  phash hash -d ./photos -o hashes.csv\n  phash similar -d ./photos -t 3 --interactive\n\nFor detailed options: phash <command> --help\n\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "hash",
+        "-d",
+        "/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/tmp002yusqu/фото с пробелами",
+        "-r"
+      ],
+      "exit_code": 0,
+      "stdout": "hash directory=\"/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/tmp002yusqu/фото с пробелами\" hashSize=8 bitsPerTable=8 threshold=5 recursive=1 dryRun=0\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "similar",
+        "-d",
+        "/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/tmp002yusqu/фото с пробелами",
+        "--dry-run",
+        "--bits-per-table",
+        "65",
+        "-t",
+        "0"
+      ],
+      "exit_code": 0,
+      "stdout": "similar directory=\"/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/tmp002yusqu/фото с пробелами\" hashSize=8 bitsPerTable=65 threshold=0 recursive=0 dryRun=1\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "hash",
+        "-d",
+        "/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/tmp002yusqu/фото с пробелами",
+        "-hs",
+        "7"
+      ],
+      "exit_code": 0,
+      "stdout": "hash directory=\"/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/tmp002yusqu/фото с пробелами\" hashSize=7 bitsPerTable=8 threshold=5 recursive=0 dryRun=0\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "hash",
+        "-d",
+        "/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/tmp002yusqu/фото с пробелами",
+        "-b",
+        "0"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "--batch-size must be greater than zero (received 0).\n"
+    },
+    {
+      "args": [
+        "similar",
+        "-d",
+        "/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/tmp002yusqu/фото с пробелами",
+        "--auto-delete",
+        "--interactive"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Cannot combine --auto-delete with --interactive.\n"
+    },
+    {
+      "args": [
+        "hash",
+        "-d",
+        "/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/tmp002yusqu/фото с пробелами",
+        "--unknown"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Unknown argument: --unknown\nUsage: phash [--help] [--version] {hash,similar}\n\nCUDA-accelerated perceptual hash calculator\n\nOptional arguments:\n  -h, --help     shows help message and exits \n  -v, --version  prints version information and exits \n\nSubcommands:\n  hash          Compute the perceptual hashes of images\n  similar       Compute hashes and calculate visual similarity\n\nExamples:\n  phash hash -d ./photos -o hashes.csv\n  phash similar -d ./photos -t 3 --interactive\n\nFor detailed options: phash <command> --help\n\n"
+    }
+  ],
+  "sources": [
+    {
+      "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/App/src/main.cpp",
+      "sha256": "34f82fd9ab50422a445195ca509a92d692c88ee433ddef56b5442dd5f80d1928"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/App/src/arguments.cpp",
+      "sha256": "c6c41c163bb4f682bb3f95edb65914fec0c5827ded2c40803b4aa8c31b7b542b"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/remaining-pinned/third_party/argparse.hpp",
+      "sha256": "7dfc6ec6fce73b61fad83c1509eb48b71617101b26962c1be6d2dd2d9ad65b2f"
+    },
+    {
+      "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/cli-handlers-20261103.cpp",
+      "sha256": "f4b7c0898bf8e4e16d526ca9a617f156a6c8e703f130a59e1463d22441fb66d8"
+    }
+  ]
+}

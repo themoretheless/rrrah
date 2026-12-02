@@ -1,0 +1,40 @@
+{
+  "repository": "apaz-cli/Image-Hashing-Tools",
+  "commit": "b7d17d2d8bd27687c73db7b30996b26be6ebeb59",
+  "harness": {
+    "path": "docs/research/dedup-500/evidence/apaz-cli--Image-Hashing-Tools/PixelBoundaryControls-20261103.java",
+    "sha256": "4ba5133effe83c47410d6cb87d02c7e390af5a438f1024c71a21b278c4ceb922"
+  },
+  "execution": {
+    "exit_code": 0,
+    "stdout": "constant_resize_pass=13; array_bounds_failures=[2x1, 3x1, 4x1]; getPixel_index=-56; getPixel_xy=200\n",
+    "stderr": ""
+  },
+  "observations": {
+    "input_dimensions": "width1..4,height1..4",
+    "target_dimensions": [
+      7,
+      5
+    ],
+    "constant_gray": 200,
+    "constant_resize_pass": 13,
+    "array_bounds_failures": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "getPixel_index": -56,
+    "getPixel_xy": 200
+  },
+  "scope": "Original compiled GreyscaleImage and real resizeBilinear, JDK21, authored in-memory byte arrays; no stubs, external images/network or original tests.16finite inputs only; not full resampler correctness qualification.",
+  "post_run_verified_git_blobs": 88
+}

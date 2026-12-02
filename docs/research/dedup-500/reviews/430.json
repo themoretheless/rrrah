@@ -2,9 +2,9 @@
   "index": 430,
   "repository": "dungnotnull/dmca-takedown-assistant-agent-skill",
   "commit": "4349599066763d852c7822130b532e0372bbef5b",
-  "review_scope": "selected pinned source excerpts and file/test inventory; not a full-file audit or executed test run",
-  "decision": "reject-domain",
-  "finding": "Copyright assistant sealed evidence/registry text hashes; selected sources do not implement an image duplicate engine.",
+  "review_scope": "All44 pinned blobs whole-read; all SHA256/Git blob hashes reverified. Selected original controls executed; full upstream suite/quality/performance unqualified.",
+  "decision": "reference-with-confirmed-defects",
+  "finding": "Contains image hash detector and orchestration; confirmed shape-blind grayscale SHA identity, truncated72bit dHash and orchestration defects. Native applicability checked separately.",
   "available_source_evidence": [
     {
       "path": "architecture/production_hooks.py",
@@ -84,5 +84,6 @@
       "source": false,
       "test": false
     }
-  ]
+  ],
+  "latest_source_review": "docs/research/dedup-500/dmca430-source-review-v25-20261103.json"
 }

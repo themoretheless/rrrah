@@ -1,0 +1,26 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "document": "README.md",
+  "sha256": "f40b8f9f80c086bae617cca4ce1fc112ebd36a1cc0135c62eec7540fe16ae4cf",
+  "read_complete": true,
+  "claims": [
+    {
+      "claim": "Hamming distance <=6 near-certain same image",
+      "assessment": "No calibrated corpus evidence supplied by README. Prior real original-module authored PNG control has different red/blue bytes with pHash distance zero, black/white distance one. Does not establish population false-positive rate.",
+      "evidence": "docs/research/dedup-500/scraperx402-image-controls-20261103-v1.json"
+    },
+    {
+      "claim": "All tests mocked with no filesystem side effects",
+      "assessment": "Selected original test modules explicitly create temporary SQLite/output files; earlier CLI and YouTube campaigns needed documented path isolation. Broad statement cannot prove whole-suite isolation."
+    },
+    {
+      "claim": "Version/current status",
+      "assessment": "README badge and introduction say 1.11.0, lower Changelog section says 1.3.0; pinned package and built wheel already verified as 1.11.1. Documentation status is inconsistent."
+    }
+  ],
+  "prior_image_receipt_sha256": "b28d622782fa348725ea4b5a9beef1f902975ee5423c71dfae57d8611c070f7f",
+  "new_runtime_tests": false,
+  "post_review_verified_git_blobs": 152,
+  "scope": "Static claim-to-existing-evidence reconciliation only; external links, remote comparison tables, historical performance and live-source claims not independently verified. Embedded commands not executed."
+}

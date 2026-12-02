@@ -1,0 +1,16 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "command": "PYTHONPATH=<isolatedhtml-deps>:<pinned repo> <Python3.12 venv> -m pytest <pinned repo>/tests/test_github_trending.py::test_parse_bs4_happy_path -q -p no:cacheprovider",
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "exit_code": 0,
+  "dependencies": {
+    "beautifulsoup4": "4.13.4",
+    "soupsieve": "3.0.4",
+    "typing_extensions": "4.16.0"
+  },
+  "post_run_verified_git_blobs": 152,
+  "scope": "Previously skipped original single case now passes against synthetic HTML fixture. Prior skip remains historical, no outstanding skip for this selected case. No current live website qualification."
+}

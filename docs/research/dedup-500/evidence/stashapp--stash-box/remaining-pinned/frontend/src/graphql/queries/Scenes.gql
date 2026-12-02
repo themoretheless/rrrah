@@ -1,0 +1,8 @@
+#import "../fragments/QuerySceneFragment.gql"
+query Scenes($input: SceneQueryInput!) {
+  queryScenes(input: $input) {
+    scenes {
+      ...QuerySceneFragment
+    }
+  }
+}

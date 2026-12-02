@@ -1,0 +1,46 @@
+{
+  "results": [
+    {
+      "no_divide": false,
+      "checksum_cases": 100,
+      "combine_cases": 100,
+      "negative_length_result": 1,
+      "compile_command": [
+        "clang",
+        "-std=gnu89",
+        "-shared",
+        "-fPIC",
+        "-Wno-deprecated-non-prototype",
+        "-Dfdopen=fdopen",
+        "-I",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/adler32.c",
+        "-o",
+        "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/adler125/adler-normal.dylib"
+      ]
+    },
+    {
+      "no_divide": true,
+      "checksum_cases": 100,
+      "combine_cases": 100,
+      "negative_length_result": 1,
+      "compile_command": [
+        "clang",
+        "-DNO_DIVIDE",
+        "-std=gnu89",
+        "-shared",
+        "-fPIC",
+        "-Wno-deprecated-non-prototype",
+        "-Dfdopen=fdopen",
+        "-I",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5",
+        "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/libpng-1419/zlib-1.2.5/adler32.c",
+        "-o",
+        "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/adler125/adler-nodivide.dylib"
+      ]
+    }
+  ],
+  "source_sha256": "81600f9eaf1f57ab1529d898920250d671684da5d74aaa157c96cc0abf4acddd",
+  "harness_sha256": "82de750ab582ac1685b4cecab1d6204378d927cec8fefcfa54b4ccf2c2dedd16",
+  "scope": "Original adler32 source compiled unchanged, normal and NO_DIVIDE. Independent byte-at-a-time modular oracle, deterministic generated cases and boundaries. Not complete zlib suite or pHash qualification."
+}

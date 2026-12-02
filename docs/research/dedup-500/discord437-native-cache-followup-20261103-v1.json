@@ -1,0 +1,27 @@
+{
+  "repository": "AlgorithMikely/DiscordDuplicateImageDetector",
+  "commit": "599cdf25f1b5ecf9b809b9f4968e8ae0ec2c0f55",
+  "prior_review": "docs/research/dedup-500/discord437-complete-source-review-20261015.json",
+  "all5_source_hashes_reverified": true,
+  "historical_original_controls": "Both16check logs freshly hash-verified and inspected for16PASS entries; original functions not rerun in current turn.",
+  "native": {
+    "command": "cargo +1.98.1 test --offline -p rrrah-dedup --test cache -j2",
+    "exit_code": 0,
+    "passed": 19,
+    "failed": 0,
+    "ignored": 0,
+    "sources": [
+      {
+        "path": "crates/rrrah-dedup/src/cache.rs",
+        "sha256": "aa9e54f0dfe6a6f62ec7374f391f0d1c6516c5da430d257592ecffb222ecf601"
+      },
+      {
+        "path": "crates/rrrah-dedup/tests/cache.rs",
+        "sha256": "a54d4c31cc27ea6dac88ef953a2784f368fbb259ef04ad8a70370d9d0886c5a2"
+      }
+    ],
+    "scope": "Current macOS whole cache integration target: atomic cancellation/failure/crash preservation, checksums/truncation/key identity, concurrent thread/process whole snapshot publication. A complete single writer snapshot is selected; not transactional merge of independent updates or other platform qualification."
+  },
+  "production_changes": false,
+  "full_runtime_qualified": false
+}

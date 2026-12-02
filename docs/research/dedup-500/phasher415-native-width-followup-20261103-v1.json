@@ -1,0 +1,17 @@
+{
+  "command": "cargo +1.98.1 test --offline -p rrrah-dedup --test pixels -j 2",
+  "exit_code": 0,
+  "passed": 13,
+  "failed": 0,
+  "ignored": 0,
+  "source_hashes": {
+    "crates/rrrah-dedup/src/pixels.rs": "89b074f4bf205a42e51e4406090c43705c3ab4fa8a4b4494afd27e705bc2dfc1",
+    "crates/rrrah-dedup/tests/pixels.rs": "c8f8f9f2421daec95af85c15e61bff5573e298169679d76c916367c6d7efbe37"
+  },
+  "source_observation": "Fingerprint variants statically [[u64;4];8]; compare XOR-popcounts exactly four words per selected transform. Variable logical hash widths are not expressible in this API.",
+  "verified_tests": [
+    "gradient_has_independently_known_difference_bits asserts direct distance256",
+    "informative_zero_distance_is_a_candidate_not_pixel_identity checks hash equality yet independent byte/pixel inequality and visual index candidate"
+  ],
+  "limits": "Current macOS/toolchain and pixels integration target only; not all APIs/platforms or global goal completion. No production modifications."
+}

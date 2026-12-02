@@ -1,0 +1,19 @@
+{
+  "scope": "Exact original one-line l3_to_object(void*) extracted to authored Foundation harness, not full macro/header/framework build. Two owned local pointers; no runner constructors or UI actions.",
+  "source": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/remaining-pinned/Lagrangian/Lagrangian/L3Types.h",
+  "sha256": "0678ecf5a951b1400abc7f33c74cf7e381d5d5726f6e7e28fd4646fcf8b21511",
+  "original_line": "__attribute__((overloadable)) static inline id l3_to_object(void *x) { return [NSValue valueWithPointer:0]; }",
+  "command": [
+    "clang",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/pointer-box-controls-20261103.m",
+    "-o",
+    ".dedup-work/rgm411-runtime-20261103/pointer-box-controls"
+  ],
+  "build_exit_code": 1,
+  "build_stderr": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/pointer-box-controls-20261103.m:3:121: error: expected ')'\n    3 | int main(void){@autoreleasepool{int a=1,b=2; NSValue *x=l3_to_object((void *)&a), *y=l3_to_object((void *)&b);printf(\"{\"distinct_nonnull_pointers_equal_after_boxing\":%s,\"boxed_pointer_is_null\":%s}\\n\",[x isEqual:y]?\"true\":\"false\",x.pointerValue==NULL?\"true\":\"false\");}return 0;}\n      |                                                                                                                         ^\ndocs/research/dedup-500/evidence/rgm--RGMPerceptualHash/pointer-box-controls-20261103.m:3:117: note: to match this '('\n    3 | int main(void){@autoreleasepool{int a=1,b=2; NSValue *x=l3_to_object((void *)&a), *y=l3_to_object((void *)&b);printf(\"{\"distinct_nonnull_pointers_equal_after_boxing\":%s,\"boxed_pointer_is_null\":%s}\\n\",[x isEqual:y]?\"true\":\"false\",x.pointerValue==NULL?\"true\":\"false\");}return 0;}\n      |                                                                                                                     ^\n1 error generated.\n",
+  "run_exit_code": null,
+  "run_stdout": null
+}

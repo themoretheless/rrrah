@@ -2,9 +2,9 @@
   "index": 377,
   "repository": "samvardhan03/Omnipulse",
   "commit": "40ea823bcfedafab8e219e3796bf078671e78cfd",
-  "review_scope": "selected pinned source excerpts and file/test inventory; not a full-file audit or executed test run",
+  "review_scope": "All150blobs accounted:141whole-text,2exact license equivalences,3individually viewed JPEG,4structural data/lock files. Full manual semantic review false. Scoped CPU/real Metal/CLI controls recorded; Metal lib gate1failure, CUDA/Python/full quality unqualified.",
   "decision": "reference",
-  "finding": "Versioned Rust media fingerprints with CPU/Metal parity tests; AGPL and model/runtime scope require qualification.",
+  "finding": "CPU/Metal numerical reference only; approximate parity does not yield identical coefficient hashes. Public CLI loses stereo channel information, rejects PCM8/24, and interpolated SW1 differs from empirical W1. CUDA source has separate correctness/ownership gaps. No production source adopted.",
   "available_source_evidence": [
     {
       "path": "crates/omni-backend/src/fingerprint.rs",
@@ -70,7 +70,7 @@
   "license_metadata": "AGPL-3.0",
   "license_scope": "screening metadata; nested licenses require checking before copying",
   "tests_detected": 7,
-  "upstream_tests_run": false,
+  "upstream_tests_run": true,
   "tests_inventory_scope": "path-name detection only; not a validated test-count or test run",
   "tree_truncated": false,
   "available_readme_license_evidence": [
@@ -104,5 +104,8 @@
       "source": false,
       "test": false
     }
-  ]
+  ],
+  "latest_source_review": "docs/research/dedup-500/omnipulse377-source-review-v21-20261103.json",
+  "full_manual_review": false,
+  "review_complete_by_declared_methods": true
 }

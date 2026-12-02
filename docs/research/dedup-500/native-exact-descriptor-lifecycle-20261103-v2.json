@@ -1,0 +1,18 @@
+{
+  "test_exit_code": 0,
+  "passed": 1,
+  "failed": 0,
+  "test_source_sha256": "a10e8adfd547191da799c1775ddec8166c5fe9f6866ce9ad9a19bd54b05ee5d4",
+  "test_log": ".dedup-work/exact-resources-final-test-20261103.log",
+  "test_log_sha256": "bf23008277b5c424eeac4b396997e6fc0b173deda3701998f01f942e63721808",
+  "strict_clippy_exit_code": 101,
+  "strict_clippy_scope": "Library compilation stops on106existing lint errors before new test target; not a passing strict check.",
+  "diagnostic_command": "cargo +1.98.1 clippy -p rrrah-dedup --no-default-features --test exact_resources -j2 --message-format=json -- --cap-lints=warn",
+  "diagnostic_scope": "Diagnostic-only run with warnings retained; new test suspicious_map warning fixed, final file has no diagnostics. Does not override strict failure.",
+  "new_test_diagnostics": [],
+  "all_diagnostic_count": 106,
+  "diagnostic_log": ".dedup-work/exact-resources-clippy-final-20261103.jsonl",
+  "diagnostic_sha256": "193d33e1fca98eaa093c98090a97057de8f1c774c313ce9ee10a5aecf3860eac",
+  "ci_scope": "Existing Linux workspace all-target/all-feature job discovers this integration target. No remote CI executed; Windows cfg skips test; macOS local passed.",
+  "scope": "In-process exact file descriptor lifecycle only; no decode/model/Linux runtime or full library qualification."
+}

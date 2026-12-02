@@ -2,7 +2,7 @@
   "index": 371,
   "repository": "ajdnik/imghash",
   "commit": "0ea3b5186df26a118933ae285ef3df3c259d0110",
-  "review_scope": "selected pinned source excerpts and file/test inventory; not a full-file audit or executed test run",
+  "review_scope": "All198 pinned blobs accounted:189wholetext,8visualimages,1structurally validated weightsblob. Mainmodule and sibling original tests pass separately; machine weights review not fullmanual semantic review.",
   "decision": "shortlist",
   "finding": "Go multiple color/DINO/pHash fingerprints and compare-input validation with extensive tests; useful oracle for negative and malformed inputs.",
   "available_source_evidence": [
@@ -70,7 +70,7 @@
   "license_metadata": "MIT",
   "license_scope": "screening metadata; nested licenses require checking before copying",
   "tests_detected": 60,
-  "upstream_tests_run": false,
+  "upstream_tests_run": true,
   "tests_inventory_scope": "path-name detection only; not a validated test-count or test run",
   "tree_truncated": false,
   "available_readme_license_evidence": [
@@ -94,5 +94,8 @@
       "source": false,
       "test": false
     }
-  ]
+  ],
+  "latest_source_review": "docs/research/dedup-500/imghash371-source-review-v96-20261103.json",
+  "full_manual_review": false,
+  "upstream_test_scope": "Pinned Go1.25 darwinarm64 mainmodule6packages and sibling weightsmodule using original workspace; sibling goldens permit1bitdrift. No race/crossplatform/accuracy qualification."
 }

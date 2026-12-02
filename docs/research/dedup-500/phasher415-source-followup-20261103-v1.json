@@ -1,0 +1,14 @@
+{
+  "repository": "AbdelmoussaouirEz/phasher",
+  "commit": "83faaebea6b9e04003ca3a33d67bea2d649d02c9",
+  "prior_complete_review": "docs/research/dedup-500/phasher415-complete-source-review-20261021.json",
+  "review_complete_by_declared_methods": true,
+  "full_manual_review": false,
+  "scope": "Prior21wholetext+6image diagram overviews reused; all27local blobs reverified now. New original vectorized mixed-width runtime control; prior controls not rerun.",
+  "receipt": "docs/research/dedup-500/phasher415-width-controls-20261103-v1.json",
+  "upstream_tests_run": false,
+  "findings": [
+    "Mixed64/128bit hashes return distance0 through NumPy broadcasting; reject logical width mismatches before distance calculation. Native rrrah equivalence not inferred; no production adoption."
+  ],
+  "remaining": "Full imagehash/interactive runtime and performance/quality qualification remain open; catalog review complete by prior declared methods."
+}

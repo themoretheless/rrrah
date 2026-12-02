@@ -1,0 +1,227 @@
+{
+  "repository": "stashapp/stash-box",
+  "commit": "bad1b8d69f2d1ac49b540f582ce555dc8007427f",
+  "scope": "Python semantic model of reviewed ordering/index deletion, ASCII unique names; not original Go/React execution or real database",
+  "source_pins": [
+    {
+      "path": "internal/service/edit/scene.go",
+      "sha256": "f809045e21ac37d43079218344608a940935b9388bcd8abf71514f9e9568c2f0"
+    },
+    {
+      "path": "internal/service/edit/service.go",
+      "sha256": "30185c57d486d9a5111630d7ae2111655f6092b9a1d352f796a3c51d5bf6a4ab"
+    },
+    {
+      "path": "frontend/src/components/amendableEditCard/AmendableModifyEdit.tsx",
+      "sha256": "32c3f7e6e024ddc6603bb211a681330ec970050196173a5615866a18eb90b4f9"
+    },
+    {
+      "path": "frontend/src/components/amendableEditCard/AmendableListChangeRow.tsx",
+      "sha256": "9bef598ae299b0aac36a2267c1565e0252c1ca2ea88595f61233867780bb5ee3"
+    },
+    {
+      "path": "frontend/src/pages/edits/EditAmendForm.tsx",
+      "sha256": "b6cf4f3d73e1d95cb1f8c25bec1abd967974e6527d923fca718a0c22105093f0"
+    }
+  ],
+  "checked_selections": 718,
+  "mismatched_selections": 566,
+  "examples": [
+    {
+      "original": [
+        "B",
+        "A"
+      ],
+      "displayed": [
+        "A",
+        "B"
+      ],
+      "index": 0,
+      "selected": "A",
+      "deleted": "B"
+    },
+    {
+      "original": [
+        "B",
+        "A"
+      ],
+      "displayed": [
+        "A",
+        "B"
+      ],
+      "index": 1,
+      "selected": "B",
+      "deleted": "A"
+    },
+    {
+      "original": [
+        "A",
+        "C",
+        "B"
+      ],
+      "displayed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "index": 1,
+      "selected": "B",
+      "deleted": "C"
+    },
+    {
+      "original": [
+        "A",
+        "C",
+        "B"
+      ],
+      "displayed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "index": 2,
+      "selected": "C",
+      "deleted": "B"
+    },
+    {
+      "original": [
+        "B",
+        "A",
+        "C"
+      ],
+      "displayed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "index": 0,
+      "selected": "A",
+      "deleted": "B"
+    },
+    {
+      "original": [
+        "B",
+        "A",
+        "C"
+      ],
+      "displayed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "index": 1,
+      "selected": "B",
+      "deleted": "A"
+    },
+    {
+      "original": [
+        "B",
+        "C",
+        "A"
+      ],
+      "displayed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "index": 0,
+      "selected": "A",
+      "deleted": "B"
+    },
+    {
+      "original": [
+        "B",
+        "C",
+        "A"
+      ],
+      "displayed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "index": 1,
+      "selected": "B",
+      "deleted": "C"
+    },
+    {
+      "original": [
+        "B",
+        "C",
+        "A"
+      ],
+      "displayed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "index": 2,
+      "selected": "C",
+      "deleted": "A"
+    },
+    {
+      "original": [
+        "C",
+        "A",
+        "B"
+      ],
+      "displayed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "index": 0,
+      "selected": "A",
+      "deleted": "C"
+    },
+    {
+      "original": [
+        "C",
+        "A",
+        "B"
+      ],
+      "displayed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "index": 1,
+      "selected": "B",
+      "deleted": "A"
+    },
+    {
+      "original": [
+        "C",
+        "A",
+        "B"
+      ],
+      "displayed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "index": 2,
+      "selected": "C",
+      "deleted": "B"
+    }
+  ],
+  "repeated_index_case": {
+    "original": [
+      "A",
+      "B",
+      "C"
+    ],
+    "indices": [
+      1,
+      1
+    ],
+    "audit_removed": [
+      "B",
+      "B"
+    ],
+    "remaining": [
+      "A"
+    ]
+  },
+  "upstream_tests_run": false,
+  "full_manual_review": false
+}

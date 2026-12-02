@@ -1,0 +1,20 @@
+{
+  "scope": "Exact original testResultDidFinish method with authored result/delegate/name adapters in Foundation harness. Three atomic cases:normal,exception-only,assertion-failure. Composite branch not exercised; no runner/UI/full framework.",
+  "source": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/remaining-pinned/Lagrangian/Lagrangian/L3OCUnitTestResultFormatter.m",
+  "source_sha256": "1860641b67f5629db3cfe3847ecf4efc2366f53002a3527484293ed9d72280ce",
+  "harness": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/formatter-controls-20261103.m",
+  "harness_sha256": "83e2536ea22f79b8bae709cf62de3b519f5dd118c01aa0220d01443be2ab69e1",
+  "command": [
+    "clang",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/formatter-controls-20261103.m",
+    "-o",
+    ".dedup-work/rgm411-runtime-20261103/formatter-controls"
+  ],
+  "build_exit_code": 0,
+  "build_stderr": "",
+  "run_exit_code": 0,
+  "run_stdout": "0 Test Case 'owned' passed (0.000 seconds).\n1 Test Case 'owned' passed (0.000 seconds).\n2 Test Case 'owned' failed (0.000 seconds).\n"
+}

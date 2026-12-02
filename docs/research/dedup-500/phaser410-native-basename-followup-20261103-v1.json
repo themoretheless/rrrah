@@ -1,0 +1,37 @@
+{
+  "command": [
+    "cargo",
+    "+1.98.1",
+    "test",
+    "--offline",
+    "-p",
+    "rrrah-dedup",
+    "--features",
+    "decode",
+    "--test",
+    "pnm_decode",
+    "-j2"
+  ],
+  "exit_code": 0,
+  "stdout": "\nrunning 4 tests\ntest pnm_invalid_samples_release_budget_and_allow_healthy_retry ... ok\ntest pnm_selected_frames_agree_after_exact_rescaling_and_detect_low_bits ... ok\ntest pam_selected_frames_preserve_untyped_channels_under_explicit_color_assumption ... ok\ntest pnm_folder_search_finds_rescaled_pair_and_reports_corrupt_file ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n",
+  "stderr": "   Compiling image v0.25.10 (/Users/themoretheless/Documents/Sources/rrrah/vendor/image)\nwarning: hiding a lifetime that's elided elsewhere is confusing\n   --> vendor/jxl-color/src/icc/parse.rs:229:38\n    |\n229 | pub(crate) fn parse_icc_raw(profile: &[u8]) -> Result<IccProfile> {\n    |                                      ^^^^^            ^^^^^^^^^^ the same lifetime is hidden here\n    |                                      |\n    |                                      the lifetime is elided here\n    |\n    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing\n    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default\nhelp: use `'_` for type paths\n    |\n229 | pub(crate) fn parse_icc_raw(profile: &[u8]) -> Result<IccProfile<'_>> {\n    |                                                                 ++++\n\nwarning: `jxl-color` (lib) generated 1 warning (run `cargo fix --lib -p jxl-color` to apply 1 suggestion)\n   Compiling rrrah-dedup v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-dedup)\n   Compiling hayro v0.7.1 (/Users/themoretheless/Documents/Sources/rrrah/vendor/hayro)\n   Compiling rrrah-vector v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-vector)\n   Compiling rrrah-animation v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-animation)\n   Compiling jxl-oxide v0.12.6 (/Users/themoretheless/Documents/Sources/rrrah/vendor/jxl-oxide)\n   Compiling rrrah-decode v0.1.0 (/Users/themoretheless/Documents/Sources/rrrah/crates/rrrah-decode)\n    Finished `test` profile [optimized + debuginfo] target(s) in 2m 18s\n     Running tests/pnm_decode.rs (target/debug/deps/pnm_decode-ffe0d2a6a913af7d)\n",
+  "sources": [
+    {
+      "path": "crates/rrrah-dedup/tests/pnm_decode.rs",
+      "sha256": "4ab1a3a0fce8c803e7d500c0b94db2c350c99529aa36c168d1bb85b096ff0931"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/scan.rs",
+      "sha256": "810b2b2a7c6e4f5fe7e6c77c05ea5b85562c54908c9a72606a4dc19334f7ddd9"
+    },
+    {
+      "path": "crates/rrrah-dedup/src/decode.rs",
+      "sha256": "2dece99dda3f49ab424b9090082430f480ae355305d751c20887098cba1df5fa"
+    },
+    {
+      "path": "vendor/image/src/codecs/pnm/decoder.rs",
+      "sha256": "0fe8a2bd94a3fc3f605968214c79a9661fba11b69c551c92ff75f65649acbd76"
+    }
+  ],
+  "scope": "Currentnative PNMfullintegrationtarget withsamebasename root/nested equal-pixel files; no productionlogicchange thisturn, testcorpusidentity strengthened. Notallpathaliases/platforms/globalcoverage."
+}

@@ -1,0 +1,43 @@
+{
+  "commit": "744c64418a0bf3367a95ce85a6fee6a8ce8bd6b9",
+  "runtime": "Homebrew OpenJDK27.0.1.0.3 headless",
+  "method": "Original compiled PHash64 CLI on three pinned JPEGs; GitSHA1/SHA256 fixtures reverified; independent Python unsigned64 XOR bit_count oracle",
+  "hashes_signed_long": {
+    "a": -364526721180835616,
+    "b": -506407701629046560,
+    "c": -1091875619098013488
+  },
+  "pairs": [
+    {
+      "left": "a",
+      "right": "a",
+      "distance": 0,
+      "independent_xor_popcount": 0
+    },
+    {
+      "left": "a",
+      "right": "b",
+      "distance": 4,
+      "independent_xor_popcount": 4
+    },
+    {
+      "left": "a",
+      "right": "c",
+      "distance": 13,
+      "independent_xor_popcount": 13
+    },
+    {
+      "left": "b",
+      "right": "c",
+      "distance": 9,
+      "independent_xor_popcount": 9
+    },
+    {
+      "left": "c",
+      "right": "b",
+      "distance": 9,
+      "independent_xor_popcount": 9
+    }
+  ],
+  "limits": "Three supplied examples only; no independent positive/negative labels or threshold calibration, decoder parity, broad recall/precision or benchmark."
+}

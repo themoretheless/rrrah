@@ -1,0 +1,47 @@
+{
+  "repository": "stashapp/stash-box",
+  "commit": "bad1b8d69f2d1ac49b540f582ce555dc8007427f",
+  "source_review": "docs/research/dedup-500/stashbox357-source-review-v126-20261103.json",
+  "rereads": [
+    {
+      "path": "frontend/src/graphql/queries/index.ts",
+      "local": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/frontend/src/graphql/queries/index.ts",
+      "sha256": "df2f5cfcfd63f21728fcb335e68a426d8f979fe775290b8eb269215676bebd14",
+      "read_line_ranges": [
+        [
+          270,
+          310
+        ]
+      ]
+    },
+    {
+      "path": "frontend/src/graphql/mutations/index.ts",
+      "local": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/frontend/src/graphql/mutations/index.ts",
+      "sha256": "e7923194d975aa2d4d430b67c9aed700c978a2665bc772130f85ff4f81d2c8db",
+      "read_line_ranges": [
+        [
+          420,
+          470
+        ]
+      ]
+    },
+    {
+      "path": "frontend/src/utils/createClient.ts",
+      "local": "docs/research/dedup-500/evidence/stashapp--stash-box/remaining-pinned/frontend/src/utils/createClient.ts",
+      "sha256": "bcfa9ba2f0ff4b37689a85117be2753f89ec06972c6c51633d8df95ffd1ff5f2",
+      "read_line_ranges": [
+        [
+          1,
+          102
+        ]
+      ]
+    }
+  ],
+  "findings": [
+    "useSite/useSites have no explicit fetch policy; useUpdateSite simply forwards supplied options to useMutation without refetch/cache invalidation. Client sets no defaultOptions and no Site-specific type policy.",
+    "Together with UpdateSite response omitting icon/updated and SiteLoader wrapping detail/edit routes, existing cached icon has no explicit refresh in inspected path. Exact Apollo defaults/runtime router remount behavior not executed, so stale icon remains a supported risk rather than reproduced browser defect.",
+    "Global ErrorLink logs GraphQL/server/other errors to console, so prior local error-UI absence should not be interpreted as no global logging. No visible form error feedback supplied by this link."
+  ],
+  "fresh_tests_run": false,
+  "new_whole_file_credit": 0
+}

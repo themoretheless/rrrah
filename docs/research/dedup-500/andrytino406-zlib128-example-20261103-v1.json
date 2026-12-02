@@ -1,0 +1,98 @@
+{
+  "compile_command": [
+    "clang",
+    "-std=gnu89",
+    "-DHAVE_UNISTD_H",
+    "-Wno-deprecated-non-prototype",
+    "-I",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/adler32.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/compress.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/crc32.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/deflate.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzclose.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzlib.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzread.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzwrite.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/infback.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/inffast.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/inflate.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/inftrees.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/trees.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/uncompr.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/zutil.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/test/example.c",
+    "-o",
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/zlib128-example/example"
+  ],
+  "compile_exit_code": 1,
+  "compile_stdout": "",
+  "compile_stderr": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/inflate.c:1507:61: warning: shifting a negative signed value is undefined [-Wshift-negative-value]\n 1507 |     if (strm == Z_NULL || strm->state == Z_NULL) return -1L << 16;\n      |                                                         ~~~ ^\n1 warning generated.\nIn file included from /Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/zutil.c:10:\nIn file included from /Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzguts.h:21:\nIn file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/stdio.h:61:\n/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/_stdio.h:322:7: error: expected identifier or '('\n  322 | FILE    *fdopen(int, const char *) __DARWIN_ALIAS_STARTING(__MAC_10_6, __IPHONE_2_0, __DARWIN_ALIAS(fdopen));\n      |          ^\n/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/zutil.h:128:33: note: expanded from macro 'fdopen'\n  128 | #        define fdopen(fd,mode) NULL /* No fdopen() */\n      |                                 ^\n/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_null.h:26:16: note: expanded from macro 'NULL'\n   26 | #define NULL ((void*)0)\n      |                ^\nIn file included from /Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/zutil.c:10:\nIn file included from /Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzguts.h:21:\nIn file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/stdio.h:61:\n/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/_stdio.h:322:7: error: expected ')'\n/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/zutil.h:128:33: note: expanded from macro 'fdopen'\n  128 | #        define fdopen(fd,mode) NULL /* No fdopen() */\n      |                                 ^\n/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_null.h:26:16: note: expanded from macro 'NULL'\n   26 | #define NULL ((void*)0)\n      |                ^\n/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/_stdio.h:322:7: note: to match this '('\n/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/zutil.h:128:33: note: expanded from macro 'fdopen'\n  128 | #        define fdopen(fd,mode) NULL /* No fdopen() */\n      |                                 ^\n/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_null.h:26:15: note: expanded from macro 'NULL'\n   26 | #define NULL ((void*)0)\n      |               ^\nIn file included from /Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/zutil.c:10:\nIn file included from /Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzguts.h:21:\nIn file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/stdio.h:61:\n/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/_stdio.h:322:7: error: expected ')'\n  322 | FILE    *fdopen(int, const char *) __DARWIN_ALIAS_STARTING(__MAC_10_6, __IPHONE_2_0, __DARWIN_ALIAS(fdopen));\n      |          ^\n/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/zutil.h:128:33: note: expanded from macro 'fdopen'\n  128 | #        define fdopen(fd,mode) NULL /* No fdopen() */\n      |                                 ^\n/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_null.h:26:22: note: expanded from macro 'NULL'\n   26 | #define NULL ((void*)0)\n      |                      ^\n/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/_stdio.h:322:7: note: to match this '('\n/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/zutil.h:128:33: note: expanded from macro 'fdopen'\n  128 | #        define fdopen(fd,mode) NULL /* No fdopen() */\n      |                                 ^\n/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_null.h:26:14: note: expanded from macro 'NULL'\n   26 | #define NULL ((void*)0)\n      |              ^\n3 errors generated.\n",
+  "sources": [
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/adler32.c",
+      "sha256": "341d49ae2703037d2d10c8486f1a1ca3b65e0f10cc9e5fead6bfbbc0b34564ba"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/compress.c",
+      "sha256": "0f05c385cf9f052e5fa1ae478b492ee4e04a60bc39d173c4ca4f58d799d5d1ab"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/crc32.c",
+      "sha256": "3f3daca510273dda74eaf381c46d2551e3a3506891ae063ab451b87744a7a36c"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/deflate.c",
+      "sha256": "565e68ddfff5af8efd55f71e122b860ad11527a7d9de40a76af2b16afef24cc0"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzclose.c",
+      "sha256": "94446cf8cde67c30e64d0a335b0c941fd3fbad2e77f30180d12e61f9c2a5a6b8"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzlib.c",
+      "sha256": "90d43517bcff858312c0ed72dfa760be3a774939ba663952f0f9aa0e96f97f34"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzread.c",
+      "sha256": "b2bd8884fc467b47e425d1c34268f08e40dd54401682a49c56d2e441ee811d8c"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/gzwrite.c",
+      "sha256": "09d33648f5b3be2efd3ad176f6b966205d5f8abaf1d1139a196e0987b9319b7d"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/infback.c",
+      "sha256": "16f8418da8a86bcb5fb98f121f3ba45275ae5b57ad00b0545d4a311ed890f524"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/inffast.c",
+      "sha256": "fd82c328b310f2f0ecc6a13475889e51c407dd4c5e8a931a36f18ad63f319c35"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/inflate.c",
+      "sha256": "fb9bfa1295e7a6ef1b4a1149eec372dd7dcce407dd4fe9fea9c23a45a6857381"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/inftrees.c",
+      "sha256": "608f96120ac1572002bbce6dcd2625171dae0afbecf4334070288a33e19e5952"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/trees.c",
+      "sha256": "49b5289399f76281541b26cab190d9d4e34bb666728ed661e0bfc7fb402d20f1"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/uncompr.c",
+      "sha256": "454902e5c47baf75e946b999fb93b9f8a3f6bbac68c5c51b3e0fe8f54542123e"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/zutil.c",
+      "sha256": "c5e9927d5a1a1dec514ccdcedfa1e0f01664c58bb33166b4997b50b8001f1d6c"
+    },
+    {
+      "path": "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/test/example.c",
+      "sha256": "63061f7e4978035e072d0906aae087605551352adef92d4499b533a79e25747c"
+    }
+  ],
+  "scope": "Bundled original zlib1.2.8 example and15library C sources compiled unchanged; build flags choose POSIX declarations. Vendor example only, not pHash/image/nativeWindows qualification."
+}

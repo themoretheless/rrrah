@@ -1,0 +1,14 @@
+mutation UnmatchFingerprint(
+  $scene_id: ID!
+  $algorithm: FingerprintAlgorithm!
+  $hash: FingerprintHash!
+  $duration: Int!
+) {
+  unmatchFingerprint: submitFingerprint(
+    input: {
+      vote: REMOVE
+      scene_id: $scene_id
+      fingerprint: { hash: $hash, algorithm: $algorithm, duration: $duration }
+    }
+  )
+}

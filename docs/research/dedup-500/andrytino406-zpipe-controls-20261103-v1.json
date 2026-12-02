@@ -1,0 +1,70 @@
+{
+  "compile_command": [
+    "clang",
+    "-std=gnu99",
+    "-I",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8",
+    "/Users/themoretheless/Documents/Sources/rrrah/docs/research/dedup-500/evidence/andry-tino--phash/remaining-pinned/PHash/lpng1623/zlib-1.2.8/examples/zpipe.c",
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/zlib128-example/libz128.dylib",
+    "-o",
+    "/Users/themoretheless/Documents/Sources/rrrah/.dedup-work/andrytino406-runtime-20261103/zlib128-example/zpipe"
+  ],
+  "compile_exit_code": 0,
+  "compile_stderr": "",
+  "source_sha256": "68140a82582ede938159630bca0fb13a93b4bf1cb2e85b08943c26242cf8f3a6",
+  "runs": [
+    {
+      "case": "valid",
+      "exit_code": 0,
+      "output_length": 38000,
+      "output_matches_first_payload": true,
+      "stderr": "",
+      "input_sha256": "31f88ccc3ec469e7dc9fbb20a6df0470c243f7bdc3520be6cf816bde6b730743"
+    },
+    {
+      "case": "truncated",
+      "exit_code": 253,
+      "output_length": 38000,
+      "output_matches_first_payload": true,
+      "stderr": "zpipe: invalid or incomplete deflate data\n",
+      "input_sha256": "ca3c36c1b842f690d2def93d8a8bbf429132ddc3d34572599c3138e02ab3a49e"
+    },
+    {
+      "case": "bad-adler",
+      "exit_code": 253,
+      "output_length": 32768,
+      "output_matches_first_payload": false,
+      "stderr": "zpipe: invalid or incomplete deflate data\n",
+      "input_sha256": "119bb8733d6459e77d6924e5c18aaed65b27217b15dd07c929e95ae794ddc105"
+    },
+    {
+      "case": "trailing",
+      "exit_code": 0,
+      "output_length": 38000,
+      "output_matches_first_payload": true,
+      "stderr": "",
+      "input_sha256": "df072ba26e0e85c701bb30b3e59c592b969f27ea71eaa070896816cbcd21ee35"
+    },
+    {
+      "case": "two-streams",
+      "exit_code": 0,
+      "output_length": 38000,
+      "output_matches_first_payload": true,
+      "stderr": "",
+      "input_sha256": "12c985e6a49bd3f3fef2c01e21b6e8be4dedfc2f08dd58dc86531a2e98dd48b8"
+    },
+    {
+      "case": "empty-stream",
+      "exit_code": 0,
+      "output_length": 0,
+      "output_matches_first_payload": false,
+      "stderr": "",
+      "input_sha256": "aca503def43dc086a5aaa5c3d6f86bcbbc2aa6a80007ddea4a81bce2b376fceb"
+    }
+  ],
+  "compression_roundtrip": {
+    "exit_code": 0,
+    "independent_python_zlib_equal": true
+  },
+  "scope": "Original example with pinned bundledzlib1.2.8; ownedfinite streams only. Successful decompression returns first stream and ignores trailing bytes; error may already emitpartial output; not a bounded aggregate output decoder or strictwholefile validator."
+}

@@ -1,0 +1,28 @@
+{
+  "repository": "prezis/scraperx",
+  "commit": "d3d5b2910e0f9fd8ae04f71fa977e64e52aac7ac",
+  "upstream_tests": {
+    "module": "tests/test_tv_symbol_resolver.py",
+    "passed": 36,
+    "exit_code": 0,
+    "output": "36 passed in 0.08s",
+    "scope": "Unmodified selected original module; upstream injected probes and temporary SQLite paths, no network."
+  },
+  "authored_control": {
+    "scope": "Original resolve_symbol, injected probe and real temporary SQLite; no tvDatafeed or remote exchange executed.",
+    "first_status": "not_found",
+    "first_error": "TimeoutError: authored transient timeout",
+    "second_status": "not_found",
+    "second_probe_skipped": true,
+    "no_cache_retry_status": "resolved",
+    "total_probe_calls": 2,
+    "negative_ttl_seconds": 86400,
+    "assertions_passed": true
+  },
+  "post_run_verified_git_blobs": 152,
+  "native_followup": {
+    "source": "crates/rrrah-dedup/src/exact.rs",
+    "sha256": "51d326e34dc7373009843ee6ce996e726da950f731a46eb154151924664b030c",
+    "inspection": "Existing final_publication_observes_flag_without_reentering_caller explicitly checks a fresh successful retry after cancellation in both scan modes. Source inspection only this turn; no new native runtime qualification."
+  }
+}

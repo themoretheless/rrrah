@@ -1,0 +1,2926 @@
+{
+  "status": "incomplete",
+  "objective": "\u0431\u0438\u0431\u043b\u0438\u043e\u0442\u0435\u043a\u0430 \u043f\u043e\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u0432\u0441\u0435 \u043a\u0435\u0439\u0441\u044b",
+  "scope": "Original exact plus visual library,500-source review, positive/negative quality, formats/platforms, mutation/cancellation/cache, resources and scale; no reduction to implemented subset",
+  "requirements": [
+    {
+      "requirement": "exact_identity",
+      "status": "partial_verified",
+      "evidence": "docs/research/dedup-exact-full-controls-audit-20261013.json",
+      "evidence_sha256": "b225dc14380262264eed36b1abb096b7ee61fff6794d437621d028d55884d79b",
+      "remaining_or_scope": "Targeted exact controls plus complete frozen initial-consensus991test inventory. Other-platform/huge-file qualification remains missing; full gate predates two native-wrapper/helper file changes.",
+      "latest_supplementary_evidence": "docs/research/dedup-exact-sample-buffer-20261014/audit.json",
+      "latest_supplementary_scope": "Candidate exactmodule19tests and identical-report whole-scan benchmark retained. Smaller scratch reverted; original exact identity evidence remains authoritative. Platform/huge-file/fullworkspace scope still open.",
+      "latest_current_no_feature_evidence": "docs/research/dedup-current-no-features-complete-v2-audit-20261014.json",
+      "latest_current_no_feature_scope": "Historical264passed2manualignored nofeature gate predates true-latch/fused/currentcore source revisions. Preserved old qualified snapshot only; not latest mutableRoot qualification.",
+      "latest_large_file_evidence": "docs/research/dedup-large-exact-files-v2-audit-20261014.json",
+      "latest_large_file_scope": "22exact-module tests passed, including3public API regressions for4GiB/1TiB sparse lengths, policy/discovery and boundedstream cancellation. Does not qualify fullmultiGiB equality, physicaldeviceIO/hardRSS/platform/Cargo/fullworkspace scope.",
+      "latest_fused_root_adoption": "docs/research/dedup-fused-exact-root-adoption-audit-20261014.json",
+      "latest_fused_root_scope": "Root public exact pair API matches qualified candidate modulo formatting/comment.23actual candidate exact/largefile tests, prior47unit/stress and Windows metadata check retained. No fullRoot Cargo/platformexecution/corpus/currentnative/hardRSS or exhaustivecollection scale claim.",
+      "latest_current_exact_integration_evidence": "docs/research/dedup-root-exact-combined-audit-20261014.json",
+      "latest_current_exact_integration_scope": "Current Root post-fused-adoption exact module plus complete exact_files integration and large-file controls; directrustc real cached dependencies. 4GiB/1TiB sparse metadata/size admission and bounded early streaming cancellation only, not full multiGiB equality, physical IO, hard RSS, otherplatform or Cargo/workspace/decode proof. Existing exact-module unit controls also included. Temporary sparse files owned by tempfile and removed on completion, no corpus. Complete current exact_files testbody/source and29testname inventory matches retained earlier Cargo-qualified integration target;20current exact-module and3large-file tests also executed without filter. No wholelibrary/decode/workspace/currentnative/corpus/platformexecution qualification.",
+      "latest_windows_strict_fix": "docs/research/dedup-exact-windows-strict-after-v2-20261015.json",
+      "latest_windows_strict_scope": "Strict isolated current exact module WindowsGNU metadata check passes; no Windows linking/runtime/fullcrate proof. Windows sparse fixture setup and CI inclusion edited, runtime pending.",
+      "latest_current_cargo_gate": "docs/research/dedup-current-cargo-exact-v1-audit-20261015.json",
+      "latest_current_cargo_scope": "Historical78pass2manualbenchignored actual nofeature Cargo gate before formatter-only changes. Proposedformat overlay validated separately; not a new currentRoot/decode/platform/fullworkspace runtime gate.",
+      "latest_native_windows_exact_evidence": "docs/research/dedup-windows-native-run-38641764249-audit-20261015.json",
+      "latest_native_windows_exact_scope": "Actual WindowsMSVC strict -Dwarnings nofeature Cargo lib/exact_files/exact_large_files complete native runs at committed415443172.71passed2manualbenchignored; all3largefile tests executed, including u64size admission/discovery and bounded cancellation. 4GiB/1TiB sparse logical lengths only, not fullmultiGiB equality/physicalIO/hardRSS, wholelibrary/decode/collection/corpus/performance proof. Remote binary artifacts not fetched or independently --list enumerated; declared execution count/result/names/0filtered log and successful job checked.",
+      "latest_full_large_stream_evidence": "docs/research/dedup-full-4gib-exact-v1-audit-20261015.json",
+      "latest_full_large_stream_sha256": "c06d4e221b3e133c496b06aba5fd67ffabe0ec5ac51eeac692b400efe4ebac41",
+      "latest_full_large_stream_scope": "Current exact module standalone real cached dependencies on MacARM, actual full public compare_files streaming of two owned sparse synthetic files each4GiB+64KiB. Equal case and one late byte difference beyond4GiB. No physical-device IO throughput, hard RSS, Windows/Linux or collection/decode/fullworkspace proof; timing diagnostic only under concurrent compilation.",
+      "latest_read_failure_gate": "docs/research/dedup-exact-read-offsets-audit-20261015.json",
+      "latest_read_failure_gate_sha256": "dc6d0a497f5b3af79fd5f59f96481cf9165e3177bd9bb3fc644f881e4c076372",
+      "latest_read_failure_scope": "53 current exact module/full exact_files and three prior synthetic large-file controls pass,0ignored0filtered, fresh binary inventory matched;192offset/type read failures included. Actual real cached dependencies unchanged. Not full Cargo/library/decode/platform/corpus/performance qualification.",
+      "latest_durable_root_exact": {
+        "path": "docs/research/dedup-durable-root-exact-v2-audit-20261015.json",
+        "sha256": "2119d862e274d1235b5b4961cd9b91cea3baa49c8756b9f07e7aca612369a69b",
+        "scope": "Fresh54currentexactmodule/full29exact_files/3sparse/new1sameinode-size-restoredmtime regression tests, realcacheddeps/directrustc. Complete53priorinventoryretainedbyteunchanged3sources; new4sizes compare_files bothdirections/scan/verifiedscan rejectstalecontent andpreservehealthycopy. No fullCargo/decode/platform/physicalIO/RSS/speedup proof."
+      },
+      "latest_source32_large_regression": {
+        "path": "docs/research/dedup-root-source32-large-controls-audit-20261016.json",
+        "sha256": "33120c4541403a1d8c8a25a20d98af19cfe8b63c9ff1a150e33d124bed68a78f",
+        "scope": "Whole unchanged currentexact.rs publiccompare_files actualcacheddeps rejects sameowned2MiB/4GiB/4GiB+64KiB distinctfixtures bothorders,6calls. No dataadapters/moduleextraction. No wholeCargo/decode/currentcollection/platform/physicalIO/hardRSS/performance/adoption proof."
+      },
+      "latest_current_exact_file_gate": {
+        "path": "docs/research/dedup-current-exact-files-audit-20261019.json",
+        "sha256": "fd96edcdfb6a056fd352b9eb518f34f8cd630ff208620974d06330bef015c8b6"
+      },
+      "latest_current_exact_pruning_regression": {
+        "path": "docs/research/dedup-current-exact-pruning-regression-20261019.json",
+        "sha256": "9592cebb5b95fd2b22b857d02765086b6210a270b4311188940e4d5d6b64350a"
+      },
+      "latest_current_hidden_empty_regression": {
+        "path": "docs/research/dedup-current-exact-hidden-empty-regression-20261019.json",
+        "sha256": "f3fe1876d7de1f067eedc52871d7545e61ca9b2445306c6932bc01d98ffbe253"
+      },
+      "latest_current_sibling_prefix_regression": {
+        "path": "docs/research/dedup-current-exact-prefix-roots-regression-20261019.json",
+        "sha256": "cf2b59d06e35d7899592c46cc93b556fbfa583f0cd4b142392d597732cc2f3fc"
+      },
+      "latest_current_library_unit_gate": {
+        "path": "docs/research/dedup-current-library-unit-audit-20261019.json",
+        "sha256": "1d509bff5b0c4c27a4481f257e9c2ef2befd9e541692e90e10ebe699dd5faa22"
+      },
+      "latest_current_special_path_regression": {
+        "path": "docs/research/dedup-current-exact-special-paths-regression-20261019.json",
+        "sha256": "357ee8e15d2ab46736edb26576de8f775af9028b43e38281d474aca0ec1a0d05"
+      },
+      "latest_base_gate": {
+        "path": "docs/research/dedup-current-no-default-suite-terminal-audit-20261019.json",
+        "sha256": "47ff6d9577b0cc21fb131b16a0bda65a576ca56a791d246e0f913ef4bd596d9f",
+        "scope": "282passed2ignored,111zero-pass targets. Exact testsourceextendedduringrun,separatecomplete33testgatepassed."
+      },
+      "current_20261102_revalidation": {
+        "path": "docs/research/dedup-500/exact-control-character-path-regression-20261102-v1.json",
+        "sha256": "2def3445b761c982b67c3282c0f9179d7df4e54efe1d22bf4f24e504aca52585",
+        "scope": "53passed0failed0ignored0filtered full nofeature exact_files integration target on local macOS; new control-character paths and overlapping roots in ordinary/verified modes. Does not qualify Windows/Linux current source or complete all-format/scale behavior."
+      },
+      "current_traversal_denial": {
+        "path": "docs/research/dedup-500/exact-traversal-denial-controls-20261102-v1.json",
+        "sha256": "8970cebf5958532b3d73e115773d0c1eb8436fc4e217852bc3f23e96cb2aa7e8",
+        "scope": "Actual denied directory prerequisite verified; missing and ENOTDIR roots also incomplete with diagnostics and healthy copy group retained; permission recovery complete. Four CLI controls; no arbitrary filesystem race proof."
+      },
+      "current_cli_byte_paths": {
+        "path": "docs/research/dedup-500/exact-cli-byte-path-controls-20261103-v1.json",
+        "sha256": "839323eeb42e55e6f015785d1b6b38ad6b1073eda0f7abe39e60a3554eea78ab",
+        "scope": "Existing native CLI on macOS; three actual valid filename cases passed, non-UTF8 fixture rejected by filesystem and remains unqualified. Binary and exact/CLI source hashes match prior build evidence; no rebuild or Windows qualification."
+      },
+      "current_cli_alias_cycle": {
+        "path": "docs/research/dedup-500/exact-cli-alias-cycle-controls-20261103-v1.json",
+        "sha256": "c2097a6383d466748bdc746516cbfe512b546d410720bd32ee92a8d168d12694",
+        "scope": "Real existing native scan_folder CLI, macOS, default no-follow-symlink policy. Three finite alias/cycle/root-overlap controls, no Windows qualification. Binary/source unchanged versus prior build receipt."
+      },
+      "current_20261103_exact_files": {
+        "path": "docs/research/dedup-500/exact-files-revalidation-20261103-v1.json",
+        "sha256": "a19f2901d6b4cd53740e07c038d6bb09ab66eef152a203302ca7a9478c611ea0",
+        "scope": "Current local macOS exact_files integration target only; no all-format, other-platform, full workspace or performance qualification.",
+        "passed": 53,
+        "failed": 0,
+        "ignored": 0
+      },
+      "current_20261103_library_unit_gate": {
+        "path": "docs/research/dedup-500/library-unit-revalidation-20261103-v1.json",
+        "sha256": "1a14d438d8192033eeb712c57e7ceda33564c396a1667a002a3d7a6b6634acce",
+        "passed": 51,
+        "failed": 0,
+        "ignored": 2,
+        "scope": "Current local macOS no-default-features library unit target. Raster/decode/LoFTR modules excluded by feature gates. Two original manual matcher timing tests ignored; no all-format/platform/resource/performance qualification."
+      },
+      "current_20261103_large_path_rescan": {
+        "path": "docs/research/dedup-500/exact-large-path-rescan-revalidation-20261103-v1.json",
+        "sha256": "5a22ccb643a6ab769da1f845e40279d630d161cf92791260917d08e49f56ea39",
+        "scope": "Completed3 native integration targets from ongoing no-default campaign, macOS. Dense66MiB full content and unsampled mutation; large sparse logical admission/cancellation only, not full multiGiB equality; literal backslash path and repeated metadata/rename/removal checks. Broader campaign incomplete."
+      },
+      "current_20261103_no_default_test_gate": {
+        "path": "docs/research/dedup-500/no-default-tests-revalidation-audit-20261103-v1.json",
+        "sha256": "574b15c8dd83afc6a9139ba3548d32b316f92811746a08bbf246c11c4961f62e",
+        "passed": 335,
+        "failed": 0,
+        "ignored": 2,
+        "scope": "Complete selected no-default --tests run on local macOS, source pins unchanged.121 zero-test binaries do not qualify gated features. Original2 manual timing tests ignored. No decode/raster/LoFTR, other-platform, wholeworkspace, format parity, hardRSS or performance qualification."
+      },
+      "current_20261103_cli_controls": [
+        {
+          "path": "docs/research/dedup-500/scan-folder-cli-control-20261103-v1.json",
+          "sha256": "e38d8e3399e5e19896008ff0fcc59d04ec1b86279b4867c276cc0321fd85b9c5"
+        },
+        {
+          "path": "docs/research/dedup-500/scan-folder-cli-partition-control-20261103-v1.json",
+          "sha256": "74aa1e16a622685f7732c520f51b52cfde9ff37d6a6f478cda808a810491d4fc"
+        }
+      ],
+      "current_20261103_cli_scope": "Five CLI behavior controls plus three authored-byte partition comparisons (33 files, 14 distinct contents, 10 duplicate groups), local macOS debug example. No all-format, platform, large-scale or release-performance qualification.",
+      "current_20261103_descriptor_lifecycle": {
+        "path": "docs/research/dedup-500/native-exact-descriptor-lifecycle-20261103-v2.json",
+        "sha256": "439b739efa5895656927e515c1c53d6e64010e4e9a23474896e4e8299228beac"
+      }
+    },
+    {
+      "requirement": "pixel_publication",
+      "status": "partial_verified",
+      "evidence": "docs/research/dedup-indexed-publication-audit-20261013.json",
+      "evidence_sha256": "1c433387774356a315422af53a4671bd7f865d9f9cd9ead47b67fead3d26dbda",
+      "remaining_or_scope": "Targeted publication/collision controls plus foreign four-PNG exact pipeline crosscheck and full991frozen inventory. Other-platform/all-format/frame matrix remains open.",
+      "latest_flat_pixel_oracle": "docs/research/dedup-flat256-pixel-controls-20261015.json",
+      "latest_flat_pixel_oracle_sha256": "d5680b0b07285ba9b6acf79b6f27c8dfca71056373f017e7868bc1d54e87e535",
+      "latest_all_hash_bits_cache": "docs/research/dedup-cache-all2048bits-controls-20261015.json",
+      "latest_all_hash_bits_cache_sha256": "6b1c5f9788d4038d6e80de92642b4c202effba4cef0ebaa319af8ccf788b566d",
+      "latest_cache_corruption_gate": "docs/research/dedup-cache-corruption-all-bits-audit-20261015.json",
+      "latest_cache_corruption_gate_sha256": "e9608c6e92b5ac32bbfb4e38e7c08b046552bf3a64e6865db0a8371d50701480",
+      "latest_cache_corruption_scope": "10complete current cache integrations pass0ignored0filtered;3264single-bit corruption cases and2048existing hash-bit wire oracles. Zero budget/refused insertion/value ownership and existing atomic/process controls verified against unchanged qualified actual cache/pixels selected library. Not fresh full Cargo/decode/platform/corpus/performance/hardRSS.",
+      "latest_durable_cache_gate": {
+        "path": "docs/research/dedup-durable-cache-v2-audit-20261016.json",
+        "sha256": "fc6262be5b6769f48e1a178ce5f4a2887455f98a594ef1bb8ab4d4b918880a85",
+        "passed": 10,
+        "failed": 0,
+        "scope": "Freshcompleteunchanged10cacheintegrationtests withstrictdirectrustc/cache+pixels/selectedlocalhelpers/realdeps; freshbinaryinventory, durablebinary/log/sourcepins retained. PriorTMPbinarymissing, at-time audit preserved. Recipe/content/frameidentity, ownedvalues,budget,3264corruptionbits/2048wirebits,atomic/cancel/concurrentprocess/crashpublication. No fullCargo/decode/platform/hardRSS/performanceproof."
+      },
+      "latest_selected_sequence_controls": {
+        "path": "docs/research/dedup-current-pixel-sequence-v3-20261016.json",
+        "sha256": "6759d2f0406418ed14a9d9e330351a6f7360249143718f0f756f320fb330338e",
+        "tests_per_run": 22,
+        "runs": 2,
+        "scope": "Whole3currentmodules/3integrationfiles+selectedunchangedlocalhelpers. Newsubsetidentityregression. FocusedCargo independentlyresolvedlockwithrootconstraints; no fullcrate/decode/rootlock/platform/quality proof."
+      },
+      "current_20261103_library_unit_gate": {
+        "path": "docs/research/dedup-500/library-unit-revalidation-20261103-v1.json",
+        "sha256": "1a14d438d8192033eeb712c57e7ceda33564c396a1667a002a3d7a6b6634acce",
+        "passed": 51,
+        "failed": 0,
+        "ignored": 2,
+        "scope": "Current local macOS no-default-features library unit target. Raster/decode/LoFTR modules excluded by feature gates. Two original manual matcher timing tests ignored; no all-format/platform/resource/performance qualification."
+      },
+      "current_20261103_cache_integration": {
+        "path": "docs/research/dedup-500/cache-integration-revalidation-20261103-v1.json",
+        "sha256": "7d8dc2737da57663169181193613f5e94830d75acb9e5b83fbf2e033ba304037",
+        "scope": "Completed cache integration target extracted from still-running broader test campaign;19passed0failed0ignored. Local macOS only; feature-gated decode cache interpretations not exercised. Broader run still incomplete."
+      },
+      "current_20261103_no_default_test_gate": {
+        "path": "docs/research/dedup-500/no-default-tests-revalidation-audit-20261103-v1.json",
+        "sha256": "574b15c8dd83afc6a9139ba3548d32b316f92811746a08bbf246c11c4961f62e",
+        "passed": 335,
+        "failed": 0,
+        "ignored": 2,
+        "scope": "Complete selected no-default --tests run on local macOS, source pins unchanged.121 zero-test binaries do not qualify gated features. Original2 manual timing tests ignored. No decode/raster/LoFTR, other-platform, wholeworkspace, format parity, hardRSS or performance qualification."
+      },
+      "current_20261103_uniform_collision_followup": {
+        "path": "docs/research/dedup-500/imagehash359-native-followup-20261103-v1.json",
+        "sha256": "786c503a3b0efbad82b1246f4403b7a3aae617922d8ba17f677a0006727043cb"
+      },
+      "current_phash376_pixels_sequence_followup": {
+        "path": "docs/research/dedup-500/phash376-native-pixels-sequence-followup-20261103-v1.json",
+        "scope": "21 existing native tests passed; focused no-default scope only."
+      }
+    },
+    {
+      "requirement": "verified_group_scaling",
+      "status": "partial_verified",
+      "evidence": "docs/research/dedup-verified-group-scaling-audit-20261013.json",
+      "evidence_sha256": "6f6722d6ba849466548969863e022bd8a2050f6e043fcf7711523387417e561a",
+      "remaining_or_scope": "8/32/64/2561MiB files; does not prove million-file scalability or hard memory cap",
+      "latest_supplementary_evidence": "docs/research/dedup-current-complete-link-groups-audit-20261014.json",
+      "latest_supplementary_scope": "Five existing tests on pinned V7library: finite exhaustive graph oracle and sparse16384entry controls. Million-file scalability/hardRSS still unverified.",
+      "current_cli_linear_read_evidence": {
+        "path": "docs/research/dedup-500/exact-cli-linear-read-controls-20261103-v1.json",
+        "sha256": "aad2d0eb8ce3a94a74fbd79cff47fb22e50110b7bd09ef8c900a75153f1b3ec2",
+        "scope": "Actual existing scan_folder native CLI using verified scan on local macOS, equal distinct physical files, three finite sizes. Confirms read accounting linear for this path only; not elapsed-time/RSS/million-file/general collision partition or exhaustive pair API qualification."
+      },
+      "current_20261103_no_default_test_gate": {
+        "path": "docs/research/dedup-500/no-default-tests-revalidation-audit-20261103-v1.json",
+        "sha256": "574b15c8dd83afc6a9139ba3548d32b316f92811746a08bbf246c11c4961f62e",
+        "passed": 335,
+        "failed": 0,
+        "ignored": 2,
+        "scope": "Complete selected no-default --tests run on local macOS, source pins unchanged.121 zero-test binaries do not qualify gated features. Original2 manual timing tests ignored. No decode/raster/LoFTR, other-platform, wholeworkspace, format parity, hardRSS or performance qualification."
+      },
+      "current_repeated_pair_stream": {
+        "path": "docs/research/dedup-500/native-groups-repeated-stream-20261103-v1.json",
+        "sha256": "609b0882d7b826958988de76fe5d3c38d7f0108d4cb52a47f663e5c0c8f9a0e5",
+        "scope": "Raw-input budget boundary verified; does not close million-file/hard RSS gap."
+      }
+    },
+    {
+      "requirement": "exhaustive_pair_scaling",
+      "status": "open",
+      "evidence": "docs/research/dedup-exact-collection-scaling-audit-20261013.json",
+      "evidence_sha256": "844d44cbc00d67b2b50d274c45b44d327fc3108e22ec4f998014fc3a72fd1d26",
+      "remaining_or_scope": "Quadratic repeated full reads remain; previously rejected cache not readopted",
+      "latest_ownerless_engine_decision": "docs/research/dedup-ownerless-actual-engine-decision-20261015.json",
+      "latest_ownerless_engine_decision_sha256": "281757db9f0ae723165f642e12a04c14a1ab89ecb0a11e6c401aa0ec867383f3",
+      "latest_ownerless_engine_scope": "25selected-module tests and378actual-engine paired processes verified, original pairs/provider counts/checkpoints/managed release preserved. No consistent end-to-end speedup under concurrent compilation; optimization not adopted. Quadratic work/repeated IO and full-library/platform/scaling gates remain open.",
+      "latest_registration_profile": "docs/research/dedup-five-collection-live-profile-20261015.json",
+      "latest_registration_profile_sha256": "6646cc86de8bca1a002ab01ccdff896727c6a1071545003b8702c7b5f5c88a54",
+      "latest_channel_reuse_decision": "docs/research/dedup-encoded-channel-reuse-decision-20261015.json",
+      "latest_channel_reuse_decision_sha256": "a899ab53ef13bd695f96ff2e489c8f676667c8b18bd947ab5e0a5c2c774ebe72",
+      "latest_zero_weight_decision": "docs/research/dedup-zero-weight-warp-decision-20261015.json",
+      "latest_zero_weight_decision_sha256": "318a30f62f4f7894a6cddaf53f39de53cfc91b299d7b94f7b146d4043c7ce716",
+      "latest_actual_replay_warp_profile": "docs/research/dedup-five-collection-replay-live-profile-20261015.json",
+      "latest_actual_replay_warp_profile_sha256": "9297710283b864cc4076e5982851fc27c9cdc475a9dfb9c52aff4de79d7571c6",
+      "latest_actual_replay_warp_profile_scope": "Actualowned retainedfive_collection binary, activefive_search_collection test,2sec1ms liveprofile. Frozen testgate code/source/binary pins,1477sampleintervals/thread; warp/refine/interpolate/premultipliedextendedsRGB path,440powleafobservations. Notreleaseopt3/currentRoot/quality orwholeworkflow speedup. No inclusive/overlapping countsum orhardRSSclaim; priorrejectedoptimizations remainrejected.",
+      "latest_frozen_baseline_complete_replay_audit": "docs/research/dedup-common-fixed-baseline-replay-audit-v3-20261015.json",
+      "latest_frozen_baseline_complete_replay_audit_sha256": "662c548bba4504269f9566b73b31afbe61b7b1aa534ec8b04fbbda000b3c4fec",
+      "latest_frozen_baseline_complete_replay_scope": "All162retained lib/integration targets and3378frozen sourcepins independentlyaudited afterownedcache-release/ownTMPDIR recovery:2066pass0fail86originalignored,no filters orpruning. Sameoriginalmachinecode/nativeworkerobserveroverlay, complete fresh--list matched. Priorfull9failureENOSPCresult preservedfailed. Not latestRoot aftercache/trace/crate-extraction, native458/currentcorpus/platform/allformats/opt3/performance proof.",
+      "latest_durable_full_baseline": {
+        "receipt": "docs/research/dedup-durable-baseline-terminal-receipt-v5-20261015.json",
+        "receipt_sha256": "8dfd9555ea226016c53aa4663f9081f4b5d90355d9732567e54b43087a097535",
+        "audit": "docs/research/dedup-durable-baseline-audit-v5-20261015.json",
+        "audit_sha256": "2af08e45c2da609def4994f8b01f2f19c5de0353b577847c75e1c1d790cdcb3b",
+        "passed": 2066,
+        "failed": 0,
+        "original_ignored": 86,
+        "targets": 162,
+        "scope": "Freshcompleteunfilteredlegacy3378source/default+decode lib/integrationbaseline, raw162binaries/inventories/source/logavailableandreverified. No currentmutableRoot/completecandidate/opt3benchmark/platform/allformats/corpus/physicalIO/RSS/speedup proof."
+      },
+      "current_20261102_supplement": "docs/research/dedup-500/exact-collection-scaling-analysis-20261102-v1.json",
+      "current_source_io_breakdown": {
+        "path": "docs/research/dedup-500/exact-collection-current-io-breakdown-20261103-v1.json",
+        "sha256": "71023b3f5fb31d9ab1cac70b77bf9bd12423d51b0d6948ef3143011428bdce86",
+        "scope": "Manual current-source review of ExactObservation and guarded collection pair loop/publication validation; accounting for stable equal nonempty files, no visual model activation. Analytical logical payload reads, not measured device traffic."
+      },
+      "current_io_analysis": {
+        "path": "docs/research/dedup-500/exact-collection-current-io-breakdown-20261103-v1.json",
+        "sha256": "71023b3f5fb31d9ab1cac70b77bf9bd12423d51b0d6948ef3143011428bdce86",
+        "scope": "Existing API retains quadratic pair verification; analytical read accounting only, no optimization adopted or physical IO qualification."
+      }
+    },
+    {
+      "requirement": "worker_control",
+      "status": "partial_verified",
+      "evidence": "docs/research/dedup-model-worker-group-fixed-v2-audit-20261013.json",
+      "evidence_sha256": "e334b227b023c0e1f85869bb6ae4e7693652727f92a3f2bddb4d0f496653e4ce",
+      "remaining_or_scope": "Mac focused125, Linux default55 and Windows default compile-only evidence retained; full initial-consensus991 inventory passes. Actual group-parent native self and corrected atomic learned self controls pass. Hard RSS/disk/scheduling, escaped groups, descendant reaping beyond owned child, persistent workers and broader platform execution remain open.",
+      "previous_evidence": "docs/research/dedup-model-worker-decode-parent-audit-20261013.json",
+      "previous_evidence_sha256": "0571dae364957635717d6c693b391c80fbadf1e20896bec17eb11fab8e44eca2",
+      "previous_focused_evidence": "docs/research/dedup-worker-group-focused-audit-20261013.json",
+      "latest_current_no_feature_evidence": "docs/research/dedup-current-no-features-complete-v2-audit-20261014.json",
+      "latest_current_no_feature_scope": "Historical264passed2manualignored nofeature gate predates true-latch/fused/currentcore source revisions. Preserved old qualified snapshot only; not latest mutableRoot qualification.",
+      "latest_native_observer": "docs/research/dedup-worker-native-observer-v2-20261015.json",
+      "latest_native_observer_sha256": "2771dbead2d8b6f0c7dfaf789980d9dfee6f9ad6456de12e9cefa7cf90867ebd",
+      "latest_unit_metadata": "docs/research/dedup-worker-current-unit-metadata-20261015.json",
+      "latest_unit_metadata_sha256": "a4ae9edf66176ec90be7f322bb7f458700c5df48a51a27f7b184eeb7425d86e1",
+      "latest_native_observer_scope": "14whole worker-module tests pass on MacARM, including live/reaped child and Linux proc-stat pure parser; whole current unit metadata passes with cached real dependencies. No Linux process runtime/current full all-target gate/hard resources qualification.",
+      "latest_response_io_controls": "docs/research/dedup-worker-response-io-controls-20261015.json",
+      "latest_response_io_controls_sha256": "a212be1b67986092ddbb761bf41ef754c19503653db88c9f10da64947545c148",
+      "latest_group_native_observer": "docs/research/dedup-worker-group-native-observer-20261015.json",
+      "latest_group_native_observer_sha256": "74e61316c0e39e48c846f9f9750855a7c7449edd11806f9b8fa1fb4458e03526",
+      "latest_frozen_complete_gate_failure": "docs/research/dedup-common-worker-fixed-baseline-audit-v2-20261015.json",
+      "latest_frozen_complete_gate_failure_sha256": "5637e54910ad6cf7a0d39d98dc2d4d7cb0cbbcbf937014ad73f4a1ad9c4a86e1",
+      "latest_frozen_complete_gate_failure_scope": "Complete162targets/3378source snapshot:2057pass9fail86ignored. Native worker observers now pass;6explicitENOSPC plus3raster missing-entry/issue assertions keep fullgate failed. Original failure preserved. All162retained machine-code targets replaying after owned incremental cache release; live report not immutable evidence or passing gate. Not latest Root after concurrent crate extraction.",
+      "latest_frozen_baseline_complete_replay_audit": "docs/research/dedup-common-fixed-baseline-replay-audit-v3-20261015.json",
+      "latest_frozen_baseline_complete_replay_audit_sha256": "662c548bba4504269f9566b73b31afbe61b7b1aa534ec8b04fbbda000b3c4fec",
+      "latest_frozen_baseline_complete_replay_scope": "All162retained lib/integration targets and3378frozen sourcepins independentlyaudited afterownedcache-release/ownTMPDIR recovery:2066pass0fail86originalignored,no filters orpruning. Sameoriginalmachinecode/nativeworkerobserveroverlay, complete fresh--list matched. Priorfull9failureENOSPCresult preservedfailed. Not latestRoot aftercache/trace/crate-extraction, native458/currentcorpus/platform/allformats/opt3/performance proof.",
+      "latest_full_candidate_resume_audit": "docs/research/dedup-common-candidate-v3-interruption-audit-v2-20261015.json",
+      "latest_full_candidate_resume_audit_sha256": "2e74d7a3cd939a2b1aff8e8725ada4759db1703aaa108b70ed1fba12c0fff978",
+      "latest_full_candidate_resume_scope": "IncompleteV3preserved, samefull162targetv4 gate resumedsource3378 andguardsverified. Setup/processobservation only, no passingcandidate/latestRoot/wholeplatform/resource/performance qualification.",
+      "latest_durable_full_baseline": {
+        "receipt": "docs/research/dedup-durable-baseline-terminal-receipt-v5-20261015.json",
+        "receipt_sha256": "8dfd9555ea226016c53aa4663f9081f4b5d90355d9732567e54b43087a097535",
+        "audit": "docs/research/dedup-durable-baseline-audit-v5-20261015.json",
+        "audit_sha256": "2af08e45c2da609def4994f8b01f2f19c5de0353b577847c75e1c1d790cdcb3b",
+        "passed": 2066,
+        "failed": 0,
+        "original_ignored": 86,
+        "targets": 162,
+        "scope": "Freshcompleteunfilteredlegacy3378source/default+decode lib/integrationbaseline, raw162binaries/inventories/source/logavailableandreverified. No currentmutableRoot/completecandidate/opt3benchmark/platform/allformats/corpus/physicalIO/RSS/speedup proof."
+      },
+      "current_20261103_library_unit_gate": {
+        "path": "docs/research/dedup-500/library-unit-revalidation-20261103-v1.json",
+        "sha256": "1a14d438d8192033eeb712c57e7ceda33564c396a1667a002a3d7a6b6634acce",
+        "passed": 51,
+        "failed": 0,
+        "ignored": 2,
+        "scope": "Current local macOS no-default-features library unit target. Raster/decode/LoFTR modules excluded by feature gates. Two original manual matcher timing tests ignored; no all-format/platform/resource/performance qualification."
+      },
+      "current_20261103_no_default_test_gate": {
+        "path": "docs/research/dedup-500/no-default-tests-revalidation-audit-20261103-v1.json",
+        "sha256": "574b15c8dd83afc6a9139ba3548d32b316f92811746a08bbf246c11c4961f62e",
+        "passed": 335,
+        "failed": 0,
+        "ignored": 2,
+        "scope": "Complete selected no-default --tests run on local macOS, source pins unchanged.121 zero-test binaries do not qualify gated features. Original2 manual timing tests ignored. No decode/raster/LoFTR, other-platform, wholeworkspace, format parity, hardRSS or performance qualification."
+      }
+    },
+    {
+      "requirement": "negative_quality",
+      "status": "open_confirmed_false_acceptances",
+      "evidence": "docs/research/dedup-latest-native-false-controls-audit-20261013.json",
+      "evidence_sha256": "da2ac6b425a9f10be142e9cc342089cfe24b826cccf4a4b3dbb7dab1d5bec368",
+      "remaining_or_scope": "Frozen pre-cache atomic campaign independently audited96/233:96 unknown,0 false acceptance,0 execution failure. Unknowns are not rejections; full233/currentRoot/true-negative precision unqualified.",
+      "latest_prefix_evidence": "docs/research/dedup-consensus-current-negative-resume-v3-prefix-0096-audit-20261014.json",
+      "latest_prefix_sha256": "f9e6fd5133f932ff9e10611c7170ad37bbfb7f7de85ca10b2a0b17b9269c7b30",
+      "latest_diagnostics_investigation": "docs/research/dedup-consensus-diagnostics-investigation-20261015.json",
+      "latest_diagnostics_investigation_sha256": "7f039b939ec6827f170b853613bd291239511428f0632cdba63ef68c2f23e053",
+      "latest_diagnostics_scope": "Current consensus discards existing model-bank geometry/pixel counters; historical96 unknowns cannot be stage-attributed retroactively. Candidate summary576pure semantic controls pass, but fullunit metadata failed missing Cargo env/dependency linkage. Root restored unchanged. Additive traced-result API and fresh propagation/Cargo/native qualification required; no new negative precision or production adoption claim.",
+      "latest_additive_trace_candidate": "docs/research/dedup-consensus-additive-trace-controls-20261015.json",
+      "latest_additive_trace_candidate_sha256": "3c05b8bb1728aedea20db2e4469be48b79ad8af98a52304bcbb326e4daf3ba1c",
+      "latest_additive_trace_scope": "Root unchanged. Isolated additive trace preserves old public API/type definitions;2helper runtime tests576combinations pass;240byte Copy/no-drop result on MacARM. Shared guard-body source comparison verified; full conversion/guarded runtime/type/Cargo/model/corpus gates pending.9of10old direct dependency hashes match; changed core prevents treating old shared build chain as qualified.",
+      "latest_additive_trace_production_metadata": "docs/research/dedup-consensus-additive-trace-production-metadata-20261015.json",
+      "latest_additive_trace_production_metadata_sha256": "72bc03b573b9fb73c922f6508e5cfb9e2240dbb3b2e16de0e4f226236e354c4e",
+      "latest_additive_trace_production_scope": "Complete captured current production library candidate metadata passes strict warnings with freshly matched frozen baseline core/decode deps. Old API unchanged, Root untouched. Not machinecode/runtime/native/Cargo/decoder parity or candidate recipe qualification.",
+      "latest_active_trace_gate": "docs/research/dedup-additive-trace-runtime-20261015.json",
+      "latest_active_trace_scope": "Session38797 terminal0; complete40test target independently verified twice, Root adopted. Full actual native traced wrapper/current corpus and negative precision still open.",
+      "latest_trace_root_adoption": "docs/research/dedup-additive-trace-root-adoption-20261015.json",
+      "latest_trace_root_adoption_sha256": "e6fdda5b643fa0b06bd3be90803e6a9debafd76e2d441b02c1bd203a5ae209ee",
+      "latest_trace_root_scope": "Root additive trace API adopted from actual candidate machine code: full40portfolio integration tests pass0ignored0filtered;38old target names plus original36-combination helper and new trace guard/error/counter regression independently verified. Existing API and guarded body preserved. Production module matches qualified source; tests only formatted. Frozen baseline Core/decode deps and reused typecheck recipe env, not fresh current Root all-target Cargo/platform/LoFTR/corpus/recipe/performance proof. Native campaign fixed binary still old;96unknowns cannot gain counters retroactively.",
+      "latest_current_trace_preparation": {
+        "evidence": "docs/research/dedup-current-loftr-trace-preparation-v1-20261016.json",
+        "sha256": "1c0c54260d20a665a2b5d83b8ba4cf4b105a8a6025a9f5036306e0e71bdfcba8",
+        "status": "implemented_pending_loftr_build_and_three_actual_controls",
+        "corrected_harness_plan": ".dedup-work/current-loftr-trace-controls-v2-20261016/plan.json",
+        "corrected_harness_plan_sha256": "f201869849080326be85c04fd7b67c7fe68e38f3c32ef44d2ac3015d90350018",
+        "execution": ".dedup-work/current-loftr-trace-controls-v2-20261016/execution.json",
+        "limits": "v1 harness retained unexecuted. v2 includes all current root patches. Separate focused lock resolution; no root lock parity inferred. Historical negatives have not been reproduced on current native API."
+      },
+      "historical_status_scope": "Primary evidence confirms false acceptances in historical OR/fallback API only; current consensus requires fresh actual control evidence. Unknown remains unknown, never rejection.",
+      "latest_actual_native_prefix2": {
+        "path": "docs/research/dedup-native-trace-prefix2-audit-20261019.json",
+        "sha256": "ecbf0bfdcd95799b19afdf4d1ddd1b1b5473ceb44fbeb0f3096ee5e8802d5966"
+      },
+      "latest_actual_native_three_controls": {
+        "path": "docs/research/dedup-native-trace-three-audit-20261019.json",
+        "sha256": "fbd1be19452a0c22889632761516a778dc83f60ba813ec80dc4d6bec7a8364c0"
+      },
+      "current_20261102_consensus_api_gate": {
+        "evidence": "docs/research/dedup-500/consensus-current-api-revalidation-20261102-v1.json",
+        "scope": "5focused consensus integration tests passed,35other target tests filtered, current source pins unchanged. Directional unknown preserved, cumulative admission before IO, diagnostic counters, provider failures and final mutation/cancel guards checked. No actual LoFTR/historical-negative replay or precision/recall qualification."
+      },
+      "current_20261102_full_portfolio_gate": {
+        "evidence": "docs/research/dedup-500/search-portfolio-current-full-target-20261102-v1.json",
+        "scope": "All40search_portfolio integration tests passed,0failed/ignored/filtered, source pins unchanged. Full target includes provider/source/weight failures, typed unknown, cumulative preflight, terminal publication guards and fallback recovery. Actual LoFTR photo corpus and precision/recall remain open."
+      },
+      "current_20261103_control_availability": {
+        "path": "docs/research/dedup-500/native-negative-control-availability-20261103-v1.json",
+        "sha256": "4d37a678640fbc7a056f9f6f790f02d196ba6e57c2de15068b6ccfa17086aea6"
+      },
+      "current_20261103_isolated_build": {
+        "path": "docs/research/dedup-500/native-isolated-build-preparation-20261103-v1.json",
+        "sha256": "65d0cdc7d8be087a0141f1311594aa382416e12adb948f496d0b52d4badba16d"
+      },
+      "current_20261103_scope": "Fresh isolated snapshot, actual CPU LoFTR weights, both-direction native/opposite/25-bank consensus. One development positive and two development negatives; not broad precision/recall, current moving-worktree parity, hard RSS, platform/format or full500 completion. One-sided portrait support remains insufficient for pair confirmation.",
+      "current_20261103_isolated_three_controls": {
+        "path": "docs/research/dedup-500/native-isolated-three-controls-20261103-v1.json",
+        "sha256": "dc5cf124d286e2dbf245857e85c6a38e66d2cdf124a9445541785000093527af"
+      }
+    },
+    {
+      "requirement": "source_review500",
+      "status": "open",
+      "evidence": "docs/research/dedup-500/registry-coverage-audit-v203-20261019.json",
+      "evidence_sha256": "b315026c58a8d5fa8709b0604f829d9945f3e562079545b4011c1039fc402f7c",
+      "remaining_or_scope": "147of500fullyreviewed by declared source/asset methods;353remaining. Registry pin audit is not source reading or runtime proof. imagededup complete114blob review includes exact-regenerated generatedCPP, not manual reading of allruntimehelpers.",
+      "latest_registry_inventory": "docs/research/dedup-500/registry-coverage-audit-v199-20261019.json",
+      "latest_registry_scope": "146/500complete pinned source reviews,354remaining;161detailedreferenceentries,3067screeningpinsverified,noerrors. dupeGuru275manualtext+66catalogstructural/runtime+27visualbinary files=368complete;514originaltests. All500notcomplete.",
+      "latest_complete_tree_audit": "docs/research/dedup-four-complete-source-tree-audit-v2-20261015.json",
+      "latest_complete_tree_audit_sha256": "07d3e52ca7964ba85a3f5738a3fa736f1a6b4b198110b7ab0467919ffe3c5cff",
+      "latest_complete_tree_scope": "All54tracked blobs and21canonical Git tree objects checked for69/147/184/442;four missing-blob controls rejected. Archive completeness not all-runtime/quality or automated understanding.",
+      "latest_registry_tool_optimization": "docs/research/dedup-registry-manifest-single-load-20261015.json",
+      "latest_registry_tool_optimization_sha256": "74098302dd73f4a5ccab8c2a76b147afcd93eae1cb47ef6959450fe0fd613839",
+      "latest_sharp77_source": "docs/research/sharp77-complete-source-review-20261015.json",
+      "latest_sharp77_source_sha256": "00c515b9ccec806a072d83580d324efb2579b2657a1227f1926fc243f4fc5456",
+      "latest_sharp77_tree_audit": "docs/research/dedup-sharp77-complete-source-tree-audit-20261015.json",
+      "latest_sharp77_tree_audit_sha256": "4a9ecc61b7d9ef0c4ed14c06cdf60c1bf1de0915206c8c3f72808390eb9255aa",
+      "latest_snip96_source": "docs/research/snip96-complete-source-review-20261015.json",
+      "latest_snip96_source_sha256": "c2f21220d4d323ec8bce3b42451b6b24eb95187714cca29967642679d83cb616",
+      "latest_snip96_tree_audit": "docs/research/dedup-snip96-complete-source-tree-audit-v2-20261015.json",
+      "latest_snip96_tree_audit_sha256": "c97f598c35243fd5b8995d6f7789836214c3db1c84e778b20a859a5f26879754",
+      "latest_dupim493_partial_source": "docs/research/dupim493-available-source-and-opaque-component-review-20261015.json",
+      "latest_dupim493_partial_source_sha256": "eacf547870ee68d75eaf58c2c4e935c01385f9252c9a8af718d3c243229b6830",
+      "latest_dupim493_partial_scope": "Full availabletext7files read; bundledSisIO LinuxELFx86_64 archive pinned and inventoried with selected disassembly, notcomplete semantic/source review. Fullrepositoryflagfalse; originalCMakefailsversionpolicy, compatibilityflag reachesmissingOpenCV. No actualpHash/OpenCV/logger/wholeCLI/runtimeimagequality/adoption proof.",
+      "latest_pile167_source": "docs/research/pile167-complete-source-review-20261015.json",
+      "latest_pile167_source_sha256": "6b5e3405aee4cee6b47e7ac40277ac530e2466261458ba5adc9a7bb8b6732742",
+      "latest_pile167_archive_audit": "docs/research/dedup-pile167-complete-source-tree-audit-20261015.json",
+      "latest_pile167_archive_audit_sha256": "fa54445af5bc1bfe6d7b2f2dc385ed96a38180673bd5d7b25e53fd9fde204851",
+      "latest_deduplify177_source": "docs/research/deduplify177-complete-source-review-20261015.json",
+      "latest_deduplify177_source_sha256": "6cddd395e393635380c9af079c9518521ac48a04bb8e2863387a50734b636787",
+      "latest_deduplify177_archive_audit": "docs/research/dedup-deduplify177-complete-source-tree-audit-20261015.json",
+      "latest_deduplify177_archive_audit_sha256": "9dd27a74090d2870e20f8f5a61dd0f4adb26e7d33cc13a3a930fa2b2e0d70a5d",
+      "latest_flipper155_source": "docs/research/flipper155-complete-source-review-20261015.json",
+      "latest_flipper155_source_sha256": "80b93368123a7e78b67bb02eec850095a1711a2736befdd398e7a99e5f09eba5",
+      "latest_flipper155_archive_audit": "docs/research/dedup-flipper155-complete-source-tree-audit-20261015.json",
+      "latest_flipper155_archive_audit_sha256": "c62be3fc8f129a4c5afaa5f925755e1e855bba2499420325c159d299d973fa8b",
+      "latest_exper384_source": "docs/research/exper384-complete-source-review-20261015.json",
+      "latest_exper384_source_sha256": "568bc77b0763028709774c03e46d603f777c3a8ba8b5e6110ff478912eda3b0f",
+      "latest_exper384_archive_audit": "docs/research/dedup-exper384-complete-source-tree-audit-20261015.json",
+      "latest_exper384_archive_audit_sha256": "2b53553c8ef775cc1c4e54071fd0ded0fb46ef67c9de6ffab82199dcfbd038d4",
+      "latest_scene380_source": "docs/research/scene380-complete-source-review-20261015.json",
+      "latest_scene380_source_sha256": "afcc5fccbc5603a7218661677e58ba1e6f56e0e7a21fd9f27e3e0cc6294b49bb",
+      "latest_scene380_archive_audit": "docs/research/dedup-scene380-complete-source-tree-audit-20261015.json",
+      "latest_scene380_archive_audit_sha256": "7d7bc41d823edfd128eec409dd2cddd6b1b0b0637cc6f519a3415068509dec80",
+      "latest_go26_source": "docs/research/go26-complete-source-review-20261015.json",
+      "latest_go26_source_sha256": "304c665f835b2107446d16eaf93ba28287b98d6150532af143d97cef6053cb21",
+      "latest_string176_source": "docs/research/string176-complete-source-review-20261015.json",
+      "latest_string176_source_sha256": "93baeaf80786252a7bc7655eb1aaca8d1a27bac853ffb117ab1f5ce5565e23a0",
+      "latest_go26_string176_archive_audit": "docs/research/dedup-go26-string176-complete-source-tree-audit-20261015.json",
+      "latest_go26_string176_archive_audit_sha256": "cecd6d43bc5e2e32a402624c43b30c072834f3326597ac6682c851b06c4c8aac",
+      "latest_text260_source": "docs/research/text260-complete-source-review-20261015.json",
+      "latest_text260_source_sha256": "2207451d4d6b4ded80fcfeffb422ed66b5f5cd2d29a73396dfe6bdceef7376f9",
+      "latest_text260_archive_audit": "docs/research/dedup-text260-complete-source-tree-audit-20261015.json",
+      "latest_text260_archive_audit_sha256": "852448be31967181e4c9b20da6492fa538468ca1a9e30853c3f651600ad37913",
+      "latest_image53_source": "docs/research/image53-complete-source-review-20261015.json",
+      "latest_image53_source_sha256": "6d991d46c6cd68ddea80bf9fec68943527d787326c3eb7bc2b42366ba4228c94",
+      "latest_image53_archive_audit": "docs/research/dedup-image53-complete-source-tree-audit-20261015.json",
+      "latest_image53_archive_audit_sha256": "7dc7d455964cd080388be206926a6280b6bb7171b4d6d85480daf79eac08663a",
+      "latest_image53_root_crosswalk": "docs/research/image53-current-root-bounded-contract-crosswalk-20261015.json",
+      "latest_image53_root_crosswalk_sha256": "8d6a6cfaee44338876f7ce449a8e59d4085f074684a536aa0f90621dd55e2986",
+      "latest_code33_source": "docs/research/code33-complete-source-review-20261015.json",
+      "latest_code33_source_sha256": "9e0f282cc3b5789af785572bc3e81493a4367ed5f41002d80c8e5c75b8abb66c",
+      "latest_code33_archive_audit": "docs/research/dedup-code33-complete-source-tree-audit-20261015.json",
+      "latest_code33_archive_audit_sha256": "91729a6a188b0bcf2a48b6aee6246263fae97f27f923dc8bf08ff49d977ffdd4",
+      "latest_lsh27_complete_review": {
+        "path": "docs/research/dedup-500/lsh27-complete-source-review-20261016.json",
+        "sha256": "22c85b815bfa7dd32718d84636a2e5e91076d146f00890e29ad0d451ddea2b5a",
+        "whole_repo_complete": true,
+        "scope": "All13blobs/4trees/allsource including21808generatedlines and35notebookcells/twoembeddedplots reviewed;108unchangedtests and35nativecontrols eachtwice onregeneratedCython3.3extension. Oldpregeneratedbuildfails; nooldbinaryparity/performance/adoption."
+      },
+      "latest_registry_coverage": {
+        "evidence": "docs/research/dedup-500/registry-coverage-audit-v130-20261016.json",
+        "sha256": "8785216cdc9d3a6413a85e310acd8f883a283b78d4a87b2ab1ad6a1acc2cec47",
+        "entries": 500,
+        "stored_evidence_pins_checked": 3067,
+        "entries_with_detailed_references": 139,
+        "full_source_declarations": 123,
+        "remaining": 377,
+        "scope": "Source60fullnative98suite/8CLIcontrols and42of97filereview, stillpartialrepository.123full/377remaining unchanged."
+      },
+      "latest_dupe60_selected_review": {
+        "path": "docs/research/dedup-500/dupe60-selected-fingerprint-audit-20261016.json",
+        "sha256": "f885a6677d7059a01001001545d89fccdec1464b440f54ef1fbf51490acaa70f",
+        "whole_repo_complete": false
+      },
+      "latest_dupe60_selected_index_review": {
+        "path": "docs/research/dedup-500/dupe60-selected-index-audit-20261016.json",
+        "sha256": "2827b47d490812e6ed3774834e3a7234c8e3672af64c943a08ce56a2ef387f62",
+        "whole_repo_complete": false,
+        "passed_per_run": 23,
+        "runs": 2,
+        "scope": "15originaltests+8controls onwhole4unchangedmodules withdataadapters/realRayon/exactrustc-hash; cullingandcomponentgrouping recall/safetylimits reproduced. No wholeCargo/CLI/dependencylockparity/performance/currentRoot/adoption."
+      },
+      "latest_dupe60_whole_native_review": {
+        "path": "docs/research/dedup-500/dupe60-whole-native-partial-source-review-20261016.json",
+        "sha256": "91746a8d278bca6f11e6bf18510a40859b1f30aa1025961442152ee18a65bf72",
+        "whole_repo_complete": false,
+        "whole_production_rust_implementation_read": true,
+        "original_tests": 98,
+        "original_suite_runs": 2,
+        "actual_cli_controls": 8,
+        "actual_cli_runs": 2,
+        "fully_read_files": 42,
+        "tracked_files": 97
+      },
+      "previous_primary_evidence": {
+        "path": "docs/research/dedup-500/registry-coverage-audit-v126-20261016.json",
+        "sha256": "3a0c25d69523fd19087bc160acd7b5eaa38e5745d2ddf387ef658185db1382d4"
+      },
+      "latest_registry": {
+        "path": "docs/research/dedup-500/registry-coverage-audit-v171-20261019.json",
+        "sha256": "1369ff4c6e6873ad4fcaa0a6b0c1cabdd069ff95a59aa357e3e028fd1c36c46d",
+        "fully_reviewed": 145,
+        "remaining": 355,
+        "scope": "Fullsource review completeness differs from whole-runtime qualification."
+      },
+      "current_20261102_supplement": "docs/research/dedup-500/gitdupe349-source-review-v16-20261102.json",
+      "latest_partial_349": {
+        "path": "docs/research/dedup-500/gitdupe349-source-review-v16-20261102.json",
+        "sha256": "54dbb5bd1bc1310478345052a2d152a11d690c951bfbd7980d2a821456213168",
+        "scope": "47whole reads+144remaining=191; all cached reviewed-file SHA256 revalidated now. Source remains incomplete; isolated pure tests do not equal whole upstream runtime."
+      },
+      "latest_partial_347": "docs/research/dedup-500/nes347-source-review-v104-20261102.json",
+      "historical_registry_count_scope": "Older aggregate counts are dated snapshots only; current global500 complete count not recomputed in this update. Do not infer completed count from repository index.",
+      "current_20261103_registry_references": [
+        {
+          "path": "docs/research/dedup-500/gitdupe349-source-review-v91-20261103.json",
+          "sha256": "5b696d60e3830ffaee6610a7306c16cd715a06a9128a0af75ea62010c8e1af3b",
+          "index": 349,
+          "full_manual_review": true,
+          "scope": "Complete pinned manual source review: 189 whole text files+2 individually reviewed images=191/191 blobs. Full upstream suite not run; isolated pure controls separately recorded.",
+          "upstream_tests_run": false
+        },
+        {
+          "path": "docs/research/dedup-500/cargodupes350-source-review-v23-20261103.json",
+          "sha256": "0f0ba6221827d64288b4e5eea1ab334cb234ff3caa68d1569243abaad7d847e4",
+          "index": 350,
+          "full_manual_review": true,
+          "scope": "92/92 tracked files fully manually reviewed; exact pinned tree partition and every local SHA256/Git blob SHA1 verified. Full upstream suite unrun; prior33 isolated controls separate.",
+          "upstream_tests_run": false
+        },
+        {
+          "path": "docs/research/dedup-500/spotify351-source-review-v2-20261103.json",
+          "sha256": "b80d2022bb46806b0c4c28051a07295b89a3f243d3807022d032eadd3e0143cb",
+          "index": 351,
+          "full_manual_review": false,
+          "scope": "All6 tracked blobs read/viewed; original Python control flow with synthetic adapters executed, external README screenshots unreviewed; full review remains false",
+          "upstream_tests_run": false
+        },
+        {
+          "path": "docs/research/dedup-500/phash355-source-review-v341-20261103.json",
+          "sha256": "ba6d604cb53ba007babaea631d4c5f747b0c44d951a5d28dccd6ae29b7596255",
+          "index": 355,
+          "full_manual_review": false,
+          "scope": "CImg read to EOF except user-deferred lines42193-42219; three SUO FAT/MiniFAT stream inventories extracted, binary semantics pending. No upstream runtime qualification.",
+          "upstream_tests_run": false
+        }
+      ],
+      "current_20261102_supplement_scope": "Historical partial349 audit preserved as dated snapshot; latest registry reference is now the completed v91 source review, not runtime qualification.",
+      "current_source355_progress": {
+        "path": "docs/research/dedup-500/phash355-source-review-v341-20261103.json",
+        "sha256": "ba6d604cb53ba007babaea631d4c5f747b0c44d951a5d28dccd6ae29b7596255",
+        "index": 355,
+        "full_manual_review": false,
+        "scope": "CImg read to EOF except user-deferred lines42193-42219; three SUO FAT/MiniFAT stream inventories extracted, binary semantics pending. No upstream runtime qualification."
+      },
+      "current_source356_progress": {
+        "path": "docs/research/dedup-500/jimagehash356-source-review-v46-20261103.json",
+        "sha256": "3378b97a7bed39d569e72a27dc98abc13a185fc4f3c20cd28971f15e3b8a56e0",
+        "index": 356,
+        "full_manual_review": false,
+        "scope": "78/142 artifacts inspected:65whole text+13image displays;64tracked and external README assets pending. Java absent, upstream unrun, missingwhite.jpg unresolved.",
+        "pin_audit": "docs/research/dedup-500/jimagehash356-review-pin-audit-20261103-v1.json",
+        "pin_audit_sha256": "5cece6f25f956e9ff06bd97adfe046124e44b6537cca56459f0fc6f938b24400"
+      },
+      "current_source357_progress": {
+        "path": "docs/research/dedup-500/stashbox357-source-review-v254-20261103.json",
+        "sha256": "5353a3c18f4120e349722f4c5e2f07106b30fc4e3bf4d1ca54cb26c87935b8c7",
+        "index": 357,
+        "whole_files_read": 938,
+        "tracked_remaining": 5,
+        "full_manual_review": false,
+        "upstream_tests_run": false,
+        "pin_audit": {
+          "path": "docs/research/dedup-500/stashbox357-review-pin-audit-20261103-v14.json",
+          "sha256": "3297b21fec8a24ad228b625e73310ece30efa4876a42bd3c1504a064c07d76fe"
+        },
+        "scope": "All 938 whole-file receipts and exact 943-blob pinned tree partition verified; no upstream suite or global500 completion claim."
+      },
+      "current_source359_progress": {
+        "path": "docs/research/dedup-500/imagehash359-source-review-v12-20261103.json",
+        "sha256": "d96adeb9426c31c669dda599d7c7b1885b045c00c93a5d80b1b321a4c4535882",
+        "index": 359,
+        "full_manual_review": true,
+        "whole_text_files": 62,
+        "visual_files": 14,
+        "tracked_remaining": 0,
+        "upstream_tests_scope": {
+          "path": "docs/research/dedup-500/imagehash359-upstream-diagnostic-test-20261103-v1.json",
+          "sha256": "b47c448ebcd5c4fcbef1358976ba02248e3dedb3c02693da0ea13c37e8a66081"
+        }
+      },
+      "current_source359_test_scope": {
+        "path": "docs/research/dedup-500/imagehash359-upstream-diagnostic-test-20261103-v1.json",
+        "sha256": "b47c448ebcd5c4fcbef1358976ba02248e3dedb3c02693da0ea13c37e8a66081"
+      }
+    },
+    {
+      "requirement": "combined_decode",
+      "status": "partial_verified",
+      "evidence": "docs/research/dedup-vendor-recipe-full-decode-audit-20261013.json",
+      "evidence_sha256": "521508154610fbf7085b1db6bff70f78b00400f98df40db84bfc9cb52d5709f8",
+      "remaining_or_scope": "Full frozen cache-v3 predecessor996pass6ignored154targets verified. Current runner178selected4targets pass, complete runner gate being prepared. Parallel RootAPNG/ICO/app drift unqualified by these snapshots. No latestRoot/allfeatures/platform/formats proof.",
+      "latest_current_no_feature_evidence": "docs/research/dedup-current-no-features-complete-v2-audit-20261014.json",
+      "latest_current_no_feature_scope": "Historical264passed2manualignored nofeature gate predates true-latch/fused/currentcore source revisions. Preserved old qualified snapshot only; not latest mutableRoot qualification.",
+      "latest_frozen_v4_gate": "docs/research/dedup-root-guard-snapshot-v4-nolto-decode-audit-20261015.json",
+      "latest_frozen_v4_scope": "214pass5manualignored across5selected decode targets, source unchanged and binaries retained; noLTOdiagnostic profile on capturedv4, not latestRoot/currentalltargets or released/defaultprofile qualification.",
+      "latest_projected_integration_runtime": "docs/research/dedup-projected-integration-cached-library-audit-20261015.json",
+      "latest_projected_integration_runtime_sha256": "e8f34480f1e751c0aa1d17221a6d52e374d63288a7c3c3ef8ac52974cd0039f0",
+      "latest_projected_integration_scope": "Complete current projected_portfolio integration file25pass1manualignored against explicitly pinned cachedlibraries, includes12missing-source scenarios and6recoveries. Cached production library is not a freshcurrentRoot/fullalltargets rebuild. Fullimmutable415combined baseline remainslive.",
+      "latest_frozen_baseline_failure": "docs/research/dedup-baseline-worker-observer-sandbox-failure-20261015.json",
+      "latest_frozen_baseline_failure_sha256": "34d7ed4ca70879904350f72e182cedffaf31924ab257e940558909aea027a2d8",
+      "latest_complete_frozen_attempt": {
+        "audit": "docs/research/dedup-complete-collection-terminal-audit-20261015.json",
+        "sha256": "96f34ddbbb2004a962e75fd8a1bb95f1f34bebc84ad04f4a3e88a4b36b81a1c3",
+        "passed": 2056,
+        "failed": 6,
+        "ignored": 86,
+        "targets": 162,
+        "scope": "Frozen415alltargets complete, notpassing.6externalpsobservations denied. No originalfailure promotedtopass."
+      },
+      "latest_active_full_gate": "docs/research/dedup-common-worker-fixed-baseline-gate-v2-20261015.json",
+      "latest_active_full_gate_scope": "Actualsession66251live; immutable2testfileoverlay baseline compiling, all162targets retained. No terminalresult/currentRoot/newcache/sourceintegration qualification yet.",
+      "latest_portfolio_diagnostic_profile": "docs/research/dedup-trace-portfolio-live-profile-20261015.json",
+      "latest_portfolio_diagnostic_profile_sha256": "f006c86495db8e0ea8d972cd9a4707a3818f781dd9f55b2ff30223ca88d9fb3e",
+      "latest_portfolio_profile_scope": "Actual owned candidate integration process99033 sampled2seconds while full40test target remainslive. Candidate library/test opt0; descriptor/gradient/linear sampling paths observed. Not release opt3 profile, entire operation timing, physicalIO, native inference, hardRSS or speedup/scaling proof. Root unchanged; optimized profiling waits for gates and quiescence.",
+      "latest_trace_root_adoption": "docs/research/dedup-additive-trace-root-adoption-20261015.json",
+      "latest_trace_root_adoption_sha256": "e6fdda5b643fa0b06bd3be90803e6a9debafd76e2d441b02c1bd203a5ae209ee",
+      "latest_trace_root_scope": "Root additive trace API adopted from actual candidate machine code: full40portfolio integration tests pass0ignored0filtered;38old target names plus original36-combination helper and new trace guard/error/counter regression independently verified. Existing API and guarded body preserved. Production module matches qualified source; tests only formatted. Frozen baseline Core/decode deps and reused typecheck recipe env, not fresh current Root all-target Cargo/platform/LoFTR/corpus/recipe/performance proof. Native campaign fixed binary still old;96unknowns cannot gain counters retroactively.",
+      "latest_frozen_complete_gate_failure": "docs/research/dedup-common-worker-fixed-baseline-audit-v2-20261015.json",
+      "latest_frozen_complete_gate_failure_sha256": "5637e54910ad6cf7a0d39d98dc2d4d7cb0cbbcbf937014ad73f4a1ad9c4a86e1",
+      "latest_frozen_complete_gate_failure_scope": "Complete162targets/3378source snapshot:2057pass9fail86ignored. Native worker observers now pass;6explicitENOSPC plus3raster missing-entry/issue assertions keep fullgate failed. Original failure preserved. All162retained machine-code targets replaying after owned incremental cache release; live report not immutable evidence or passing gate. Not latest Root after concurrent crate extraction.",
+      "latest_frozen_baseline_complete_replay_audit": "docs/research/dedup-common-fixed-baseline-replay-audit-v3-20261015.json",
+      "latest_frozen_baseline_complete_replay_audit_sha256": "662c548bba4504269f9566b73b31afbe61b7b1aa534ec8b04fbbda000b3c4fec",
+      "latest_frozen_baseline_complete_replay_scope": "All162retained lib/integration targets and3378frozen sourcepins independentlyaudited afterownedcache-release/ownTMPDIR recovery:2066pass0fail86originalignored,no filters orpruning. Sameoriginalmachinecode/nativeworkerobserveroverlay, complete fresh--list matched. Priorfull9failureENOSPCresult preservedfailed. Not latestRoot aftercache/trace/crate-extraction, native458/currentcorpus/platform/allformats/opt3/performance proof.",
+      "latest_full_candidate_resume_audit": "docs/research/dedup-common-candidate-v3-interruption-audit-v2-20261015.json",
+      "latest_full_candidate_resume_audit_sha256": "2e74d7a3cd939a2b1aff8e8725ada4759db1703aaa108b70ed1fba12c0fff978",
+      "latest_full_candidate_resume_scope": "IncompleteV3preserved, samefull162targetv4 gate resumedsource3378 andguardsverified. Setup/processobservation only, no passingcandidate/latestRoot/wholeplatform/resource/performance qualification.",
+      "latest_current_workspace_portfolio": {
+        "evidence": "docs/research/dedup-current-portfolio-decode-v1-20261016.json",
+        "sha256": "5c051017659cd3283102f0930c6caff88078b7e73acbdb07c4af9e2d970ab4b6",
+        "passed": 40,
+        "ignored": 0,
+        "filtered": 0,
+        "limits": "Decode portfolio integration inventory only; no native learned inference, all corpus, all formats/platforms or full workspace completion."
+      },
+      "current_20261102_supplement": "docs/research/dedup-500/native-decode-all-targets-qualification-20261102-v1.json",
+      "current_drift_audit": {
+        "path": "docs/research/dedup-500/decode-prior-gate-drift-20261103-v1.json",
+        "sha256": "13b84605602a454c2ee7e5cae2bb86798d40ecc82b33c1eb668c28aa9af1e932",
+        "changed_pins": 20,
+        "current_gate_proven": false
+      },
+      "current_20261103_terminal_run": {
+        "path": "docs/research/dedup-500/decode-tests-revalidation-terminal-audit-20261103-v1.json",
+        "sha256": "eb943648e899600b91805bc63356b6fcea808445b398af363ea9614f8556f4e0",
+        "status": "terminal_exit0_source_drift",
+        "passed": 1116,
+        "failed": 0,
+        "ignored": 8,
+        "targets": 170,
+        "scope": "Completed mutable-tree run;10source pins changed during execution. Not a single immutable snapshot or latest-source parity proof."
+      }
+    },
+    {
+      "requirement": "native458",
+      "status": "verified_fixed_old_snapshot_not_current_parity",
+      "evidence": "docs/research/dedup-current-native-bank-complete-audit-20261013.json",
+      "evidence_sha256": "95d298aa5c74a3c255770781ddd5fbab10677b5582aa531646407d8b756e6533",
+      "remaining_or_scope": "Historical458directions and later full229atomic positivepairs verified on their respective older frozen sources. Current linear runner only small synthetic/actual self controls; full latest-source native corpus parity missing."
+    },
+    {
+      "requirement": "formats_and_platforms",
+      "status": "open",
+      "evidence": "docs/DUPLICATE_LIBRARY_CONTRACT.md",
+      "evidence_sha256": "7473d42472a0ceccdcedf82ec7ddf68853b9e824069caac74d2e1a124f891ddf",
+      "remaining_or_scope": "Frozen Mac default+decode991 inventory and actual native controls. Linux default worker55 and Windows default compile-only retained. Full latest-source formats/frames/IO/platform/feature matrix remains unproven.",
+      "latest_fused_candidate_windows_check": "docs/research/dedup-fused-exact-windows-v2-audit-20261014.json",
+      "latest_fused_candidate_windows_scope": "Isolated actual fused-v3 exact production module WindowsGNU metadata/type check using real previously Cargo-built Windows dependencies and host derive macros. No linking/Windows execution, platform filesystem/mutation controls, testcode, fullcrate/Cargo/decode/native or wholeoperation performance proof. No Root adoption.",
+      "latest_windows_strict_fix": "docs/research/dedup-exact-windows-strict-after-v2-20261015.json",
+      "latest_windows_strict_scope": "Strict isolated current exact module WindowsGNU metadata check passes; no Windows linking/runtime/fullcrate proof. Windows sparse fixture setup and CI inclusion edited, runtime pending.",
+      "native_windows_scope": "Committed415443172 actual WindowsMSVC strict nofeature71pass2manualignored, including all3largefile tests. FullmultiGiB comparison/allformats/decode/Linux/otherplatform qualification remains open.",
+      "latest_native_windows_exact_evidence": "docs/research/dedup-windows-native-run-38641764249-audit-20261015.json",
+      "latest_native_windows_exact_scope": "Actual WindowsMSVC strict -Dwarnings nofeature Cargo lib/exact_files/exact_large_files complete native runs at committed415443172.71passed2manualbenchignored; all3largefile tests executed, including u64size admission/discovery and bounded cancellation. 4GiB/1TiB sparse logical lengths only, not fullmultiGiB equality/physicalIO/hardRSS, wholelibrary/decode/collection/corpus/performance proof. Remote binary artifacts not fetched or independently --list enumerated; declared execution count/result/names/0filtered log and successful job checked.",
+      "latest_general_ci_state": "NativeWindows71pass2manualignored at415; overallCIfailed onformatter/missingLibTorch/wildcards+unmaintaineddeps. Proposed7fileformat/manifest correction passes fullworkspacefmt, LibTorch setup syntaxchecked. SVG/pastey migrations isolated, not Rootadopted or fullCIqualified.",
+      "latest_selected_sequence_controls": {
+        "path": "docs/research/dedup-current-pixel-sequence-v3-20261016.json",
+        "sha256": "6759d2f0406418ed14a9d9e330351a6f7360249143718f0f756f320fb330338e",
+        "tests_per_run": 22,
+        "runs": 2,
+        "scope": "Whole3currentmodules/3integrationfiles+selectedunchangedlocalhelpers. Newsubsetidentityregression. FocusedCargo independentlyresolvedlockwithrootconstraints; no fullcrate/decode/rootlock/platform/quality proof."
+      }
+    },
+    {
+      "requirement": "visual_publication",
+      "status": "partial_verified",
+      "evidence": "docs/research/dedup-visual-publication-audit-20261013.json",
+      "evidence_sha256": "58495988ec7e17c78cf9cf229a4843ab73866823f48d4491af8caf110e3d2a35",
+      "remaining_or_scope": "Targeted publication60tests/8targets included in frozen991 inventory. Latest-root/platform/all specialized wrapper matrix missing; new consensus not yet routed through collection/publication defaults.",
+      "latest_flat_file_publication": "docs/research/dedup-flat-file-publication-cached-library-20261015.json",
+      "latest_flat_file_publication_sha256": "29ea5745dfc4ca0442939083b61296c10e13eb8a2497f2226bae5ffcdac881f5"
+    },
+    {
+      "requirement": "local_publication",
+      "status": "partial_verified",
+      "evidence": "docs/research/dedup-local-mixed-publication-audit-20261013.json",
+      "evidence_sha256": "314e0c92a339a40bbb8526e67baf2127c57a8bed57c35100145c18d50e97aa4d",
+      "remaining_or_scope": "Targeted20tests and frozen991 inventory. Every specialized wrapper/current native consensus collection/publication route still unqualified.",
+      "latest_general_ci_state": "NativeWindows71pass2manualignored at415; overallCIfailed onformatter/missingLibTorch/wildcards+unmaintaineddeps. Proposed7fileformat/manifest correction passes fullworkspacefmt, LibTorch setup syntaxchecked. SVG/pastey migrations isolated, not Rootadopted or fullCIqualified."
+    }
+  ],
+  "completion_proven": false,
+  "previous_ledger": "docs/research/dedup-goal-coverage-ledger-v491-20261103.json",
+  "previous_ledger_sha256": "147381c408eee111ac36ec072fbf7439d821cc8217d07c15b1921a1f20b54e52",
+  "current_decode_gate": "docs/research/dedup-500/native-decode-all-targets-qualification-20261102-v1.json",
+  "explicit_ignored_followup": "docs/research/dedup-500/native-decode-eight-ignored-followup-20261102-v1.json",
+  "current_minimal_gate": "docs/research/dedup-500/native-minimal-all-targets-20261102-v1.json",
+  "latest_source347": "docs/research/dedup-500/nes347-source-review-v104-20261102.json",
+  "remaining": "Corpus recall/precision, held-out negatives, general RAW development, format/platform execution, whole-process resource bounds and full500review remain unproven. Historical requirement evidence is preserved as historical; no blanket current-source or all-case qualification inferred.",
+  "current_exact_files_revalidation": "docs/research/dedup-500/exact-control-character-path-regression-20261102-v1.json",
+  "current_video_exact_control": "docs/research/dedup-500/video-exact-folder-control-20261102-v1.json",
+  "latest_source349": "docs/research/dedup-500/gitdupe349-source-review-v91-20261103.json",
+  "current_exact_traversal_denial_control": "docs/research/dedup-500/exact-traversal-denial-controls-20261102-v1.json",
+  "revalidation_scope": "Two new native CLI receipts checked against current exact/CLI source hashes and retained binary hash. Latest349/350/351/355 registry audit files read and hashed; no full all-repository pin audit or whole-workspace rerun. Historical snapshots retained with their original scope.",
+  "latest_source350": "docs/research/dedup-500/cargodupes350-source-review-v23-20261103.json",
+  "latest_source351": "docs/research/dedup-500/spotify351-source-review-v2-20261103.json",
+  "latest_source355": {
+    "path": "docs/research/dedup-500/phash355-source-review-v341-20261103.json",
+    "sha256": "ba6d604cb53ba007babaea631d4c5f747b0c44d951a5d28dccd6ae29b7596255",
+    "index": 355,
+    "full_manual_review": false,
+    "scope": "CImg read to EOF except user-deferred lines42193-42219; three SUO FAT/MiniFAT stream inventories extracted, binary semantics pending. No upstream runtime qualification."
+  },
+  "current_library_unit_revalidation": {
+    "path": "docs/research/dedup-500/library-unit-revalidation-20261103-v1.json",
+    "sha256": "1a14d438d8192033eeb712c57e7ceda33564c396a1667a002a3d7a6b6634acce",
+    "passed": 51,
+    "failed": 0,
+    "ignored": 2,
+    "scope": "Current local macOS no-default-features library unit target. Raster/decode/LoFTR modules excluded by feature gates. Two original manual matcher timing tests ignored; no all-format/platform/resource/performance qualification."
+  },
+  "current_20261103_no_default_full_tests": {
+    "path": "docs/research/dedup-500/no-default-tests-revalidation-audit-20261103-v1.json",
+    "sha256": "574b15c8dd83afc6a9139ba3548d32b316f92811746a08bbf246c11c4961f62e",
+    "passed": 335,
+    "failed": 0,
+    "ignored": 2,
+    "scope": "Complete selected no-default --tests run on local macOS, source pins unchanged.121 zero-test binaries do not qualify gated features. Original2 manual timing tests ignored. No decode/raster/LoFTR, other-platform, wholeworkspace, format parity, hardRSS or performance qualification."
+  },
+  "current_decode_revalidation": {
+    "path": "docs/research/dedup-500/decode-tests-revalidation-terminal-audit-20261103-v1.json",
+    "sha256": "eb943648e899600b91805bc63356b6fcea808445b398af363ea9614f8556f4e0",
+    "status": "terminal_exit0_source_drift",
+    "passed": 1116,
+    "failed": 0,
+    "ignored": 8,
+    "targets": 170,
+    "scope": "Completed mutable-tree run;10source pins changed during execution. Not a single immutable snapshot or latest-source parity proof."
+  },
+  "source355_revalidation": {
+    "checked_file_pins": 163,
+    "all_match": true,
+    "scope": "Cached complete text and partial source hashes only; manual source completeness and whole upstream runtime remain incomplete. Pin sweep retained from v259; current partial CImg hash independently rechecked in v280 update."
+  },
+  "latest_source356": {
+    "path": "docs/research/dedup-500/jimagehash356-source-review-v74-20261103.json",
+    "sha256": "9aadb34eac7b05294888ff8a61a00b78e0a8c6fcb7f56ccf8928099928f5a6e3",
+    "index": 356,
+    "full_manual_review": false,
+    "scope": "All142 tracked blobs inspected:120whole text/script files and22original image displays. External README/wiki assets and Java runtime tests remain unqualified. Tracked White.jpg differs in case from white.jpg reference.",
+    "pin_audit": "docs/research/dedup-500/jimagehash356-review-pin-audit-20261103-v2.json",
+    "pin_audit_sha256": "92221847173174701b0db889b44e5eb3e2b95739ad58fc508b0ab2667ed18255"
+  },
+  "source356_to_native_followup": {
+    "scope": "Static mapping only; no new runtime gate claimed.",
+    "upstream": "DatabaseImageMatcher changed-content same-ID stale hash risk",
+    "native_existing_tests": [
+      "crates/rrrah-dedup/tests/exact_files.rs::repeated_exact_scan_rejects_stale_equality_after_rewrite_and_growth",
+      "crates/rrrah-dedup/tests/cache_reload.rs::failed_reload_never_returns_warm_fingerprint_and_repair_retries",
+      "crates/rrrah-dedup/tests/cache_reload.rs::persisted_cache_rechecks_content_and_preserves_previous_publication_on_cancel"
+    ],
+    "source_sha256": {
+      "crates/rrrah-dedup/tests/exact_files.rs": "828fc749501d8ca7fc4e0ecb1fdd68640d37f0c6b2634ea667059b43da28c965",
+      "crates/rrrah-dedup/tests/cache_reload.rs": "9b2a6a6338a469314dd13fa8fd89434432e76c9766b0c87f14425e9ff42a1669"
+    },
+    "limitation": "Existing test source inspected; no new test execution in this followup. Full 500 repository review and broad coverage remain incomplete."
+  },
+  "latest_source357": {
+    "path": "docs/research/dedup-500/stashbox357-source-review-v254-20261103.json",
+    "sha256": "5353a3c18f4120e349722f4c5e2f07106b30fc4e3bf4d1ca54cb26c87935b8c7",
+    "index": 357,
+    "whole_files_read": 938,
+    "tracked_remaining": 5,
+    "full_manual_review": false,
+    "upstream_tests_run": false,
+    "pin_audit": {
+      "path": "docs/research/dedup-500/stashbox357-review-pin-audit-20261103-v14.json",
+      "sha256": "3297b21fec8a24ad228b625e73310ece30efa4876a42bd3c1504a064c07d76fe"
+    },
+    "scope": "All 938 whole-file receipts and exact 943-blob pinned tree partition verified; no upstream suite or global500 completion claim."
+  },
+  "source357_to_native_followup": {
+    "path": "docs/research/dedup-500/stashbox357-native-followup-20261103-v1.json",
+    "sha256": "2cbfe34ce64c44195f6f8d82607638185cf91595196c194a24ed259d8dbc7c3c"
+  },
+  "source357_isolated_hamming_control": {
+    "path": "docs/research/dedup-500/stashbox357-hamming-control-20261103-v1.json",
+    "sha256": "92638d6d40b42b84c30239d8ccd3617762a7ebbd9387385e144c56c4e9270133"
+  },
+  "source357_isolated_tiny_jpeg_control": {
+    "path": "docs/research/dedup-500/stashbox357-tiny-jpeg-control-20261103-v1.json",
+    "sha256": "7ca351997702b408a54e5d2bc9bc3ca084f74c484639a335b634fbc419b84ff8"
+  },
+  "source357_isolated_age_calendar_control": {
+    "path": "docs/research/dedup-500/stashbox357-age-calendar-control-20261103-v1.json",
+    "sha256": "3093b7b37bc6f76163f241019c796f9143db0a05e39caf45f6ced346bef0577e"
+  },
+  "source357_isolated_image_migration_control": {
+    "path": "docs/research/dedup-500/stashbox357-image-migration-control-20261103-v1.json",
+    "sha256": "58428d3bd92e128937fb66ed9b0e34e3061b2f5ec500e5f0f944c9c3fffedefa"
+  },
+  "source357_native_identity_followup": {
+    "path": "docs/research/dedup-500/stashbox357-native-identity-followup-20261103-v1.json",
+    "sha256": "9534751dbdc307b9827c16496ba99621b921189c53a8357ca88d27cacb911d9d"
+  },
+  "source357_isolated_url_control": {
+    "path": "docs/research/dedup-500/stashbox357-url-clean-control-20261103-v2.json",
+    "sha256": "877681de248ca4d9cab035581b15998a8a0838b47cd37be05178f4c40aa586ae"
+  },
+  "source357_isolated_amend_index_control": {
+    "path": "docs/research/dedup-500/stashbox357-amend-index-control-20261103-v1.json",
+    "sha256": "aa969cbc535f3cf5e1448b0ab2c6b5f5cd41ab290a485850c5e573c682126b65"
+  },
+  "source357_site_cache_followup": {
+    "path": "docs/research/dedup-500/stashbox357-site-cache-followup-20261103-v1.json",
+    "sha256": "bb47bd6664754fd3814892c52310e9878ba0ccb08eabafe6f1ee92aa9f4eb44c"
+  },
+  "source357_isolated_diff_control": {
+    "path": "docs/research/dedup-500/stashbox357-diff-control-20261103-v1.json",
+    "sha256": "7630709ad87aaff4aba8654410e7836053f657ab6f83e3d74bbc16388ce21f57"
+  },
+  "source357_isolated_bodymod_key_control": {
+    "path": "docs/research/dedup-500/stashbox357-bodymod-key-control-20261103-v1.json",
+    "sha256": "8e4aee78f6e05f143012b924bde6f7880be7a2132f4aecd74d9f932562c6c246"
+  },
+  "current_native_isolated_three_controls": {
+    "path": "docs/research/dedup-500/native-isolated-three-controls-20261103-v1.json",
+    "sha256": "dc5cf124d286e2dbf245857e85c6a38e66d2cdf124a9445541785000093527af"
+  },
+  "latest_source359": {
+    "path": "docs/research/dedup-500/imagehash359-source-review-v12-20261103.json",
+    "sha256": "d96adeb9426c31c669dda599d7c7b1885b045c00c93a5d80b1b321a4c4535882",
+    "index": 359,
+    "full_manual_review": true,
+    "whole_text_files": 62,
+    "visual_files": 14,
+    "tracked_remaining": 0,
+    "upstream_tests_scope": {
+      "path": "docs/research/dedup-500/imagehash359-upstream-diagnostic-test-20261103-v1.json",
+      "sha256": "b47c448ebcd5c4fcbef1358976ba02248e3dedb3c02693da0ea13c37e8a66081"
+    }
+  },
+  "latest_source361": {
+    "path": "docs/research/dedup-500/perception361-source-review-v37-20261103.json",
+    "scope": "86/94manualartifacts,8pending. Frozen upstream59cases57pass2FFmpegfail. No complete500orqualityclaim."
+  },
+  "source361_native_cache_groups_followup": {
+    "path": "docs/research/dedup-500/perception361-native-cache-groups-followup-20261103-v1.json",
+    "sha256": "81ee661826a3a9840a14965285a789f8503f58851a93d5efc7f800f4b74f766a",
+    "passed": 25,
+    "scope": "LocalMac no-default two integration targets. Four relevant source/test pins checked; not whole-workspace immutable snapshot, all-platform/performance/million-file or image-matching quality. Existing tests run, no new production code or tests added."
+  },
+  "latest_source376": {
+    "path": "docs/research/dedup-500/phash376-source-review-v29-20261103.json",
+    "scope": "167of168blobs accounted across manual/equivalence/visual/structural methods; CImg.h pending, full upstream tests not run."
+  },
+  "latest_source377": {
+    "path": "docs/research/dedup-500/omnipulse377-source-review-v19-20261103.json",
+    "scope": "134 whole pinned text +3 viewed JPEG+1 structural graph fixture /150 blobs;12remain. All site presentation components reviewed as source, no full rendered-site qualification. CPU/Metal/CLI scoped receipts retained."
+  },
+  "source377_runtime_scope": {
+    "cpu": "16 original substantive tests passed",
+    "metal": "Real Apple M4 Max source-path numerical integration and bad-selector passed within scope; original metal lib gate15pass1fail",
+    "cli": "Four authored WAV comparisons; valid8/24bit rejected, opposed stereo collapses to silence",
+    "limitations": "No universal quality, CUDA, Managed GPU, full formats/platforms or production code adoption."
+  },
+  "current_review_followup_20261103": {
+    "scope": "Foreign reference review only; no new production change or native qualification. Does not prove all500 sources or all cases.",
+    "evidence": [
+      {
+        "path": "docs/research/dedup-500/hominoid398-source-review-v3-20261103.json",
+        "sha256": "ca23f41b9a85e06021862b4eaeb806156990ef48f524f1d8e3579bf39893770a"
+      },
+      {
+        "path": "docs/research/dedup-500/hominoid398-data-inventory-20261103-v1.json",
+        "sha256": "b0574d9464f9f21a5e5e33ca5e8b7e2217d1a0d50ffb3998ff9d1cf7ad5d0f26"
+      },
+      {
+        "path": "docs/research/dedup-500/hominoid398-branch-controls-20261103-v1.json",
+        "sha256": "2e763f2f95af8bf525737d9869803cd0064dfce6e55f713971890a4c5661967b"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v1-20261103.json",
+        "sha256": "06341f56e14a9eb683b222cfe2e4b2f6075dc6d35d29368670327d7086fb067c"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-hash-boundary-controls-20261103-v1.json",
+        "sha256": "9456404aa223f1251ebade16bb7be05da05fd2bea374898b5c2629fd7bd128c4"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v2-20261103.json",
+        "sha256": "8fcc306dc01c023e10414cda7c27867ff39195c64a114f9a5c1acb7da8fa1527"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-sqlite-controls-20261103-v1.json",
+        "sha256": "160177e7c53c0d7c7d27e996fa12baae1f9d9ff07f42bc2d27e69e26940f56d4"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v3-20261103.json",
+        "sha256": "2be0cc5a2607112e6b83474e7f08a607649d59f1be0eda40387f0815767b652a"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-image-controls-20261103-v1.json",
+        "sha256": "b28d622782fa348725ea4b5a9beef1f902975ee5423c71dfae57d8611c070f7f"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v4-20261103.json",
+        "sha256": "716cba7ba243b66f1ecec6bfdb7a6d34a58911f5f6d435bd8d18b13dfceead28"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-storage-url-tests-20261103-v1.json",
+        "sha256": "47068acc2ff35679ec325e703d7c7a2d5d391fac865cb770b085b22694b6f0ce"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v5-20261103.json",
+        "sha256": "84cf0a74da38d10762275dfff38d8464acb4b1fe36dd1caa37f43b44e5ec076f"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-cache-scoring-schema-tests-20261103-v1.json",
+        "sha256": "3eacf6f72028ba4a032e5120522a7ebf4158586123827712cce8067bb23d09b9"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-scoring-controls-20261103-v1.json",
+        "sha256": "fde6999f889e2d20d5d8c2eca3e5ef41897d580633229824806678d66b4eb16a"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v6-20261103.json",
+        "sha256": "987dcc386e8cbcf75de967096329cfc12fab33f36db7208f3247ff4cfbdff0f5"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-semantic-synthesis-tests-20261103-v1.json",
+        "sha256": "039aa4a859ed036a498bdead636fbac94db0675fd94f1f2664baf969ef289c6f"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-aggregation-controls-20261103-v1.json",
+        "sha256": "c95e9851b847ad1bf636d20fcd84abefffdca68753f6464f061c1cc660da265e"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v7-20261103.json",
+        "sha256": "07ad146b1d4451923493b0f8d03c7c141986e84f70d55f1f05d825a5a807096b"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-mention-tests-20261103-v1.json",
+        "sha256": "052b8299b1193a3b07e73bbee41c6daad8e15dc3804b335ae523465052674612"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-mention-controls-20261103-v1.json",
+        "sha256": "1a3bc3cb47db70a73b27f71dcd2618d864e5e994d3856fb7a551399f82f243ed"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v8-20261103.json",
+        "sha256": "a3fb111457d70f2d7f09efc7281224ee102ad8ef142ddc78a7572361e17fe513"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-xml-js-tests-20261103-v1.json",
+        "sha256": "a650da8a20a868ad7c8ea83edb1a73059fb42999927ba930b49eb69efae582d1"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-parser-controls-20261103-v1.json",
+        "sha256": "2eafe1627b3a0965cb09933a36573388b901376efd626b5a8190a9d186b0c550"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v9-20261103.json",
+        "sha256": "b4d7905e67895a0013e70f03a21f047ee3d234d33734ef2c3282e0661e9d734e"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-quota-telemetry-tests-20261103-v1.json",
+        "sha256": "b6e6d48cdb5dbe111daee3e94b440704a726aafcc5de559f4b24128d631dfadb"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-quota-controls-20261103-v1.json",
+        "sha256": "b152b803d7c46b8fca2cc923bda21af11a00b9da6658d1f7471f19074e2e9033"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v10-20261103.json",
+        "sha256": "c130eff9d07fec4737db4f041eda4fd21487ea637e99d8b103e0f33449e7d618"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-method-tests-20261103-v1.json",
+        "sha256": "7e83957d863cc41c3eeffd18fc2cc0e7f33627512a8fe9335002bdd5a4c1f48d"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-method-controls-20261103-v1.json",
+        "sha256": "4f4f4533e7b0cba6613e1a3c5baea6eb773e1d768f6f18da78d1db7efcb67f80"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v11-20261103.json",
+        "sha256": "13e52ad62b9c28916b70e964c49b48fd3694d20b92b72bf9386c014cf030d60b"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-api-discovery-tests-20261103-v1.json",
+        "sha256": "4bb57aeb8f10283a14ce282ff1158b60e9dfdebd228b868e1369e5769db96f2d"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-discovery-controls-20261103-v1.json",
+        "sha256": "c9c3d22bdc57ce5a758c0862b22278d8c689234a415136b244d3b922dba9cfc3"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v12-20261103.json",
+        "sha256": "a1a671e68d27a1e00ba52416ff8344e31e690fec4d82768d50e3ab6239ccca77"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-pipeline-trending-tests-20261103-v1.json",
+        "sha256": "79100f54adf9e099b0b4bebab5f79876af8a51c8589b21773fddf689843b6fd4"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v13-20261103.json",
+        "sha256": "ca7dc360465839de834fb14126e0d9ce78b85e7c811ec56cca3a7b239578ae86"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-cli-identity-tests-20261103-v1.json",
+        "sha256": "c75699cb6a299af083388a948b973767937a22939e1ef074ea97f80bbff119d5"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v14-20261103.json",
+        "sha256": "62894671d64d42fb64b2d76b87b493c5fd06772e9885acc54511b9f6c3ef81f2"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-pdf-tests-20261103-v1.json",
+        "sha256": "221ee3dd570fc065b17d5ad7068393b0b28b800443bb70b86400f4787219c30f"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-pdf-token-controls-20261103-v1.json",
+        "sha256": "ca31785ce97b63e8709046b6fffdb01625f5c46aee24e00a4a134be3096bc6fd"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-real-pdf-controls-20261103-v1.json",
+        "sha256": "a20bb177570f9bbc3c9ff32e5f4480f233db7a74572ba86ab7d8939dfdf37ad2"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v15-20261103.json",
+        "sha256": "d38e1669a50bfe64d06f18e26d1d54a27827700cf4da733bacc5aa24e6e3bc07"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-real-video-controls-20261103-v1.json",
+        "sha256": "e0030f61d0e146c9fa3fa82d3c215311081ba81298abdd20a39fc28150b659bf"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v16-20261103.json",
+        "sha256": "5a2b0c39fa5a0661b08311da52f995f640f67d8b327cb17e7406c0d211b9c199"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-profile-version-tests-20261103-v1.json",
+        "sha256": "5839d8ee939ed5193e008015466d25037aadcca3379d4d04b56e31172fa2a24b"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-profile-roundtrip-controls-20261103-v1.json",
+        "sha256": "0d5578e097ce5f7738158826ecc272e24316e6990df0a8a9f0542e0de9afaf48"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v17-20261103.json",
+        "sha256": "4f92b26ceb53a53d50744c2e6ae98b0380a7a821bac80b4580caad56e40749a5"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-youtube-tests-20261103-v1.json",
+        "sha256": "e38635dc03202ff00da30dd46b940b22cf64693688b3c196f0e569ba40088a65"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-transcript-boundary-controls-20261103-v1.json",
+        "sha256": "e8d94de6ec0d5500fa3bd8fc2affcf8a69ff7620a742f00a29878d1f8f9e45f3"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v18-20261103.json",
+        "sha256": "77b02e684ee85574ddc99dc95ab66abc45132c46691cdf9a60f8c2bd667ad296"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-wayback-tests-20261103-v1.json",
+        "sha256": "ffb11dec566eafc495c3f32e267aa18acdc5de00c08b9fe2548a66693f09407e"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-wayback-controls-20261103-v1.json",
+        "sha256": "10c804005bb190b91b58eee3f67103080aec23268eabf3e7135f1c1b7fea2fdf"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v19-20261103.json",
+        "sha256": "00e1e39cd83d6031fd816e9c09fd729a163a3d6c171556aea09331e2716ab41c"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-token-backend-tests-20261103-v1.json",
+        "sha256": "24935a168a47ab5f331b0236a4508a90b393ab0622dbce3a8d97bd4953a499bf"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-lock-inventory-20261103-v1.json",
+        "sha256": "1f07de6ba534813efa0707ab538e4df1c77da04c8f90c4a5cf47f3875aebca05"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v20-20261103.json",
+        "sha256": "bfeafdce152fe3d54b0a46d7b1d8cecaa400655c9e8bb0bc6d3e78e726b8b63e"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-output-controls-20261103-v1.json",
+        "sha256": "4fe3cccdc1cdf102d1deb196fb14e15482336b604ea1cc336a93a215f3b22b64"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v21-20261103.json",
+        "sha256": "b79f2ea510ee81e025829effb652c3e1f2e527a3c251123cff9db3e152aea630"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-bs4-followup-20261103-v1.json",
+        "sha256": "ca15214bbf5ce36f9b76c091ac9e7b52e77d3b9d4f4baca9975497feefbed6db"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-forum-controls-20261103-v1.json",
+        "sha256": "1dec9a352c78a969a50f0c5825696761fa807ee53d7d8d8dc2bb3e3dbaf7212e"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v22-20261103.json",
+        "sha256": "c9b40cd6fc5e21a626180cd39e18f7afe665d3357b4025e3366f4211e5c7ccab"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-recall-controls-20261103-v1.json",
+        "sha256": "4d170e9a043b71a6ac38c6c33b3e9de7ffc77e8de492a082ace56f0045f4bd0b"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v23-20261103.json",
+        "sha256": "d1dd92abe3199080c12c103d88db4684dd372600b51d2aab4af525bafee59cae"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-search-tests-20261103-v1.json",
+        "sha256": "8aab0c538c1aba5f18bdc7d89e12a365a7133ebfc67b3d4e4d0cf383e15ce482"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-search-controls-20261103-v1.json",
+        "sha256": "b347f50aa94f7fcabcb297ea6b3f613471d5e91fbda1880b804e48e66bfcaf1a"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v24-20261103.json",
+        "sha256": "ecd612bb07332521ab860f8f45dcc4d83d164ff634fee0ef57cccc525b709c78"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-scraper-tests-20261103-v1.json",
+        "sha256": "1b981e04e330015d1a3ec6b53f456a46a06e1db946f2b39fc61b6a636fb85bbe"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-scraper-controls-20261103-v1.json",
+        "sha256": "7b3b6f45c50e12cd0372d55d59bc5f5426fdaef7b526d1a4e940e307f782d46f"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v25-20261103.json",
+        "sha256": "f7b5720de6f7040b55ec1063c5f7ad11e09047d98ebafefe93d0f6b11feb41ed"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-quote-metadata-tests-20261103-v1.json",
+        "sha256": "5255e32a125fbb174857e32b7dd8613091b097c2231625e8558846638646285c"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v26-20261103.json",
+        "sha256": "3cc265ad861dbf0e81e6f1cd5710d73bab74da713640ef6db8c4b4921001ad11"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-banner-tests-controls-20261103-v1.json",
+        "sha256": "3e9cbe7b0feae3b9c6ab4af6a7331a9f044d3dc9339ec220878ebe3525187f45"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v27-20261103.json",
+        "sha256": "d1497ae9adb8463cade80d8997a2de0aa6050c2ac1c461dca373d206065e191a"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-doctor-controls-20261103-v1.json",
+        "sha256": "4db1a072174e6ddca4b01de4553f146b05211b02a45d20508bf4f3323d5af64d"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v28-20261103.json",
+        "sha256": "d2b12a13645b06aa4dfa7f82297f51125237ab0c5cfa703ca67791375767bd7a"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-thread-tests-20261103-v1.json",
+        "sha256": "edde1a004b811445bcdac8657468c707b975ec089e75c936fa9df4d73953fe8b"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-thread-controls-20261103-v1.json",
+        "sha256": "c53cee9da80502c4788c7cd250db638d1d1d09191d6dec82c6458d1cd883a5c3"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v29-20261103.json",
+        "sha256": "187237e79c602f0d2df46b0c7e0b94b5a3064793689271930d275bb0bceb72dc"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-wheel-controls-20261103-v1.json",
+        "sha256": "4b0e9a482ef921228bafb5d1a501126948d1fd41bc3bbc0a00ece29dc56b4214"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v30-20261103.json",
+        "sha256": "8a82f5b5c07fe19fe04573b22dd11d174ad81ee83ba08fa7d807fdf4f68b00de"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-clean-wheel-imports-20261103-v1.json",
+        "sha256": "3c45651db41be74693d5696da77a726a9ef6d01f7010615cf6a46df05675f755"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-clean-wheel-fallback-20261103-v1.json",
+        "sha256": "d391506585dd1d771fd970effec292acfd44e14830079b4b1c82d27e7f684648"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v31-20261103.json",
+        "sha256": "ff5c30181d9c1729b9dff30173026f58edfd44e799c01b6273e82e073c538618"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-screenshot-tests-20261103-v1.json",
+        "sha256": "4ff1762d139e5f9689f3424eae5a760d794e630c7960b9ee16a87318c522e160"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-screenshot-controls-20261103-v1.json",
+        "sha256": "d1571533ad520b150c6f4ce6179cbb5e2299343bc3069dda22b084a60bbcd7d5"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v32-20261103.json",
+        "sha256": "058e18ecfb61135222241b34e60fca0a8436ce793b6f2edb5e2a6643babe3190"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-explorer-tests-20261103-v1.json",
+        "sha256": "ee5e9b28cadedfe0230aea557981c0b96eff242ca7de82397c18fb13c293cb5d"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v33-20261103.json",
+        "sha256": "e0793a75d1be1f1b8e40d9a866319376e91d2ce96dc74825889973f50558e997"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-symbol-tests-controls-20261103-v1.json",
+        "sha256": "388d93e035452562aa33a2bc6566fffd8db869851183db14554d92994318259c"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v34-20261103.json",
+        "sha256": "b41939499eafb448b20cf1dc1b3fa39c8d836e1c098374148f3f8ab0ed761ad9"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-fetch-tests-controls-20261103-v1.json",
+        "sha256": "777905c0741c3405124551388fb02cb23e28ddba581b2267ce99d7a548e54c2a"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v35-20261103.json",
+        "sha256": "092886efdcc9698c112670c65ce88e0b3ef59e072e531b8426e0540f614985b0"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-docs-crawler-tests-controls-20261103-v1.json",
+        "sha256": "28f0d3ea67e4ac7f5d0686ab8618b505a7c21bf8774e13eb99261799840963be"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v36-20261103.json",
+        "sha256": "97b16e4813bb4898c0e074e33797a50e52a7d8abd46ea1253c80c6d0f776e438"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-render-partial-batch-tests-controls-20261103-v1.json",
+        "sha256": "90062f3ed1358d6f7aa768bbf1f12f729fd203b0a4f6bd371a4c0e463e4d5e36"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v37-20261103.json",
+        "sha256": "d8d8e37390cd63a393626b30afe7b93b41796b5f88c076790e7571b4f0f67cb7"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-corpus-documentation-audit-20261103-v1.json",
+        "sha256": "58f6cb802a8b78a9f559e6f8fe840c4e067bfcf6f99af55566a0174fb8360f0e"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v38-20261103.json",
+        "sha256": "fde22a4a64c5b2fc40c876452f4569222a8eddd608f798d03f21d48d6318311f"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-wal-pinned-reader-control-20261103-v1.json",
+        "sha256": "8f27ef4f6e43ddbaf8849e8c3a16d9e4054b3c0bfa39fccc03060e08ca5af039"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v39-20261103.json",
+        "sha256": "f438b71ffabb0db4aace4cf1c6d149d43d64ca3e6e4444b8c12e1af00076c809"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-readme-claims-audit-20261103-v1.json",
+        "sha256": "896e9d762be90c97d776b086639536e28b4c14ed09d7244be477b3b56efd0545"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v40-20261103.json",
+        "sha256": "1eab2cb21ea385ae6f0c6fa8cb27f1f91603ed6eaa46f64c3d05e5b1249b6ff4"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-cli-json-boundary-controls-20261103-v1.json",
+        "sha256": "4cdf7d7107de701d68ff9a70c33ca8fe2538ebffad03d60f3719acf8d9db22f9"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v41-20261103.json",
+        "sha256": "7acd07d7b3749cbed860fe901c0ca9b22040c6b42a9315e1c2a2754b69ed9bd5"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-upstream-reddit-tests-controls-20261103-v1.json",
+        "sha256": "1d66ea624ee0dde1d3fedb0f1368986911549fb69fbfbd809884443a27f8d40a"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v42-20261103.json",
+        "sha256": "c92e31b1b91c826c1246360d50732acbb3d3085b489c6ee4eb6572539b444389"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-session-lifecycle-tests-controls-20261103-v1.json",
+        "sha256": "7147af14db54bdfe2016402dc1bd1de438d34256e384ed73446100cfa26556cb"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v43-20261103.json",
+        "sha256": "48bd5caf17953e5eb08cb978bacdaca32bb4e2b83f49aa8c74c4d0c17d8bcc10"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-wrapper-contract-tests-20261103-v1.json",
+        "sha256": "e813cf622522de5a8560116b12d6503cc1f40895a73a8d27b33a41282af7c2e0"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v44-20261103.json",
+        "sha256": "7982bbda14fa106ff3ce2bd22d5d0644a7601388cbfa5b0efbcc24670a2b809c"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-review-conclusion-20261103.md",
+        "sha256": "6f52db65fc3430ebdc5bbc66c6ddc618f3c21860974ec261ce7c74d8a0792998"
+      },
+      {
+        "path": "docs/research/dedup-500/scraperx402-source-review-v45-20261103.json",
+        "sha256": "8504c7d2d059040184a3cd2d2f8ddd505a4b252636036d9aa676e82841bd454d"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-source-review-v1-20261103.json",
+        "sha256": "e45fa0b2644562e2f0a1f874c81128307f0b88311fcf247a556d858463e9f148"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-dwt-tests-dct-oracle-controls-20261103-v1.json",
+        "sha256": "388d8be03eceab1ececb0f5400bc71636e71d9901dc101370e142ccd612e547a"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-source-review-v2-20261103.json",
+        "sha256": "8980d9abe12ebedb8f29700c77f938addb3b716d826a94c8b2e594826e042215"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-visual-review-sheet01-20261103-v1.json",
+        "sha256": "a5339d1975e685e44d818378accacbae139b9d9676cba5028d865eece6880684"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-source-review-v3-20261103.json",
+        "sha256": "c0a6b294a87fca1fae28936927878d26cfc16a39a7df3cca8a42243863711b3e"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-visual-review-sheet02-20261103-v1.json",
+        "sha256": "77be6856f7a789e2a65eeb2bf5571faa48aa08732d224b07da5fe44038fec3c8"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-source-review-v4-20261103.json",
+        "sha256": "b58e9a60d6009a458afa97b67857097e62b577770c6808c1ef734b78213c308a"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-visual-review-sheet03-20261103-v1.json",
+        "sha256": "db0cf293a3fa3182d2630d97145bcb2381b397bb90574c916b69eab902e17fb1"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-source-review-v5-20261103.json",
+        "sha256": "92362e15180b8cd67948057456aa1bf8afb21ea07d0db7bfd4a6a06401c9a1b9"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-visual-review-sheets04-06-20261103-v1.json",
+        "sha256": "16531a2295fc80d8ce8710f55a12c0c7191e900f95755785152d49bf6df2a4b3"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-source-review-v6-20261103.json",
+        "sha256": "cc585157d32db408c604bba31d3e2d616333b11e74432d6eb5d5d5809ca3c8a0"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-original-suite-20261103-v1.json",
+        "sha256": "bf993bfc3da305a3fd0a82080616574a66e936582b5f7ee0aa4c8197f3b781cc"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-source-review-v7-20261103.json",
+        "sha256": "14e21d39f28fcc48afb058d506a5f4fad4168518d54910a7e0ad87c5e7dce1b9"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-independent-dct-corpus-controls-20261103-v1.json",
+        "sha256": "9f4dce8530d07459dd9c91025e5017d7a7a67bad6aafb28fe62a52c7fabcbc0f"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-source-review-v8-20261103.json",
+        "sha256": "390b5e56b4f7d650e7a3eba2e8aec6b3d047408e2509f3eabfedba17ebfe488c"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-native-pixels-visual-followup-20261103-v1.json",
+        "sha256": "44b225d48363b0ad8c4bcf3bb5ae30683d6361dd1c45d6ac9cc5c8a8f9d1095f"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-review-conclusion-20261103.md",
+        "sha256": "7f84b2e7ff052245ae27221efc6ed135b47120a523d83211af89f901aa2a5a12"
+      },
+      {
+        "path": "docs/research/dedup-500/phash403-source-review-v9-20261103.json",
+        "sha256": "eb043c0e3ec4e1c55c354513f52c7425cad6d6a6adc00ab3c31b0262149ea75b"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-hashutils-controls-20261103-v1.json",
+        "sha256": "a0dd8fbd378eb7fade0caae9e26d68ce598ba9ed1e049f5eaaf2869f4987dd34"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v1-20261103.json",
+        "sha256": "e05397f82f7f26bc7498167f97839f652e1c7033d709ade94bee88e63e4f3790"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-serialization-constructor-controls-20261103-v1.json",
+        "sha256": "d5de4f8a55923837484be4c30ec19e06c1a00f739c4ea1099eb578b42774a358"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v2-20261103.json",
+        "sha256": "229f830ea310c34e9fb491116926ed2e927c987bed69da4237617b84bfaa8d3c"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-gradient-dct-controls-20261103-v1.json",
+        "sha256": "b7ef304b76d6433ba3399371692290ea614c873b9ffedef01748ced090edf145"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v3-20261103.json",
+        "sha256": "1f3ba4f4d76e73cf4daea25e2892eab4c99d95d09ec281231d1bb5563bc8d112"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-store-controls-20261103-v1.json",
+        "sha256": "b2f2bd67f0fc624c7456a540af795d89de791b5202d893207c41f29675aef020"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v4-20261103.json",
+        "sha256": "eec5232fd52776573ff0b6ca61d789814427d908f1f02c143b9d9bde46afa52c"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-pipeline-controls-20261103-v1.json",
+        "sha256": "32c5fc1582e92d0d96c0fc14ff8ccb75a24d800208d01d5bce027de81541c308"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v5-20261103.json",
+        "sha256": "6d70b62c95e16224543bb7cde9bc50fc105a49eb5d63b84935400ec4243bbcc3"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-loader-controls-20261103-v1.json",
+        "sha256": "34a78990add6e773c0735f9ed52cf66b85d7f940595dc263f860ed9b79af237b"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v6-20261103.json",
+        "sha256": "1561986c757a253ca5ed9f2b91ee8f45cdd986bd56295d2cbbda03dee6e4461d"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-pixel-boundary-controls-20261103-v1.json",
+        "sha256": "a3be94567e6209ad90f442f5001c345e6c22f045bdc1bd43789bd9422cbdad32"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v7-20261103.json",
+        "sha256": "b422de2e4abbcd9e2ef683f1c526f5e00b4777613b1dcd4c445bffa845ad2c6f"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-color-alpha-controls-20261103-v1.json",
+        "sha256": "b1b780e4f21e46d1f52c47eef01d0f284afaea86d65272be5f87d5a17bf8d6e0"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v8-20261103.json",
+        "sha256": "9367a795492e39301f56f8e5763650db9c61b6b2c5820c27280c81536e4f06e4"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-pixel-utility-controls-20261103-v1.json",
+        "sha256": "fa401ef57c79af8a9cdc83212db64d9616dde640d8561859112ad9635bb5e834"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v9-20261103.json",
+        "sha256": "5b808d4ab3a16468d186726c4331c6f4cb6cade3f5ad66957e055d7b84256732"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-filter-controls-20261103-v1.json",
+        "sha256": "4e40ce1684a68abe543e05ac98683e6353cf638a8fd979558964df0b3f615eee"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v10-20261103.json",
+        "sha256": "9fe8003c671895b860886b2fb3a6973a67e9e0059ff96340f23c80fa6d88c9e9"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-imageio-controls-20261103-v1.json",
+        "sha256": "532577697e48322a61557f319b1e16a8eeab0e76fa88f9e54f830a683ddc4716"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v11-20261103.json",
+        "sha256": "5f72fd703ad26e3cae952f9a00c19a793daa953271e067fe54692f172d5b412f"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-java8-api-compile-20261103-v1.json",
+        "sha256": "650b3ffb7c9e5d718b1795f7ada594d467af187355768f6af75962051e5f0274"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v12-20261103.json",
+        "sha256": "6629adf0db947e2f617022d27727c613b676f1886ed33434e2ed5ed5c6c221b6"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-cli-parser-controls-20261103-v1.json",
+        "sha256": "6e054b4071ae2b0a94062db0094d6a34b30507f4db76ebb8d8115daa6676d30e"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v13-20261103.json",
+        "sha256": "0967a34ea2df40e0637361343bac84175d65de36ce61e9521ba568ea2a0e2839"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v14-20261103.json",
+        "sha256": "c8e530dd3d45a111721d83e0f92b7a9106aed74e3994180fab370d134163c543"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-vertex-cover-controls-20261103-v1.json",
+        "sha256": "58c7660a51304917fa2c1535ca444f6d1fa4f5e1da63819b0f9817a13ce90a76"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v15-20261103.json",
+        "sha256": "88261bacd8ced8cb48894a4874ef5a06ee535f5b93196b596a9250bd5bc699ec"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v16-20261103.json",
+        "sha256": "8433ae697400ce6f2b93977b97c380752d61cba81cf31fb54ffa39b86a0d1398"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-source-review-v17-20261103.json",
+        "sha256": "a0a000e4dabf51ab2a39a0fe40d41f594e6db145fde052746b376a9475b20d33"
+      },
+      {
+        "path": "docs/research/dedup-500/imagehash404-review-conclusion-20261103.md",
+        "sha256": "6eed03d51ce1d23ebb6c3c66ea2233d7f5bf52d1cf516fd18e8e25b223854d42"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v1-20261103.json",
+        "sha256": "e3e30c8c93cfbcc29f0d548b2f883437f3bdbc60ef4bc61ec1d0cb6ed51091ff"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v2-20261103.json",
+        "sha256": "9e9319b45902a01e80de4efea09ab8e0e6722c9a2393e7993822de244208155b"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-layout-controls-20261103-v1.json",
+        "sha256": "2608d4fc4608d829346edd67ebd5abb5f6240f7165dd9b934de55763dc801d0b"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/acquisition-20261103-v1.json",
+        "sha256": "ba7689148033da5d529453fda263f9e787ce9ede0add34dfc23cd04ab6e59652"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v3-20261103.json",
+        "sha256": "806c9d7943fd64fb35d847d456c7eb2518d178c7aa0654e71aff71ef3a7e569c"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-fft-controls-20261103-v1.json",
+        "sha256": "a1fe50a1d5e6b3bcc71240f9bd65917f25deb89ae780a3c1310712487314a07e"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v4-20261103.json",
+        "sha256": "3a62325116e47616618b8375373acbe0fd84002958ad281eceabf100c7181171"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v5-20261103.json",
+        "sha256": "4e444c49162c2f8d83df65ae7b25af49a466f96a6655dca188b85d7dfc158234"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-crosscorr-controls-20261103-v1.json",
+        "sha256": "aea7dbeed5494dd0e5405c3b7833554bc2c1b575ccb8f002e3b9dd3852a8ab82"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v6-20261103.json",
+        "sha256": "39a0ad9701af985ce615648e8b5d0f3ba32fc2424574e2587e40444b490fa92c"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-block-packing-controls-20261103-v1.json",
+        "sha256": "0a5940788c6e57028cdc35cd098775ef55d21514aae60db4f04702caf5908ec6"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v7-20261103.json",
+        "sha256": "76b66cb319554a41c4c71fc0c6ddbc0339614220e5825b93a7d387ee9397d918"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-distance-controls-20261103-v1.json",
+        "sha256": "125aab8d7b21f956282f7d36ff8412e3aef2027923d3c79aeae395f86a0bb89b"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v8-20261103.json",
+        "sha256": "b86818ddf57ee3f94859f422e06084641ab2a824e6ceeb547e90ae0e0594e749"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v9-20261103.json",
+        "sha256": "5bca544c341af2b145692d51a890c7212b644bc97d918c341159ea65e8577a95"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-content-inventory-20261103-v1.json",
+        "sha256": "e6f1d85f0f63eede8ad0de23fc2abadda505f82dbabda7d2a71fcf8f3a9b191a"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v10-20261103.json",
+        "sha256": "482f94cbc91c16629a7c4510643012e30befd42669edb7a6f1e9a04471c6dcf1"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/asset-contact-sheets-20261103/manifest.json",
+        "sha256": "e3e5b1ec0925d2ff2695daca9e961e71f754df1b7dcf8a36f6f6aa4cd7c42e0e"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/asset-contact-sheets-20261103/sheet-00.png",
+        "sha256": "5acc82889f8820e559ee2003cf9ad711b3643760f674086a290f1ee805d5806c"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/asset-contact-sheets-20261103/sheet-01.png",
+        "sha256": "ecf7024a5bbbf415e2da469a62cb7b65d5600a4a8024cebd10e80ef2155e3bce"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/asset-contact-sheets-20261103/sheet-02.png",
+        "sha256": "33abb47a496424106641b14338377e640086fe5c86eea6f3b92add1039136320"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/asset-contact-sheets-20261103/sheet-03.png",
+        "sha256": "acee97302d1c10ffe49f18f010ba7db52a7c208d0d76b15e40bb393f19a61789"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v11-20261103.json",
+        "sha256": "a356d902a4ecee8395570e1f1f7a82e2322d878d2f08bf2e21df31eaf41ad2c8"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/asset-contact-sheets-20261103/strips-manifest.json",
+        "sha256": "9342ca2e70f62740cd0cbb267c6c6207c3e893f92510342f13b1f6c4eb2a7652"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/asset-contact-sheets-20261103/strips-00.png",
+        "sha256": "0132fd3fe523117aa1b4ed0bf80f5cac2357a6434db829dd03a2de78e7fa44db"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/asset-contact-sheets-20261103/strips-01.png",
+        "sha256": "fd23a72b9ce069967f31794f7509b4ee0da11791fb6eb2945a918a3980d47046"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v12-20261103.json",
+        "sha256": "3f3592b7a89b1c9968b487d66052692856b2040939cc7d3008b9e32d726d3224"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-zlib128-example-20261103-v1.json",
+        "sha256": "7444b80151022427f85eec4159ed2f53cfe98abd2f0ef28479f34b81861f4dc9"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-zlib128-example-20261103-v2.json",
+        "sha256": "e3d8f5ef43be2935b7350aa845419b29e16fca523ba746b23a320c72d83e5472"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v13-20261103.json",
+        "sha256": "ba6bf6f63f3862eba239da6dff95fc32eac19f61a276606505eb5ed3d432b62d"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-zlib128-length-controls-20261103-v1.json",
+        "sha256": "55797949679aa581f1e452480f30a26cf0ee1bcf750e131ad216a2b6c378bb6f"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v14-20261103.json",
+        "sha256": "3cc27754e937620785ac11e8e2db7e4c1edf1b8252388d8d670a3323fdf0cf7a"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-adler-controls-20261103-v1.json",
+        "sha256": "4f9a16d9d525d72d48aeb38b572c44cc1d8471aa09ea23baeab13b5d0455aa17"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/adler-controls-20261103.py",
+        "sha256": "2a17ba1f0cdb7b530a64462b0b5907d9461b12061770f59220cc7457a238cb87"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v15-20261103.json",
+        "sha256": "63a04ddd6be19a1b4fc1b87458cfd6292a4eb85f04cfe45f932368d56fde2fc9"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-crc-controls-20261103-v1.json",
+        "sha256": "6f9e7eb1bd4982c7bb9bca4fe98144941886e1a690b74a30cedb7f1d50f94e22"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/crc-controls-20261103.py",
+        "sha256": "ba83c4bcdc37ed2d977115484a26fabcb80dcce80467f98a160df33c749409b0"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-path-resource-followup-20261103-v1.json",
+        "sha256": "05aa387c1982bb8a5fd2c22d3473075b3f3f1696cfb5e6d474b1be1ef482e9c2"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-exact-full-followup-20261103-v1.json",
+        "sha256": "40098b385ac902c0614f6ec44034edd9175b2d29d0bfd7d31ef772970dfb6c30"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v16-20261103.json",
+        "sha256": "16f51b8e0a135b64ef6f750d64124f5b3d3e98a7c0ebf38243f2c54da8bf1e35"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-zlib-utility-controls-20261103-v1.json",
+        "sha256": "6be940c907d3f0a47b81155853a76b659a571fe69536ea801bafe6e552faad7d"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v17-20261103.json",
+        "sha256": "3321bb8c143b2a9ecfea161e364f36343ec30509a8070d4f9228fe74bb1f2e23"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-gzip-read-controls-20261103-v1.json",
+        "sha256": "b313d658a813b24214a6007ee1b3f3a82584fde80e80a4eec16beffff61ac308"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v18-20261103.json",
+        "sha256": "e03e200fefb2e0218f2d876ad0e269c9473214478c5a78c6d38f9f01e03a0d58"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-gzip-seek-controls-20261103-v1.json",
+        "sha256": "f67ac18be67ecdf0b9fa16b34740f3a90c01bd842a7c0c0624e2a211e66819db"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v19-20261103.json",
+        "sha256": "ece6a315333208bd192d14ac41173fdf7dae870216e34fde416b21762db62769"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v20-20261103.json",
+        "sha256": "1ccce59eb36659f6ec6ff8b8dc388bfa28d45932380a5b8e02ce33cddf68a1b0"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png-io-controls-20261103-v1.json",
+        "sha256": "c28ebe1145595c612c0c631b6225aa3a391ee8db7a6a53c5408928a125f14b71"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v21-20261103.json",
+        "sha256": "5aa9acbe92ef4025fc8dcfcf520e2925a14e3aa03db6db1e60c3135a0fa344b0"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png-memory-controls-20261103-v1.json",
+        "sha256": "8f1c6a39cbf7cdb48f0e33201adfcc30db3cb9337dea0f908fc74ffcd079e0ce"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v22-20261103.json",
+        "sha256": "a7b7a84bf044fbda0183fe8d1be2746e3a4128f3a047db093c196b4f14b6d4fd"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-vendor-comparative-review-20261103-v1.json",
+        "sha256": "23ddf313ef860c23f4e994e04b081a69b3f56a63647240093dd9e344a5c8234f"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v23-20261103.json",
+        "sha256": "cad8cae0f9b9f8aa8c12022c9c3c83ba979a4cd8f28acbcf23b918d68e050977"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-vendor-comparative-review-20261103-v2.json",
+        "sha256": "3d50b1b31c1915fc72bfeea5aaa7406c9308ffa385f03c3640adb9b6ec54f3be"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-crc125-controls-20261103-v1.json",
+        "sha256": "b11077fda96f02e51e232d218e78148e74adbd0d8a1769c259cc94a81ff267ff"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/crc125-controls-20261103.py",
+        "sha256": "5c2c592891da8f7df3e374d61afca85aa03c5b5d6a8cade2eac2aa4d4da7ee44"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v24-20261103.json",
+        "sha256": "0ceac2c9caad292204c6f0cf6907730491e7691bde91aa7e2100ce10e97b8887"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-adler125-controls-20261103-v1.json",
+        "sha256": "0d087d39ce7c445d2b5a41a996a6586756a1f56bf7a3c1f6ccba84d976c33f0c"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/adler125-controls-20261103.py",
+        "sha256": "82de750ab582ac1685b4cecab1d6204378d927cec8fefcfa54b4ccf2c2dedd16"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v25-20261103.json",
+        "sha256": "3f4224ec425cdf601f97670c02a874dddb42b8cb16dd652d67d7fc19f912694a"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png-error-controls-20261103-v1.json",
+        "sha256": "b52c00acdfbc144ad95de49caeb220a1430f98be1ad9efe5cf57dedea693ab04"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v26-20261103.json",
+        "sha256": "1ebe5e487eae00d373214f47e64bb1e523040343b9a2107d3caf862a499a006c"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-huffman-controls-20261103-v1.json",
+        "sha256": "5991c6d5f9742aa5b41eafba3d03aa31d4030790fb82410a8c466c1152e9bac4"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v27-20261103.json",
+        "sha256": "6d67dd121662b51bebe6b5d1e99870c68734bf295bf821ae5b958d5a6aeeb4c8"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-vendor-comparative-review-20261103-v3.json",
+        "sha256": "faf4f6ce5276be8461d1796500f9a9e8294f09e0337435e74102d08aa11a78d7"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-huffman125-controls-20261103-v1.json",
+        "sha256": "fe0f3b4664522468ab127f70dea6ad53366cdb289079d4f0db4b06963166f7cc"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v28-20261103.json",
+        "sha256": "db610f78ed2b9576fed8127d63bc5ef7bb896a3334816de0b88cd0f6cd1af42d"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-build-artifact-formats-20261103-v1.json",
+        "sha256": "9871df8720dda8c5c773999143b7feba1a0bbdb94c7768924fad1d70ec160e8b"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v29-20261103.json",
+        "sha256": "8b097f7ea49f9a7567fadcdfc4a1339eb97761b1c4d1daedfd33efe181556cf1"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-historical-build-log-review-20261103-v1.json",
+        "sha256": "61dbc000ba8483b9441050da6727efac6188028a005af4c86abb7dd2d246c100"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v30-20261103.json",
+        "sha256": "e24981a70b34251b0d376c0e57d5d05cf9cee21bdb60158e154b60e90e65c843"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v31-20261103.json",
+        "sha256": "9ff8612e6396722f919f3b3b1633c9a1a998299e7af82d81e1c99bf66664f479"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-pngtest-zero-controls-20261103-v1.json",
+        "sha256": "26bac15e42f3c058e341ce5df02ef7032516195aebe7d05a86661775050a8b47"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v32-20261103.json",
+        "sha256": "b695a1eaaf4e5174fefea85b711ef73913304cca2526f08661ab38d0dfb93dc3"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v33-20261103.json",
+        "sha256": "e2f69db1f79acb9ef41de62f2448d4f18967113acbcfaf05a1505bd53fe5ed3c"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-original-pngtest-run-20261103-v1.json",
+        "sha256": "3a8515800a3cdfa684e2820b5673ac6d0032825a0b0917fce9ea2eb121ea8f20"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-pngtest-build-20261103-v1.json",
+        "sha256": "2ce4f85b149b957f75412ac53842f4d19865be8c4dddbeb92ee10cd4caaf7b79"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-pngtest-build-20261103-v2.json",
+        "sha256": "52fe3bb233131b2e2019e069f30cd046c0b7a66eacf251148cea7f873796fc7b"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-pngtest-build-20261103-v3.json",
+        "sha256": "4888c7823bb3c50b52bc5319707ba4e57e8f4d76287305e96b62503206ecbc36"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/pngtest-control-20261103-owned-input.png",
+        "sha256": "c6fde8eac78097255b17e5ec7aa7046379962fe330c9ab60a3ba29540bc414a0"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/pngtest-control-20261103-owned-output.png",
+        "sha256": "c059d6847adc771a827714941d33c6477388e4ff439279980dfa761373e1d7c2"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/pngtest-control-20261103-modern-math.h",
+        "sha256": "8d6e7cf31dbdde12f27bb5a204c6ad64df1f2ca921d1ce3a27652d40d1843d8d"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v34-20261103.json",
+        "sha256": "c14c6d5c77625595ae5bdaeea7a7958c377683193aeca2bec4ad46a1c1b42fca"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-original-pngtest-corpus-20261103-v1.json",
+        "sha256": "ca7df72a3b32ee24f714eb764d5c99634d34434125be32dfd8ae0eda3604cdf7"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v35-20261103.json",
+        "sha256": "7c6d5f74a53488bd96a1328ca49800bcbd6e7689c9cdc1f006e30fa35e3f6b54"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-pngtest-16bit-followup-20261103-v2.json",
+        "sha256": "d6436ed3a80506c00ec6711bb09497355db826637c4224771bee9804e72152a1"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-pngtest-16bit-followup-20261103-v1.json",
+        "sha256": "79709db11c8f4fd4f5e5eeee9e078266b747fbeaeef8456056b6227b27b39030"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/low-bit-control-20261103-1200.png",
+        "sha256": "84ed23f50f3d93115074aa392642cf3afccea3668062e310e03db4fd9300aa61"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/low-bit-control-20261103-1201.png",
+        "sha256": "df24810d4183f71455e74bbf89d33c92482e020778d6c703f7a2d57f2a6faf43"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v36-20261103.json",
+        "sha256": "aad3a4dfd8064ec3ca6189e3babbeaa5216752f9e17d858b8892287e0b6c2fd5"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-pngtest-invalid-controls-20261103-v1.json",
+        "sha256": "07efd804d4727408732ef514b5973772d1c7aab1a70aace1c8965cea37441434"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v37-20261103.json",
+        "sha256": "cc1ee451f51173dd242d02803fe2b0d79152ecdef07bb6bf961a2f3566ecc8c9"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png-packswap-tables-20261103-v1.json",
+        "sha256": "8c9b48e553aa42b44d7f1f97e31645ac016f9aebd2d4ae0b40db27effc03813c"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v38-20261103.json",
+        "sha256": "9eecf0a04a8f242e06646244f585c99cc3b11ffaa3fd1fc23ff5d5965eaddf1d"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png-transform-controls-20261103-v1.json",
+        "sha256": "d8d6ea22c02d8fbd17d67ded517e8ef3e756c487ed48c0df3b3bb45888d9aa6b"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/png-transform-controls-20261103.c",
+        "sha256": "03495fbe76af1311d376a70df8a7b7481bfcad3f279ff2a844c3f9ace388abb2"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v39-20261103.json",
+        "sha256": "ff8e3d6234a50a0ec4acfd402dc65e9abab7a5b17a937beee94f739688a9bae7"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png-write-transform-controls-20261103-v1.json",
+        "sha256": "42525b1eef1907dd482b8531802ccdf746f84f36cc6ad94f1c81777a02de37eb"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/png-write-transform-controls-20261103.c",
+        "sha256": "e1a1b00aa63f3e03ae1de53faa11d065fb5a053a773eaf784d3d3956b7bc0922"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v40-20261103.json",
+        "sha256": "01b2e80104801f64b8287739e3eaa76a5dc24e05ebc184d5c21ff8d9a19c2c52"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-inflate-increment-controls-20261103-v1.json",
+        "sha256": "bdd449ecc4bc96b72fa807a5970016e8e402942372fe27d58225bfbd060d950c"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v41-20261103.json",
+        "sha256": "a283b3a6c3b3b39d6a8ee5d59d6c4652fa05aa5f7254c58bc539ca0967ea2583"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-vendor-comparative-review-20261103-v4.json",
+        "sha256": "b030e9b226da53e1737f9b29195589fec4ac74974b69fc87de7366a5942820ba"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v42-20261103.json",
+        "sha256": "8c541ac843e14207c63629363c0da55bd56715ecf9908d5f295f92d10b1cc9ad"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-vendor-comparative-review-20261103-v5.json",
+        "sha256": "06942076cf535db4b56d2081ea95feced83973550430f7e40ef3d631b29971cf"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v43-20261103.json",
+        "sha256": "1bd6a3d74f95b870c429209d49ddfc9367c72b4398a4bc119fc97da724f9d64a"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-vendor-comparative-review-20261103-v6.json",
+        "sha256": "176b082b2f0d30ad457aa8413b7599682e0a8d167a4e8ab56f1021fe67bacc06"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v44-20261103.json",
+        "sha256": "15e5c3b0d790e685beaadf794b84cd58b8246f5a7e3b5a56c5832255999ef8d6"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-project-input-audit-20261103-v1.json",
+        "sha256": "f76b179c31639370a2373790dbc9f9b1b1eaf3360f2927f16ef08c0acfb46d2c"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-project-input-audit-20261103-v2.json",
+        "sha256": "f5d286098f313849a7ecdf01ee006a010c7e639c08acb3eb04b1be97e665e588"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v45-20261103.json",
+        "sha256": "977371492b509fb8c63ecf59e8377db4a74929bf3b0acc4e2c20884e0b397a6c"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png163-memory-controls-20261103-v1.json",
+        "sha256": "ff55928e3c9dba0cb2090e778f39378c0eaceeb4fa22968af95ba58c73e0d627"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v46-20261103.json",
+        "sha256": "57c32c1b158a8692f28255fedb9ce678e9ffeeba28c0a80085f90ba620c77b6f"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png-oom-controls-20261103-v1.json",
+        "sha256": "02f853081730f4ab9b2801bbf39b303065308f35b46ba8298c978fe14ae200ef"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/png-oom-controls-20261103.c",
+        "sha256": "a6e653f51f43c123ffef6fb284942706f35b1d6cf201365a8f8ffebebd3088de"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v47-20261103.json",
+        "sha256": "1fd2e3b13cf07483c7d3f9c3e77d63e16429dcbd404004e2614e410897f364a2"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png-oom-corpus-20261103-v1.json",
+        "sha256": "b92cb1c9cf8b7a9abc423f52ba41bc34a9e097df651376b35da4b470505f30e0"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png-oom-leak-followup-20261103-v1.json",
+        "sha256": "f752e4b9ef35a045d6480b65bad9da5cbf135f8f870d7caf33b39b50e5a3b7ca"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/png-oom-continue-controls-20261103.c",
+        "sha256": "a98ff9f00b2fbe33c75d3705026edc6fb47598ffe052def7a7f96a67eb96750f"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v48-20261103.json",
+        "sha256": "8941b9ff67ed94f409f1b5ea83c0194ad912cdbe3ff0a458d73caa306b4ad8a5"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png-oom-trace-20261103-v1.json",
+        "sha256": "b7822b051580fc3456e2c2f997626a840b076f6aff704df25711f14554c88f5f"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/png-oom-trace-20261103.log",
+        "sha256": "584237660bd754f05aa0315cb1b4178a38b90e63cc577bb5aafd5c6574cfdaeb"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andry-tino--phash/png-oom-trace-controls-20261103.c",
+        "sha256": "998c91272c34cd54a91b65e64073e9671a129bf2c4d8f8f526cd507b808dfe87"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v49-20261103.json",
+        "sha256": "1ccc3adda4f8dae23bf03db75b4b6c5fc292ff4cc57db419b2d9a43fe73e6e65"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-png-backend-applicability-20261103-v1.json",
+        "sha256": "1e3a00ad43972c7d558bb040ebac5f539a3a0b86dde6c3be1b4be6e8beb5fabf"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v50-20261103.json",
+        "sha256": "55c60eba0fa50ba3320097f0461b46a705ff479fe65d0324090cded4ff10c8ab"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v51-20261103.json",
+        "sha256": "25a5dc4a7694d92b885e2c693261b3373aec9259c198fd1c03c06c37cd22fdb8"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v52-20261103.json",
+        "sha256": "e7ad1492859fcbc8c37cecc435a0acf82b6e7bb3f9cc7076f4b2bb0985d4ea67"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-vendor-comparative-review-20261103-v7.json",
+        "sha256": "f2fb941498a22f7626fd570048c44f437d468a4fa95c631b6e1c4d6f39fb689c"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v53-20261103.json",
+        "sha256": "05fcf6f8eda02f31669e63cf5c8e2e691e2cf77136d613241854a435ac389890"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v54-20261103.json",
+        "sha256": "07f950dc5b1e95bf6280ea67fc4457916deac020f0f3a8aaee6f9216454f01ac"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png163-oom-controls-20261103-v1.json",
+        "sha256": "835940b07e52910d0d021c554b8add1d4e9b6a729cb53a39e524f18a3b0eae79"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png163-oom-controls-20261103-v2.json",
+        "sha256": "9f33b388df30bb9ba87e471a211a1d20534ea9c877f3bf6db79417b10d5e2ec1"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-png163-oom-controls-20261103-v3.json",
+        "sha256": "8654ffed29552011467781465eb5fdcd73139772e6462d292c6708fd1a53bc19"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v55-20261103.json",
+        "sha256": "3a338ca12cf4c58f20b4dc61e33a821e3e8dd3ec2d18e25aa7a7fdf28789bbb8"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-pnm2png-controls-20261103-v1.json",
+        "sha256": "050d2589877848424520c34461a5f81d4704b2fedf893b4bab4833ac63000e59"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v56-20261103.json",
+        "sha256": "21c88ed64416dd726dfc105e4cf1d56d647340b60814a86135432c9497a12558"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v57-20261103.json",
+        "sha256": "7164a5aa368a7e82a146d7943775f2f522bc58a6d50f21b73aca33391ef1d912"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-vendor-comparative-review-20261103-v8.json",
+        "sha256": "93a914d4e24eddc05a5e94d9e892c8764de7e323961594c5632668baf967565b"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v58-20261103.json",
+        "sha256": "42147b48e26134c3aa8a0df13bc9ff1e88547a3ec4111546886cf7fbaa590f6e"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-gentests-controls-20261103-v1.json",
+        "sha256": "5ce4c2db8a9865d9eac00cc84347f68e1e2dc654160590ef7b38dda4fc8014af"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-pnm-regressions-20261103-v1.json",
+        "sha256": "42fc75e5f1dc38bb1b6597401cbcc63c7a163e4064762e18dab147d0b96eb9cd"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-pnm-range-fix-20261103-v1.json",
+        "sha256": "bc0e09745eaa8ca3fc336a968f6779a06ae15bc881ef7dae518c5534fd0f9de9"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-pnm-rescale-fix-20261103-v1.json",
+        "sha256": "cb8994de51f80af94906819ab9f980aac75695261aab585dea38f809243344a2"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-pam-header-fix-20261103-v1.json",
+        "sha256": "320c82b7d488c215b54cee679cfd6bdadaeffb314cc79bc0e36a1ea614cb3edf"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-pnm-dedup-integration-20261103-v1.json",
+        "sha256": "b9272c0939371907121e784159d7ee53fa95e5afe7ffaa5b4826ac16f9d53f9c"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v59-20261103.json",
+        "sha256": "609d8468e17c32e9ab06f005ec859ceaaf9a87e186f1dbe3a4daad686b5f9736"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v60-20261103.json",
+        "sha256": "50c21843666b4e230617d1ce7410983167cf9de049418348996b135549431886"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-decode-targets-followup-20261103-v1.json",
+        "sha256": "1456366314dc950b20c5a32d371bebd8b2595c89807af57f5856f44879a604e2"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-zpipe-controls-20261103-v1.json",
+        "sha256": "202233f5e13394f1fb65025fc4b15612ca5434aadb33f8aa26e9fc265b113f05"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-pnm-directory-followup-20261103-v1.json",
+        "sha256": "9b3e767c9234adf38fcba4f2ad4bbc4780ed827a9a0c59e25c9240f320b6e8e3"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v61-20261103.json",
+        "sha256": "097bb87d079b11eed26548e0e3f4700bf32c4f946c67bd6a5685da8900627b0b"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-decode-unit-full-20261103-v1.json",
+        "sha256": "5ca358c47497cf01c65f654645a3524fbfc648d95ca12d9ed95016bfe24d7dd5"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-decode-ignored-followup-20261103-v1.json",
+        "sha256": "0d96df428ae86992e71773340962aa31512179a1fb73ad73154496f4985af4a6"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-decode-unit-coverage-20261103-v1.json",
+        "sha256": "9bcd28a37cdff59c4de58354eae80b91e6125d6520085e704f656d07d543d79d"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v62-20261103.json",
+        "sha256": "591552cc22689f4d652f684bfb04e13071424a10cc6966ed58d98915fa257125"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v63-20261103.json",
+        "sha256": "a114603759c4b9681692f67c3b2ca3bd1eb46c180d93e2a5d9f1957f9706b127"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-gzip-write-controls-20261103-v1.json",
+        "sha256": "0e45d2eef3e8645818887e5c92b6c529230b35c5ac7dec75a16ca6d998c01c28"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v64-20261103.json",
+        "sha256": "6a5e639a8a2c6538da59cd4793ffe3fbc65e09b5b779fddb6c13240a6a5958e2"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v65-20261103.json",
+        "sha256": "3eba560fada52f9a6c963f3d172392b386836bbd1d36890800d8f36829c7b699"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-puff-controls-20261103-v1.json",
+        "sha256": "4644eb28ea8f2c6d1bc379d114209db0ee9afff394850ae362a1dddac4367a02"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v66-20261103.json",
+        "sha256": "3de5b49b41b9355368827ba1dcbfef28220eb87c41f64d3af0605ad52cd247cb"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-puff-direct-controls-20261103-v1.json",
+        "sha256": "8731ca84c780084fac8e8731c9e75e076ab4dd46474743897da042a73c8f8d3c"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-puff-direct-controls-20261103-v2.json",
+        "sha256": "ec7f60f54935f0514ad7edd46e7b938a636052c3723c0c96668216a1f161d9c4"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v67-20261103.json",
+        "sha256": "375a87c955fc35546c46db0b98e1812e517e791465415bcbee57fa326af5d5d2"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-puff21-asan-controls-20261103-v1.json",
+        "sha256": "fa764d44a795f2f1025a3c4e4d0d36f33712cf0f09e56f3a07776654aa7572fe"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-puff21-asan-controls-20261103-v2.json",
+        "sha256": "fb4df7ccd37f835063ed5e0c0306c35d382e0b5ac92a626cdb836e7e7ddfa12f"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-source-review-v68-20261103.json",
+        "sha256": "782873d00c382a54105823542c5f60ad4872e2d12f63144f41b2f669e6e7b5ce"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-puff-original-cov-20261103-v1.json",
+        "sha256": "5249ae2c0408a8a90a1c9c470aeb839604b88211b3b4f5c8659a87e0fbdbb0a6"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-puff-original-cov-20261103-v2.json",
+        "sha256": "ebefdfd8a95c8903c342224fff37bcd304717e560ca1555f11897d84f3fc211a"
+      },
+      {
+        "path": "docs/research/dedup-500/andrytino406-native-pnm-io-fix-20261103-v1.json",
+        "sha256": "aaa2b1e78b237a726c8db3c5a9525604fa0c3bebf1940caddc990530bc111a6b"
+      },
+      {
+        "path": "docs/research/dedup-500/streamlit407-source-review-v1-20261103.json",
+        "sha256": "cd1eb8724c7e34f4a2506333095d8e14a6801267260bb602fece85ba3606dc96"
+      },
+      {
+        "path": "docs/research/dedup-500/streamlit407-upload-controls-20261103-v1.json",
+        "sha256": "b34e9d0e3ddae7e5a9e463b5fff409897826c689229173cf4d5f8a6655b9d409"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/prateekralhan--Streamlit-Imagededup/acquisition-20261103-v1.json",
+        "sha256": "6c5495a2bc54955ed5e9f79b1f955688ff331400bc31c7c08d1dc22bedfea8cb"
+      },
+      {
+        "path": "docs/research/dedup-500/streamlit407-source-review-v2-20261103.json",
+        "sha256": "57f1414f87dadb2c4e86f6af94a36bc29b66ff6ba2565668ee9b6ec2265a289f"
+      },
+      {
+        "path": "docs/research/dedup-500/streamlit407-review-conclusion-20261103.md",
+        "sha256": "fcb747a2e7696052f01f3380e2f45a74b72e65ad9c6f11d78769420575ac98f4"
+      },
+      {
+        "path": "docs/research/dedup-500/streamlit407-image-exact-controls-20261103-v1.json",
+        "sha256": "fd8da92ed1986940e67645682e64d9a572f02c347d4aeaa5da5cc7d19f315d45"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/prateekralhan--Streamlit-Imagededup/asset-contact-sheets-20261103/manifest.json",
+        "sha256": "138d751ae746a3a2eacf3e6b0e551d4c21619b05afeb77d5ba6b50787c01f533"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-source-review-v1-20261103.json",
+        "sha256": "5dd782124dde4efc559b030b71cd79a945204fe0a13b1418c3e301ed74549faf"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-dedupe-controls-20261103-v1.json",
+        "sha256": "40b84fb21bfe25d6435b0e4eabb472901d90145b513a795566d80eec84216af3"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/aastopher--imgdd/acquisition-20261103-v1.json",
+        "sha256": "21d8ff2356ae984cdf2f24df7ca4c88029ff441c85496454cea49b240feb101c"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/aastopher--imgdd/dedupe-controls-20261103.rs",
+        "sha256": "33cf314ee48ccc3728a689cc67f5af3284915d21958d1944d02da11604428e39"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-source-review-v2-20261103.json",
+        "sha256": "30afa8271cefc14a58e6c27455751f71a950d0c4baeff5179ee86b8beaf727c9"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-original-core-tests-20261103-v1.json",
+        "sha256": "dbe73f405326301edb3cacc03dd3e2b4a32012253484674a6edda8afccc889d5"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-original-core-tests-20261103-v2.json",
+        "sha256": "77075c73c43d3ccfffd7a0ff7b6477fcce791279d3a1c8d302c15df9735b5c2f"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-median-controls-20261103-v1.json",
+        "sha256": "efdf3c2ddc69924b2526033a3483e3d09c5386bde65497ee26a010092406feef"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/aastopher--imgdd/median-controls-20261103.rs",
+        "sha256": "2b8e9d4953024d06652995d0d67c43536d902f90bc7305cb7de1967e6f725723"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-source-review-v3-20261103.json",
+        "sha256": "da0f3d549a53594b461db00ffb65058c38b3a36199e6c3e3f4ee2af7f06e9a89"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-native-fingerprint-followup-20261103-v1.json",
+        "sha256": "d86b7da4e905eb51253bc69017a07269e65b6b6199b4a57aba404e7210fdf555"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-original-wrapper-tests-20261103-v1.json",
+        "sha256": "2608e0a38cbb0d9743236378a963687e7c40ef947949b87290c09d0f25e1417c"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-source-review-v4-20261103.json",
+        "sha256": "35c9d8329cb9209dd7a4c6244fa63d9e3035d77074ad9c4fcfefceb91dac5bb7"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-python-build-20261103-v1.json",
+        "sha256": "2662bf6970a8e48c8b01c8b8fb05ffdf81a4cedb3108997bd0433be15077e4f2"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-python-build-20261103-v2.json",
+        "sha256": "6e4c69b8a2c16c3dfd5055d18f3850efcddcb2866afa4b98848be51e0fd24629"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-original-python-tests-20261103-v1.json",
+        "sha256": "4fa3f88f0719c6217bb8b07d8522f9ac5b52f638e2f280b00f8e41570cabdea7"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-python-api-controls-20261103-v1.json",
+        "sha256": "5a708815d4d035b8c3b7439356ab1e62e845bf2f3876b2915c123550a5b79f0f"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/aastopher--imgdd/python-controls-20261103.py",
+        "sha256": "d82da29c38ac75fc25fb621604ab89152b3f111dc282138119771ffede77d95a"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-source-review-v5-20261103.json",
+        "sha256": "5fbb971e80c43a56d6cf98f01bf87cb6e8cc5e8eb37281e99803ed0e93dacdba"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/aastopher--imgdd/asset-contact-sheet-20261103/manifest.json",
+        "sha256": "aeb5307f99403f96d1f43e218cce57e61a31fe65d9baa4ef6f1cfa92cb3c68ba"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-source-review-v6-20261103.json",
+        "sha256": "4d0f668322be9e51a72621b0c15acf31fda6ac83b965265601a9b27d26357b63"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-review-conclusion-20261103.md",
+        "sha256": "b957f16e565bae9e3a29bb8c06b6d8a1a4b8f5825e36d0faa9b2768b2f10831b"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-lock-structure-20261103-v1.json",
+        "sha256": "d0a010415a3cb5d93cf30edaf8678d2e1f3972ac021726a1cc66ed612c94b15d"
+      },
+      {
+        "path": "docs/research/dedup-500/imgdd408-benchmark-count-control-20261103-v1.json",
+        "sha256": "b9d164ecbaedd1bd9a2441f51b3fd24c2d8de53a22af4e2dc9085980365acf15"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-source-review-v1-20261103.json",
+        "sha256": "a992357c97b58a7f2b61d15955893d44f8596fe1b4e94e01f68fa89e47a18c6c"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/acquisition-20261103-v1.json",
+        "sha256": "f1a32633f15db5fbecd68bc47c2254c1deb9ae2e7a8b578a74b14792f5dd3d69"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-distance-controls-20261103-v1.json",
+        "sha256": "221d9b0ef94545f0f4c83a837fd76c8d309bee4d0161627920d9e89289200312"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-distance-controls-20261103-v2.json",
+        "sha256": "5865cf4fbac8d86afce23abb4e3ebcea25da7fb3b9116eef5abf42f5c620802d"
+      },
+      {
+        "path": "docs/research/dedup-500/nodeimage409-complete-source-review-20261021.json",
+        "sha256": "a43c9cca3aeef2454a51e0df7bdc6ca7c0a48faa83b4a6f873472bdcad86317a"
+      },
+      {
+        "path": "docs/research/dedup-500/nodeimage409-wrapper-controls-20261021/result.json",
+        "sha256": "b686f31447691d80da2ad9c1e5e4f8152f49684e6a6213834f731ff511248382"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-source-review-v2-20261103.json",
+        "sha256": "ba20ffca32e4082b99c251bb43d72af5e9aeabc43d19420daf58f92ff728c736"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-metric-controls-20261103-v1.json",
+        "sha256": "4518711a4a937adaf172e17581b4b479fbcc22705352e7e9deb3e2d6921855ca"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-source-review-v3-20261103.json",
+        "sha256": "15c9245c4350cd33c04518d426a564ff792b5aa2c5040acaab4e7a9c4262bb18"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-hashing-controls-20261103-v1.json",
+        "sha256": "dc6b871cfe813e60b27db5d5b6d40ad65352e52d75ded2616767c3d220473e11"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-native-basename-followup-20261103-v1.json",
+        "sha256": "e9b19441b6828315593c0b314c94ee1e42aeaffbd350cd0629350f273f84108b"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-source-review-v4-20261103.json",
+        "sha256": "cdeab962522ef97769317aa4510dca5d3967906f5fdeec2b555103d9fa35489e"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-group-controls-20261103-v1.json",
+        "sha256": "837cc62faceddb98ef1ff720142a4b4408e6d9d570a38e6f4ee72f079183f347"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/group-controls-20261103.py",
+        "sha256": "dd595c028289d78db94ac84cd27b964f333007964a8eec50a8204ed4b5e5df0c"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-source-review-v5-20261103.json",
+        "sha256": "938840a931515eb303c1543e49ab10534d63ef1793cf452c657756a6e4d77bd4"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-native-order-followup-20261103-v1.json",
+        "sha256": "e91e64fc6cce45fac8f2917c2684a6125545974a6162f13e47bf18aca96c7d1f"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-inter-group-controls-20261103-v1.json",
+        "sha256": "50f79fdfdeb88a501e593d900161ca18b23c4de31631468468e85d58ee416b17"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-transform-controls-20261103-v1.json",
+        "sha256": "9aee976f4712554b43d58d78376916dc31a3d10208fd95910cbee0a0b929b476"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/inter-group-controls-20261103.py",
+        "sha256": "d22d3531b58bda8f9506abd74eef5b61c7863ad2565c574eac95ab1d24f1cb94"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/transform-controls-20261103.py",
+        "sha256": "8a360ec9ae36a6a8bbd3a17809ed07862a12f69c2cae89478991b3fa4c46d464"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-source-review-v6-20261103.json",
+        "sha256": "714acf21b75fe566b57eb67c3a3429317c2b99ab9ded12269290b80790270712"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/resource-contact-20261103/manifest.json",
+        "sha256": "a5546ec32db38ae2de44d5cca4abb158f6a13cc88eb65943e222f51508557773"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/resource-contact-20261103/sheet.png",
+        "sha256": "54863e631b93413366d5055204bb97308122433271d6762fdc2e6fd12f7530ab"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/plot-dispatch-controls-20261103.py",
+        "sha256": "64e766c83906b45b711e95d2f40ce995827c0fbde3ceb7a3731bc10d3e6b14de"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-plot-dispatch-controls-20261103-v1.json",
+        "sha256": "d7b09508f9267ee509d8407e781bbcebc948d1410e9b72be8b673fede81a5038"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-source-review-v7-20261103.json",
+        "sha256": "bdf4f763236d7c0f8b7ab984815a1b00e5bcf859ce5c9c65ca05fba2885e7ac4"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-notebook-save-controls-20261103-v1.json",
+        "sha256": "24f88da9f320ed9120281c9d75408e2557119d042bf3a6c1a91f83f0a6941368"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/notebook-save-controls-20261103.py",
+        "sha256": "4122ff3e54187dfad3fce1f6c480250e759fad3560b4bc1a7be1a17a7d6f79db"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-source-review-v8-20261103.json",
+        "sha256": "0976a901b0140c43b12731af45f5e2b063f1245e013bd3de6f7789fced929a45"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/image-contact-20261103/manifest.json",
+        "sha256": "7f2ef4abb6f435e67b6f91fbc13fd530da4b6c5a58393c5a89bfd44ef9d9dad9"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/image-contact-20261103/sheet-01.jpg",
+        "sha256": "2969b508a43984a4f724080a77d071ec29af8eb2731f70b919f462ba2b31a7fc"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/image-contact-20261103/sheet-02.jpg",
+        "sha256": "682b87110829c847ca6f48a656d3e05a845892693f2cc4d9dcefd54c06c1df7d"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/image-contact-20261103/sheet-03.jpg",
+        "sha256": "f87aef10709fd00ee9e564a5cbd672fa93f8cba4c9a4d73d0106771c4b0b6576"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/image-contact-20261103/sheet-04.jpg",
+        "sha256": "ef86ab4d3e80771d8de336b76a9ace8f77f43713a4fb20e06427e00d52dad65f"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/image-contact-20261103/sheet-05.jpg",
+        "sha256": "6bf0fbaea457ea3637767965ec49f3745fb70da134dc7d619ec6f6546aabd9bb"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/image-contact-20261103/sheet-06.jpg",
+        "sha256": "c74b602f42213e453c8d9cdaa3636c2b531d6900b095ce537f3f769c6c465d75"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/image-contact-20261103/sheet-07.jpg",
+        "sha256": "e220b11a155ce751dd3645bd6fb746a13840559f42e1ab11f6509b6c324ac3f8"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/image-contact-20261103/sheet-08.jpg",
+        "sha256": "83c6d60b64f33c3cc975b16cca3c5c72d1865cf80f7a73d3f13e724b55e740e1"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/image-contact-20261103/sheet-09.jpg",
+        "sha256": "cb858bee6044822e519460842409645c1568bb88acad4183656581da656542f7"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/image-contact-20261103/sheet-10.jpg",
+        "sha256": "4fb168ae961e167bc3b167381b507fcef0a80b2147a39409de383111d9d0cb0d"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-source-review-v9-20261103.json",
+        "sha256": "c6c45b0d224dbd1b045b9bb584c5c82d3e4e30cde1c0692535b05a478e72cf4b"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-border-controls-20261103-v1.json",
+        "sha256": "c2859828469ff6f3954bccf54cba2ece519ece515bcc9449bf78c77a8ba21a28"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/AabyWan--PHASER/border-controls-20261103.py",
+        "sha256": "b82fdd108d58837b90b49995cc0d0e4e759d4d739cc58a36abef3cc15b233d9f"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-source-review-v10-20261103.json",
+        "sha256": "3b0892e4b1f6a17a5a7ea3aacb4d6b706e9d1d9ec9e812f9c623b768e337d4c8"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-list-license-structure-20261103-v1.json",
+        "sha256": "b53d36c1d45621be361f3e18a5478762ff26cdd0a9a37bacb78ab79fab35a202"
+      },
+      {
+        "path": "docs/research/dedup-500/phaser410-review-conclusion-20261103.md",
+        "sha256": "a7bbedac34f575a249f8e68fc9c6fa365e5a57597567979f8e85e3f9795edc08"
+      },
+      {
+        "path": "docs/research/dedup-500/rgm411-source-review-v1-20261103.json",
+        "sha256": "44196b1758043efaa1371f64bb9f0caafe4bf264115be8fd64565e0696a7a4c7"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/acquisition-20261103-v1.json",
+        "sha256": "11cc03a8c9be6d22eb492b556b496e17c69e93806f119e2d054ebfba536c40ed"
+      },
+      {
+        "path": "docs/research/dedup-500/rgm411-hamming-controls-20261103-v1.json",
+        "sha256": "afb05504960a670fc2c58cf9e01e76f8c706bc8eded391605c3a26f365a262f1"
+      },
+      {
+        "path": "docs/research/dedup-500/rgm411-source-review-v2-20261103.json",
+        "sha256": "cd6866b4700fd87bbeb273969913e597bb105226f7b8075d03a62c179ec236a2"
+      },
+      {
+        "path": "docs/research/dedup-500/rgm411-object-controls-20261103-v1.json",
+        "sha256": "2b8e86590eddbc82b19098ee27b018c1acfc67eddb38135e246adb1dca2ba58d"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/object-controls-20261103.m",
+        "sha256": "16cefe29d4c336d59e42b561b489670e893e7e3f5b3d46038bb8860bb0dbdff6"
+      },
+      {
+        "path": "docs/research/dedup-500/rgm411-source-review-v3-20261103.json",
+        "sha256": "7c5f1f8f8c5f23ead5bc93e2e4852ca4ad318a656a819242d203550de9fe18f5"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/corpus-contact-20261103/manifest.json",
+        "sha256": "473802a576c2500b887d1a41bc0df6c06128924bc2f896f7f4ae479abb82f501"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/corpus-contact-20261103/sheet.png",
+        "sha256": "3428cee167856cf3f628c15315f4c4f2e22245155594bf9f26cc8fbeac313238"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/pointer-box-controls-20261103.m",
+        "sha256": "51a87d72c73d4f007f1a99e6a29a4b8a5dd043103b13a3f55e29fb0ff07c0fa6"
+      },
+      {
+        "path": "docs/research/dedup-500/rgm411-pointer-box-controls-20261103-v1.json",
+        "sha256": "62cb706d22e959a78e992c1a04dbf8851f11445125f9d2295fca7968756c7487"
+      },
+      {
+        "path": "docs/research/dedup-500/rgm411-pointer-box-controls-20261103-v2.json",
+        "sha256": "e0a102570c816b8914da1ebedcdee3bd472bf15e17f792d6aa243eeabccc9ef0"
+      },
+      {
+        "path": "docs/research/dedup-500/rgm411-source-review-v4-20261103.json",
+        "sha256": "3caed3dcffb9ae327d0062c981874338e9abdcb649f63ac5d8b9e22bc14e7e06"
+      },
+      {
+        "path": "docs/research/dedup-500/rgm411-source-review-v5-20261103.json",
+        "sha256": "9b0212fc8ab874c2aba79356a80d785081e082b802176ff759ee1e9df45cfbbf"
+      },
+      {
+        "path": "docs/research/dedup-500/rgm411-formatter-controls-20261103-v1.json",
+        "sha256": "3081fef77f0c91e90f24e8f909195ee6a0e59feeed384ea2404c0bee91a72abd"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/formatter-controls-20261103.m",
+        "sha256": "83e2536ea22f79b8bae709cf62de3b519f5dd118c01aa0220d01443be2ab69e1"
+      },
+      {
+        "path": "docs/research/dedup-500/rgm411-source-review-v6-20261103.json",
+        "sha256": "4c107abe52c27136c41f342d1e28cd8de68a1a5b553a488067fc9d3f5af73847"
+      },
+      {
+        "path": "docs/research/dedup-500/rgm411-review-conclusion-20261103.md",
+        "sha256": "2596a5d984348c15aaaed2213df716d7593ef7906d76b8ec613d0c12078159f9"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/build-resource-structure-20261103-v1.json",
+        "sha256": "cc612fcbbde85cc5af7f7fc58a105ca4e2ff5eecde23a093e6134355c876156d"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/rgm--RGMPerceptualHash/template-icon-20261103.png",
+        "sha256": "a5f4d4e6677ef4dc9b58239aebabf6e5f1ef78e7817bcd5ad9af8a495f8b0f6f"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v1-20261103.json",
+        "sha256": "e2ba8ffc5fe9733160487d1fd293a9f5066a31f72f0b5e22323a0938b93dd4e3"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/acquisition-20261103-v1.json",
+        "sha256": "755701582907cb3b078ed07c9372c73ad49eb1d53cfbc553f950d5f694b29610"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-queue-controls-20261103-v1.json",
+        "sha256": "afd7e21a35f96c37d89f32f3a500f0c08a35c42a6a73f973c4eb2b2125fb281d"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/queue-controls-20261103.cpp",
+        "sha256": "cae310de9fee671c10b22cac0d29b6b23249c14c762bad3b7ae0252effc8922c"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v2-20261103.json",
+        "sha256": "a0ee51b268dd5f4044c180410898ead52b61595ab40162a7500ca522d05c049c"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-csv-controls-20261103-v1.json",
+        "sha256": "cd41858d5796ca0a168b0f3a3103115e14c77d6880889e3e9fe16ce7b9aa8cf9"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/csv-controls-20261103.cpp",
+        "sha256": "7cd56b78825924c5fc6796f0bf3e56d34f2b88b488d4854311e9109e44b45cf8"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v3-20261103.json",
+        "sha256": "fa9c264519ee59bf3e0acd30faeb58902be70b8013cc84eecb10be47ffb8ea68"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-pair-enumeration-controls-20261103-v1.json",
+        "sha256": "4bf6a8d295ba126bfe5681e579b4ff28925516b0550810f0ca427e8917db37ff"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/pair-enumeration-controls-20261103.cpp",
+        "sha256": "730f7c35d6770a413c9c2cf9e3b9c4258a099ae6cda094b167bc089cb46b2edb"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v4-20261103.json",
+        "sha256": "ef6a15da068a3f6409e57808a43095fa5c3c754e68b8c83b313f7a6352320b1b"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-median-model-controls-20261103-v1.json",
+        "sha256": "89b2383e4a3ff0054825c646c373f6e2ba11206d35fc62f165ab44b1236f422d"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/median-model-controls-20261103.py",
+        "sha256": "69ff981d34d2ae6e8192ae447a3295a874bfbc6f6cf504e2bdf98f162f10df32"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v5-20261103.json",
+        "sha256": "d77562a84511881539747d4ced9862bf9ff8954dcdc4aa5d7b58157801ac06ef"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-serialization-controls-20261103-v1.json",
+        "sha256": "ebfd34be40ec329f06361247e8d4a03f91902b30a505ba52b9f2fdcdb0473fd7"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/serialization-controls-20261103.cpp",
+        "sha256": "45271f05ee1cd341f3a8b20d1d3e24c47283c34cc187c0b23c0e3cf59e6bae8c"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v6-20261103.json",
+        "sha256": "098b6e6c414922003f79cbd2c89019bbaaa30a2998d11fe3b37329310c16d947"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-argument-controls-20261103-v1.json",
+        "sha256": "cecac9089e8aa47ac971c11fac8576768a96bf050c963367b0a3d4ca49229fc2"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/argument-controls-20261103.cpp",
+        "sha256": "94e61eddcbc79ee242672275df52f8702652e9f66f5641ab74add8b4bdb99951"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v7-20261103.json",
+        "sha256": "f01112067acf305feb23d74c3c727a085a01288c129502369a8219ced5b0f08e"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-allocator-zero-controls-20261103-v1.json",
+        "sha256": "3b4c8e0b8b4fb0d74deb87ddf267b3b2d6907250a4e834edbcb8da03440bc03e"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/allocator-zero-controls-20261103.cpp",
+        "sha256": "ff931c0d31b0587a5662219f28d526b26d9f4a50be2f88561b2a5ea8d2bba5f7"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v8-20261103.json",
+        "sha256": "c7c77ccb32bce84edf2f75d33b03a4e08a104f5cbbb1ef98036bd9a8cfdbebcd"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/project-license-controls-20261103-v1.json",
+        "sha256": "b8ad363ca86d91e08d63ab14c8499f7f8d67e07418ef1144657b1a719eb0c707"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v9-20261103.json",
+        "sha256": "2710a0494f9d9f329a6f0eda971ac643b595f87f1449e6ef7cc8e7912eddd86d"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-cli-controls-20261103-v1.json",
+        "sha256": "2f1de7abda314d22928678e337085a258b2b580e254120a128cbd1b329263e4e"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/andrewmm511--Cuda-pHash/cli-handlers-20261103.cpp",
+        "sha256": "f4b7c0898bf8e4e16d526ca9a617f156a6c8e703f130a59e1463d22441fb66d8"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v10-20261103.json",
+        "sha256": "d80cca71ae2a25068073eceac7492dad51631f09ab29b88e8905c7bd124dc38a"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-cli-numeric-controls-20261103-v1.json",
+        "sha256": "a1202a588a7924c405018341e397e3194503780fdc8362e8d0bf85b572e57698"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v11-20261103.json",
+        "sha256": "b23bd81cabbcb52ce3068eb5278b7c0755c0784f0594581d07444664c6313688"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v12-20261103.json",
+        "sha256": "643acd9f1d4b025fe9aeb599adf983929b95da63fb52b355ec499a8403eef3f3"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v13-20261103.json",
+        "sha256": "ff2049cfb522a3fe54463497ae3de5e395b31edd00116275e17ea34a03e63bd4"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v14-20261103.json",
+        "sha256": "90abaf9d4eb106924f0672a19189e2d1d16b4d83d3b10ee5bd183826c5df2c05"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v15-20261103.json",
+        "sha256": "c62ccc76f83af6372ee99da604821345ccfe2a3b15800095360cdb8111dbecaa"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v16-20261103.json",
+        "sha256": "94b656971d5ecd25d9aa5dc0c4ebd40a749627911e7fd9ef7ab9109f9f550094"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v17-20261103.json",
+        "sha256": "734c00b06631cd695318fc453761bd8c51f72e480867de22a307003bc5ef577c"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v18-20261103.json",
+        "sha256": "7136970b99d62ae72e86f965921cf2628a6d635093eaa18dad5ed5ba20636ff8"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-source-review-v19-20261103.json",
+        "sha256": "de266fca8c947ec789fa7b965142e5e4474be813e715b2b60440e0f566afc0d7"
+      },
+      {
+        "path": "docs/research/dedup-500/cuda412-review-conclusion-20261103.md",
+        "sha256": "a127e5f605635b3d5f46a89f10766780b4f1c54580f5d9bfacac9a1a6ca8e2e1"
+      },
+      {
+        "path": "docs/research/dedup-500/object413-revalidation-20261103-v1.json",
+        "sha256": "7cb0b3f3d900d0f36fad1632ade5b1369328ff0dde58da6f0778b292dc42ffd1"
+      },
+      {
+        "path": "docs/research/dedup-500/object413-source-review-v2-20261103.json",
+        "sha256": "9039f178334ac43f588c4c92f49720bc87eadc297bfc6e1e1603d6128b7371d1"
+      },
+      {
+        "path": "docs/research/dedup-500/object413-archive-controls-20261103-v1.json",
+        "sha256": "acbcb17d7b5e547bbe32d2a3307a3b7768df93a52e44b507b8de0d4b3b450ddc"
+      },
+      {
+        "path": "docs/research/dedup-500/object413-source-review-v3-20261103.json",
+        "sha256": "323a7060d446e712f62b697066583a1ca87e05ac9d5f81b9681d18a112f33490"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-source-review-v1-20261103.json",
+        "sha256": "d78d4f7ff205bedcf1ae8f2d52c0413da27f16030d453adca222afdd4366f074"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-metrics-controls-20261103-v1.json",
+        "sha256": "1bbc36557d2a8f064049ee9ffadb0052adc5866fc6b134b69a40a72b9be6a485"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-source-review-v2-20261103.json",
+        "sha256": "2b69796615b5ee2bbe7ac1b7106e25bb33587208f3bd4ba052ff4be9320965ce"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/iocium--domhash/acquisition-20261103-v1.json",
+        "sha256": "20e5f641177fe80abd6d0110ba1e42f98d68fd255e05451ada08c94839b4fcae"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-source-review-v3-20261103.json",
+        "sha256": "d5e9dfb6aea79c6bd8e4256fcbd2b34f2187de29760e0ecdc42ef6fb64b3b70f"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-layout-controls-20261103-v1.json",
+        "sha256": "1c45fa05105768d763c95cd8981a9a7a26ff7fc1da6594f7f3efc68d518e0969"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-source-review-v4-20261103.json",
+        "sha256": "d86ae5c9e8a11ae2a0ea0d87655d716252b344cccaa73dc24ad28e81eab4e0f4"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-source-review-v5-20261103.json",
+        "sha256": "28e67d96dc64bf5052752e7a4926a80307dcfa3f65bd4490bf23a9d0a49167b0"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-esm-file-controls-20261103-v1.json",
+        "sha256": "419c7336ecda251bf16689183e758d2504d316b9d8c1365d2e5d639c2f0e8516"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-source-review-v6-20261103.json",
+        "sha256": "875db75aaa889b8bd6df57ae7c90924f5f56ee0d3706322cbba58d3d552c77ea"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-source-review-v7-20261103.json",
+        "sha256": "fd58291a61f30550bf34418e52d3376ab530ee39906cf5916f091dd42dfba4b7"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-source-review-v8-20261103.json",
+        "sha256": "9ece19816a86f29c7606ad5bf09a5feed321131c5b6a7a792de9973624a609fa"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-lockfile-review-20261103-v1.json",
+        "sha256": "82ebc25710940d56de077e87a9975be0e4600ed2a4bf982aaeb5fd7cd6395a5f"
+      },
+      {
+        "path": "docs/research/dedup-500/domhash414-review-conclusion-20261103.md",
+        "sha256": "de353e9dd15491a844e39bd99fc0fc9593c16d2b9d5ba5ae7a8dc2780606abaf"
+      },
+      {
+        "path": "docs/research/dedup-500/phasher415-source-followup-20261103-v1.json",
+        "sha256": "c7be020b61667c2021f09e1f2b83d5220272ef1e1c80898a7881f9535be8f51c"
+      },
+      {
+        "path": "docs/research/dedup-500/phasher415-width-controls-20261103-v1.json",
+        "sha256": "2a03fb703b277edb063e331161703ae6b1e3b67899b1a257b9dd1bd2926a8eca"
+      },
+      {
+        "path": "docs/research/dedup-500/phasher415-native-width-followup-20261103-v1.json",
+        "sha256": "b0bea3bdbd9b498876ef5153d816367aca902b0de0a869c6b3aefd1b0dfb3f31"
+      },
+      {
+        "path": "docs/research/dedup-500/dupanalyzer416-revalidation-20261103-v1.json",
+        "sha256": "58f29fbec9ff7869673b4f06417351699054ecfc3ea71db9d048eafd62e6da2c"
+      },
+      {
+        "path": "docs/research/dedup-500/phash417-source-followup-20261103-v1.json",
+        "sha256": "083edd9de53702ee96417dd9038f626f4717389123a773c3c910018a8683852e"
+      },
+      {
+        "path": "docs/research/dedup-500/phash417-runtime-controls-20261103-v1.json",
+        "sha256": "a17d4b4da4fee56744e59b1c307ff0b641ef38345f6785f79ad1292347692316"
+      },
+      {
+        "path": "docs/research/dedup-500/phash417-jpeg-controls-20261103-v1.json",
+        "sha256": "140e880e74cd385a46d51df252581409e593fd4b663ea7db32d9253f30c1dd12"
+      },
+      {
+        "path": "docs/research/dedup-500/perceptual418-revalidation-20261103-v1.json",
+        "sha256": "d7ae0ebcee82ede98ca0e8aa11532f91c0c32c4153265cd01ca74eec33940615"
+      },
+      {
+        "path": "docs/research/dedup-500/perceptual419-revalidation-20261103-v1.json",
+        "sha256": "dcbcbb7b80ad9e2ef5f6cf62d862efe0107b84ca2565150e66cfef16423e996c"
+      },
+      {
+        "path": "docs/research/dedup-500/advhash420-source-review-v1-20261103.json",
+        "sha256": "460633297c8b5f57df0e78eec03647ecee60a9b653592abb66cfcb5f582ab224"
+      },
+      {
+        "path": "docs/research/dedup-500/advhash420-source-review-v2-20261103.json",
+        "sha256": "38f586b16055b3de20fc53c39f15fc5bd15cef564ffb935ed31fcf2609d4c116"
+      },
+      {
+        "path": "docs/research/dedup-500/evidence/mattpodolak--advhash/acquisition-20261103-v1.json",
+        "sha256": "d9cd8530a2afb3399d2c4a05cde7bd04c983ca52f92ca54c4f1c0bf5251ce418"
+      },
+      {
+        "path": "docs/research/dedup-500/advhash420-source-review-v3-20261103.json",
+        "sha256": "8aa9792722155c41e8b429989a7ff29d4a6a4040a828cdd1a16b463e40fb03a8"
+      }
+    ],
+    "source404_latest_scope": "All88 pinned blobs accounted:86 whole text (nested license by full line equality) and2original PNG visual inspections. Library/CLI compiled and authored controls executed; original full suite not run.",
+    "next_source_review": {
+      "index": 412,
+      "repository": "andrewmm511/Cuda-pHash",
+      "scope": "54/55 accounted by declared methods;tabulate lines1-850/9389 read,8539lines remain. Embedded compatibility components inventoried without completion credit. CUDA/fullquality unqualified.",
+      "prior_open_repository406": "969remainingblobs; notdeclaredcomplete."
+    },
+    "source406_latest_scope": "104whole text,177image overviews,45comparative/equality,42empty /1337; bothpuffMakefiles read;originalcov19exitcodecontrols pass, actualClanglinecoverage99.54percent/218lines, not100.969others remain.",
+    "source406_native_followup": "2current macOS tests pass:missing nonUTF8 path diagnostic bytes and descriptor lifecycle success/error/cancel. Actual nonUTF8 file tests cfg excluded; Windows remains unqualified.",
+    "source406_native_full_exact_followup": "Current native macOS exact_files target53passed0failed0ignored; source hashes pinned and actual permission denial prerequisite confirmed. Cfg-excluded nonUTF8 cases and Windows remain unqualified.",
+    "source406_native_applicability": "Current selected-framePNG uses Rustpng0.18.1 through patchedimage; foreignClibpng1.4pCAL leak not shown applicable. NativeOOM/memory qualification remains open.",
+    "source406_native_pnm_followup": "Added2native PNM regressions;3selected tests passed incl existing six-variant BT709 preparation. Lowbit gray/RGB16 samples preserved; three truncations rejected. Foreign converter defects not reproduced in these selected native cases.",
+    "source406_native_pnm_range_fix": "Confirmed native sample4/MAXVAL3 accepted; added original-sample bounds check before scaling in patchedimage. Five PNM regression tests pass incl8/16bit out-of-range, valid nonstandardMAXVAL/PAMalpha and truncation. Upstreamimage suite unavailable via workspace command.",
+    "source406_native_pnm_rescale_fix": "Nativef32offbyone reproduced max1000sample857; integer nearest rounding fixes it. Six PNMtests pass, full110329samples across5selected16bit maxima match independent quotient/remainder oracle; PBM/color/alpha/truncation/range controls retained.",
+    "source406_native_pam_header_fix": "Fixed nativeuntypedPAM16bitprecision and overlargeMAXVAL acceptance; namedgraydepth0 nowrefused. EightselectedPNMtests pass inclall4untypedPAM16bit channel layouts; fullcoverage remainsunproven.",
+    "source406_native_pnm_dedup_integration": "Threecurrent native publicdecodeadapter tests pass:rescaledPGMpositive+one-lowbitnegative, typed/untyped16bitPAMdepths1..4underexplicitsRGBassumption, errorcleanup+healthyretry. Foldergrouping/globalcoverage notqualified.",
+    "source406_native_decode_targets_followup": "Fullcurrentdecode17/17 andnewPNM3/3 pass afterproductionPNMfixes; selectedtwo targets only.",
+    "source406_native_pnm_directory_followup": "scan_equal_pixel_roots ownedrecursive4PGMs/6pairs:1equal,2different,3explicitcorruptpairdiagnostics,0traversal/sourceissues,managedused0. FullcurrentPNMintegrationtarget4/4passed.",
+    "current_native_decode_unit_coverage": "Currentrevision297regularunitpass0fail9ignored/306cases afterPNMIOerrorpropagationfix; previous8manualpasses areearliersnapshot, externalMEFstillunexecuted.",
+    "source406_native_pnm_io_fix": "ReproducedASCIIpixelReaderroracceptedassuccess;explicitparserlooppropagatesIOerror. BinaryP5#andspacevaluespreserved;all297regularunitcasespass.",
+    "source407_latest_scope": "All104trackedblobs accountedbydeclaredmethods:9wholetext+95displayedimageoverviews. Originalowneduploadbodycontrols andindependent95imageexactcheck;1byte/RGBA8duplicatepair. UI/cache/provider/container runtime unqualified.",
+    "source408_latest_scope": "All70trackedblobs:44wholetext,22displayedimageoverviews,2licensecomparisons,1empty,1fullstructuralCargo.lockreview. Selectedoriginaltests/controls; nofullruntime/platform/benchmarkqualityqualification.",
+    "source408_native_followup": "decode.rs fingerprint_file -> raster.view().fingerprint -> linear.rs fingerprint_from_linear -> pixels.rs areaaveragedlinearblack/white grids -> neighbor difference_hash. No median/select_nth inthisfingerprintpath; notentireapp/allalgorithmsabsenceclaim. Nativepixels13/13pass.",
+    "source410_latest_scope": "All308 accounted by declared methods:48wholetext,254image overviews,4notebook cell-source/output reviews,1license comparison,1full list structural scan. Fullmanualfalse; fullupstream/runtime/heldoutquality unqualified.",
+    "source409_prior_review_reused": "Existingcomplete22blob pinnedreview read plusstoredwrappercontrols inspected. Original28Jestpass historical20261021evidence, notrerun; no newcompletionclaim.",
+    "source410_native_basename_followup": "Current native pnm_decode integration target:4 passed,0failed,0ignored. Root/nested same.pgm equal pixels retained as distinct paths/IDs, one equal pair, two different pairs, three explicit corrupt decode diagnostics; managed budget released. Not all platforms or universal identity qualification.",
+    "source410_native_order_followup": "Current full PNM integration target5passed0failed0ignored. New public scan_equal_pixels test executes all24 input permutations with fixed nonmonotonic IDs and verifies exact equal/different/error pair associations plus released memory budget. Finite owned four-file macOS corpus; not all platforms/global coverage.",
+    "source411_latest_scope": "All83 accounted:72wholetext,8image/icon overviews,3parsedstructure reviews. Fullmanualfalse; selected original controls executed, fullsuite/CoreImage/quality unqualified.",
+    "source412_latest_scope": "All55 accounted by declared methods:50wholetext,3structuralXML,1license comparison,1empty. tabulate9389lines fully read; all accounted hashes reverified. Fullmanualfalse; CUDA/fullsuite/quality unqualified.",
+    "source413_latest_scope": "11pinned blobs verified; prior8text+1image reviewed. All archive regular members hashed and two executable payloads compared; REA PE identity only. Runtime/provenance/external presentations incomplete.",
+    "source414_latest_scope": "All52 accounted:51wholetext+1structural lockfile635entries; all hashes reverified. Fullmanualfalse; selected original controls only; fullsuite/build/browser/quality unqualified.",
+    "source415_latest_scope": "Prior27blob review reused, all27hashes freshly verified. Original mixed64/128bit width control returns0 via broadcasting; no image/interactive/fullquality qualification.",
+    "source415_native_followup": "Current pixels target13passed0failed0ignored; fixed four-word fingerprint comparison, max-distance256 and zero-hash-distance distinct-pixel controls inspected. No variable-width broadcast in this checked API; no all-API/platform qualification.",
+    "source416_latest_scope": "Prior complete18blob review reused; all18local hashes freshly reverified and historical4test/3control logs read; tests not rerun. Native exact pipeline qualification remains separate.",
+    "source417_latest_scope": "Prior8blob source/visual review; selected original Java runtime now executed with HomebrewJDK27. Solid collisions and unsupported-image NPE reproduced; fullquality/performance unqualified.",
+    "source417_fixture_followup": "All3pinned JPEG fixtures hash/distance executed through original Java CLI;5pairs matched independent unsigned64 XOR popcount. Finite demo only; no quality calibration.",
+    "source418_latest_scope": "All17pinned file hashes freshly verified; prior declared review reused. v2 original C# harness rebuilt,5controls passed; v1 tree/lookup controls historical. Fullpackage/decoder/quality/performance open.",
+    "source419_latest_scope": "Prior16artifact review reused; all16hashes freshly verified;3independent scalar formula controls rerun, not original Lisp. Runtime dependency unavailable in bounded inventory; other work can proceed.",
+    "source420_latest_scope": "All37pinned blobs acquired;15wholetext read,22remaining. Hash/conversion/resize/general utility tests reviewed; original suite/PyTorch runtime unqualified."
+  },
+  "current_visual_cache_revalidation": {
+    "path": "docs/research/dedup-500/native-visual-cache-revalidation-20261103-v1.json",
+    "sha256": "3d96027036bd76c8da3006d98c46ffb9e429bd3c2a6e7922a753228e130f0d91",
+    "scope": "30formalpass events, including cache subprocess helper; selected local no-default targets only. No full objective claim."
+  }
+}

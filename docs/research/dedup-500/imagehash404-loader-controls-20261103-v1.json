@@ -1,0 +1,22 @@
+{
+  "repository": "apaz-cli/Image-Hashing-Tools",
+  "commit": "b7d17d2d8bd27687c73db7b30996b26be6ebeb59",
+  "harness": {
+    "path": "docs/research/dedup-500/evidence/apaz-cli--Image-Hashing-Tools/LoaderControls-20261103.java",
+    "sha256": "b8d72c12dd72146d924ce2f240711e6a0f0ec4a40ebca6033d9be6d45c06996c"
+  },
+  "execution": {
+    "exit_code": 0,
+    "stdout": "nested_fixture_expected=2; indexed=2; loaded=2; failed=0\nmalformed_url_queued_then_NPE=true\n",
+    "stderr": "Malformed URL: not-a-url\n"
+  },
+  "observations": {
+    "nested_fixture_expected": 2,
+    "indexed": 2,
+    "loaded": 2,
+    "failed": 0,
+    "malformed_url_queued_then_null_pointer_exception": true
+  },
+  "scope": "Original full compiled loader classes on JDK21; owned temporary root/nested two1x1PNG files and one-line invalid URL text. Real ImageIO loads, no network. Source list not saved/closed through URLDownloader; temporary directory removed. Passing tiny traversal is not arbitrary depth/cycle/permissions qualification.",
+  "post_run_verified_git_blobs": 88
+}

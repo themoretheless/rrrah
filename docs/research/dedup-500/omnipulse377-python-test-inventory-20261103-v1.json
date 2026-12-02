@@ -1,0 +1,192 @@
+{
+  "repository": "samvardhan03/Omnipulse",
+  "commit": "40ea823bcfedafab8e219e3796bf078671e78cfd",
+  "method": "Whole six test modules read; AST inventory only, not pytest collection or execution. Original CMake configuration attempted when tool present.",
+  "inventory": [
+    {
+      "path": "engine/wst/tests/test_dispatch.py",
+      "test_function_count": 5,
+      "tests": [
+        {
+          "name": "test_dispatch_valid_config_produces_tensor",
+          "line": 37,
+          "decorators": [
+            "pytest.mark.parametrize(\"j, q\", VALID_CONFIGS)"
+          ]
+        },
+        {
+          "name": "test_dispatch_determinism",
+          "line": 50,
+          "decorators": [
+            "pytest.mark.parametrize(\"j, q\", VALID_CONFIGS)"
+          ]
+        },
+        {
+          "name": "test_dispatch_batch_mode",
+          "line": 65,
+          "decorators": [
+            "pytest.mark.parametrize(\"j, q\", VALID_CONFIGS)"
+          ]
+        },
+        {
+          "name": "test_cpu_fallback_handles_arbitrary_configs",
+          "line": 81,
+          "decorators": [
+            "pytest.mark.parametrize(\"j, q\", CPU_FALLBACK_CONFIGS)"
+          ]
+        },
+        {
+          "name": "test_dispatch_cross_config_produces_distinct_outputs",
+          "line": 96,
+          "decorators": []
+        }
+      ]
+    },
+    {
+      "path": "engine/wst/tests/test_invariance.py",
+      "test_function_count": 7,
+      "tests": [
+        {
+          "name": "test_energy_preserved_under_shift",
+          "line": 66,
+          "decorators": [
+            "pytest.mark.parametrize(\"signal_len\", [512, 1024, 2048])",
+            "pytest.mark.parametrize(\"J,Q\", [(4, 8), (6, 8)])"
+          ]
+        },
+        {
+          "name": "test_coefficient_norm_shift_bound",
+          "line": 95,
+          "decorators": [
+            "pytest.mark.parametrize(\"J,Q\", [(4, 8)])"
+          ]
+        },
+        {
+          "name": "test_regression_dim1_trivial_l1",
+          "line": 121,
+          "decorators": []
+        },
+        {
+          "name": "test_so2_coefficients_rotation_invariant",
+          "line": 157,
+          "decorators": [
+            "pytest.mark.skipif(\n        not HAVE_SCIPY, reason=\"scipy.ndimage required for 2-D rotation\"\n    )",
+            "pytest.mark.skipif(\n        HAVE_WST and not wst.cuda_available(),\n        reason=\"SO2 scattering requires CUDA (GPU not available)\"\n    )",
+            "pytest.mark.parametrize(\"angle_deg\", [15, 30, 45, 90])"
+          ]
+        },
+        {
+          "name": "test_so2_energy_rotation_invariant",
+          "line": 181,
+          "decorators": [
+            "pytest.mark.skipif(\n        HAVE_WST and not wst.cuda_available(),\n        reason=\"SO2 scattering requires CUDA\"\n    )"
+          ]
+        },
+        {
+          "name": "test_so3_azimuth_invariance",
+          "line": 208,
+          "decorators": [
+            "pytest.mark.skipif(\n        HAVE_WST and not wst.cuda_available(),\n        reason=\"SO3 scattering requires CUDA (GPU not available)\"\n    )"
+          ]
+        },
+        {
+          "name": "test_so3_energy_azimuth_invariant",
+          "line": 234,
+          "decorators": [
+            "pytest.mark.skipif(\n        HAVE_WST and not wst.cuda_available(),\n        reason=\"SO3 scattering requires CUDA\"\n    )"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "engine/wst/tests/test_lipschitz.py",
+      "test_function_count": 3,
+      "tests": [
+        {
+          "name": "test_lipschitz_continuity_bound",
+          "line": 22,
+          "decorators": []
+        },
+        {
+          "name": "test_lipschitz_exponential_decay_098",
+          "line": 78,
+          "decorators": []
+        },
+        {
+          "name": "test_lipschitz_constant_decays_with_depth",
+          "line": 120,
+          "decorators": []
+        }
+      ]
+    },
+    {
+      "path": "engine/wst/tests/test_memory.py",
+      "test_function_count": 3,
+      "tests": [
+        {
+          "name": "test_pinned_allocation",
+          "line": 12,
+          "decorators": []
+        },
+        {
+          "name": "test_no_leak",
+          "line": 20,
+          "decorators": []
+        },
+        {
+          "name": "test_double_buffer_swap",
+          "line": 39,
+          "decorators": []
+        }
+      ]
+    },
+    {
+      "path": "engine/wst/tests/test_parseval.py",
+      "test_function_count": 1,
+      "tests": [
+        {
+          "name": "test_parseval_frame_energy_conservation",
+          "line": 8,
+          "decorators": [
+            "pytest.mark.skipif(not wst.cuda_available(), reason=\"CUDA not available\")"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "engine/wst/tests/test_wst.py",
+      "test_function_count": 4,
+      "tests": [
+        {
+          "name": "test_determinism",
+          "line": 10,
+          "decorators": []
+        },
+        {
+          "name": "test_batch_consistency",
+          "line": 16,
+          "decorators": []
+        },
+        {
+          "name": "test_shape",
+          "line": 27,
+          "decorators": []
+        },
+        {
+          "name": "test_noise_robustness",
+          "line": 34,
+          "decorators": []
+        }
+      ]
+    }
+  ],
+  "cmake_configuration": {
+    "cmake": "/opt/homebrew/bin/cmake",
+    "nvcc": null,
+    "exit_code": 1,
+    "log": ".dedup-work/omnipulse377-python-cmake-20261103.log",
+    "log_sha256": "0d0e32e62aa94f627658ec7aa639f2411645006f8d64a8b7dac5a1ba30b14546",
+    "tail": "-- The CXX compiler identification is AppleClang 21.0.0.21000334\n-- Configuring incomplete, errors occurred!\nCMake Error at /opt/homebrew/share/cmake/Modules/Internal/CMakeCUDAFindToolkit.cmake:104 (message):\n  Failed to find nvcc.\n\n  Compiler requires the CUDA toolkit.  Please set the CUDAToolkit_ROOT\n  variable.\nCall Stack (most recent call first):\n  /opt/homebrew/share/cmake/Modules/CMakeDetermineCUDACompiler.cmake:109 (cmake_cuda_find_toolkit)\n  CMakeLists.txt:2 (project)\n\n\n"
+  },
+  "limitations": "Parameterized case counts not inferred from function counts. No Python extension or CUDA tests executed."
+}

@@ -1,0 +1,35 @@
+{
+  "repository": "jian-qi-chen/KernelPHash",
+  "commit": "891bd8da3f6934bb03eb348a72d48201a899fa72",
+  "prior_review": "docs/research/dedup-500/kernel432-complete-source-review-20261021.json",
+  "verified_manifest_paths": [
+    ".gitignore",
+    "AST.png",
+    "KernelPHash.py",
+    "LICENSE",
+    "README.txt",
+    "example.py",
+    "pHash/src/Makefile",
+    "pHash/src/libpHash.so",
+    "pHash/src/libpHash.so.0",
+    "pHash/src/libpHash.so.0.0.0",
+    "pHash/src/pHash-config.h",
+    "pHash/src/pHash.h",
+    "pHash/src/text_hash.cpp",
+    "pHash/text_hash.exe",
+    "test_cases/test.txt",
+    "test_cases/test1.txt",
+    "test_cases/test2.txt",
+    "test_cases/test3.txt",
+    "test_cases/test4.txt"
+  ],
+  "verified_manifest_count": 19,
+  "prior_methods": "All14 text blobs wholly read across v1 and this continuation; AST.png visually inspected; four binary blobs metadata reviewed only. Full source review of available text, not decompilation or missing native implementation qualification.",
+  "original_controls": "docs/research/dedup-500/kernel432-original-controls-20261103-v1.json",
+  "full_runtime_qualified": false,
+  "findings": [
+    "All19 historical local artifacts SHA256 freshly reverified. Historical whole-text/visual reviews reused, not reread/decompiled.",
+    "Original pure controls rerun: window permutation collision, overwidth comparison loses trailing bit, empty lists raise; added paragraph-boundary probes reproduce empty zero paragraph for exact80-character multiples.",
+    "RootREADME explicitly says native pHash is not used in latest version. Source-code AST hashing domain; no code adoption into file/image library. Bundled native binary provenance/behavior remains unqualified."
+  ]
+}

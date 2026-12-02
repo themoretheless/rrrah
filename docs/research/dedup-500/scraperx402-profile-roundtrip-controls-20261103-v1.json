@@ -1,0 +1,17 @@
+{
+  "original_fields": {
+    "avatar_url": "https://example.invalid/avatar.png",
+    "banner_url": "https://example.invalid/banner.png",
+    "raw": {
+      "fixture": true
+    },
+    "source_method": "authored"
+  },
+  "roundtrip_fields": {
+    "avatar_url": "",
+    "banner_url": "",
+    "raw": {},
+    "source_method": "fxtwitter"
+  },
+  "scope": "Original XProfile/SocialDB with authored metadata and real temporarySQLite; no network. Confirms dropped image references and changed provenance on roundtrip; not rrrah cache behavior."
+}

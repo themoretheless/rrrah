@@ -1,0 +1,62 @@
+{
+  "repository": "starkdg/phash",
+  "commit": "1386cec19d67238536d54499613446eacc72c7ab",
+  "source_sha256": "76dae42e342b050c73d63a4c398703beecd0915d5350e8d667abcf0f746be6e2",
+  "scope": "Original config.sub executed under local /bin/sh for nine configuration-name controls; not compilation or target execution.",
+  "cases": [
+    {
+      "input": "--time-stamp",
+      "exit_code": 0,
+      "stdout": "2008-01-16",
+      "stderr": ""
+    },
+    {
+      "input": "x86_64-pc-linux-gnu",
+      "exit_code": 0,
+      "stdout": "x86_64-pc-linux-gnu",
+      "stderr": ""
+    },
+    {
+      "input": "x86_64-apple-darwin",
+      "exit_code": 0,
+      "stdout": "x86_64-apple-darwin",
+      "stderr": ""
+    },
+    {
+      "input": "arm64-apple-darwin",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Invalid configuration `arm64-apple-darwin': machine `arm64-apple' not recognized"
+    },
+    {
+      "input": "aarch64-unknown-linux-gnu",
+      "exit_code": 0,
+      "stdout": "aarch64-unknown-linux-gnu",
+      "stderr": ""
+    },
+    {
+      "input": "riscv64-unknown-linux-gnu",
+      "exit_code": 0,
+      "stdout": "riscv64-unknown-linux-gnu",
+      "stderr": ""
+    },
+    {
+      "input": "x86_64-unknown-linux-musl",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Invalid configuration `x86_64-unknown-linux-musl': machine `x86_64-unknown-linux' not recognized"
+    },
+    {
+      "input": "mingw32",
+      "exit_code": 0,
+      "stdout": "i386-pc-mingw32",
+      "stderr": ""
+    },
+    {
+      "input": "x86_64-w64-mingw32",
+      "exit_code": 0,
+      "stdout": "x86_64-w64-mingw32",
+      "stderr": ""
+    }
+  ]
+}

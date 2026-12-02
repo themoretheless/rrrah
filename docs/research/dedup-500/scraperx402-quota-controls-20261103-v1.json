@@ -1,0 +1,8 @@
+{
+  "limiter_internal_error_attempts": 120,
+  "synthetic_sleep_calls": 120,
+  "synthetic_sleep_seconds": 60.0,
+  "http_session_calls": 0,
+  "final_error": "rate-limiter acquire timed out after ~60s",
+  "scope": "Original get/_acquire methods with authored failing limiter and replaced sleep, no real delay or HTTP/optional dependency. Confirms finite poll count and nonquota errors retried as quota waits; not a real limiter compatibility/throughput test."
+}
