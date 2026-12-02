@@ -217,6 +217,102 @@ pub fn decode_eps_file_document(
 mod tests {
     use super::*;
     #[test]
+    fn curved_and_self_intersecting_clippath_match_direct_clip_membership() {
+        let clips = [
+            "2 2 moveto 2 14 14 14 14 2 curveto closepath clip",
+            "8 8 6 0 360 arc clip newpath 11 8 5 0 360 arc clip",
+            "2 2 moveto 2 14 14 14 14 2 curveto closepath clip 0 4 16 7 rectclip",
+            "1 1 moveto 15 14 lineto 2 13 lineto 14 2 lineto closepath eoclip",
+            "1 1 moveto 15 14 lineto 2 13 lineto 14 2 lineto closepath clip 2 2 12 12 rectclip",
+            "2 2 moveto 14 2 lineto 14 14 lineto 2 14 lineto closepath 5 5 moveto 11 5 lineto 11 11 lineto 5 11 lineto closepath eoclip",
+        ];
+        for density in [1., 2.] {
+            for clip in clips {
+                let root = MemoryBudget::new(32 * 1024 * 1024);
+                let mut outputs = Vec::new();
+                for draw in ["0 0 16 16 rectfill", "clippath initclip fill"] {
+                    let source = format!(
+                        "%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 16 16\n%%EndComments\n1 setgray 0 0 16 16 rectfill 0 1 0 setrgbcolor {clip} {draw}\n%%EOF\n"
+                    );
+                    outputs.push(
+                        decode_eps_document(
+                            source.as_bytes(),
+                            density,
+                            EpsRasterColorPolicy::DeviceGrayRgbAsSrgb,
+                            EpsDocumentLimits::default(),
+                            &root,
+                            || false,
+                        )
+                        .unwrap(),
+                    );
+                }
+                let (RasterPixels::Rgba8(a), RasterPixels::Rgba8(b)) =
+                    (outputs[0].pixels(), outputs[1].pixels())
+                else {
+                    panic!()
+                };
+                assert_eq!(&a[..], &b[..], "density={density}: {clip}");
+                drop(outputs);
+                assert_eq!(root.used(), 0);
+            }
+        }
+    }
+    #[test]
+    fn clippath_pixels_match_reference_and_zero_area_is_empty() {
+        let reference: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../tests/fixtures/eps/clippath-ghostscript-reference.json"
+        ))
+        .unwrap();
+        assert_eq!(reference["pixel_cases"].as_array().unwrap().len(), 16);
+        let mut matched = 0;
+        for case in reference["pixel_cases"].as_array().unwrap() {
+            let source = format!(
+                "%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n%%EndComments\n1 setgray 0 0 8 8 rectfill 0 1 0 setrgbcolor\n{}\n%%EOF\n",
+                case["source"].as_str().unwrap()
+            );
+            let root = MemoryBudget::new(32 * 1024 * 1024);
+            let raster = decode_eps_document(
+                source.as_bytes(),
+                1.,
+                EpsRasterColorPolicy::DeviceGrayRgbAsSrgb,
+                EpsDocumentLimits::default(),
+                &root,
+                || false,
+            )
+            .unwrap();
+            let RasterPixels::Rgba8(pixels) = raster.pixels() else {
+                panic!()
+            };
+            let expected = &reference["pixel_rgb_by_sha256"][case["rgb_sha256"].as_str().unwrap()];
+            let expected: Vec<u8> = expected
+                .as_array()
+                .unwrap()
+                .chunks_exact(3)
+                .flat_map(|p| {
+                    [
+                        p[0].as_u64().unwrap() as u8,
+                        p[1].as_u64().unwrap() as u8,
+                        p[2].as_u64().unwrap() as u8,
+                        255,
+                    ]
+                })
+                .collect();
+            if case["scope"] == "zero-area raster boundary diagnostic" {
+                // GS expands a retraced diagonal to device boundary pixels.
+                // The native vector intersection has zero area; preserve that
+                // invariant and record the rasterizer difference explicitly.
+                assert!(pixels.iter().all(|&p| p == 255));
+                assert_ne!(&pixels[..], &expected[..]);
+            } else {
+                assert_eq!(&pixels[..], &expected[..], "{}", case["name"]);
+                matched += 1;
+            }
+            drop(raster);
+            assert_eq!(root.used(), 0);
+        }
+        assert_eq!(matched, 15);
+    }
+    #[test]
     fn flatness_import_job_pixels_match_independent_reference() {
         let reference: serde_json::Value = serde_json::from_str(include_str!(
             "../../../tests/fixtures/eps/flat-ghostscript-reference.json"

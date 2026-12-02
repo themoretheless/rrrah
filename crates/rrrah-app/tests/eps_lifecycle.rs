@@ -275,6 +275,36 @@ fn independent_dash_pixels_survive_swap_and_metal() {
 }
 
 #[test]
+#[ignore = "requires actual Metal, independent clippath pixels and disk restore"]
+fn independent_clippath_pixels_survive_swap_and_metal() {
+    let gpu = common::qualification_gpu().expect("required actual GPU adapter");
+    eprintln!("EPS clippath adapter: {}", gpu.adapter_name());
+    let reference: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../tests/fixtures/eps/clippath-ghostscript-reference.json"
+    ))
+    .unwrap();
+    let mut cases = reference["pixel_cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|case| case["scope"] == "pixel control")
+        .cloned()
+        .collect::<Vec<_>>();
+    assert_eq!(cases.len(), 15);
+    for case in &mut cases {
+        case["source"] = serde_json::Value::String(format!(
+            "1 setgray 0 0 8 8 rectfill 0 1 0 setrgbcolor\n{}",
+            case["source"].as_str().unwrap()
+        ));
+        case["rgb"] = reference["pixel_rgb_by_sha256"][case["rgb_sha256"].as_str().unwrap()].clone();
+    }
+    compare_independent_eps_cases_through_swap_and_gpu(&gpu, &cases);
+    eprintln!(
+        "EPS clippath: 15 independent controls; native import/RAM/pressure/cancel/disk restore/exact SDR-HDR Metal; zero-area GS raster boundary difference is a separate CPU diagnostic; root zero"
+    );
+}
+
+#[test]
 #[ignore = "requires actual Metal flatness state, independent pixels and disk restore"]
 fn independent_flatness_import_pixels_survive_swap_and_metal() {
     let gpu = common::qualification_gpu().expect("required actual GPU adapter");

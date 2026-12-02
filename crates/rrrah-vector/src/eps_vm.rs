@@ -88,6 +88,7 @@ pub enum EpsOperator {
     Clip,
     EvenOddClip,
     InitClip,
+    ClipPath,
     Stroke,
     Fill,
     EvenOddFill,
@@ -1116,6 +1117,7 @@ impl<'a> Machine<'a, '_> {
             | O::ClosePath
             | O::Clip
             | O::EvenOddClip
+            | O::ClipPath
             | O::InitClip
             | O::Stroke
             | O::Fill
@@ -1697,6 +1699,24 @@ impl<'a> Machine<'a, '_> {
             }
             O::Clip | O::EvenOddClip => graphics.clip(op == O::EvenOddClip)?,
             O::InitClip => graphics.init_clip(),
+            O::ClipPath => {
+                let mut failure = None;
+                let result = graphics.clip_path(
+                    crate::EpsClipPathLimits::default(),
+                    &self.array_budget,
+                    || match work.tick() {
+                        Ok(()) => false,
+                        Err(e) => {
+                            failure = Some(e);
+                            true
+                        }
+                    },
+                );
+                if let Some(error) = failure {
+                    return Err(error);
+                }
+                result?;
+            }
             O::ClosePath => graphics.close_path()?,
             O::Stroke => graphics.paint(EpsPaintKind::Stroke)?,
             O::Fill => graphics.paint(EpsPaintKind::FillNonZero)?,
@@ -1997,6 +2017,7 @@ fn operator(word: &[u8]) -> Option<EpsOperator> {
         b"clip" => O::Clip,
         b"eoclip" => O::EvenOddClip,
         b"initclip" => O::InitClip,
+        b"clippath" => O::ClipPath,
         b"closepath" => O::ClosePath,
         b"stroke" => O::Stroke,
         b"fill" => O::Fill,

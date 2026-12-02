@@ -19,6 +19,7 @@ const IDENTITY: EpsMatrix = [1., 0., 0., 1., 0., 0.];
 pub struct EpsDeviceContext {
     viewport: EpsMatrix,
     initial_clip: [EpsPoint; 4],
+    extent: [u32; 2],
 }
 impl EpsDeviceContext {
     /// The finite output rectangle is [0,width] x [0,height], including the
@@ -33,6 +34,7 @@ impl EpsDeviceContext {
         let h = f64::from(height);
         Ok(Self {
             viewport,
+            extent: [width, height],
             initial_clip: [
                 point(back, [0., 0.])?,
                 point(back, [w, 0.])?,
@@ -40,6 +42,9 @@ impl EpsDeviceContext {
                 point(back, [0., h])?,
             ],
         })
+    }
+    pub fn pixel_extent(self) -> [u32; 2] {
+        self.extent
     }
     pub fn viewport(self) -> EpsMatrix {
         self.viewport
@@ -156,6 +161,7 @@ pub enum EpsGraphicsLimit {
     Nodes,
     Paints,
     SavedStates,
+    ClipWork,
 }
 #[derive(Debug, thiserror::Error)]
 pub enum EpsGraphicsError {
@@ -245,6 +251,30 @@ fn finite<const N: usize>(values: [f64; N]) -> Result<[f64; N], EpsGraphicsError
 }
 fn point(m: EpsMatrix, p: EpsPoint) -> Result<EpsPoint, EpsGraphicsError> {
     finite([m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]])
+}
+fn map_segment(segment: EpsPathSegment, matrix: EpsMatrix) -> Result<EpsPathSegment, EpsGraphicsError> {
+    Ok(match segment {
+        EpsPathSegment::Move(p) => EpsPathSegment::Move(point(matrix, p)?),
+        EpsPathSegment::Line { start, end } => EpsPathSegment::Line {
+            start: point(matrix, start)?,
+            end: point(matrix, end)?,
+        },
+        EpsPathSegment::Close { start, end } => EpsPathSegment::Close {
+            start: point(matrix, start)?,
+            end: point(matrix, end)?,
+        },
+        EpsPathSegment::Curve {
+            start,
+            control1,
+            control2,
+            end,
+        } => EpsPathSegment::Curve {
+            start: point(matrix, start)?,
+            control1: point(matrix, control1)?,
+            control2: point(matrix, control2)?,
+            end: point(matrix, end)?,
+        },
+    })
 }
 pub(crate) fn inverse(m: EpsMatrix) -> Result<EpsMatrix, EpsGraphicsError> {
     let det = m[0] * m[3] - m[1] * m[2];
@@ -876,6 +906,158 @@ impl EpsGraphics {
         self.used_paints += 1;
         Ok(())
     }
+    /// Replace the current path with a vector representation of the complete
+    /// clip intersection. Source clipping, style and CTM are preserved. All
+    /// temporary storage is charged to the supplied root; publication is atomic.
+    pub fn clip_path<F: FnMut() -> bool>(
+        &mut self,
+        limits: crate::EpsClipPathLimits,
+        budget: &MemoryBudget,
+        mut cancelled: F,
+    ) -> Result<(), EpsGraphicsError> {
+        let context = self.device_context.ok_or(EpsGraphicsError::CheckpointContext)?;
+        if !limits.flatten.tolerance.is_finite()
+            || limits.flatten.tolerance <= 0.
+            || limits.flatten.max_depth > 32
+        {
+            return Err(EpsGraphicsError::Range);
+        }
+        let mut remaining = limits.max_work;
+        let mut tick = || {
+            if cancelled() {
+                return Err(EpsGraphicsError::Cancelled);
+            }
+            remaining = remaining
+                .checked_sub(1)
+                .ok_or(EpsGraphicsError::Limit(EpsGraphicsLimit::ClipWork))?;
+            Ok(())
+        };
+        tick()?;
+        let initial = context.initial_clip();
+        let rectangle = |p: [EpsPoint; 4]| {
+            [
+                EpsPathSegment::Move(p[0]),
+                EpsPathSegment::Line {
+                    start: p[0],
+                    end: p[1],
+                },
+                EpsPathSegment::Line {
+                    start: p[1],
+                    end: p[2],
+                },
+                EpsPathSegment::Line {
+                    start: p[2],
+                    end: p[3],
+                },
+                EpsPathSegment::Close {
+                    start: p[3],
+                    end: p[0],
+                },
+            ]
+        };
+        let mut output = None;
+        if let Some(mut clip) = self.state.clip {
+            let mut groups = 1usize;
+            loop {
+                tick()?;
+                groups = groups.checked_add(1).ok_or(EpsGraphicsError::Range)?;
+                if let Some(parent) = self.paints[clip].clip {
+                    clip = parent;
+                } else {
+                    break;
+                }
+            }
+            let mut builder = crate::eps_clip_path::ClipBuilder::new(groups, limits, budget)?;
+            let [w, h] = context.pixel_extent().map(f64::from);
+            let device = [[0., 0.], [w, 0.], [w, h], [0., h]];
+            builder.add_path(&rectangle(device), 0, false, &mut tick)?;
+            let mut clip = self.state.clip;
+            let mut group = 1;
+            while let Some(index) = clip {
+                tick()?;
+                let paint = self.paints[index];
+                let mut raw = budget.try_buffer(paint.node_count, EpsPathSegment::Move([0.; 2]))?;
+                let mut head = paint.head;
+                let mut at = raw.len();
+                while let Some(index) = head {
+                    tick()?;
+                    at = at.checked_sub(1).ok_or(EpsGraphicsError::Range)?;
+                    let node = self.nodes[index];
+                    raw[at] = map_segment(node.segment, context.viewport())?;
+                    head = node.previous;
+                }
+                if at != 0 {
+                    return Err(EpsGraphicsError::Range);
+                }
+                let mut failure = None;
+                let flat = crate::flatten_eps_path(
+                    &raw,
+                    flatness_limits(limits.flatten, paint.style.flatness),
+                    budget,
+                    || match tick() {
+                        Ok(()) => false,
+                        Err(e) => {
+                            failure = Some(e);
+                            true
+                        }
+                    },
+                );
+                if let Some(e) = failure {
+                    return Err(e);
+                }
+                let flat = flat.map_err(|e| match e {
+                    crate::EpsFlattenError::Range => EpsGraphicsError::Range,
+                    crate::EpsFlattenError::Limit => EpsGraphicsError::Limit(EpsGraphicsLimit::ClipWork),
+                    crate::EpsFlattenError::Cancelled => EpsGraphicsError::Cancelled,
+                    crate::EpsFlattenError::Memory(e) => EpsGraphicsError::Memory(e),
+                })?;
+                builder.add_path(&flat, group, paint.kind == EpsPaintKind::ClipEvenOdd, &mut tick)?;
+                clip = paint.clip;
+                group += 1;
+            }
+            let device = builder.finish(budget, &mut tick)?;
+            let back = inverse(context.viewport())?;
+            let mut world = budget.try_buffer(device.len(), EpsPathSegment::Move([0.; 2]))?;
+            for (out, segment) in world.iter_mut().zip(device.iter()) {
+                tick()?;
+                *out = map_segment(*segment, back)?;
+            }
+            output = Some(world.freeze());
+        }
+        let base = rectangle(initial);
+        let path = output.as_deref().unwrap_or(&base);
+        // Empty clip still has a nonempty, zero-area path as required by PLRM.
+        let empty = [EpsPathSegment::Move(initial[0])];
+        let path = if path.is_empty() { &empty[..] } else { path };
+        if path.len() > limits.max_segments {
+            return Err(EpsGraphicsError::Limit(EpsGraphicsLimit::ClipWork));
+        }
+        self.admit_nodes(path.len())?;
+        for _ in path {
+            tick()?;
+        }
+        tick()?;
+        self.new_path();
+        for &segment in path {
+            self.append(segment);
+            match segment {
+                EpsPathSegment::Move(p) => {
+                    self.state.point = Some(p);
+                    self.state.subpath = Some(p);
+                    self.state.closed = false;
+                }
+                EpsPathSegment::Line { end, .. } | EpsPathSegment::Curve { end, .. } => {
+                    self.state.point = Some(end);
+                    self.state.closed = false;
+                }
+                EpsPathSegment::Close { end, .. } => {
+                    self.state.point = Some(end);
+                    self.state.closed = true;
+                }
+            }
+        }
+        Ok(())
+    }
     pub fn init_clip(&mut self) {
         self.state.clip = None;
     }
@@ -1103,6 +1285,125 @@ impl EpsVectorScene {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn clippath_all_cancellations_budgets_and_limits_preserve_source_state() {
+        let root = MemoryBudget::new(1_000_000);
+        {
+            let mut g = EpsGraphics::new(
+                EpsGraphicsLimits {
+                    max_nodes: 128,
+                    max_paints: 4,
+                    max_saved_states: 2,
+                },
+                &root,
+                || false,
+            )
+            .unwrap();
+            g.set_import_device(EpsDeviceContext::new([1., 0., 0., -1., 0., 8.], 8, 8).unwrap());
+            g.clip_rectangle(1., 1., 6., 6.).unwrap();
+            g.move_to(30., 40.).unwrap();
+            g.set_line_width(3.).unwrap();
+            g.gsave().unwrap();
+            let limits = crate::EpsClipPathLimits {
+                max_edges: 16,
+                max_events: 128,
+                max_segments: 64,
+                ..Default::default()
+            };
+            let state = g.state;
+            let used = g.used_nodes;
+            let paints = g.used_paints;
+            let resident = root.used();
+            let mut total = 0;
+            g.clip_path(limits, &root, || {
+                total += 1;
+                false
+            })
+            .unwrap();
+            assert!(total > 20);
+            let child_peak = root.peak() - resident;
+            g.state = state;
+            g.used_nodes = used;
+            for stop in 1..=total {
+                let mut calls = 0;
+                assert!(
+                    matches!(
+                        g.clip_path(limits, &root, || {
+                            calls += 1;
+                            calls == stop
+                        }),
+                        Err(EpsGraphicsError::Cancelled)
+                    ),
+                    "stop={stop}/{total}"
+                );
+                assert_eq!(g.state, state);
+                assert_eq!(g.used_nodes, used);
+                assert_eq!(g.used_paints, paints);
+                assert_eq!(root.used(), resident);
+            }
+            let mut refused = 0;
+            for cap in 0..=child_peak {
+                let child = root.child(cap);
+                match g.clip_path(limits, &child, || false) {
+                    Ok(()) => {
+                        g.state = state;
+                        g.used_nodes = used;
+                    }
+                    Err(EpsGraphicsError::Memory(_)) => {
+                        refused += 1;
+                        assert_eq!(g.state, state);
+                        assert_eq!(g.used_nodes, used);
+                    }
+                    result => panic!("cap={cap}: {result:?}"),
+                }
+                assert_eq!(child.used(), 0);
+                assert_eq!(root.used(), resident);
+            }
+            assert!(refused > 0);
+            for bad in [
+                crate::EpsClipPathLimits {
+                    max_edges: 0,
+                    ..limits
+                },
+                crate::EpsClipPathLimits {
+                    max_events: 0,
+                    ..limits
+                },
+                crate::EpsClipPathLimits {
+                    max_segments: 0,
+                    ..limits
+                },
+                crate::EpsClipPathLimits {
+                    max_work: 0,
+                    ..limits
+                },
+                crate::EpsClipPathLimits {
+                    flatten: crate::EpsFlattenLimits {
+                        max_segments: 0,
+                        ..limits.flatten
+                    },
+                    ..limits
+                },
+            ] {
+                assert!(g.clip_path(bad, &root, || false).is_err());
+                assert_eq!(g.state, state);
+                assert_eq!(g.used_nodes, used);
+                assert_eq!(root.used(), resident);
+            }
+            g.clip_path(limits, &root, || false).unwrap();
+            assert_eq!(g.state.clip, state.clip);
+            assert_eq!(g.state.style, state.style);
+            assert_eq!(g.state.matrix, state.matrix);
+            assert_eq!(g.depth, 1);
+            g.grestore().unwrap();
+            assert_eq!(g.state, state);
+            eprintln!(
+                "clippath atomicity: {total} cancellation points, {} byte budgets, {refused} memory refusals; exact retry",
+                child_peak + 1
+            );
+        }
+        assert_eq!(root.used(), 0);
+    }
     #[test]
     fn import_device_mapping_roundtrip_and_lifetime() {
         // Fractional 3.25 x 2.25 point page at 2 pixels/point, rounded to 7x5.
