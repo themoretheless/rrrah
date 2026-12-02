@@ -4,6 +4,45 @@ use rrrah_dedup::{
 };
 
 #[test]
+fn every_two_bit_change_survives_complete_recipe_candidate_retrieval() {
+    let query = Fingerprint {
+        variants: [[0; 4]; 8],
+        mean_linear_rgb: [0.5; 3],
+        luminance_stddev: 0.2,
+    };
+    let mut entries = Vec::new();
+    for first in 0..256 {
+        for second in first + 1..256 {
+            let mut words = [0_u64; 4];
+            words[first / 64] |= 1_u64 << (first % 64);
+            words[second / 64] |= 1_u64 << (second % 64);
+            entries.push((
+                u64::MAX - entries.len() as u64,
+                Fingerprint {
+                    variants: [words; 8],
+                    ..query.clone()
+                },
+            ));
+        }
+    }
+    assert_eq!(entries.len(), 32_640);
+    let mut expected_ids = entries.iter().map(|(id, _)| *id).collect::<Vec<_>>();
+    expected_ids.sort_unstable();
+    for reverse in [false, true] {
+        if reverse {
+            entries.reverse();
+        }
+        let index = VisualIndex::new(entries.clone(), entries.len(), || false).unwrap();
+        for transforms in [false, true] {
+            assert!(index.search(&query, 1, transforms, || false).unwrap().is_empty());
+            let found = index.search(&query, 2, transforms, || false).unwrap();
+            assert_eq!(found.iter().map(|item| item.id).collect::<Vec<_>>(), expected_ids);
+            assert!(found.iter().all(|item| item.evidence.distance == 2));
+        }
+    }
+}
+
+#[test]
 fn sixty_tied_candidates_survive_with_inclusive_distance_boundaries() {
     let query = Fingerprint {
         variants: [[0; 4]; 8],

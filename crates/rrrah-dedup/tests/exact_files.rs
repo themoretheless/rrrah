@@ -1,6 +1,55 @@
 use rrrah_dedup::exact::{IssueKind, Options, scan};
 use std::{cell::Cell, fs};
 
+#[cfg(unix)]
+#[test]
+fn control_characters_in_roots_and_names_preserve_copy_partitions() {
+    use std::collections::{BTreeMap, BTreeSet};
+    let temporary = tempfile::tempdir().unwrap();
+    let root = temporary.path().join("root\nwith\tcontrols");
+    let nested = root.join("nested\r\nfolder");
+    fs::create_dir_all(&nested).unwrap();
+    let fixtures = [
+        (root.join("a\nb"), b"first family".as_slice()),
+        (nested.join("a\\nb"), b"first family".as_slice()),
+        (root.join("quoted\"\tname"), b"other family".as_slice()),
+        (nested.join("-leading\rcarriage"), b"other family".as_slice()),
+        (nested.join("unique\n"), b"third family".as_slice()),
+    ];
+    let mut oracle = BTreeMap::<Vec<u8>, BTreeSet<_>>::new();
+    for (path, bytes) in &fixtures {
+        fs::write(path, bytes).unwrap();
+        oracle.entry(bytes.to_vec()).or_default().insert(path.clone());
+    }
+    let expected: BTreeSet<_> = oracle.into_values().filter(|p| p.len() > 1).collect();
+    assert_eq!(expected.len(), 2);
+    for roots in [
+        vec![root.clone()],
+        vec![nested.clone(), root.clone()],
+        vec![fixtures[0].0.clone(), root.clone(), nested.clone()],
+    ] {
+        for verified in [false, true] {
+            let report = if verified {
+                rrrah_dedup::exact::scan_verified(&roots, &Options::default(), || false)
+            } else {
+                scan(&roots, &Options::default(), || false)
+            };
+            assert!(report.complete(), "{report:?}");
+            assert!(report.issues.is_empty() && report.aliases.is_empty());
+            assert_eq!(report.files_observed, fixtures.len());
+            let actual: BTreeSet<BTreeSet<_>> = report
+                .groups
+                .into_iter()
+                .map(|group| group.paths.into_iter().collect())
+                .collect();
+            assert_eq!(actual, expected);
+            for (path, bytes) in &fixtures {
+                assert_eq!(fs::read(path).unwrap(), *bytes);
+            }
+        }
+    }
+}
+
 #[test]
 fn matching_directory_layouts_sizes_and_times_do_not_establish_file_equality() {
     use std::collections::{BTreeMap, BTreeSet};

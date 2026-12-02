@@ -390,3 +390,17 @@ fn opaque_solid_colours_and_crossed_dimensions_keep_exact_identity_separate() {
         assert_eq!(blue, blue_before);
     }
 }
+
+#[test]
+fn equal_payload_with_different_dimensions_is_not_pixel_identity() {
+    for alpha in [0, 255] {
+        let bytes = [0, 0, 0, alpha].repeat(1024);
+        let square = Rgba8View::new(32, 32, &bytes, 1024).unwrap();
+        for (width, height) in [(16, 64), (64, 16), (1, 1024), (1024, 1)] {
+            let reshaped = Rgba8View::new(width, height, &bytes, 1024).unwrap();
+            assert_ne!(square.pixel_digest(|| false), reshaped.pixel_digest(|| false));
+            assert_eq!(square.same_pixels(&reshaped, || false), Ok(false));
+            assert_eq!(reshaped.same_pixels(&square, || false), Ok(false));
+        }
+    }
+}

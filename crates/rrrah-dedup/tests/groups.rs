@@ -253,3 +253,36 @@ fn sixty_member_evidence_is_not_truncated_and_one_missing_edge_is_not_invented()
     assert_eq!(incomplete.groups, vec![(0..59).collect::<Vec<_>>(), vec![59]]);
     assert_eq!(incomplete.pairs, evidence);
 }
+
+#[test]
+fn repeated_pair_stream_is_bounded_by_raw_input_not_unique_edges() {
+    let pair = Pair { left: 1, right: 2 };
+    for limit in [0, 1, 2, 64] {
+        let budget = GroupBudget {
+            max_entries: 2,
+            max_pairs: limit,
+            max_pair_checks: 1,
+        };
+        let accepted =
+            complete_link_groups([1, 2], std::iter::repeat_n(pair, limit), budget, || false).unwrap();
+        if limit == 0 {
+            assert_eq!(accepted.groups, [vec![1], vec![2]]);
+            assert!(accepted.pairs.is_empty());
+        } else {
+            assert_eq!(accepted.groups, [vec![1, 2]]);
+            assert_eq!(accepted.pairs, [pair]);
+        }
+
+        let consumed = std::cell::Cell::new(0);
+        let infinite = std::iter::from_fn(|| {
+            consumed.set(consumed.get() + 1);
+            assert!(consumed.get() <= limit + 1, "read beyond first excess pair");
+            Some(pair)
+        });
+        assert_eq!(
+            complete_link_groups([1, 2], infinite, budget, || false),
+            Err(GroupError::Budget)
+        );
+        assert_eq!(consumed.get(), limit + 1);
+    }
+}

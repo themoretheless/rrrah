@@ -53,7 +53,7 @@ enum DecoderError {
     /// Sample raster contained unexpected byte
     UnexpectedByteInRaster(u8),
     /// Specified sample was out of bounds (e.g. >1 in B&W)
-    SampleOutOfBounds(u8),
+    SampleOutOfBounds(u16),
     /// The image's maxval is zero
     MaxvalZero,
     /// The image's maxval exceeds 0xFFFF
@@ -666,20 +666,47 @@ impl<R: Read> PnmDecoder<R> {
             }
         }
 
+        // PBM ASCII samples are already expanded, while binary samples are 0/1.
+        if matches!(self.tuple, TupleType::PbmBit) {
+            for value in buf.iter_mut() {
+                *value = if *value == 0 { 0 } else { 255 };
+            }
+            return Ok(());
+        }
+
         // Scale samples if 8bit or 16bit is not saturated
         let current_sample_max = self.header.maximal_sample();
         let target_sample_max = 256_u32.pow(S::sample_size()) - 1;
 
+        if current_sample_max < target_sample_max {
+            if S::sample_size() == 1 {
+                if let Some(&value) = buf.iter().find(|&&v| u32::from(v) > current_sample_max) {
+                    return Err(DecoderError::SampleOutOfBounds(u16::from(value)).into());
+                }
+            } else {
+                for chunk in buf.as_chunks::<2>().0 {
+                    let value = u16::from_ne_bytes(*chunk);
+                    if u32::from(value) > current_sample_max {
+                        return Err(DecoderError::SampleOutOfBounds(value).into());
+                    }
+                }
+            }
+        }
+
         if current_sample_max != target_sample_max {
-            let factor = target_sample_max as f32 / current_sample_max as f32;
+            // Both maxima and the validated sample fit in 16 bits, so the
+            // product plus half the divisor fits in u32. Round ties upward.
+            let scale = |value: u32| {
+                (value * target_sample_max + current_sample_max / 2) / current_sample_max
+            };
 
             if S::sample_size() == 1 {
                 for v in buf.iter_mut() {
-                    *v = (f32::from(*v) * factor).round() as u8;
+                    *v = scale(u32::from(*v)) as u8;
                 }
             } else if S::sample_size() == 2 {
                 for chunk in buf.as_chunks_mut::<2>().0.iter_mut() {
-                    let v = (f32::from(u16::from_ne_bytes(*chunk)) * factor).round() as u16;
+                    let v = scale(u32::from(u16::from_ne_bytes(*chunk))) as u16;
                     chunk.copy_from_slice(&v.to_ne_bytes());
                 }
             }
@@ -700,12 +727,14 @@ fn read_separated_ascii<T: TryFrom<u16>>(reader: &mut dyn Read) -> ImageResult<T
     let mut v: u16 = 0;
     let mut had_any = false;
     #[allow(clippy::unbuffered_bytes)]
-    for rc in reader
-        .bytes()
-        .skip_while(|v| v.as_ref().ok().is_some_and(is_separator))
-        .take_while(|v| v.as_ref().ok().is_some_and(|c| !is_separator(c)))
-    {
+    for rc in reader.bytes() {
         let c = rc?;
+        if is_separator(&c) {
+            if had_any {
+                break;
+            }
+            continue;
+        }
         let digit = match c {
             b'0'..=b'9' => u16::from(c - b'0'),
             _ => return Err(DecoderError::InvalidDigit(ErrorDataSource::Sample).into()),
@@ -854,7 +883,7 @@ impl Sample for BWBit {
     ) -> ImageResult<()> {
         U8::from_bytes(reader, output_buf, width, height, components)?;
         if let Some(val) = output_buf.iter().find(|&val| *val > 1) {
-            return Err(DecoderError::SampleOutOfBounds(*val).into());
+            return Err(DecoderError::SampleOutOfBounds(u16::from(*val)).into());
         }
         Ok(())
     }
@@ -896,10 +925,15 @@ impl DecodableImageHeader for ArbitraryHeader {
     fn tuple_type(&self) -> ImageResult<TupleType> {
         match self.tupltype {
             _ if self.maxval == 0 => Err(DecoderError::MaxvalZero.into()),
-            None if self.depth == 1 => Ok(TupleType::GrayU8),
-            None if self.depth == 2 => Ok(TupleType::GrayAlphaU8),
-            None if self.depth == 3 => Ok(TupleType::RGBU8),
-            None if self.depth == 4 => Ok(TupleType::RGBAlphaU8),
+            _ if self.maxval > 0xFFFF => Err(DecoderError::MaxvalTooBig(self.maxval).into()),
+            None if self.depth == 1 && self.maxval <= 0xFF => Ok(TupleType::GrayU8),
+            None if self.depth == 1 => Ok(TupleType::GrayU16),
+            None if self.depth == 2 && self.maxval <= 0xFF => Ok(TupleType::GrayAlphaU8),
+            None if self.depth == 2 => Ok(TupleType::GrayAlphaU16),
+            None if self.depth == 3 && self.maxval <= 0xFF => Ok(TupleType::RGBU8),
+            None if self.depth == 3 => Ok(TupleType::RGBU16),
+            None if self.depth == 4 && self.maxval <= 0xFF => Ok(TupleType::RGBAlphaU8),
+            None if self.depth == 4 => Ok(TupleType::RGBAlphaU16),
 
             Some(ArbitraryTuplType::BlackAndWhite) if self.maxval == 1 && self.depth == 1 => {
                 Ok(TupleType::BWBit)
@@ -914,7 +948,7 @@ impl DecodableImageHeader for ArbitraryHeader {
             Some(ArbitraryTuplType::Grayscale) if self.depth == 1 && self.maxval <= 0xFF => {
                 Ok(TupleType::GrayU8)
             }
-            Some(ArbitraryTuplType::Grayscale) if self.depth <= 1 && self.maxval <= 0xFFFF => {
+            Some(ArbitraryTuplType::Grayscale) if self.depth == 1 && self.maxval <= 0xFFFF => {
                 Ok(TupleType::GrayU16)
             }
             Some(ArbitraryTuplType::Grayscale) => Err(DecoderError::InvalidDepthOrMaxval {

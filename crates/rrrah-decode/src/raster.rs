@@ -2641,6 +2641,159 @@ mod tests {
         }
     }
 
+    #[test]
+    fn pnm_low_bit_gray_and_binary_u16_preserve_samples() {
+        let gray = decode_fixture("sample-boundary-low.pgm", b"P2\n4 1\n3\n0 1 2 3\n").unwrap();
+        let RasterPixels::Rgba8(pixels) = gray.pixels() else {
+            panic!("expected eight-bit expanded gray");
+        };
+        assert_eq!(
+            &pixels[..],
+            &[
+                0, 0, 0, 255, 85, 85, 85, 255, 170, 170, 170, 255, 255, 255, 255, 255
+            ]
+        );
+
+        let rgb = decode_fixture(
+            "sample-boundary-u16.ppm",
+            b"P6\n2 1\n65535\n\x12\x34\x56\x78\x9a\xbc\x12\x35\x56\x79\x9a\xbd",
+        )
+        .unwrap();
+        let RasterPixels::Rgba16(pixels) = rgb.pixels() else {
+            panic!("sixteen-bit samples must retain precision");
+        };
+        assert_eq!(
+            &pixels[..],
+            &[0x1234, 0x5678, 0x9abc, 65535, 0x1235, 0x5679, 0x9abd, 65535]
+        );
+    }
+
+    #[test]
+    fn pnm_nonstandard_maxval_preserves_valid_endpoints_and_alpha() {
+        let gray = decode_fixture("max1000.pgm", b"P2\n2 1\n1000\n0 1000\n").unwrap();
+        let RasterPixels::Rgba16(pixels) = gray.pixels() else {
+            panic!("expected sixteen-bit gray");
+        };
+        assert_eq!(&pixels[..], &[0, 0, 0, 65535, 65535, 65535, 65535, 65535]);
+        let alpha = decode_fixture(
+            "max3-alpha.pam",
+            b"P7\nWIDTH 1\nHEIGHT 1\nDEPTH 2\nMAXVAL 3\nTUPLTYPE GRAYSCALE_ALPHA\nENDHDR\n\x01\x02",
+        )
+        .unwrap();
+        let RasterPixels::Rgba8(pixels) = alpha.pixels() else {
+            panic!("expected eight-bit gray-alpha");
+        };
+        assert_eq!(&pixels[..], &[85, 85, 85, 170]);
+    }
+    #[test]
+    fn pnm_u16_rescaling_matches_exact_nearest_integer() {
+        for maxval in [1000_u32, 1023, 10000, 32767, 65534] {
+            let mut bytes = format!("P5\n{} 1\n{maxval}\n", maxval + 1).into_bytes();
+            for value in 0..=maxval {
+                bytes.extend_from_slice(&(value as u16).to_be_bytes());
+            }
+            let raster = decode_fixture(&format!("rescale-{maxval}.pgm"), &bytes).unwrap();
+            let RasterPixels::Rgba16(pixels) = raster.pixels() else {
+                panic!("expected sixteen-bit gray");
+            };
+            for (value, pixel) in pixels.chunks_exact(4).enumerate() {
+                let numerator = value as u64 * 65535;
+                let quotient = numerator / u64::from(maxval);
+                let remainder = numerator % u64::from(maxval);
+                let expected = (quotient + u64::from(2 * remainder >= u64::from(maxval))) as u16;
+                assert_eq!(
+                    pixel,
+                    &[expected, expected, expected, 65535],
+                    "maxval={maxval}, sample={value}"
+                );
+            }
+        }
+    }
+    #[test]
+    fn pnm_pam_without_tuple_type_retains_sixteen_bit_channels() {
+        for depth in 1..=4 {
+            let mut bytes =
+                format!("P7\nWIDTH 1\nHEIGHT 1\nDEPTH {depth}\nMAXVAL 65535\nENDHDR\n").into_bytes();
+            let values = [0x1234_u16, 0x5678, 0x9abc, 0xdef0];
+            for value in &values[..depth] {
+                bytes.extend_from_slice(&value.to_be_bytes());
+            }
+            let raster = decode_fixture(&format!("untyped-{depth}.pam"), &bytes).unwrap();
+            let RasterPixels::Rgba16(pixels) = raster.pixels() else {
+                panic!("depth={depth}: lost sixteen-bit precision");
+            };
+            let expected = match depth {
+                1 => [values[0], values[0], values[0], 65535],
+                2 => [values[0], values[0], values[0], values[1]],
+                3 => [values[0], values[1], values[2], 65535],
+                4 => values,
+                _ => unreachable!(),
+            };
+            assert_eq!(&pixels[..], &expected, "depth={depth}");
+        }
+    }
+
+    #[test]
+    fn pnm_pam_invalid_maxval_and_zero_depth_are_errors() {
+        for (maxval, depth, tuple) in [(65536, 1, ""), (0, 1, ""), (255, 0, "TUPLTYPE GRAYSCALE\n")] {
+            let bytes = format!("P7\nWIDTH 1\nHEIGHT 1\nDEPTH {depth}\nMAXVAL {maxval}\n{tuple}ENDHDR\n\0\0");
+            assert!(decode_fixture(&format!("invalid-{maxval}-{depth}.pam"), bytes.as_bytes()).is_err());
+        }
+    }
+    #[test]
+    fn pnm_ascii_sample_io_error_is_not_a_successful_pixel() {
+        use image::ImageDecoder;
+        use std::io::{self, Read};
+        struct FailedSuffix(io::Cursor<Vec<u8>>);
+        impl Read for FailedSuffix {
+            fn read(&mut self, output: &mut [u8]) -> io::Result<usize> {
+                if output.is_empty() {
+                    return Ok(0);
+                }
+                if self.0.position() == self.0.get_ref().len() as u64 {
+                    return Err(io::Error::other("injected sample read failure"));
+                }
+                self.0.read(output)
+            }
+        }
+        let source = FailedSuffix(io::Cursor::new(b"P2\n1 1\n255\n12".to_vec()));
+        let decoder = image::codecs::pnm::PnmDecoder::new(source).unwrap();
+        let error = decoder
+            .read_image(&mut [0])
+            .expect_err("read error must propagate");
+        assert!(matches!(error, image::ImageError::IoError(_)), "{error}");
+    }
+
+    #[test]
+    fn pnm_binary_raster_keeps_hash_and_whitespace_samples() {
+        let raster = decode_fixture("binary-prefix.pgm", b"P5\n2 1\n255\n# ").unwrap();
+        let RasterPixels::Rgba8(pixels) = raster.pixels() else {
+            panic!("expected eight-bit gray");
+        };
+        assert_eq!(&pixels[..], &[35, 35, 35, 255, 32, 32, 32, 255]);
+    }
+    #[test]
+    fn pnm_samples_above_declared_maxval_are_errors() {
+        for (name, bytes) in [
+            ("range-ascii.pgm", &b"P2\n1 1\n3\n4\n"[..]),
+            ("range-binary.pgm", &b"P5\n1 1\n3\n\x04"[..]),
+            ("range-ascii16.pgm", &b"P2\n1 1\n1000\n1001\n"[..]),
+            ("range-binary16.pgm", &b"P5\n1 1\n1000\n\x03\xe9"[..]),
+        ] {
+            assert!(decode_fixture(name, bytes).is_err(), "{name}");
+        }
+    }
+
+    #[test]
+    fn pnm_missing_samples_are_errors() {
+        for (name, bytes) in [
+            ("truncated-binary.pgm", &b"P5\n4 1\n255\n\x00"[..]),
+            ("truncated-ascii.pgm", &b"P2\n4 1\n255\n0 85 170\n"[..]),
+            ("truncated-u16.ppm", &b"P6\n1 1\n65535\n\x12\x34\x56\x78\x9a"[..]),
+        ] {
+            assert!(decode_fixture(name, bytes).is_err(), "{name}");
+        }
+    }
     fn decode_fixture(name: &str, bytes: &[u8]) -> Result<DecodedRaster, RasterDecodeError> {
         let path = std::env::temp_dir().join(format!("rrrah-raster-{}-{name}", std::process::id()));
         std::fs::write(&path, bytes).unwrap();
