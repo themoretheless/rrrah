@@ -28,7 +28,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let budget = rrrah_core::MemoryBudget::new(u64::try_from(bytes)?);
     tch::set_num_threads(threads);
     tch::manual_seed(seed);
-    rrrah_dedup::model_worker::serve_loftr_worker_once(
+    rrrah_dedup::model_worker::serve_loftr_worker_stream(
         &mut std::io::stdin().lock(),
         &mut std::io::stdout().lock(),
         &weights,

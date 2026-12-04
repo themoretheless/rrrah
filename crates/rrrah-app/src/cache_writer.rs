@@ -33,13 +33,14 @@ struct CacheWriteJob {
 /// A single asynchronous disk-cache writer with a one-job pending queue.
 #[derive(Debug)]
 pub struct CacheWriter {
-    tx: Sender<CacheWriteJob>,
+    tx: Option<Sender<CacheWriteJob>>,
     /// The producer may remove an obsolete queued job before publishing the
     /// newest generation. The worker is the only other receiver.
     pending: Receiver<CacheWriteJob>,
     generation: Arc<AtomicU64>,
     telemetry: Option<Arc<CacheTelemetry>>,
     budget: MemoryBudget,
+    thread: Option<thread::JoinHandle<()>>,
 }
 
 impl CacheWriter {
@@ -115,7 +116,7 @@ impl CacheWriter {
         let pending = jobs.clone();
         let worker_generation = Arc::clone(&generation);
         let worker_telemetry = telemetry.clone();
-        thread::Builder::new()
+        let handle = thread::Builder::new()
             .name("rrrah-cache-write".into())
             .spawn(move || {
                 while let Ok(job) = jobs.recv() {
@@ -143,11 +144,12 @@ impl CacheWriter {
                 }
             })?;
         Ok(Self {
-            tx,
+            tx: Some(tx),
             pending,
             generation,
             telemetry,
             budget,
+            thread: Some(handle),
         })
     }
 
@@ -171,21 +173,36 @@ impl CacheWriter {
         if let Some(telemetry) = &self.telemetry {
             telemetry.writer_queued(bytes);
         }
-        let submitted = self
-            .tx
-            .try_send(CacheWriteJob {
+        let submitted = self.tx.as_ref().is_some_and(|tx| {
+            tx.try_send(CacheWriteJob {
                 generation,
                 key,
                 mosaic,
                 _reservation: reservation,
             })
-            .is_ok();
+            .is_ok()
+        });
         if !submitted {
             if let Some(telemetry) = &self.telemetry {
                 telemetry.writer_superseded();
             }
         }
         submitted
+    }
+}
+
+impl Drop for CacheWriter {
+    fn drop(&mut self) {
+        self.generation.fetch_add(1, Ordering::AcqRel);
+        while self.pending.try_recv().is_ok() {
+            if let Some(telemetry) = &self.telemetry {
+                telemetry.writer_superseded();
+            }
+        }
+        self.tx.take();
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
     }
 }
 

@@ -9,7 +9,14 @@
     clippy::manual_checked_ops,
     clippy::too_many_arguments,
     clippy::needless_range_loop,
-    clippy::collapsible_match
+    clippy::collapsible_match,
+    clippy::excessive_precision,
+    clippy::field_reassign_with_default,
+    clippy::items_after_test_module,
+    clippy::manual_slice_size_calculation,
+    clippy::single_element_loop,
+    clippy::single_range_in_vec_init,
+    clippy::cloned_ref_to_slice_refs
 )]
 
 pub use resvg::usvg::roxmltree;

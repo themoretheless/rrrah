@@ -16,9 +16,9 @@ serde_json = { workspace = true, features = ["float_roundtrip"] }
 blake3.workspace = true
 tempfile.workspace = true
 roxmltree = "=0.21.1"
-accesskit = "=0.24.1"
-accesskit_winit = "=0.32.2"
-rrrah-swap = { package = "swap-store", git = "https://github.com/themoretheless/forma", branch = "release" }
+accesskit = "=0.25.2"
+accesskit_winit = { version = "=0.34.2", default-features = false, features = ["rwh_06"] }
+rrrah-swap.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 crossbeam-channel.workspace = true
@@ -37,8 +37,39 @@ winit.workspace = true
 bytemuck.workspace = true
 rrrah-cuda = { path = "../rrrah-cuda", version = "0.1.0" }
 
-[lints]
-workspace = true
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = "allow"
+chunks_exact_to_as_chunks = "allow"
+excessive_precision = "allow"
+collapsible_if = "allow"
+large_enum_variant = "allow"
+too_many_arguments = "allow"
+drop_non_drop = "allow"
+type_complexity = "allow"
+manual_is_multiple_of = "allow"
+manual_midpoint = "allow"
+manual_assert = "allow"
+non_octal_unix_permissions = "allow"
+bool_to_int_with_if = "allow"
+print_literal = "allow"
+useless_conversion = "allow"
+field_reassign_with_default = "allow"
+unnecessary_debug_formatting = "allow"
+needless_continue = "allow"
+unnecessary_unwrap = "allow"
+redundant_closure_call = "allow"
+needless_borrows_for_generic_args = "allow"
+single_element_loop = "allow"
+large_stack_arrays = "allow"
+cloned_ref_to_slice_refs = "allow"
+nonminimal_bool = "allow"
+if_same_then_else = "allow"
+let_and_return = "allow"
 
 [[bench]]
 name = "prefetch_scheduler"
@@ -47,6 +78,9 @@ harness = false
 [[bench]]
 name = "folder_scan"
 harness = false
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2-metal = { version = "=0.3.2", default-features = false, features = ["std", "MTLDevice"] }

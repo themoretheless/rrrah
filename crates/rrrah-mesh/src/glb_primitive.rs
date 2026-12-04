@@ -189,7 +189,7 @@ fn metadata_bounds(object: JsonValue<'_>, request: &DecodeRequest) -> Result<[[f
         let mut array = required(object, name, request)?
             .array()
             .ok_or(GlbError::Invalid("POSITION min/max array"))?;
-        for c in 0..3 {
+        for dst in &mut result[index] {
             let value = array
                 .next()
                 .and_then(|v| v.as_f64())
@@ -197,7 +197,7 @@ fn metadata_bounds(object: JsonValue<'_>, request: &DecodeRequest) -> Result<[[f
             if !value.is_finite() {
                 return Err(GlbError::Invalid("POSITION min/max float32 range"));
             }
-            result[index][c] = f64::from(value);
+            *dst = f64::from(value);
         }
         if array.next().is_some() {
             return Err(GlbError::Invalid("POSITION min/max length"));
@@ -383,16 +383,21 @@ impl GlbDocument {
                     request.check_cancelled()?;
                 }
                 let mut first = [0.; 3];
-                for c in 0..accessor.shape().components() {
+                let components = accessor.shape().components();
+                for (c, slot) in first.iter_mut().enumerate().take(components) {
+                    let value = accessor.component(index, c)?;
+                    if matches!(semantic, Semantic::Weights) && value < 0. {
+                        return Err(GlbError::Invalid("negative vertex weight"));
+                    }
+                    *slot = value;
+                }
+                for c in 3..components {
                     let value = accessor.component(index, c)?;
                     if matches!(semantic, Semantic::Weights) && value < 0. {
                         return Err(GlbError::Invalid("negative vertex weight"));
                     }
                     if matches!(semantic, Semantic::Tangent) && c == 3 && value != 1. && value != -1. {
                         return Err(GlbError::Invalid("tangent handedness"));
-                    }
-                    if c < 3 {
-                        first[c] = value;
                     }
                 }
                 if matches!(semantic, Semantic::Position) {

@@ -1,5 +1,5 @@
 //! Explicit-layout Casio BAY sensor unpacking, without camera/color inference.
-//! Layout reference: https://www.inweb.ch/foto/rawformat.html
+//! Layout reference: <https://www.inweb.ch/foto/rawformat.html>
 
 /// Full sample storage in headerless files; establish camera independently.
 /// QV-5700 includes nine columns beyond its 2576-column active area.

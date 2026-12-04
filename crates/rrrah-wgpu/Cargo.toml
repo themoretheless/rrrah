@@ -8,7 +8,7 @@ repository.workspace = true
 description = "The GPU API rrrah builds on, re-exported from Forma's gpu-kit"
 
 [dependencies]
-gpu-kit = { git = "https://github.com/themoretheless/forma", branch = "release" }
+gpu-kit.workspace = true
 
 # Upstream wgpu off macOS stays pinned to the version rrrah's vendored wgpu-hal patch targets.
 [target.'cfg(not(target_os = "macos"))'.dependencies]

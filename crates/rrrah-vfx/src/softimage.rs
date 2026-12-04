@@ -72,7 +72,35 @@ pub fn decode(b: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, Raster
     if seen & 0xe0 != 0xe0 {
         return Err(bad("RGB channels are required"));
     }
-    let mut out = vec![0u16; w * h * 4];
+    // Every scanline must contain at least one packet header + sample per packet
+    // stream; reject truncated inputs before zeroing up to 512 MiB of pixels.
+    let min_row_bytes: usize = packets
+        .iter()
+        .map(|&(bits, kind, mask)| {
+            let ch = (0..4).filter(|c| mask & (128 >> c) != 0).count();
+            let sample_bytes = ch * usize::from(bits / 8);
+            match kind {
+                0 => w * sample_bytes,
+                1 => 1 + sample_bytes,
+                _ => 1 + sample_bytes,
+            }
+        })
+        .sum();
+    if b.len().saturating_sub(input.at) < h.saturating_mul(min_row_bytes) {
+        return Err(bad("truncated packet"));
+    }
+    let sample_count = w * h * 4;
+    let work_bytes = (sample_count * 2) as u64;
+    let reservation = request
+        .memory_budget
+        .as_ref()
+        .map(|budget| budget.try_reserve(work_bytes))
+        .transpose()
+        .map_err(crate::DecodeError::from)?;
+    let mut out = Vec::new();
+    out.try_reserve_exact(sample_count)
+        .map_err(|_| RasterDecodeError::OutputTooLarge)?;
+    out.resize(sample_count, 0u16);
     for p in out.chunks_exact_mut(4) {
         p[3] = 65535;
     }
@@ -124,9 +152,22 @@ pub fn decode(b: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, Raster
         return Err(bad("trailing payload"));
     }
     let pixels = if depth == 8 {
-        RasterPixels::Rgba8(Arc::new(out.into_iter().map(|v| (v / 257) as u8).collect::<Vec<_>>()).into())
+        let mut narrow = Vec::new();
+        narrow
+            .try_reserve_exact(sample_count)
+            .map_err(|_| RasterDecodeError::OutputTooLarge)?;
+        narrow.extend(out.into_iter().map(|v| (v / 257) as u8));
+        let storage = match reservation {
+            Some(res) => res.try_adopt(narrow).map_err(crate::DecodeError::from)?.into(),
+            None => Arc::new(narrow).into(),
+        };
+        RasterPixels::Rgba8(storage)
     } else {
-        RasterPixels::Rgba16(Arc::new(out).into())
+        let storage = match reservation {
+            Some(res) => res.try_adopt(out).map_err(crate::DecodeError::from)?.into(),
+            None => Arc::new(out).into(),
+        };
+        RasterPixels::Rgba16(storage)
     };
     Ok(DecodedRaster::new(
         w as u32,

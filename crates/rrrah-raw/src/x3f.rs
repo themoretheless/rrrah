@@ -1,5 +1,5 @@
 //! Borrowed X3F 2.0–2.2 inventory, properties and legacy sensor channels.
-//! Foveon external specification: https://libopenraw.freedesktop.org/formats/x3f/x3f-raw-format.pdf
+//! Foveon external specification: <https://libopenraw.freedesktop.org/formats/x3f/x3f-raw-format.pdf>
 
 #[derive(Debug, thiserror::Error)]
 pub enum X3fError {

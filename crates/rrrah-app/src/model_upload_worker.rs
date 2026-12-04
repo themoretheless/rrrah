@@ -146,6 +146,15 @@ impl ModelUploadWorker {
                 "obsolete model upload request",
             ));
         }
+        if self
+            .thread
+            .as_ref()
+            .is_some_and(std::thread::JoinHandle::is_finished)
+        {
+            if let Some(dead) = self.thread.take() {
+                let _ = dead.join();
+            }
+        }
         if self.thread.is_none() {
             let shared = self.shared.clone();
             let wake = self.wake.clone();
@@ -157,9 +166,15 @@ impl ModelUploadWorker {
                     .spawn(move || {
                         loop {
                             let job = {
-                                let mut slots = shared.slots.lock().unwrap();
+                                let mut slots = shared
+                                    .slots
+                                    .lock()
+                                    .unwrap_or_else(std::sync::PoisonError::into_inner);
                                 while slots.pending.is_none() && !shared.stop.load(Ordering::Acquire) {
-                                    slots = shared.ready.wait(slots).unwrap();
+                                    slots = shared
+                                        .ready
+                                        .wait(slots)
+                                        .unwrap_or_else(std::sync::PoisonError::into_inner);
                                 }
                                 if shared.stop.load(Ordering::Acquire) {
                                     break;
@@ -187,7 +202,10 @@ impl ModelUploadWorker {
                                 } => {
                                     let result = preparer.prepare(&asset, &request, cancelled);
                                     drop(asset);
-                                    let mut slots = shared.slots.lock().unwrap();
+                                    let mut slots = shared
+                                        .slots
+                                        .lock()
+                                        .unwrap_or_else(std::sync::PoisonError::into_inner);
                                     if shared.stop.load(Ordering::Acquire)
                                         || shared.revision.load(Ordering::Acquire) != job.id
                                         || job.token.is_cancelled()
@@ -221,7 +239,10 @@ impl ModelUploadWorker {
                                     };
                                     let result = preparer.prepare_with_cancel(model.triangles(), cancelled);
                                     drop(model);
-                                    let mut slots = shared.slots.lock().unwrap();
+                                    let mut slots = shared
+                                        .slots
+                                        .lock()
+                                        .unwrap_or_else(std::sync::PoisonError::into_inner);
                                     if shared.stop.load(Ordering::Acquire)
                                         || shared.revision.load(Ordering::Acquire) != job.id
                                         || job.token.is_cancelled()
@@ -243,7 +264,11 @@ impl ModelUploadWorker {
                     })?,
             );
         }
-        let mut slots = self.shared.slots.lock().unwrap();
+        let mut slots = self
+            .shared
+            .slots
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         // Reject stale callers before replacing a valid queued/prepared upload.
         if token.is_cancelled() {
             return Err(std::io::Error::new(
@@ -265,14 +290,22 @@ impl ModelUploadWorker {
         Ok(id)
     }
     pub fn cancel(&self) {
-        let mut slots = self.shared.slots.lock().unwrap();
+        let mut slots = self
+            .shared
+            .slots
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         self.shared.revision.fetch_add(1, Ordering::AcqRel);
         slots.pending = None;
         slots.completed = None;
         slots.glb_completed = None;
     }
     pub fn try_take_glb(&self) -> Option<CompletedGlb> {
-        let mut slots = self.shared.slots.lock().unwrap();
+        let mut slots = self
+            .shared
+            .slots
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let completed = slots.glb_completed.take()?;
         if completed.id != self.shared.revision.load(Ordering::Acquire) || completed.token.is_cancelled() {
             return None;
@@ -280,7 +313,11 @@ impl ModelUploadWorker {
         Some(completed)
     }
     pub fn try_take(&self) -> Option<Completed> {
-        let mut slots = self.shared.slots.lock().unwrap();
+        let mut slots = self
+            .shared
+            .slots
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let completed = slots.completed.take()?;
         if completed.id != self.shared.revision.load(Ordering::Acquire) || completed.token.is_cancelled() {
             return None;

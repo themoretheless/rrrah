@@ -20,11 +20,28 @@ fn files(path: &Path, output: &mut Vec<PathBuf>) {
     }
 }
 
+const RECIPE_CRATES: [&str; 14] = [
+    "rrrah-dedup",
+    "rrrah-decode",
+    "rrrah-core",
+    "rrrah-color",
+    "rrrah-demosaic",
+    "rrrah-develop",
+    "rrrah-raw",
+    "rrrah-mesh",
+    "rrrah-vector",
+    "rrrah-scientific",
+    "rrrah-vfx",
+    "rrrah-layered",
+    "rrrah-texture",
+    "rrrah-animation",
+];
+
 fn main() {
     let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("manifest directory"));
     let workspace = manifest.parent().and_then(Path::parent);
     let complete_workspace = workspace.is_some_and(|root| {
-        ["rrrah-dedup", "rrrah-decode", "rrrah-core", "rrrah-memory"]
+        RECIPE_CRATES
             .iter()
             .all(|name| root.join("crates").join(name).join("Cargo.toml").is_file())
     });
@@ -35,7 +52,7 @@ fn main() {
     };
     let mut paths = Vec::new();
     if complete_workspace {
-        for name in ["rrrah-dedup", "rrrah-decode", "rrrah-core", "rrrah-memory"] {
+        for name in RECIPE_CRATES {
             files(&root.join("crates").join(name), &mut paths);
         }
         for name in ["Cargo.toml", "Cargo.lock"] {

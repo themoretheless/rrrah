@@ -206,6 +206,13 @@ impl<K: Clone + Eq + Hash + Send + 'static> RasterRamCache<K> {
         self.entries.pin(&key);
         self.visible = Some(key);
     }
+    /// Releases the active visible pin when transitioning to a RAW or Model view.
+    pub fn clear_visible(&mut self) {
+        if let Some(previous) = self.visible.take() {
+            self.entries.unpin(&previous);
+            self.spill_expired();
+        }
+    }
     /// Allows transition at count one; failed admission restores the old pin.
     pub fn insert_visible(&mut self, key: K, raster: DecodedRaster) -> bool {
         let previous = self.visible.take();

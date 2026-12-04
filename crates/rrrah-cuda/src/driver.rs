@@ -52,14 +52,21 @@ fn check(operation: &'static str, status: i32) -> Result<(), CudaError> {
         Err(CudaError::Operation { operation, status })
     }
 }
-fn library_name() -> Result<&'static str, CudaError> {
+fn open_system_driver_library() -> Result<Library, CudaError> {
     #[cfg(all(target_pointer_width = "64", target_os = "linux"))]
     {
-        return Ok("libcuda.so.1");
+        // SAFETY: explicit SONAME of the system NVIDIA driver; all loaded
+        // signatures match the 64-bit CUDA Driver API.
+        return unsafe { Library::new("libcuda.so.1") }.map_err(|error| CudaError::Driver(error.to_string()));
     }
     #[cfg(all(target_pointer_width = "64", target_os = "windows"))]
     {
-        return Ok("nvcuda.dll");
+        use libloading::os::windows::{LOAD_LIBRARY_SEARCH_SYSTEM32, Library as WinLibrary};
+        // SAFETY: restrict lookup strictly to `%SystemRoot%\System32` so an
+        // untrusted `nvcuda.dll` in CWD or PATH cannot hijack initialization.
+        return unsafe { WinLibrary::load_with_flags("nvcuda.dll", LOAD_LIBRARY_SEARCH_SYSTEM32) }
+            .map(Library::from)
+            .map_err(|error| CudaError::Driver(error.to_string()));
     }
     #[cfg(not(all(target_pointer_width = "64", any(target_os = "linux", target_os = "windows"))))]
     {
@@ -68,10 +75,7 @@ fn library_name() -> Result<&'static str, CudaError> {
 }
 impl Driver {
     pub(crate) fn open() -> Result<Arc<Self>, CudaError> {
-        // SAFETY: explicit system CUDA driver only; all loaded signatures match
-        // the 64-bit CUDA Driver API. Library ownership outlives every pointer.
-        let library =
-            unsafe { Library::new(library_name()?) }.map_err(|error| CudaError::Driver(error.to_string()))?;
+        let library = open_system_driver_library()?;
         macro_rules! load {
             ($ty:ty, $name:literal) => {
                 unsafe {

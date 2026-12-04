@@ -1,4 +1,5 @@
 //! Deterministic AMaZE output fingerprint and operation timing for RR-0026.
+#![allow(clippy::pedantic, clippy::collapsible_if)]
 use rrrah_core::{CfaColor, CfaPattern, DemosaicAlgorithm, DemosaicConfig, MemoryBudget};
 use std::{io::Write, time::Instant};
 fn main() -> Result<(), Box<dyn std::error::Error>> {

@@ -116,10 +116,8 @@ fn original_regions_config(
 
 fn main() {
     use rrrah_dedup::{
-        anchor_rank::AnchorRankPolicy,
-        anchor_rank_file::{AnchorGeometryFallbackPolicy, search_anchor_rank_geometry_fallback_files},
-        local_rank::LocalRankPolicy,
-        rank_region::RankRegionPolicy,
+        anchor_rank::AnchorRankPolicy, anchor_rank_file::AnchorGeometryFallbackPolicy,
+        local_rank::LocalRankPolicy, rank_region::RankRegionPolicy,
     };
     let args: Vec<_> = std::env::args().skip(1).collect();
     assert_eq!(args.len(), 4);

@@ -4,7 +4,7 @@
 //!
 //! Algorithms & capabilities provided:
 //! - [`nearest`]: Zero-interpolation nearest-neighbour CFA lookup (1×1/2×2 diagnostic & fast preview).
-//! - [`half_size_superpixel`]: Exact 2×2 Bayer superpixel extraction (1:1 per-cell RGB without interpolation artifacts).
+//! - `half_size_superpixel`: Exact 2×2 Bayer superpixel extraction (1:1 per-cell RGB without interpolation artifacts).
 //! - [`bilinear`]: Fast 3×3 bilinear colour interpolation for 2×2 Bayer.
 //! - [`smooth_hue`]: Cok (1987) Smooth Hue Transition bilinear ratio/hue interpolation for 2×2 Bayer.
 //! - [`laroche_prescott`]: Laroche–Prescott (1994) second-derivative edge-directed gradient interpolation.
@@ -13,8 +13,8 @@
 //! - [`ppg`]: Patterned Pixel Grouping (Chuan-kai Lin) directional demosaicing for 2×2 Bayer.
 //! - [`vng`]: Variable Number of Gradients (Chang, Cheung, Panchanathan 1999) 5×5 8-direction thresholded
 //!   gradient interpolation for 2×2 Bayer.
-//! - [`dlmmse`]: Directional Linear Minimum Mean Square Error (Zhang–Wu 2005) 5-tap directional filter.
-//! - [`ahd`]: Adaptive Homogeneity-Directed (Hirakawa–Parks 2005) CIELab homogeneity-selected demosaicing.
+//! - `dlmmse`: Directional Linear Minimum Mean Square Error (Zhang–Wu 2005) 5-tap directional filter.
+//! - `ahd`: Adaptive Homogeneity-Directed (Hirakawa–Parks 2005) CIELab homogeneity-selected demosaicing.
 //! - [`dcb`]: DCB (Jacek Gozdz) directional colour-difference demosaicing with iterative green/chroma refinement.
 //! - [`igv`]: Igv (Ingo Weyrich / RawTherapee) variance-weighted anisotropic Gaussian gradient interpolation for noisy/high-ISO sensors.
 //! - [`rcd`]: Ratio-Corrected Demosaicing (Luis Sanz Rodríguez) low-pass directional ratio/difference interpolation.
@@ -25,13 +25,13 @@
 //!   `XTransMarkesteijnVng` for 6×6 X-Trans.
 //! - [`xtrans_markesteijn`] / [`xtrans_markesteijn_3pass`]: 1-pass and 3-pass Markesteijn 6×6 X-Trans homogeneity-directed
 //!   demosaicing with iterative green & colour-difference refinement.
-//! - [`quad_bayer`] & [`multi_cell_bayer`]: Dedicated directional demosaicing for 4×4 Quad Bayer (TetraCell),
+//! - [`quad_bayer`] & `multi_cell_bayer`: Dedicated directional demosaicing for 4×4 Quad Bayer (TetraCell),
 //!   6×6 Nona Bayer (3×3 sub-clusters), and 8×8 Hexadeca Bayer (4×4 sub-clusters) with intra-cluster detail preservation.
 //! - [`generic_cfa`]: Universal edge-aware inverse-distance / directional solver for any valid periodic CFA
 //!   (including RGBW, CYGM, or non-standard RGB matrices).
-//! - [`suppress_false_color`], [`suppress_green_equilibration`], [`suppress_impulse_cfa`], [`suppress_chromatic_aberration`]:
+//! - [`suppress_false_color`], `suppress_green_equilibration`, `suppress_impulse_cfa`, `suppress_chromatic_aberration`:
 //!   Pre- and post-demosaic artifact suppression stages that preserve scene-linear HDR and measured sensor fidelity.
-//! - [`demosaic_cfa`] & [`demosaic_bayer_superpixel`]: Standalone, decoder-independent public API with `MemoryBudget`
+//! - [`demosaic_f32`] / [`demosaic_f64`] & [`demosaic_bayer_superpixel`]: Standalone, decoder-independent public API with `MemoryBudget`
 //!   admission and cooperative cancellation.
 
 use super::{Cfa, DevelopError, Mosaic, Rgb32f, par_rows, reflect};
@@ -39,7 +39,7 @@ use super::{Cfa, DevelopError, Mosaic, Rgb32f, par_rows, reflect};
 const EPS: f64 = 1e-8;
 const TILE: usize = 128;
 
-/// Exhaustive set of demosaicing algorithms for [`super::DevelopOptions`] and standalone [`demosaic_cfa`].
+/// Exhaustive set of demosaicing algorithms for `DevelopOptions` and standalone [`demosaic_f32`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum DemosaicAlgorithm {
     /// Automatically selects the highest-quality native algorithm for the sensor's CFA layout:

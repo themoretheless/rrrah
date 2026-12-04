@@ -161,8 +161,6 @@ fn decode_icon_pages(
     budget: &MemoryBudget,
     cancel: impl Fn() -> bool,
 ) -> Result<Pages, AnimationError> {
-    use crate::exact::SnapshotError;
-    use std::io::Write;
     let cancelled = || {
         cancel()
             || request
@@ -203,26 +201,33 @@ fn decode_icon_pages(
         {
             return Err(SequenceError::Coverage.into());
         }
-        // Reuse the existing bitmap/PNG resource decoder and cursor hotspot rules.
-        // Temporary encoded resources are streamed to disk, not held in RAM.
-        let suffix = if header[2] == 2 { ".cur" } else { ".ico" };
-        let mut temporary = tempfile::Builder::new()
-            .suffix(suffix)
-            .tempfile()
-            .map_err(SnapshotError::from)?;
-        let mut single = [0_u8; 22];
-        single[..4].copy_from_slice(&header[..4]);
-        single[4..6].copy_from_slice(&1_u16.to_le_bytes());
-        single[6..].copy_from_slice(entry);
-        single[18..22].copy_from_slice(&22_u32.to_le_bytes());
-        temporary.write_all(&single).map_err(SnapshotError::from)?;
-        source.copy_range(offset, length, temporary.as_file_mut(), cancelled)?;
-        temporary.flush().map_err(SnapshotError::from)?;
+        // Decode each resource in-memory under the shared MemoryBudget instead
+        // of writing temporary files into $TMPDIR.
+        let total_bytes = length.checked_add(22).ok_or(SequenceError::Coverage)?;
+        let total_len = usize::try_from(total_bytes).map_err(|_| SequenceError::Coverage)?;
+        let mut resource_reservation = budget.try_reserve(total_bytes)?;
+        let mut single = Vec::new();
+        single
+            .try_reserve_exact(total_len)
+            .map_err(|_| SequenceError::Pixels(PixelError::Budget))?;
+        resource_reservation
+            .ensure_bytes(u64::try_from(single.capacity()).map_err(|_| SequenceError::Coverage)?)?;
+        single.extend_from_slice(&header[..4]);
+        single.extend_from_slice(&1_u16.to_le_bytes());
+        single.extend_from_slice(entry);
+        single.splice(18..22, 22_u32.to_le_bytes());
+        source.copy_range(offset, length, &mut single, cancelled)?;
         let mut selected = request.clone();
-        selected.path = temporary.path().to_path_buf();
+        selected.path = std::path::PathBuf::from(if header[2] == 2 {
+            "resource.cur"
+        } else {
+            "resource.ico"
+        });
         selected.image_index = 0;
         selected.memory_budget = Some(budget.clone());
-        let raster = rrrah_decode::decode_raster(&selected).map_err(FileError::from)?;
+        let raster =
+            rrrah_decode::decode_raster_in_memory(&mut single, &selected).map_err(FileError::from)?;
+        drop((single, resource_reservation));
         if u64::from(raster.width()) * u64::from(raster.height()) > limits.max_pixels {
             return Err(SequenceError::Pixels(PixelError::Budget).into());
         }
@@ -275,11 +280,7 @@ fn decode_tiff_selection(
     cancel: impl Fn() -> bool,
     selected_ordinal: Option<usize>,
 ) -> Result<Pages, AnimationError> {
-    use crate::exact::SnapshotError;
-    use std::{
-        collections::HashSet,
-        io::{Seek, SeekFrom, Write},
-    };
+    use std::collections::HashSet;
     let cancelled = || {
         cancel()
             || request
@@ -350,16 +351,30 @@ fn decode_tiff_selection(
     if selected_ordinal.is_some_and(|ordinal| ordinal >= count) {
         return Err(SequenceError::Coverage.into());
     }
+    // Materialize the bounded TIFF once in managed RAM instead of copying up to
+    // max_file_bytes into $TMPDIR for every page in the IFD chain.
+    let byte_len = usize::try_from(source.byte_count()).map_err(|_| SequenceError::Coverage)?;
+    let mut source_reservation = budget.try_reserve(source.byte_count())?;
+    let mut tiff_bytes = Vec::new();
+    tiff_bytes
+        .try_reserve_exact(byte_len)
+        .map_err(|_| SequenceError::Pixels(PixelError::Budget))?;
+    source_reservation
+        .ensure_bytes(u64::try_from(tiff_bytes.capacity()).map_err(|_| SequenceError::Coverage)?)?;
+    source.copy_range(0, source.byte_count(), &mut tiff_bytes, cancelled)?;
+    let mut orig_header_ptr = [0_u8; 8];
+    orig_header_ptr[..pointer_bytes].copy_from_slice(&tiff_bytes[pointer_at..pointer_at + pointer_bytes]);
+
     let mut pages = Vec::new();
     for (ordinal, (offset, next_at)) in directories.into_iter().enumerate() {
         if selected_ordinal.is_some_and(|selected| selected != ordinal) {
             continue;
         }
-        let mut temporary = tempfile::Builder::new()
-            .suffix(".tif")
-            .tempfile()
-            .map_err(SnapshotError::from)?;
-        source.copy_range(0, source.byte_count(), temporary.as_file_mut(), cancelled)?;
+        let next_idx = usize::try_from(next_at).map_err(|_| SequenceError::Coverage)?;
+        let next_end = next_idx
+            .checked_add(pointer_bytes)
+            .filter(|&end| end <= tiff_bytes.len())
+            .ok_or(SequenceError::Coverage)?;
         let pointer = if little {
             offset.to_le_bytes()
         } else {
@@ -370,22 +385,18 @@ fn decode_tiff_selection(
         } else {
             &pointer[8 - pointer_bytes..]
         };
-        temporary
-            .seek(SeekFrom::Start(pointer_at as u64))
-            .map_err(SnapshotError::from)?;
-        temporary.write_all(pointer).map_err(SnapshotError::from)?;
-        temporary
-            .seek(SeekFrom::Start(next_at))
-            .map_err(SnapshotError::from)?;
-        temporary
-            .write_all(&[0_u8; 8][..pointer_bytes])
-            .map_err(SnapshotError::from)?;
-        temporary.flush().map_err(SnapshotError::from)?;
+        let mut orig_next_ptr = [0_u8; 8];
+        orig_next_ptr[..pointer_bytes].copy_from_slice(&tiff_bytes[next_idx..next_end]);
+        tiff_bytes[pointer_at..pointer_at + pointer_bytes].copy_from_slice(pointer);
+        tiff_bytes[next_idx..next_end].fill(0);
+
         let mut selected = request.clone();
-        selected.path = temporary.path().to_path_buf();
         selected.image_index = 0;
         selected.memory_budget = Some(budget.clone());
-        let mut raster = rrrah_decode::decode_raster(&selected).map_err(FileError::from)?;
+        let decode_res = rrrah_decode::decode_raster_in_memory(&mut tiff_bytes, &selected);
+        tiff_bytes[pointer_at..pointer_at + pointer_bytes].copy_from_slice(&orig_header_ptr[..pointer_bytes]);
+        tiff_bytes[next_idx..next_end].copy_from_slice(&orig_next_ptr[..pointer_bytes]);
+        let mut raster = decode_res.map_err(FileError::from)?;
         if let Some((profile, reservation)) = tiff_profile(
             &source,
             offset,

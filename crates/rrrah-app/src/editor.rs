@@ -22,6 +22,7 @@ type Key = (PathBuf, usize, u64);
 #[derive(Clone)]
 struct Context {
     source: SourceVersion,
+    sidecar_path: PathBuf,
     sidecar: Option<[u8; 32]>,
     recovery: Option<[u8; 32]>,
     own_recovery: bool,
@@ -135,7 +136,8 @@ fn open_document(
     } else {
         edit_store::source_version(&key.0)?
     };
-    let (sidecar_state, sidecar) = edit_store::read_sidecar(&key.0.with_extension("xmp"), key.1)?;
+    let sidecar_path = edit_store::resolve_sidecar_for_source(&key.0);
+    let (sidecar_state, sidecar) = edit_store::read_sidecar(&sidecar_path, key.1)?;
     let journal = edit_store::journal_path(root, &key.0, key.1);
     let (recovery, recovery_digest) = match edit_store::read_recovery_record(&journal, &source, key.1)? {
         edit_store::RecoveryRead::Missing => (None, None),
@@ -144,6 +146,7 @@ fn open_document(
             return Ok(Outcome::RefusedRecovery(
                 Context {
                     source,
+                    sidecar_path,
                     sidecar,
                     recovery: Some(digest),
                     own_recovery: false,
@@ -163,6 +166,7 @@ fn open_document(
     }
     let context = Context {
         source,
+        sidecar_path,
         sidecar,
         recovery: recovery_digest,
         own_recovery: false,
@@ -280,8 +284,13 @@ impl Editor {
                                         Err(error)=>return Err(error),
                                     };
                                     let digest = if sidecar {
+                                        let target_sidecar = if context.sidecar.is_some() {
+                                            context.sidecar_path.clone()
+                                        } else {
+                                            edit_store::resolve_sidecar_for_source(&key.0)
+                                        };
                                         match edit_store::write_sidecar(
-                                            &key.0.with_extension("xmp"),
+                                            &target_sidecar,
                                             key.1,
                                             state,
                                             context.sidecar,
@@ -294,13 +303,14 @@ impl Editor {
                                                 ) =>
                                             {
                                                 let (saved, digest) = edit_store::read_sidecar(
-                                                    &key.0.with_extension("xmp"),
+                                                    &target_sidecar,
                                                     key.1,
                                                 )?;
                                                 if saved.is_some_and(|s|s.exposure_stops.abs()>10.) {anyhow::bail!("external exposure retained but outside viewer -10..10 range");}
                                                 return Ok(Outcome::ExternalConflict(
                                                     Context {
                                                         source: context.source,
+                                                        sidecar_path: target_sidecar,
                                                         sidecar: digest,
                                                         recovery:Some(recovery),own_recovery:true,foreign_recovery:false,
                                                     },
@@ -988,6 +998,7 @@ mod tests {
         editor.apply_exposure(2.).unwrap();
         drain(&mut editor);
         assert_eq!(std::fs::read(&journal).unwrap(), b"foreign recovery");
+        assert!(!edit_store::sidecar_path_for_source(&path).exists());
         assert!(!path.with_extension("xmp").exists());
         assert!(!editor.is_ready());
         let backups: Vec<_> = std::fs::read_dir(journal.parent().unwrap())
@@ -1150,6 +1161,7 @@ mod tests {
                 assert!(!editor.is_ready());
                 assert!(!editor.request_save());
             }
+            assert!(!edit_store::sidecar_path_for_source(&path).exists());
             assert!(!path.with_extension("xmp").exists());
             assert!(!edit_store::journal_path(&root, &path, 0).exists());
             if preserve_stamp {
@@ -1180,6 +1192,7 @@ mod tests {
         assert!(!editor.is_ready());
         assert!(!editor.request_save());
         assert!(editor.apply_curve(EditState::default().points()).is_err());
+        assert!(!edit_store::sidecar_path_for_source(&path).exists());
         assert!(!path.with_extension("xmp").exists());
     }
     #[test]
@@ -1221,7 +1234,7 @@ mod tests {
             let dir = tempfile::tempdir().unwrap();
             let source = dir.path().join("image.raw");
             std::fs::write(&source, b"source").unwrap();
-            let xmp = source.with_extension("xmp");
+            let xmp = edit_store::sidecar_path_for_source(&source);
             let mut editor = Editor::new(MemoryBudget::new(1024 * 1024), dir.path().join("journal"));
             editor.activate_version(source.clone(), 0, 1).unwrap();
             drain(&mut editor);
@@ -1350,6 +1363,7 @@ mod tests {
         editor.activate_version(source.clone(), 0, 2).unwrap();
         let context = Context {
             source: edit_store::source_version(&source).unwrap(),
+            sidecar_path: edit_store::sidecar_path_for_source(&source),
             sidecar: None,
             recovery: None,
             own_recovery: false,
@@ -1591,7 +1605,7 @@ mod tests {
             editor.shutdown();
             assert!(editor.is_ready());
             assert_eq!(
-                edit_store::read_sidecar(&source.with_extension("xmp"), 0)
+                edit_store::read_sidecar(&edit_store::sidecar_path_for_source(&source), 0)
                     .unwrap()
                     .0
                     .unwrap()
@@ -1605,5 +1619,47 @@ mod tests {
         restored.activate(source.clone(), 1).unwrap();
         restored.shutdown();
         assert_eq!(restored.current().exposure_stops.to_bits(), (-0.5_f32).to_bits());
+    }
+    #[test]
+    fn raw_and_jpeg_stem_siblings_keep_isolated_xmp_sidecars() {
+        let dir = tempfile::tempdir().unwrap();
+        let raw = dir.path().join("DSC_0001.CR3");
+        let jpg = dir.path().join("DSC_0001.JPG");
+        std::fs::write(&raw, b"raw sensor bytes").unwrap();
+        std::fs::write(&jpg, b"camera jpeg bytes").unwrap();
+        let root = dir.path().join("journals");
+        let mut editor = Editor::new(MemoryBudget::new(1024 * 1024), root.clone());
+
+        editor.activate_version(raw.clone(), 0, 1).unwrap();
+        drain(&mut editor);
+        editor.apply_exposure(2.0).unwrap();
+        drain(&mut editor);
+        assert!(editor.request_save());
+        drain(&mut editor);
+
+        editor.activate_version(jpg.clone(), 0, 2).unwrap();
+        drain(&mut editor);
+        assert!(editor.is_ready());
+        assert_eq!(
+            editor.current().exposure_stops,
+            0.0,
+            "RAW sidecar must not bleed onto paired JPEG"
+        );
+        editor.apply_exposure(-1.0).unwrap();
+        drain(&mut editor);
+        assert!(editor.request_save());
+        drain(&mut editor);
+
+        assert!(dir.path().join("DSC_0001.CR3.xmp").is_file());
+        assert!(dir.path().join("DSC_0001.JPG.xmp").is_file());
+        assert!(!dir.path().join("DSC_0001.xmp").exists());
+
+        editor.activate_version(raw.clone(), 0, 3).unwrap();
+        drain(&mut editor);
+        assert!(
+            editor.is_ready(),
+            "returning to RAW must not trigger a false conflict"
+        );
+        assert_eq!(editor.current().exposure_stops, 2.0);
     }
 }

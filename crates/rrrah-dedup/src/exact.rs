@@ -399,15 +399,15 @@ where
         }
         admitted.insert(path);
     }
-    let mut stack: Vec<_> = admitted
+    let mut stack: Vec<(PathBuf, usize, Option<PathBuf>)> = admitted
         .into_iter()
         .rev()
-        .map(|path| (path.clone(), 0_usize))
+        .map(|path| (path.clone(), 0_usize, None))
         .collect();
     let mut directories = BTreeMap::new();
     let mut files: BTreeMap<Identity, Entry> = BTreeMap::new();
     let mut visited = 0_usize;
-    while let Some((path, depth)) = stack.pop() {
+    while let Some((path, depth, canonical_parent)) = stack.pop() {
         if cancel() {
             report.cancelled = true;
             break;
@@ -428,8 +428,16 @@ where
                 issue(report, &path, IssueKind::SymlinkSkipped);
                 return Ok(());
             }
-            let canonical = fs::canonicalize(&path)?;
-            let metadata = fs::metadata(&canonical)?;
+            let (canonical, metadata) = if !link_metadata.is_symlink()
+                && let Some(parent) = &canonical_parent
+                && let Some(name) = path.file_name()
+            {
+                (parent.join(name), link_metadata)
+            } else {
+                let canonical = fs::canonicalize(&path)?;
+                let metadata = fs::metadata(&canonical)?;
+                (canonical, metadata)
+            };
             let stamp = Stamp::new(&metadata, &canonical)?;
             if metadata.is_dir() {
                 // A later explicit root can reach this directory at a smaller
@@ -465,7 +473,12 @@ where
                         }
                     }
                 }
-                stack.extend(children.into_iter().rev().map(|child| (child, depth + 1)));
+                stack.extend(
+                    children
+                        .into_iter()
+                        .rev()
+                        .map(|child| (child, depth + 1, Some(canonical.clone()))),
+                );
             } else if metadata.is_file() {
                 if stamp.bytes > options.max_file_bytes {
                     issue(report, &path, IssueKind::Limit);

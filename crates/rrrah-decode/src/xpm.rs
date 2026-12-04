@@ -38,64 +38,7 @@ fn color(s: &str) -> Result<[u16; 4], RasterDecodeError> {
     };
     Ok([rgb[0] * 257, rgb[1] * 257, rgb[2] * 257, 65535])
 }
-fn strings(text: &str) -> Result<Vec<String>, RasterDecodeError> {
-    if let Some(rest) = text
-        .strip_prefix("! XPM2\n")
-        .or_else(|| text.strip_prefix("! XPM2\r\n"))
-    {
-        return Ok(rest.lines().map(str::to_owned).collect());
-    }
-    if !text.starts_with("/* XPM */") {
-        return Err(invalid("missing XPM signature"));
-    }
-    let mut values = Vec::new();
-    let b = text.as_bytes();
-    let mut i = 0;
-    while i < b.len() {
-        if b[i..].starts_with(b"/*") {
-            let end = text[i + 2..]
-                .find("*/")
-                .ok_or_else(|| invalid("unterminated comment"))?;
-            i += end + 4;
-            continue;
-        }
-        if b[i] != b'"' {
-            i += 1;
-            continue;
-        }
-        i += 1;
-        let mut value = Vec::new();
-        loop {
-            let c = *b.get(i).ok_or_else(|| invalid("unterminated string"))?;
-            i += 1;
-            if c == b'"' {
-                break;
-            }
-            if c == b'\\' {
-                let c = *b.get(i).ok_or_else(|| invalid("unterminated escape"))?;
-                i += 1;
-                if !matches!(c, b'\\' | b'"') {
-                    return Err(invalid("unsupported C escape"));
-                }
-                value.push(c);
-            } else {
-                value.push(c);
-            }
-        }
-        values.push(String::from_utf8(value).map_err(|_| invalid("invalid string"))?);
-    }
-    Ok(values)
-}
-pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, RasterDecodeError> {
-    if bytes.len() > 64 * 1024 * 1024 {
-        return Err(RasterDecodeError::OutputTooLarge);
-    }
-    let text = std::str::from_utf8(bytes).map_err(|_| invalid("non-UTF8 source"))?;
-    if !text.is_ascii() {
-        return Err(invalid("non-ASCII source"));
-    }
-    let lines = strings(text)?;
-    let header = lines.first().ok_or_else(|| invalid("missing values"))?;
+fn parse_header_numbers(header: &str) -> Result<(u32, u32, usize, usize), RasterDecodeError> {
     let mut words = header.split_ascii_whitespace();
     let mut number = || {
         words
@@ -108,15 +51,131 @@ pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRas
     let height = number()?;
     let colors = number()? as usize;
     let cpp = number()? as usize;
-    if u64::from(width) * u64::from(height) > MAX_RASTER_BYTES / 4 || colors > 65536 || cpp > 64 {
+    if u64::from(width) * u64::from(height) > MAX_RASTER_BYTES / 8 || colors > 65536 || cpp > 64 {
         return Err(RasterDecodeError::OutputTooLarge);
     }
-    if lines.len() < 1 + colors + height as usize {
+    Ok((width, height, colors, cpp))
+}
+
+type XpmStrings<'a> = (u32, u32, usize, usize, Vec<std::borrow::Cow<'a, str>>);
+
+fn strings<'a>(text: &'a str, request: &DecodeRequest) -> Result<XpmStrings<'a>, RasterDecodeError> {
+    if let Some(rest) = text
+        .strip_prefix("! XPM2\n")
+        .or_else(|| text.strip_prefix("! XPM2\r\n"))
+    {
+        let mut iter = rest.lines();
+        let header = iter.next().ok_or_else(|| invalid("missing values"))?;
+        let (width, height, colors, cpp) = parse_header_numbers(header)?;
+        let needed = colors
+            .checked_add(height as usize)
+            .ok_or(RasterDecodeError::OutputTooLarge)?;
+        let mut out = Vec::new();
+        out.try_reserve_exact(needed)
+            .map_err(|_| RasterDecodeError::OutputTooLarge)?;
+        for (idx, line) in iter.take(needed).enumerate() {
+            if idx % 1024 == 0 {
+                request.check_cancelled()?;
+            }
+            out.push(std::borrow::Cow::Borrowed(line));
+        }
+        if out.len() < needed {
+            return Err(invalid("truncated palette or rows"));
+        }
+        return Ok((width, height, colors, cpp, out));
+    }
+    if !text.starts_with("/* XPM */") {
+        return Err(invalid("missing XPM signature"));
+    }
+    let mut values: Vec<std::borrow::Cow<'a, str>> = Vec::new();
+    let mut expected_total: Option<(u32, u32, usize, usize, usize)> = None;
+    let b = text.as_bytes();
+    let mut i = 0;
+    let mut last_cancel_at = 0;
+    while i < b.len() {
+        if i - last_cancel_at >= 65536 {
+            request.check_cancelled()?;
+            last_cancel_at = i;
+        }
+        if b[i..].starts_with(b"/*") {
+            let end = text[i + 2..]
+                .find("*/")
+                .ok_or_else(|| invalid("unterminated comment"))?;
+            i += end + 4;
+            continue;
+        }
+        if b[i] != b'"' {
+            i += 1;
+            continue;
+        }
+        i += 1;
+        let start = i;
+        let mut has_escape = false;
+        let mut value = Vec::new();
+        loop {
+            let c = *b.get(i).ok_or_else(|| invalid("unterminated string"))?;
+            if c == b'"' {
+                i += 1;
+                break;
+            }
+            if c == b'\\' {
+                if !has_escape {
+                    has_escape = true;
+                    value.extend_from_slice(&b[start..i]);
+                }
+                i += 1;
+                let esc = *b.get(i).ok_or_else(|| invalid("unterminated escape"))?;
+                i += 1;
+                if !matches!(esc, b'\\' | b'"') {
+                    return Err(invalid("unsupported C escape"));
+                }
+                value.push(esc);
+            } else {
+                if has_escape {
+                    value.push(c);
+                }
+                i += 1;
+            }
+        }
+        let parsed = if has_escape {
+            std::borrow::Cow::Owned(String::from_utf8(value).map_err(|_| invalid("invalid string"))?)
+        } else {
+            std::borrow::Cow::Borrowed(&text[start..i - 1])
+        };
+        if let Some((_, _, _, _, limit)) = expected_total {
+            if values.len() < limit {
+                values.push(parsed);
+            }
+        } else {
+            let (width, height, colors, cpp) = parse_header_numbers(&parsed)?;
+            let needed = colors
+                .checked_add(height as usize)
+                .ok_or(RasterDecodeError::OutputTooLarge)?;
+            values
+                .try_reserve_exact(needed)
+                .map_err(|_| RasterDecodeError::OutputTooLarge)?;
+            expected_total = Some((width, height, colors, cpp, needed));
+        }
+    }
+    let (width, height, colors, cpp, needed) = expected_total.ok_or_else(|| invalid("missing values"))?;
+    if values.len() < needed {
         return Err(invalid("truncated palette or rows"));
     }
+    Ok((width, height, colors, cpp, values))
+}
+pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, RasterDecodeError> {
+    request.check_cancelled()?;
+    if bytes.len() > 64 * 1024 * 1024 {
+        return Err(RasterDecodeError::OutputTooLarge);
+    }
+    let text = std::str::from_utf8(bytes).map_err(|_| invalid("non-UTF8 source"))?;
+    if !text.is_ascii() {
+        return Err(invalid("non-ASCII source"));
+    }
+    let (width, height, colors, cpp, lines) = strings(text, request)?;
     let mut wide = false;
-    let mut palette = HashMap::with_capacity(colors);
-    for line in &lines[1..1 + colors] {
+    let mut palette = HashMap::with_capacity(colors.min(1024));
+    for line in &lines[..colors] {
         let key = line.get(..cpp).ok_or_else(|| invalid("short palette key"))?;
         let mut parts = line[cpp..].split_ascii_whitespace();
         let mut value = None;
@@ -133,14 +192,19 @@ pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRas
             return Err(invalid("duplicate palette key"));
         }
     }
-    if u64::from(width) * u64::from(height) > MAX_RASTER_BYTES / 8 {
-        return Err(RasterDecodeError::OutputTooLarge);
-    }
+    let sample_count = width as usize * height as usize * 4;
+    let out_bytes = (sample_count * if wide { 2 } else { 1 }) as u64;
+    let reservation = request
+        .memory_budget
+        .as_ref()
+        .map(|b| b.try_reserve(out_bytes))
+        .transpose()
+        .map_err(crate::DecodeError::from)?;
     let mut pixels = Vec::new();
     pixels
-        .try_reserve_exact(width as usize * height as usize * 4)
+        .try_reserve_exact(sample_count)
         .map_err(|_| RasterDecodeError::OutputTooLarge)?;
-    for row in &lines[1 + colors..1 + colors + height as usize] {
+    for row in &lines[colors..colors + height as usize] {
         request.check_cancelled()?;
         if row.len() != width as usize * cpp {
             return Err(invalid("row length mismatch"));
@@ -150,16 +214,28 @@ pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRas
             pixels.extend(*palette.get(key).ok_or_else(|| invalid("unknown pixel key"))?);
         }
     }
+    let raster_pixels = if wide {
+        let storage = match reservation {
+            Some(res) => res.try_adopt(pixels).map_err(crate::DecodeError::from)?.into(),
+            None => Arc::new(pixels).into(),
+        };
+        RasterPixels::Rgba16(storage)
+    } else {
+        let mut narrow = Vec::new();
+        narrow
+            .try_reserve_exact(sample_count)
+            .map_err(|_| RasterDecodeError::OutputTooLarge)?;
+        narrow.extend(pixels.into_iter().map(|v| (v / 257) as u8));
+        let storage = match reservation {
+            Some(res) => res.try_adopt(narrow).map_err(crate::DecodeError::from)?.into(),
+            None => Arc::new(narrow).into(),
+        };
+        RasterPixels::Rgba8(storage)
+    };
     Ok(DecodedRaster::new(
         width,
         height,
-        if wide {
-            RasterPixels::Rgba16(Arc::new(pixels).into())
-        } else {
-            RasterPixels::Rgba8(
-                Arc::new(pixels.into_iter().map(|v| (v / 257) as u8).collect::<Vec<_>>()).into(),
-            )
-        },
+        raster_pixels,
         RasterColorSpace::AssumedSrgb,
     )?)
 }

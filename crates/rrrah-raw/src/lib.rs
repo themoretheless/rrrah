@@ -15,7 +15,12 @@
     clippy::precedence,
     clippy::manual_contains,
     clippy::needless_range_loop,
-    clippy::manual_range_patterns
+    clippy::manual_range_patterns,
+    clippy::excessive_precision,
+    clippy::items_after_test_module,
+    clippy::useless_conversion,
+    clippy::bool_assert_comparison,
+    clippy::drop_non_drop
 )]
 
 pub mod bounded_io;

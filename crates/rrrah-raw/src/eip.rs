@@ -61,30 +61,51 @@ pub fn read_eip_raw(
     }
     let length = usize::try_from(manifest.entries[manifest.raw_index].bytes)
         .map_err(|_| EipError::Invalid("RAW length overflow"))?;
-    let mut output = budget.try_buffer(length, 0_u8)?;
+    let mut reservation = budget.try_reserve(0)?;
+    let initial = length.min(64 * 1024);
+    let mut output = Vec::new();
+    if initial > 0 {
+        reservation.ensure_bytes(initial as u64)?;
+        output
+            .try_reserve_exact(initial)
+            .map_err(rrrah_core::BufferError::Allocate)?;
+        reservation.ensure_bytes(output.capacity() as u64)?;
+    }
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes))?;
     let mut raw = archive.by_index(manifest.raw_index)?;
-    for chunk in output.chunks_mut(64 * 1024) {
+    let mut chunk = [0_u8; 64 * 1024];
+    loop {
         if cancelled() {
             return Err(EipError::Cancelled);
         }
-        raw.read_exact(chunk)?;
+        let n = raw.read(&mut chunk)?;
+        if n == 0 {
+            break;
+        }
+        let next_len = output
+            .len()
+            .checked_add(n)
+            .filter(|&len| len <= length)
+            .ok_or(EipError::Invalid("RAW payload length mismatch"))?;
+        if next_len > output.capacity() {
+            let target_cap = next_len.checked_next_power_of_two().unwrap_or(length).min(length);
+            reservation.ensure_bytes(target_cap as u64)?;
+            output
+                .try_reserve_exact(target_cap - output.len())
+                .map_err(rrrah_core::BufferError::Allocate)?;
+            reservation.ensure_bytes(output.capacity() as u64)?;
+        }
+        output.extend_from_slice(&chunk[..n]);
     }
-    // Drive the reader through EOF so CRC verification cannot be skipped after
-    // exactly filling the admitted buffer. Unexpected expansion is refused.
     if cancelled() {
         return Err(EipError::Cancelled);
     }
-    let mut extra = [0; 1];
-    if raw.read(&mut extra)? != 0 {
+    if output.len() != length {
         return Err(EipError::Invalid("RAW payload length mismatch"));
-    }
-    if cancelled() {
-        return Err(EipError::Cancelled);
     }
     Ok(EipRaw {
         manifest,
-        bytes: output.freeze(),
+        bytes: reservation.try_adopt(output)?,
     })
 }
 

@@ -12,19 +12,50 @@ pub(crate) fn has_magic(bytes: &[u8]) -> bool {
     crate::ora::zip_mime_magic(bytes, b"application/x-krita")
         || crate::ora::zip_mime_magic(bytes, b"application/x-kra")
 }
-pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, RasterDecodeError> {
-    request.check_cancelled()?;
-    let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).map_err(bad)?;
-    if archive.len() > 65536 {
-        return Err(bad("too many entries"));
+fn strip_safe_external_doctype(xml: &str) -> Result<std::borrow::Cow<'_, str>, RasterDecodeError> {
+    if xml.contains("<!ENTITY") {
+        return Err(bad("XML entity declarations are not allowed in Krita manifest"));
     }
-    let mut names = std::collections::HashSet::new();
-    for i in 0..archive.len() {
-        let entry = archive.by_index(i).map_err(bad)?;
-        if !names.insert(entry.name().to_owned()) {
-            return Err(bad("duplicate entry"));
+    let Some(start) = xml.find("<!DOCTYPE") else {
+        return Ok(std::borrow::Cow::Borrowed(xml));
+    };
+    let rest = &xml[start + "<!DOCTYPE".len()..];
+    let mut in_quote: Option<u8> = None;
+    let mut end_offset = None;
+    for (idx, b) in rest.bytes().enumerate() {
+        match (in_quote, b) {
+            (Some(q), c) if c == q => in_quote = None,
+            (Some(_), _) => {}
+            (None, b'"' | b'\'') => in_quote = Some(b),
+            (None, b'[' | b'<') => {
+                return Err(bad("internal DTD subset is not allowed in Krita manifest"));
+            }
+            (None, b'>') => {
+                end_offset = Some(idx);
+                break;
+            }
+            (None, _) => {}
         }
     }
+    let end = start + "<!DOCTYPE".len() + end_offset.ok_or_else(|| bad("unterminated DOCTYPE"))? + 1;
+    let mut sanitized = String::with_capacity(xml.len() - (end - start));
+    sanitized.push_str(&xml[..start]);
+    sanitized.push_str(&xml[end..]);
+    if sanitized.contains("<!DOCTYPE") {
+        return Err(bad("multiple DOCTYPE declarations"));
+    }
+    Ok(std::borrow::Cow::Owned(sanitized))
+}
+
+pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, RasterDecodeError> {
+    request.check_cancelled()?;
+    let expected_count = crate::ora::preflight_zip_directory(bytes).map_err(bad)?;
+    let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).map_err(bad)?;
+    let names =
+        crate::ora::inspect_unique_names(&mut archive, expected_count, request).map_err(|e| match e {
+            RasterDecodeError::InvalidOra(s) => bad(s),
+            other => other,
+        })?;
     let mut read = |name, limit| {
         crate::ora::read_entry(&mut archive, name, limit, request).map_err(|e| match e {
             RasterDecodeError::InvalidOra(s) => bad(s),
@@ -44,14 +75,13 @@ pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRas
         4 * 1024 * 1024,
     )?;
     let xml = std::str::from_utf8(&xml).map_err(bad)?;
-    let doc = rrrah_vector::roxmltree::Document::parse_with_options(
-        xml,
-        rrrah_vector::roxmltree::ParsingOptions {
-            allow_dtd: true,
-            nodes_limit: 100000,
-        },
-    )
-    .map_err(bad)?;
+    let xml = strip_safe_external_doctype(xml)?;
+    let parse_opts = rrrah_vector::roxmltree::ParsingOptions {
+        allow_dtd: false,
+        nodes_limit: 100000,
+        ..Default::default()
+    };
+    let doc = rrrah_vector::roxmltree::Document::parse_with_options(&xml, parse_opts).map_err(bad)?;
     let mut images = doc
         .descendants()
         .filter(|n| n.is_element() && n.tag_name().name() == "IMAGE");
@@ -152,5 +182,27 @@ mod tests {
         let result = crate::decode_image_file(&path);
         std::fs::remove_file(path).unwrap();
         assert!(matches!(result, Ok(crate::DecodedImage::Raster(_))));
+    }
+    #[test]
+    fn internal_dtd_entity_expansion_is_rejected() {
+        let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default();
+        writer.start_file("mimetype", options).unwrap();
+        writer.write_all(b"application/x-krita").unwrap();
+        writer.start_file("maindoc.xml", options).unwrap();
+        writer
+            .write_all(
+                b"<!DOCTYPE DOC [<!ENTITY a '1234567890'><!ENTITY b '&a;&a;&a;&a;'>]><DOC editor='&b;'><IMAGE mime='application/x-kra' width='16' height='16'/></DOC>",
+            )
+            .unwrap();
+        writer.start_file("mergedimage.png", options).unwrap();
+        writer
+            .write_all(include_bytes!("../../../tests/fixtures/raster/pattern.png"))
+            .unwrap();
+        let bytes = writer.finish().unwrap().into_inner();
+        assert!(matches!(
+            decode(&bytes, &DecodeRequest::new("bomb.kra")),
+            Err(RasterDecodeError::InvalidKra(_))
+        ));
     }
 }

@@ -1,3 +1,4 @@
+#![allow(clippy::pedantic, clippy::chunks_exact_to_as_chunks)]
 use rrrah_core::{
     DecodedRaster, MemoryBudget, RasterAlphaAssociation as Alpha, RasterAnimationTiming, RasterColorSpace,
     RasterPixels,

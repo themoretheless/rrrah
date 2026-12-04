@@ -353,7 +353,7 @@ mod tests {
                 0 => 8. + (x % 17) as f32 / 16.,
                 1 => -0.5 - (y % 19) as f32 / 32.,
                 2 => {
-                    if (x + y) % 2 == 0 {
+                    if (x + y).is_multiple_of(2) {
                         -0.
                     } else {
                         0.25
@@ -712,6 +712,8 @@ pub struct RasterRegion {
 /// and their indices share the caller's disk/index limits and source lifetime;
 /// no original CPU pixels or unaccounted LOD pixel allocations are retained.
 /// Cache admission failure is optional and does not fail successful filtering.
+type CachedLod = Option<([u32; 2], SegmentedSwapHandle)>;
+
 #[derive(Debug, Clone)]
 pub struct SwappedRaster {
     store: SwapStore,
@@ -722,7 +724,7 @@ pub struct SwappedRaster {
     animation_timing: Option<rrrah_core::RasterAnimationTiming>,
     bytes_per_pixel: u64,
     index_budget: MemoryBudget,
-    cached_lod: std::sync::Arc<std::sync::Mutex<Option<([u32; 2], SegmentedSwapHandle)>>>,
+    cached_lod: std::sync::Arc<std::sync::Mutex<CachedLod>>,
 }
 impl SwappedRaster {
     /// Persist a validated native raster via the existing versioned payload codec.

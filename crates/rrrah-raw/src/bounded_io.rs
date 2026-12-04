@@ -167,20 +167,26 @@ pub fn read_managed_capped(
 pub enum SourceBuffer {
     Legacy(Vec<u8>),
     Managed(rrrah_core::MutableBuffer<u8>),
+    Shared(rrrah_core::SharedBuffer<u8>),
 }
 impl AsRef<[u8]> for SourceBuffer {
     fn as_ref(&self) -> &[u8] {
         match self {
             Self::Legacy(v) => v,
             Self::Managed(v) => v,
+            Self::Shared(v) => v,
         }
     }
 }
 impl AsMut<[u8]> for SourceBuffer {
     fn as_mut(&mut self) -> &mut [u8] {
+        if let Self::Shared(shared) = self {
+            *self = Self::Legacy(shared.to_vec());
+        }
         match self {
             Self::Legacy(v) => v,
             Self::Managed(v) => v,
+            Self::Shared(_) => unreachable!(),
         }
     }
 }
@@ -195,6 +201,7 @@ pub fn read_managed(request: &DecodeRequest) -> Result<rrrah_core::PixelBuffer<u
     Ok(match read_bounded(request)? {
         SourceBuffer::Legacy(bytes) => std::sync::Arc::new(bytes).into(),
         SourceBuffer::Managed(bytes) => bytes.freeze().into(),
+        SourceBuffer::Shared(bytes) => bytes.into(),
     })
 }
 

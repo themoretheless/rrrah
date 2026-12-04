@@ -176,6 +176,15 @@ impl LodWorker {
                 "obsolete raster worker request",
             ));
         }
+        if self
+            .thread
+            .as_ref()
+            .is_some_and(std::thread::JoinHandle::is_finished)
+        {
+            if let Some(dead) = self.thread.take() {
+                let _ = dead.join();
+            }
+        }
         if self.thread.is_none() {
             let shared = self.shared.clone();
             let wake = self.wake.clone();

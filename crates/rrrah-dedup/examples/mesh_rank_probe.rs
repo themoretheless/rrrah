@@ -135,8 +135,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     first.verify(&|| false)?;
     second.verify(&|| false)?;
-    drop(av);
-    drop(bv);
+    let _ = av;
+    let _ = bv;
     drop(a);
     drop(b);
     drop(mesh);

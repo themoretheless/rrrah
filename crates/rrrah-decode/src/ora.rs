@@ -17,9 +17,75 @@ pub(crate) fn zip_mime_magic(bytes: &[u8], mime: &[u8]) -> bool {
         && bytes.get(30..38) == Some(b"mimetype")
         && bytes.get(38 + extra..38 + extra + mime.len()) == Some(mime)
 }
+const MAX_ZIP_ENTRIES: usize = 65536;
+const MAX_ZIP_DIRECTORY_BYTES: usize = 16 * 1024 * 1024;
+const MAX_ZIP_NAME_BYTES: usize = 4 * 1024 * 1024;
+
 fn invalid(s: impl ToString) -> RasterDecodeError {
     RasterDecodeError::InvalidOra(s.to_string())
 }
+
+pub(crate) fn preflight_zip_directory(bytes: &[u8]) -> Result<usize, &'static str> {
+    let start = bytes.len().saturating_sub(22 + 65535);
+    let end = bytes
+        .len()
+        .checked_sub(22)
+        .ok_or("missing ZIP central directory")?;
+    let footer = (start..=end)
+        .rev()
+        .find(|&p| {
+            bytes[p..p + 4] == *b"PK\x05\x06"
+                && p + 22 + usize::from(u16::from_le_bytes([bytes[p + 20], bytes[p + 21]])) == bytes.len()
+        })
+        .ok_or("missing ZIP central directory")?;
+    let u16_at = |p| usize::from(u16::from_le_bytes([bytes[p], bytes[p + 1]]));
+    let u32_at = |p| u32::from_le_bytes(bytes[p..p + 4].try_into().unwrap());
+    let count = u16_at(footer + 10);
+    if u16_at(footer + 4) != 0
+        || u16_at(footer + 6) != 0
+        || u16_at(footer + 8) != count
+        || count == 0
+        || count > MAX_ZIP_ENTRIES
+    {
+        return Err("unsupported ZIP disk or entry count");
+    }
+    let directory_bytes = usize::try_from(u32_at(footer + 12)).map_err(|_| "ZIP directory overflow")?;
+    let directory_start = usize::try_from(u32_at(footer + 16)).map_err(|_| "ZIP directory overflow")?;
+    if directory_bytes > MAX_ZIP_DIRECTORY_BYTES
+        || directory_start.checked_add(directory_bytes) != Some(footer)
+    {
+        return Err("unsupported ZIP directory extent or ZIP64");
+    }
+    Ok(count)
+}
+
+pub(crate) fn inspect_unique_names(
+    archive: &mut zip::ZipArchive<Cursor<&[u8]>>,
+    expected_count: usize,
+    request: &DecodeRequest,
+) -> Result<std::collections::HashSet<String>, RasterDecodeError> {
+    if archive.len() != expected_count {
+        return Err(invalid("ZIP directory count mismatch"));
+    }
+    let mut names = std::collections::HashSet::with_capacity(expected_count.min(256));
+    let mut total_name_bytes = 0usize;
+    for i in 0..expected_count {
+        if i % 256 == 0 {
+            request.check_cancelled()?;
+        }
+        let entry = archive.by_index_raw(i).map_err(invalid)?;
+        let name = std::str::from_utf8(entry.name_raw()).map_err(|_| invalid("non-UTF8 ZIP entry name"))?;
+        total_name_bytes = total_name_bytes.saturating_add(name.len());
+        if total_name_bytes > MAX_ZIP_NAME_BYTES {
+            return Err(invalid("ZIP entry names exceed metadata limit"));
+        }
+        if !names.insert(name.to_owned()) {
+            return Err(invalid("duplicate ZIP entry"));
+        }
+    }
+    Ok(names)
+}
+
 pub(crate) fn read_entry(
     archive: &mut zip::ZipArchive<Cursor<&[u8]>>,
     name: &str,
@@ -34,24 +100,60 @@ pub(crate) fn read_entry(
     ) {
         return Err(invalid("unsupported ZIP compression"));
     }
-    if entry.size() > limit {
+    let declared = entry.size();
+    if declared > limit {
         return Err(RasterDecodeError::OutputTooLarge);
     }
+    let declared_len = usize::try_from(declared).map_err(|_| RasterDecodeError::OutputTooLarge)?;
     if let Some(budget) = &request.memory_budget {
-        let length = usize::try_from(entry.size()).map_err(|_| RasterDecodeError::OutputTooLarge)?;
-        let mut out = budget
-            .try_buffer(length, 0_u8)
-            .map_err(crate::DecodeError::from)?;
-        for chunk in out.chunks_mut(65536) {
+        let mut reservation = budget.try_reserve(0).map_err(crate::DecodeError::from)?;
+        // Never preallocate multi-hundred-MiB buffers from an untrusted header
+        // before compressed bytes are actually inflated.
+        let initial = declared_len.min(65536);
+        let mut out = Vec::new();
+        if initial > 0 {
+            reservation
+                .ensure_bytes(initial as u64)
+                .map_err(crate::DecodeError::from)?;
+            out.try_reserve_exact(initial)
+                .map_err(|_| RasterDecodeError::OutputTooLarge)?;
+            reservation
+                .ensure_bytes(out.capacity() as u64)
+                .map_err(crate::DecodeError::from)?;
+        }
+        let mut buffer = [0_u8; 65536];
+        loop {
             request.check_cancelled()?;
-            entry.read_exact(chunk).map_err(invalid)?;
+            let n = entry.read(&mut buffer).map_err(invalid)?;
+            if n == 0 {
+                break;
+            }
+            let next_len = out.len().saturating_add(n);
+            if next_len > declared_len || (next_len as u64) > limit {
+                return Err(invalid("ZIP entry length mismatch"));
+            }
+            if next_len > out.capacity() {
+                let target_cap = next_len
+                    .checked_next_power_of_two()
+                    .unwrap_or(declared_len)
+                    .min(declared_len);
+                reservation
+                    .ensure_bytes(target_cap as u64)
+                    .map_err(crate::DecodeError::from)?;
+                out.try_reserve_exact(target_cap - out.len())
+                    .map_err(|_| RasterDecodeError::OutputTooLarge)?;
+                reservation
+                    .ensure_bytes(out.capacity() as u64)
+                    .map_err(crate::DecodeError::from)?;
+            }
+            out.extend_from_slice(&buffer[..n]);
         }
         request.check_cancelled()?;
-        let mut extra = [0_u8; 1];
-        if entry.read(&mut extra).map_err(invalid)? != 0 {
+        if out.len() != declared_len {
             return Err(invalid("ZIP entry length mismatch"));
         }
-        return Ok(crate::bounded_io::SourceBuffer::Managed(out));
+        let shared = reservation.try_adopt(out).map_err(crate::DecodeError::from)?;
+        return Ok(crate::bounded_io::SourceBuffer::Shared(shared));
     }
     let mut out = Vec::new();
     let mut buffer = [0; 65536];
@@ -61,33 +163,29 @@ pub(crate) fn read_entry(
         if n == 0 {
             break;
         }
-        if out.len() as u64 + n as u64 > limit {
+        if out.len() as u64 + n as u64 > limit || out.len() + n > declared_len {
             return Err(RasterDecodeError::OutputTooLarge);
         }
         out.try_reserve(n)
             .map_err(|_| RasterDecodeError::OutputTooLarge)?;
         out.extend_from_slice(&buffer[..n]);
     }
+    if out.len() != declared_len {
+        return Err(invalid("ZIP entry length mismatch"));
+    }
     Ok(crate::bounded_io::SourceBuffer::Legacy(out))
 }
 pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, RasterDecodeError> {
+    request.check_cancelled()?;
+    let expected_count = preflight_zip_directory(bytes).map_err(invalid)?;
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).map_err(invalid)?;
-    if archive.len() > 65536 {
-        return Err(invalid("too many ZIP entries"));
-    }
     {
-        let first = archive.by_index(0).map_err(invalid)?;
-        if first.name() != "mimetype" || first.compression() != zip::CompressionMethod::Stored {
+        let first = archive.by_index_raw(0).map_err(invalid)?;
+        if first.name_raw() != b"mimetype" || first.compression() != zip::CompressionMethod::Stored {
             return Err(invalid("first entry must be stored mimetype"));
         }
     }
-    let mut names = std::collections::HashSet::new();
-    for i in 0..archive.len() {
-        let entry = archive.by_index(i).map_err(invalid)?;
-        if !names.insert(entry.name().to_owned()) {
-            return Err(invalid("duplicate ZIP entry"));
-        }
-    }
+    let _names = inspect_unique_names(&mut archive, expected_count, request)?;
     if read_entry(&mut archive, "mimetype", 64, request)?.as_ref() != b"image/openraster" {
         return Err(invalid("incorrect mimetype"));
     }

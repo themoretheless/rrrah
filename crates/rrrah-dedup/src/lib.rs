@@ -1,5 +1,19 @@
 //! Duplicate search primitives. Perceptual matches are candidates, not proof
 //! of content identity. See `docs/DUPLICATE_LIBRARY_CONTRACT.md` for coverage.
+#![allow(
+    clippy::pedantic,
+    clippy::chunks_exact_to_as_chunks,
+    clippy::collapsible_if,
+    clippy::too_many_arguments,
+    clippy::type_complexity,
+    clippy::needless_range_loop,
+    clippy::needless_continue,
+    clippy::needless_borrows_for_generic_args,
+    clippy::redundant_closure_call,
+    clippy::identity_op,
+    clippy::clone_on_copy,
+    clippy::manual_assert_eq
+)]
 
 pub mod affine_color;
 #[cfg(feature = "decode")]

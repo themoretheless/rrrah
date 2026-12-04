@@ -35,6 +35,12 @@ mod filmstrip_ui;
 mod navigation_metal_readback;
 
 use gallery::{Prefetcher, THUMB_EDGE, ThumbnailJob, ThumbnailReady};
+
+#[allow(dead_code)]
+fn app_model_path(path: &std::path::Path) -> bool {
+    rrrah_decode::is_supported_model_path(path)
+        || path.extension().is_some_and(|e| e.eq_ignore_ascii_case("glb"))
+}
 use std::{
     path::PathBuf,
     time::{Duration, Instant},

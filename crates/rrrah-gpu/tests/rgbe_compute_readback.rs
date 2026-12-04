@@ -470,7 +470,7 @@ fn odd_black_repeat_grid_normalization_to_managed_metal_compute() {
             rrrah_core::rgbe::Calibration::normalize_managed(&mosaic, &cpu, &|| false).unwrap();
         assert_eq!(cpu.used(), site_count * 4 + 60);
         for (i, sample) in normalized.iter().enumerate() {
-            let phase = ((i / 17 % 2) * 2 + i % 17 % 2) as usize;
+            let phase = (i / 17 % 2) * 2 + i % 17 % 2;
             assert_eq!(*sample, [2.5, 1., 2., 1.5][phase]);
         }
         let plan =

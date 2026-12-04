@@ -18,13 +18,21 @@ fn integer(s: &str) -> Option<u32> {
     }
 }
 pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, RasterDecodeError> {
+    request.check_cancelled()?;
     if bytes.len() > 64 * 1024 * 1024 {
         return Err(RasterDecodeError::OutputTooLarge);
     }
     let source = std::str::from_utf8(bytes).map_err(|_| invalid("non-UTF8 source"))?;
-    let mut text = String::with_capacity(source.len());
+    let mut text = String::new();
+    text.try_reserve_exact(source.len())
+        .map_err(|_| RasterDecodeError::OutputTooLarge)?;
     let mut rest = source;
+    let mut steps = 0usize;
     while let Some(at) = rest.find("/*") {
+        steps += 1;
+        if steps % 1024 == 0 {
+            request.check_cancelled()?;
+        }
         text.push_str(&rest[..at]);
         text.push(' ');
         rest = &rest[at + 2..];
@@ -32,10 +40,14 @@ pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRas
         rest = &rest[end + 2..];
     }
     text.push_str(rest);
+    request.check_cancelled()?;
     let mut width = None;
     let mut height = None;
     let mut prefix = None;
-    for line in text.lines() {
+    for (idx, line) in text.lines().enumerate() {
+        if idx % 4096 == 0 {
+            request.check_cancelled()?;
+        }
         let mut words = line.split_ascii_whitespace();
         if words.next() != Some("#define") {
             continue;
@@ -74,25 +86,41 @@ pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRas
     let short = header.split_ascii_whitespace().any(|v| v == "short");
     let unit = if short { 16 } else { 8 };
     let stride = width.div_ceil(unit) as usize;
+    let expected_words = stride
+        .checked_mul(height as usize)
+        .ok_or(RasterDecodeError::OutputTooLarge)?;
     let mut values = Vec::new();
-    for token in text[start + 1..end].split(',') {
+    values
+        .try_reserve_exact(expected_words)
+        .map_err(|_| RasterDecodeError::OutputTooLarge)?;
+    for (idx, token) in text[start + 1..end].split(',').enumerate() {
+        if idx % 16384 == 0 {
+            request.check_cancelled()?;
+        }
         if token.trim().is_empty() {
             continue;
         }
         let value = integer(token)
             .filter(|v| *v < if short { 65536 } else { 256 })
             .ok_or_else(|| invalid("invalid initializer value"))?;
-        if values.len() >= stride * height as usize {
+        if values.len() >= expected_words {
             return Err(invalid("excess bitmap data"));
         }
         values.push(value);
     }
-    if values.len() != stride * height as usize {
+    if values.len() != expected_words {
         return Err(invalid("truncated bitmap data"));
     }
+    let out_len = width as usize * height as usize * 4;
+    let reservation = request
+        .memory_budget
+        .as_ref()
+        .map(|b| b.try_reserve(out_len as u64))
+        .transpose()
+        .map_err(crate::DecodeError::from)?;
     let mut pixels = Vec::new();
     pixels
-        .try_reserve_exact(width as usize * height as usize * 4)
+        .try_reserve_exact(out_len)
         .map_err(|_| RasterDecodeError::OutputTooLarge)?;
     for row in values.chunks_exact(stride) {
         request.check_cancelled()?;
@@ -105,10 +133,14 @@ pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRas
             pixels.extend([v, v, v, 255]);
         }
     }
+    let storage = match reservation {
+        Some(res) => res.try_adopt(pixels).map_err(crate::DecodeError::from)?.into(),
+        None => Arc::new(pixels).into(),
+    };
     Ok(DecodedRaster::new(
         width,
         height,
-        RasterPixels::Rgba8(Arc::new(pixels).into()),
+        RasterPixels::Rgba8(storage),
         RasterColorSpace::Srgb,
     )?)
 }

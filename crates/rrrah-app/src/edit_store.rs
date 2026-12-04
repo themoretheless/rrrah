@@ -52,6 +52,24 @@ impl Drop for Lock {
         }
     }
 }
+fn open_regular_no_follow(path: &Path) -> std::io::Result<fs::File> {
+    let mut opts = fs::OpenOptions::new();
+    opts.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+    }
+    let file = opts.open(path)?;
+    if !file.metadata()?.is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "edit document is not a regular file",
+        ));
+    }
+    Ok(file)
+}
+
 fn writer_lock(path: &Path) -> Result<Lock> {
     let mut name = path.as_os_str().to_os_string();
     name.push(".rrrah-lock-v2");
@@ -59,13 +77,23 @@ fn writer_lock(path: &Path) -> Result<Lock> {
     if fs::symlink_metadata(&lock_path).is_ok_and(|m| !m.is_file()) {
         bail!("edit lock is not a regular file");
     }
-    let file = fs::OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(false)
+    let mut opts = fs::OpenOptions::new();
+    opts.read(true).write(true).create(true).truncate(false);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.custom_flags(libc::O_NOFOLLOW);
+    }
+    let file = opts
         .open(&lock_path)
         .map_err(|e| io_error("open writer lock", &lock_path, e))?;
+    if !file
+        .metadata()
+        .map_err(|e| io_error("stat writer lock", &lock_path, e))?
+        .is_file()
+    {
+        bail!("edit lock is not a regular file");
+    }
     file.try_lock().map_err(|e| match e {
         std::fs::TryLockError::WouldBlock => StoreError::Busy,
         std::fs::TryLockError::Error(error) => io_error("lock edit document", &lock_path, error),
@@ -81,8 +109,7 @@ pub struct SourceVersion {
     modified: u128,
     digest: [u8; 32],
 }
-fn stamp(path: &Path) -> Result<(u64, u128)> {
-    let m = fs::symlink_metadata(path)?;
+fn metadata_stamp(m: &fs::Metadata) -> Result<(u64, u128)> {
     if !m.is_file() {
         bail!("source is not a regular file");
     }
@@ -91,6 +118,12 @@ fn stamp(path: &Path) -> Result<(u64, u128)> {
         m.modified()?.duration_since(std::time::UNIX_EPOCH)?.as_nanos(),
     ))
 }
+fn stamp(path: &Path) -> Result<(u64, u128)> {
+    // Follow explicit file symlinks consistently with CLI SourceStamp::try_read,
+    // while still rejecting directories, sockets, FIFOs, and device nodes.
+    let m = fs::metadata(path)?;
+    metadata_stamp(&m)
+}
 pub fn source_version(path: &Path) -> Result<SourceVersion> {
     source_version_with_cancel(path, || false)
 }
@@ -98,8 +131,16 @@ pub fn source_version_with_cancel(path: &Path, mut cancelled: impl FnMut() -> bo
     if cancelled() {
         bail!("source identity cancelled");
     }
-    let before = stamp(path)?;
-    let mut file = fs::File::open(path)?;
+    let mut opts = fs::OpenOptions::new();
+    opts.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.custom_flags(libc::O_NONBLOCK);
+    }
+    let mut file = opts.open(path)?;
+    let before_meta = file.metadata()?;
+    let before = metadata_stamp(&before_meta)?;
     let mut hash = blake3::Hasher::new();
     let mut buffer = [0u8; 16 * 1024];
     loop {
@@ -112,7 +153,15 @@ pub fn source_version_with_cancel(path: &Path, mut cancelled: impl FnMut() -> bo
         }
         hash.update(&buffer[..n]);
     }
-    if stamp(path)? != before {
+    let after_meta = fs::metadata(path)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if (after_meta.dev(), after_meta.ino()) != (before_meta.dev(), before_meta.ino()) {
+            bail!("source replaced during identity check");
+        }
+    }
+    if metadata_stamp(&after_meta)? != before {
         bail!("source changed during identity check");
     }
     Ok(SourceVersion {
@@ -138,13 +187,14 @@ pub fn verify_source(path: &Path, version: &SourceVersion) -> Result<()> {
     Ok(())
 }
 fn bounded_read(path: &Path) -> Result<Option<Vec<u8>>> {
+    #[cfg(not(unix))]
     match fs::symlink_metadata(path) {
         Ok(metadata) if !metadata.is_file() => bail!("edit document is not a regular file"),
         Ok(_) => {}
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(error) => return Err(io_error("inspect edit document", path, error).into()),
     }
-    let file = match fs::File::open(path) {
+    let file = match open_regular_no_follow(path) {
         Ok(file) => file,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(io_error("open edit document", path, e).into()),
@@ -290,6 +340,78 @@ fn parse_edit(text: &str, page: usize) -> Result<Option<EditState>> {
     edit.state.validate()?;
     Ok(Some(edit.state))
 }
+/// Collision-free sidecar path preserving the source extension (`<name>.<ext>.xmp`),
+/// or `<name>.xmp` when the source has no extension.
+pub fn sidecar_path_for_source(source: &Path) -> PathBuf {
+    if source.extension().is_none() {
+        return source.with_extension("xmp");
+    }
+    let mut os = source.as_os_str().to_os_string();
+    os.push(".xmp");
+    PathBuf::from(os)
+}
+
+fn has_stem_sibling_source(source: &Path) -> bool {
+    let Some(parent) = source.parent() else {
+        return false;
+    };
+    let Some(stem) = source.file_stem() else {
+        return false;
+    };
+    let Some(source_name) = source.file_name() else {
+        return false;
+    };
+    let Ok(entries) = fs::read_dir(parent) else {
+        return true;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        if name == source_name {
+            continue;
+        }
+        let candidate = Path::new(&name);
+        if candidate.file_stem() != Some(stem) {
+            continue;
+        }
+        let ext = candidate.extension().and_then(|e| e.to_str()).unwrap_or_default();
+        if ext.eq_ignore_ascii_case("xmp")
+            || ext.contains("rrrah-lock")
+            || name.to_string_lossy().starts_with(".rrrah-edit-")
+        {
+            continue;
+        }
+        return true;
+    }
+    false
+}
+
+/// Resolves which sidecar path to read/write for `source`:
+/// - Prefers `<name>.<ext>.xmp` whenever it already exists or when another
+///   source file shares the same stem in the directory (e.g. `RAW + JPEG`).
+/// - Falls back to an existing legacy `<stem>.xmp` only when unambiguous.
+pub fn resolve_sidecar_for_source(source: &Path) -> PathBuf {
+    let primary = sidecar_path_for_source(source);
+    let legacy = source.with_extension("xmp");
+    if primary == legacy || fs::symlink_metadata(&primary).is_ok() {
+        return primary;
+    }
+    if fs::symlink_metadata(&legacy).is_ok() && !has_stem_sibling_source(source) {
+        return legacy;
+    }
+    primary
+}
+
+fn legacy_lock_path(path: &Path) -> PathBuf {
+    let mut os = path.as_os_str().to_os_string();
+    if let Some(s) = path.to_str()
+        && let Some(prefix) = s.strip_suffix(".xmp")
+    {
+        return PathBuf::from(format!("{prefix}.xmp.rrrah-lock"));
+    }
+    os.push(".rrrah-lock");
+    PathBuf::from(os)
+}
+
 pub fn read_sidecar(path: &Path, page: usize) -> Result<(Option<EditState>, Option<[u8; 32]>)> {
     let Some(bytes) = bounded_read(path)? else {
         return Ok((None, None));
@@ -306,7 +428,7 @@ pub fn write_sidecar(
     state.validate()?;
     // Cooperative writers serialize the read/compare/replace transaction. An
     // external editor that ignores this lock can still race the final rename.
-    if fs::symlink_metadata(path.with_extension("xmp.rrrah-lock")).is_ok() {
+    if fs::symlink_metadata(legacy_lock_path(path)).is_ok() {
         return Err(StoreError::LegacyLock.into());
     }
     let guard = writer_lock(path)?;

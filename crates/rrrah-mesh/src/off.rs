@@ -49,10 +49,15 @@ struct Input<'a> {
     binary: bool,
 }
 impl<'a> Input<'a> {
-    fn skip(&mut self) {
+    fn skip(&mut self, cancel: &mut dyn FnMut() -> Result<()>) -> Result<()> {
+        let mut last_check = self.at;
         loop {
             while self.bytes.get(self.at).is_some_and(u8::is_ascii_whitespace) {
                 self.at += 1;
+                if self.at - last_check >= 65536 {
+                    cancel()?;
+                    last_check = self.at;
+                }
             }
             if self.bytes.get(self.at) == Some(&b'#') {
                 while self
@@ -61,14 +66,19 @@ impl<'a> Input<'a> {
                     .is_some_and(|v| !matches!(v, b'\n' | b'\r'))
                 {
                     self.at += 1;
+                    if self.at - last_check >= 65536 {
+                        cancel()?;
+                        last_check = self.at;
+                    }
                 }
             } else {
                 break;
             }
         }
+        Ok(())
     }
-    fn token(&mut self) -> Result<&'a str> {
-        self.skip();
+    fn token(&mut self, cancel: &mut dyn FnMut() -> Result<()>) -> Result<&'a str> {
+        self.skip(cancel)?;
         let start = self.at;
         while self
             .bytes
@@ -99,25 +109,25 @@ impl<'a> Input<'a> {
         word.try_into()
             .map_err(|_| OffDecodeError::Invalid("binary word size"))
     }
-    fn uint(&mut self) -> Result<u32> {
+    fn uint(&mut self, cancel: &mut dyn FnMut() -> Result<()>) -> Result<u32> {
         if self.binary {
             let value = i32::from_be_bytes(self.word()?);
             u32::try_from(value).map_err(|_| OffDecodeError::Invalid("negative count or index"))
         } else {
-            self.token()?
+            self.token(cancel)?
                 .parse()
                 .map_err(|_| OffDecodeError::Invalid("invalid count or index"))
         }
     }
-    fn size(&mut self) -> Result<usize> {
-        usize::try_from(self.uint()?)
+    fn size(&mut self, cancel: &mut dyn FnMut() -> Result<()>) -> Result<usize> {
+        usize::try_from(self.uint(cancel)?)
             .map_err(|_| OffDecodeError::Invalid("count or index exceeds address space"))
     }
-    fn real(&mut self) -> Result<f64> {
+    fn real(&mut self, cancel: &mut dyn FnMut() -> Result<()>) -> Result<f64> {
         let value = if self.binary {
             f64::from(f32::from_be_bytes(self.word()?))
         } else {
-            self.token()?
+            self.token(cancel)?
                 .parse()
                 .map_err(|_| OffDecodeError::Invalid("invalid scalar"))?
         };
@@ -126,16 +136,20 @@ impl<'a> Input<'a> {
         }
         Ok(value)
     }
-    fn array<const N: usize>(&mut self) -> Result<[f64; N]> {
+    fn array<const N: usize>(&mut self, cancel: &mut dyn FnMut() -> Result<()>) -> Result<[f64; N]> {
         let mut out = [0.; N];
         for item in &mut out {
-            *item = self.real()?;
+            *item = self.real(cancel)?;
         }
         Ok(out)
     }
-    fn face_color(&mut self, budget: &mut GeometryBudget) -> Result<OffColor> {
+    fn face_color(
+        &mut self,
+        budget: &mut GeometryBudget,
+        cancel: &mut dyn FnMut() -> Result<()>,
+    ) -> Result<OffColor> {
         if self.binary {
-            let n = self.uint()?;
+            let n = self.uint(cancel)?;
             if n == 0 {
                 return Ok(OffColor::Default);
             }
@@ -149,7 +163,7 @@ impl<'a> Input<'a> {
                 budget,
             )?;
             for _ in 0..n {
-                values.push(self.real()?);
+                values.push(self.real(cancel)?);
             }
             if values.iter().any(|v| !(0.0..=1.0).contains(v)) {
                 return Err(OffDecodeError::Invalid("color range"));
@@ -319,7 +333,7 @@ fn decode_bytes_budgeted(
         at: 0,
         binary: false,
     };
-    let first = input.token()?;
+    let first = input.token(&mut cancel)?;
     let (mut st, mut c, mut n, mut nd) = (false, false, false, false);
     if let Some(mut prefix) = first.strip_suffix("OFF") {
         if let Some(rest) = prefix.strip_prefix("ST") {
@@ -345,7 +359,7 @@ fn decode_bytes_budgeted(
             return Err(OffDecodeError::Unsupported("header variant"));
         }
         let at = input.at;
-        if input.token()? == "BINARY" {
+        if input.token(&mut cancel)? == "BINARY" {
             let tail_start = input.at;
             while input.bytes.get(input.at).is_some_and(|v| *v != b'\n') {
                 input.at += 1;
@@ -372,12 +386,12 @@ fn decode_bytes_budgeted(
     } else {
         input.at = 0;
     }
-    if nd && input.uint()? != 3 {
+    if nd && input.uint(&mut cancel)? != 3 {
         return Err(OffDecodeError::Unsupported("non-3D coordinates"));
     }
-    let vertices = input.size()?;
-    let faces = input.size()?;
-    let declared_edges = input.uint()?;
+    let vertices = input.size(&mut cancel)?;
+    let faces = input.size(&mut cancel)?;
+    let declared_edges = input.uint(&mut cancel)?;
     // Every vertex and face consumes source bytes. Reject implausible counts before allocation.
     if vertices > bytes.len() / 3 || faces > bytes.len() / 4 {
         return Err(OffDecodeError::Invalid("counts exceed input"));
@@ -412,7 +426,7 @@ fn decode_bytes_budgeted(
     }
     for _ in 0..vertices {
         cancel()?;
-        let position = input.array()?;
+        let position = input.array(&mut cancel)?;
         let bounds = mesh.bounds.get_or_insert([position, position]);
         for axis in 0..3 {
             bounds[0][axis] = bounds[0][axis].min(position[axis]);
@@ -420,24 +434,24 @@ fn decode_bytes_budgeted(
         }
         mesh.positions.push(position);
         if n {
-            mesh.normals.push(input.array()?);
+            mesh.normals.push(input.array(&mut cancel)?);
         }
         if c {
-            let color = input.array()?;
+            let color = input.array(&mut cancel)?;
             if color.iter().any(|v| !(0.0..=1.0).contains(v)) {
                 return Err(OffDecodeError::Invalid("vertex color range"));
             }
             mesh.colors.push(color);
         }
         if st {
-            mesh.texcoords.push(input.array()?);
+            mesh.texcoords.push(input.array(&mut cancel)?);
         }
     }
     let mut work = 64_000_000;
 
     for _ in 0..faces {
         cancel()?;
-        let count = input.size()?;
+        let count = input.size(&mut cancel)?;
         if count < 3 {
             return Err(OffDecodeError::Unsupported("point or line faces"));
         }
@@ -446,7 +460,7 @@ fn decode_bytes_budgeted(
         }
         let start = mesh.indices.len();
         for _ in 0..count {
-            let index = input.uint()?;
+            let index = input.uint(&mut cancel)?;
             if usize::try_from(index).map_err(|_| OffDecodeError::Invalid("vertex index overflow"))?
                 >= vertices
             {
@@ -454,7 +468,7 @@ fn decode_bytes_budgeted(
             }
             push(&mut mesh.indices, index, &mut budget)?;
         }
-        let color = input.face_color(&mut budget)?;
+        let color = input.face_color(&mut budget, &mut cancel)?;
         let indices = &mesh.indices[start..];
         if count == 3 {
             push(
@@ -507,7 +521,7 @@ fn decode_bytes_budgeted(
         });
     }
     if !input.binary {
-        input.skip();
+        input.skip(&mut cancel)?;
     }
     if input.at != bytes.len() {
         return Err(OffDecodeError::Invalid("trailing data"));
@@ -530,9 +544,10 @@ mod tests {
                 binary: false,
             };
             let expected = usize::try_from(token.parse::<u32>().unwrap());
+            let mut ok = || Ok(());
             match expected {
-                Ok(expected) => assert_eq!(input.size().unwrap(), expected),
-                Err(_) => assert!(input.size().is_err()),
+                Ok(expected) => assert_eq!(input.size(&mut ok).unwrap(), expected),
+                Err(_) => assert!(input.size(&mut ok).is_err()),
             }
         }
         for token in ["-1", "4294967296", "18446744073709551615"] {
@@ -541,7 +556,7 @@ mod tests {
                 at: 0,
                 binary: false,
             };
-            assert!(input.size().is_err());
+            assert!(input.size(&mut || Ok(())).is_err());
         }
         for value in [i32::MIN, -1, 0, i32::MAX] {
             let bytes = value.to_be_bytes();
@@ -551,9 +566,12 @@ mod tests {
                 binary: true,
             };
             if value < 0 {
-                assert!(input.size().is_err());
+                assert!(input.size(&mut || Ok(())).is_err());
             } else {
-                assert_eq!(input.size().unwrap(), usize::try_from(value).unwrap());
+                assert_eq!(
+                    input.size(&mut || Ok(())).unwrap(),
+                    usize::try_from(value).unwrap()
+                );
             }
         }
     }
@@ -573,7 +591,7 @@ mod tests {
             let mut budget = GeometryBudget::new(Some(&root)).unwrap();
             let mut input = Input { bytes, at: 0, binary };
             assert!(matches!(
-                input.face_color(&mut budget),
+                input.face_color(&mut budget, &mut || Ok(())),
                 Err(OffDecodeError::Source(DecodeError::Memory(_)))
             ));
             assert_eq!(root.used(), base);
@@ -585,7 +603,7 @@ mod tests {
             let root = rrrah_core::MemoryBudget::new(base + needed);
             let mut budget = GeometryBudget::new(Some(&root)).unwrap();
             let mut input = Input { bytes, at: 0, binary };
-            let color = input.face_color(&mut budget).unwrap();
+            let color = input.face_color(&mut budget, &mut || Ok(())).unwrap();
             assert_eq!(root.used(), base + needed);
             assert!(matches!(color, OffColor::Bytes(_) | OffColor::Floats(_)));
             drop(color);

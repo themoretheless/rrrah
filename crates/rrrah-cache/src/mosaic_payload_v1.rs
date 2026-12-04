@@ -1148,7 +1148,10 @@ mod tests {
             cells: vec![CfaColor::Emerald, CfaColor::Red, CfaColor::Blue, CfaColor::Green],
         });
         expected.metadata.xyz_to_camera[3] = [-0.7242, 1.1401, 0.3481];
-        expected.metadata.white_balance = [1.55078125, 1., 2.84375, 0.9];
+        #[allow(clippy::excessive_precision)]
+        {
+            expected.metadata.white_balance = [1.55078125, 1., 2.84375, 0.9];
+        }
         let mut encoded = Vec::new();
         encode_mosaic_payload_v1(&mut encoded, &expected).unwrap();
         let decoded = decode_mosaic_payload_v1(&mut encoded.as_slice(), encoded.len() as u64).unwrap();

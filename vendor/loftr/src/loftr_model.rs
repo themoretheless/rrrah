@@ -152,11 +152,14 @@ impl LoFTRModel {
         &mut self.var_store
     }
 
-    /// Loads model weights from a `safetensors` or Torch-compatible checkpoint.
+    /// Loads model weights strictly from a `safetensors` checkpoint.
+    ///
+    /// Legacy Pickle (`.pt` / `.bin`) and TorchScript archives are rejected to
+    /// prevent untrusted code execution during weight deserialization.
     ///
     /// # Arguments
     ///
-    /// * `path` - Filesystem path to a checkpoint matching this model layout.
+    /// * `path` - Filesystem path to a `safetensors` checkpoint matching this model layout.
     ///
     /// # Returns
     ///
@@ -164,10 +167,33 @@ impl LoFTRModel {
     ///
     /// # Errors
     ///
-    /// Returns an error when the file cannot be read or does not match the
-    /// variables defined by this model.
+    /// Returns an error when the file cannot be read as `safetensors` or does
+    /// not match the variables defined by this model.
     pub fn load_weights<P: AsRef<Path>>(&mut self, path: P) -> Result<(), LoftrError> {
-        self.var_store.load(path).map_err(LoftrError::from)
+        let path = path.as_ref();
+        let tensors: std::collections::HashMap<String, Tensor> =
+            Tensor::read_safetensors(path)?.into_iter().collect();
+        let mut variables = self.var_store.variables();
+        tch::no_grad(|| -> Result<(), LoftrError> {
+            for (name, dst) in &mut variables {
+                let src = tensors.get(name).ok_or_else(|| {
+                    tch::TchError::TensorNameNotFound(
+                        name.clone(),
+                        path.to_string_lossy().into_owned(),
+                    )
+                })?;
+                if src.size() != dst.size() {
+                    return Err(LoftrError::InvalidInput(format!(
+                        "weight `{name}` shape {:?} does not match expected {:?}",
+                        src.size(),
+                        dst.size()
+                    )));
+                }
+                dst.set_data(&dst.to_kind(src.kind()));
+                dst.f_copy_(src)?;
+            }
+            Ok(())
+        })
     }
 
     /// Runs `LoFTR` inference for one batch of image pairs.

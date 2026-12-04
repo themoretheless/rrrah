@@ -5,7 +5,7 @@
 //! Spatial highlight reconstruction on white-balanced camera RGB.
 //! Clipping masks are captured from sensor samples before gain maps and WB.
 //!
-//! - [`reconstruct`]: where only some channels are clipped, rebuild them from the unclipped channels using the
+//! - `reconstruct`: where only some channels are clipped, rebuild them from the unclipped channels using the
 //!   local chromaticity of nearby unclipped pixels (diffused into the clipped region with a coarse-to-fine
 //!   normalised-convolution fill). Fully clipped pixels become neutral at the brightest plausible level.
 

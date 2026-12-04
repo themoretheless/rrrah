@@ -1,5 +1,5 @@
 //! Single-part OpenEXR color and physical-pixel declarations.
-//! https://openexr.com/en/latest/StandardAttributes.html
+//! <https://openexr.com/en/latest/StandardAttributes.html>
 use crate::RasterDecodeError;
 use rrrah_core::RasterColorSpace;
 const REC709: [f32; 8] = [0.64, 0.33, 0.30, 0.60, 0.15, 0.06, 0.3127, 0.3290];

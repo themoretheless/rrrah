@@ -28,7 +28,7 @@ winapi-util = "0.1.11"
 libc = "0.2"
 
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
-rustix = { version = "=1.1.4", features = ["process"] }
+rustix = { version = "=1.1.6", features = ["process"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 libproc = "=0.14.11"
@@ -37,8 +37,34 @@ errno = "=0.3.14"
 [build-dependencies]
 blake3.workspace = true
 
-[lints]
-workspace = true
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = "allow"
+chunks_exact_to_as_chunks = "allow"
+collapsible_if = "allow"
+too_many_arguments = "allow"
+type_complexity = "allow"
+needless_range_loop = "allow"
+needless_continue = "allow"
+needless_borrows_for_generic_args = "allow"
+redundant_closure_call = "allow"
+identity_op = "allow"
+clone_on_copy = "allow"
+manual_assert_eq = "allow"
+large_stack_arrays = "allow"
+manual_range_contains = "allow"
+unnecessary_debug_formatting = "allow"
+useless_vec = "allow"
+large_enum_variant = "allow"
+manual_is_multiple_of = "allow"
+items_after_test_module = "allow"
+needless_borrow = "allow"
+while_let_on_iterator = "allow"
+large_const_arrays = "allow"
 
 [[example]]
 name = "model_input_file_probe"

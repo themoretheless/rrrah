@@ -44,6 +44,18 @@ impl HistogramWorker {
         self.wake = Arc::new(wake);
     }
     pub fn submit(&mut self, pixels: RasterPixels, token: GenerationToken) -> std::io::Result<()> {
+        if self
+            .thread
+            .as_ref()
+            .is_some_and(std::thread::JoinHandle::is_finished)
+        {
+            if let Some(dead) = self.thread.take() {
+                let _ = dead.join();
+            }
+            self.sender = None;
+            self.pending = None;
+            self.completed = None;
+        }
         if self.thread.is_none() {
             let (tx, rx) = bounded::<Job>(1);
             let (done, completed) = bounded::<Done>(1);

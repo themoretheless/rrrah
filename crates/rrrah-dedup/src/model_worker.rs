@@ -251,23 +251,18 @@ fn read_payload(
     }
     check(cancel)
 }
-/// Serve one bounded framed request, useful for compatible native providers.
-/// Input is validated before invoking the provider; output count/numerics are
-/// validated before writing. An error requires a failed process exit so the
-/// supervisor discards any partial output. The transport must provide EOF.
-///
-/// # Errors
-/// Framing/input/configuration, admission, cancellation, provider or IO errors.
 #[allow(clippy::too_many_arguments)]
-pub fn serve_model_worker_once(
+fn handle_framed_worker_request(
+    header: &[u8; HEADER],
     reader: &mut impl Read,
     writer: &mut impl Write,
     weights: &Path,
     max_input_pixels: usize,
     max_proposals: usize,
+    require_eof: bool,
     budget: &MemoryBudget,
     cancel: &dyn Fn() -> bool,
-    mut provider: impl FnMut(
+    provider: &mut impl FnMut(
         &Path,
         &GrayModelInput,
         &GrayModelInput,
@@ -276,12 +271,6 @@ pub fn serve_model_worker_once(
     )
         -> Result<SharedBuffer<ScoredProposal>, crate::model_compare::ProposalProviderError>,
 ) -> Result<(), ModelWorkerError> {
-    check(cancel)?;
-    if max_input_pixels == 0 {
-        return Err(ModelWorkerError::Policy);
-    }
-    let mut header = [0u8; HEADER];
-    reader.read_exact(&mut header)?;
     if &header[..8] != REQUEST
         || u64::from_le_bytes(header[8..16].try_into().unwrap())
             != u64::try_from(max_proposals).map_err(|_| ModelWorkerError::Policy)?
@@ -300,9 +289,11 @@ pub fn serve_model_worker_once(
     let mut right = budget.try_buffer(b, 0u8)?;
     read_payload(reader, &mut left, cancel)?;
     read_payload(reader, &mut right, cancel)?;
-    let mut trailing = [0u8; 1];
-    if reader.read(&mut trailing)? != 0 {
-        return Err(ModelWorkerError::Protocol("trailing request bytes"));
+    if require_eof {
+        let mut trailing = [0u8; 1];
+        if reader.read(&mut trailing)? != 0 {
+            return Err(ModelWorkerError::Protocol("trailing request bytes"));
+        }
     }
     let left = GrayModelInput {
         dimensions: dimensions[0],
@@ -346,6 +337,116 @@ pub fn serve_model_worker_once(
     writer.flush()?;
     check(cancel)
 }
+
+/// Serve one bounded framed request, useful for compatible native providers.
+/// Input is validated before invoking the provider; output count/numerics are
+/// validated before writing. An error requires a failed process exit so the
+/// supervisor discards any partial output. The transport must provide EOF.
+///
+/// # Errors
+/// Framing/input/configuration, admission, cancellation, provider or IO errors.
+#[allow(clippy::too_many_arguments)]
+pub fn serve_model_worker_once(
+    reader: &mut impl Read,
+    writer: &mut impl Write,
+    weights: &Path,
+    max_input_pixels: usize,
+    max_proposals: usize,
+    budget: &MemoryBudget,
+    cancel: &dyn Fn() -> bool,
+    mut provider: impl FnMut(
+        &Path,
+        &GrayModelInput,
+        &GrayModelInput,
+        &MemoryBudget,
+        &dyn Fn() -> bool,
+    )
+        -> Result<SharedBuffer<ScoredProposal>, crate::model_compare::ProposalProviderError>,
+) -> Result<(), ModelWorkerError> {
+    check(cancel)?;
+    if max_input_pixels == 0 {
+        return Err(ModelWorkerError::Policy);
+    }
+    let mut header = [0u8; HEADER];
+    reader.read_exact(&mut header)?;
+    handle_framed_worker_request(
+        &header,
+        reader,
+        writer,
+        weights,
+        max_input_pixels,
+        max_proposals,
+        true,
+        budget,
+        cancel,
+        &mut provider,
+    )
+}
+
+/// Serve a stream of bounded framed requests over a keep-alive pipe until clean
+/// EOF on a frame boundary, reusing the provider across requests (so model
+/// weights are loaded only once per worker session).
+///
+/// # Errors
+/// Returns protocol/IO/budget/provider errors if a frame is truncated or invalid,
+/// or if zero requests were received before EOF.
+#[allow(clippy::too_many_arguments)]
+pub fn serve_model_worker_stream(
+    reader: &mut impl Read,
+    writer: &mut impl Write,
+    weights: &Path,
+    max_input_pixels: usize,
+    max_proposals: usize,
+    budget: &MemoryBudget,
+    cancel: &dyn Fn() -> bool,
+    mut provider: impl FnMut(
+        &Path,
+        &GrayModelInput,
+        &GrayModelInput,
+        &MemoryBudget,
+        &dyn Fn() -> bool,
+    )
+        -> Result<SharedBuffer<ScoredProposal>, crate::model_compare::ProposalProviderError>,
+) -> Result<usize, ModelWorkerError> {
+    check(cancel)?;
+    if max_input_pixels == 0 {
+        return Err(ModelWorkerError::Policy);
+    }
+    let mut served = 0usize;
+    loop {
+        check(cancel)?;
+        let mut header = [0u8; HEADER];
+        let mut first = 0usize;
+        while first == 0 {
+            match reader.read(&mut header[..1]) {
+                Ok(0) if served > 0 => return Ok(served),
+                Ok(0) => {
+                    return Err(ModelWorkerError::Io(std::io::Error::from(
+                        std::io::ErrorKind::UnexpectedEof,
+                    )));
+                }
+                Ok(n) => first = n,
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => check(cancel)?,
+                Err(e) => return Err(ModelWorkerError::Io(e)),
+            }
+        }
+        reader.read_exact(&mut header[first..])?;
+        handle_framed_worker_request(
+            &header,
+            reader,
+            writer,
+            weights,
+            max_input_pixels,
+            max_proposals,
+            false,
+            budget,
+            cancel,
+            &mut provider,
+        )?;
+        served += 1;
+    }
+}
+
 /// Actual CPU LoFTR implementation of the worker protocol. Inference stays in
 /// this process, which the parent supervisor can terminate. Model/Torch memory
 /// is outside `budget`; process-level memory enforcement is a separate layer.
@@ -370,6 +471,42 @@ pub fn serve_loftr_worker_once(
         cancel,
         |weights, left, right, budget, cancel| {
             crate::model_loftr::proposals(weights, left, right, max_proposals, budget, cancel)
+        },
+    )
+}
+
+/// Keep-alive CPU LoFTR worker loop: loads `weights` once and serves multiple
+/// framed requests until stdin reaches clean EOF.
+#[cfg(feature = "loftr")]
+#[allow(clippy::too_many_arguments)]
+pub fn serve_loftr_worker_stream(
+    reader: &mut impl Read,
+    writer: &mut impl Write,
+    weights: &Path,
+    max_input_pixels: usize,
+    max_proposals: usize,
+    budget: &MemoryBudget,
+    cancel: &dyn Fn() -> bool,
+) -> Result<usize, ModelWorkerError> {
+    let mut cached_model = None;
+    serve_model_worker_stream(
+        reader,
+        writer,
+        weights,
+        max_input_pixels,
+        max_proposals,
+        budget,
+        cancel,
+        |weights, left, right, budget, cancel| {
+            crate::model_loftr::proposals_with_model(
+                &mut cached_model,
+                weights,
+                left,
+                right,
+                max_proposals,
+                budget,
+                cancel,
+            )
         },
     )
 }
@@ -574,7 +711,7 @@ mod tests {
                 fail_flush,
             };
             let result = serve_model_worker_once(
-                &mut Cursor::new(request.as_ref()),
+                &mut Cursor::new(&request[..]),
                 &mut output,
                 Path::new("weights"),
                 64,

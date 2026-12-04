@@ -664,7 +664,7 @@ pub fn composite_xcf_normal_rgba8(
 
 /// Normal source-over with straight float source and premultiplied float canvas.
 /// Components remain in the caller-selected space, preserving finite HDR and
-/// negative RGB. Source alpha/mask must be in [0,1]. No allocations are made.
+/// negative RGB. Source alpha/mask must be in `[0,1]`. No allocations are made.
 /// Caller must provide a valid premultiplied canvas and qualify XCF modes/color.
 /// Cancellation can leave partial writes; do not publish a cancelled canvas.
 pub fn composite_xcf_normal_rgba32f(
@@ -3346,7 +3346,6 @@ mod selected_layer_tests {
         let layer = parse_xcf_layer(fixture, offset).unwrap();
         let property = layer
             .properties
-            .into_iter()
             .map(Result::unwrap)
             .find(|p| p.kind == 7)
             .unwrap();

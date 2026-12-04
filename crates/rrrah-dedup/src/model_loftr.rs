@@ -268,7 +268,7 @@ pub(crate) fn proposals(
 // its outer lifecycle checks the complete weight snapshot before/after attempts.
 // A new public call owns a new empty slot, and errors discard the whole operation.
 #[allow(clippy::too_many_arguments)]
-fn proposals_with_model(
+pub(crate) fn proposals_with_model(
     slot: &mut Option<LoftrModel>,
     weights: &Path,
     left: &GrayModelInput,

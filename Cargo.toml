@@ -1,5 +1,5 @@
 [workspace]
-exclude = ["vendor/loftr"]
+exclude = ["vendor/loftr", "vendor/tch", "vendor/torch-sys", "vendor/paste"]
 members = [
     "crates/rrrah-dedup",
     "crates/rrrah-app",
@@ -55,6 +55,9 @@ winit = { version = "0.30.8", default-features = false, features = [
     "wayland-dlopen",
     "x11",
 ] }
+gpu-kit = { git = "https://github.com/themoretheless/forma", rev = "e07b3ac657a0999d3c7d522c935270172b6b4892", version = "0.1.0" }
+rrrah-memory = { package = "memory-budget", git = "https://github.com/themoretheless/forma", rev = "e07b3ac657a0999d3c7d522c935270172b6b4892", version = "0.1.0" }
+rrrah-swap = { package = "swap-store", git = "https://github.com/themoretheless/forma", rev = "e07b3ac657a0999d3c7d522c935270172b6b4892", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
@@ -85,3 +88,6 @@ image = { path = "vendor/image" }
 hayro = { path = "vendor/hayro" }
 moxcms = { path = "vendor/moxcms" }
 hayro-interpret = { path = "vendor/hayro-interpret" }
+tch = { path = "vendor/tch" }
+torch-sys = { path = "vendor/torch-sys" }
+paste = { path = "vendor/paste" }

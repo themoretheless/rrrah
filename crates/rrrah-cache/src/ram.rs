@@ -307,6 +307,15 @@ impl MosaicRamCache {
         self.inner.pin(key);
     }
 
+    /// Releases the active visible pin when the viewer transitions to another
+    /// asset family (e.g. Raster or Model) so the old RAW frame can evict or expire.
+    pub fn clear_visible(&mut self) {
+        if let Some(previous) = self.visible.take() {
+            self.inner.unpin(&previous);
+            self.spill_expired();
+        }
+    }
+
     /// Drops one unpinned LRU entry for allocation admission pressure.
     /// Does not enqueue a spill, which would retain the very pixels being released.
     /// External owners may keep its allocation alive after this returns true.

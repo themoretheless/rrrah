@@ -22,7 +22,7 @@ pub struct EpsDeviceContext {
     extent: [u32; 2],
 }
 impl EpsDeviceContext {
-    /// The finite output rectangle is [0,width] x [0,height], including the
+    /// The finite output rectangle is `[0,width]` x `[0,height]`, including the
     /// fractional last pixel created by rounding an EPS page up to whole pixels.
     pub fn new(viewport: EpsMatrix, width: u32, height: u32) -> Result<Self, EpsGraphicsError> {
         finite(viewport)?;

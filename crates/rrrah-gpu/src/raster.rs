@@ -607,6 +607,16 @@ impl RasterRenderer {
             let height = layout.height.min(region_height - local_y);
             let begin = (u64::from(y) * u64::from(raster.width()) + u64::from(x)) as usize * 4;
             let end = begin + ((height - 1) as usize * raster.width() as usize + width as usize) * 4;
+            let bytes_per_row = if height == 1 {
+                // Single-row upload only spans `width` pixels, avoiding `u32`
+                // stride overflow on ultra-wide `height == 1` strips.
+                width.checked_mul(16).ok_or(RasterUploadError::TextureLimit)?
+            } else {
+                raster
+                    .width()
+                    .checked_mul(16)
+                    .ok_or(RasterUploadError::TextureLimit)?
+            };
             queue.write_texture(
                 wgpu::TexelCopyTextureInfo {
                     texture: &texture,
@@ -617,7 +627,7 @@ impl RasterRenderer {
                 bytemuck::cast_slice(&pixels[begin..end]),
                 wgpu::TexelCopyBufferLayout {
                     offset: 0,
-                    bytes_per_row: Some(raster.width() * 16),
+                    bytes_per_row: Some(bytes_per_row),
                     rows_per_image: Some(height),
                 },
                 wgpu::Extent3d {
@@ -781,8 +791,9 @@ impl RasterRenderer {
             view_formats: &[],
         });
         let mut encoder = device.create_command_encoder(&Default::default());
-        let row_bytes = width * 16;
+        let row_bytes = width.checked_mul(16).ok_or(RasterUploadError::TextureLimit)?;
         let aligned = row_bytes.is_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
+        let aligned_row_bytes = if aligned { Some(row_bytes) } else { None };
         // Rectangle copies retain the packed source stride. Unaligned source
         // rows are copied individually, without an intermediate GPU/CPU buffer.
         for layer in 0..tiles.layers {
@@ -794,6 +805,16 @@ impl RasterRenderer {
             let copy_width = tiles.width.min(width - x);
             let tile_height = tiles.height.min(height - y);
             let copy_height = if aligned { tile_height } else { 1 };
+            let copy_bytes_per_row = match aligned_row_bytes {
+                Some(stride) => stride,
+                None => copy_width
+                    .checked_mul(16)
+                    .and_then(|b| {
+                        b.div_ceil(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT)
+                            .checked_mul(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT)
+                    })
+                    .ok_or(RasterUploadError::TextureLimit)?,
+            };
             for row in (0..tile_height).step_by(copy_height as usize) {
                 if row % 256 == 0 && cancelled() {
                     return Err(RasterUploadError::Cancelled);
@@ -803,10 +824,7 @@ impl RasterRenderer {
                         buffer: source,
                         layout: wgpu::TexelCopyBufferLayout {
                             offset: (u64::from(y + row) * u64::from(width) + u64::from(x)) * 16,
-                            bytes_per_row: Some(
-                                row_bytes.div_ceil(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT)
-                                    * wgpu::COPY_BYTES_PER_ROW_ALIGNMENT,
-                            ),
+                            bytes_per_row: Some(copy_bytes_per_row),
                             rows_per_image: None,
                         },
                     },

@@ -156,3 +156,34 @@ fn sequential_backbone_matches_stacked_features_exactly() -> Result<(), LoftrErr
     }
     Ok(())
 }
+
+#[test]
+fn load_weights_accepts_safetensors_regardless_of_extension_and_rejects_zip_pickle()
+-> Result<(), LoftrError> {
+    let model = LoFTRModel::new(Device::Cpu, LoftrConfig::outdoor())?;
+    let stamp = std::process::id();
+    let safetensors_path = std::env::temp_dir().join(format!("rrrah-loftr-{stamp}.safetensors"));
+    let extensionless_path = std::env::temp_dir().join(format!("rrrah-loftr-{stamp}-weights"));
+    let fake_pt_path = std::env::temp_dir().join(format!("rrrah-loftr-{stamp}.pt"));
+
+    model.var_store().save(&safetensors_path)?;
+    std::fs::copy(&safetensors_path, &extensionless_path).expect("copy safetensors");
+    // ZIP magic (`PK\x03\x04`) used by PyTorch `.pt` / TorchScript archives must never
+    // reach libtorch's pickle/JIT unpickler, even under a `.pt` extension.
+    std::fs::write(&fake_pt_path, b"PK\x03\x04\x14\x00\x00\x00not-safetensors")
+        .expect("write fake pt");
+
+    let mut reloaded = LoFTRModel::new(Device::Cpu, LoftrConfig::outdoor())?;
+    reloaded.load_weights(&extensionless_path)?;
+    for (name, expected) in model.var_store().variables() {
+        let actual = &reloaded.var_store().variables()[&name];
+        assert!(actual.equal(&expected), "variable `{name}` mismatch");
+    }
+
+    assert!(reloaded.load_weights(&fake_pt_path).is_err());
+
+    let _ = std::fs::remove_file(&safetensors_path);
+    let _ = std::fs::remove_file(&extensionless_path);
+    let _ = std::fs::remove_file(&fake_pt_path);
+    Ok(())
+}

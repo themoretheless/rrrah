@@ -1,4 +1,5 @@
 //! Alternating paired experiment; production fingerprint logic is unchanged.
+#![allow(clippy::pedantic)]
 use rrrah_cache::SourceFingerprint;
 use std::{
     fs::File,

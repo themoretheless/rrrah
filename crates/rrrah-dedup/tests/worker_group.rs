@@ -38,6 +38,7 @@ fn group_fixture() {
         }
         return;
     }
+    #[allow(clippy::zombie_processes)]
     let leaf = command("leaf", &dir).spawn().unwrap();
     let until = Instant::now() + Duration::from_secs(3);
     while !dir.join("heartbeat").exists() {

@@ -164,12 +164,29 @@ pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRas
     if output + (stride * stored_planes) as u64 > MAX_RASTER_BYTES {
         return Err(RasterDecodeError::OutputTooLarge);
     }
-    let mut pixels = Vec::with_capacity(output as usize);
-    let mut rows = vec![0u8; stride * stored_planes];
-    let mut body = Input {
-        b: body.ok_or_else(|| bad("missing BODY"))?,
-        at: 0,
+    let body_bytes = body.ok_or_else(|| bad("missing BODY"))?;
+    let total_plane_bytes = (stride * stored_planes) as u64 * u64::from(height);
+    // ByteRun1 expands at most 128 output bytes per 2 input bytes.
+    let min_body_bytes = if compression == 0 {
+        total_plane_bytes
+    } else {
+        total_plane_bytes.div_ceil(128) * 2
     };
+    if (body_bytes.len() as u64) < min_body_bytes {
+        return Err(bad("truncated chunk or row"));
+    }
+    let reservation = request
+        .memory_budget
+        .as_ref()
+        .map(|b| b.try_reserve(output))
+        .transpose()
+        .map_err(crate::DecodeError::from)?;
+    let mut pixels = Vec::new();
+    pixels
+        .try_reserve_exact(output as usize)
+        .map_err(|_| RasterDecodeError::OutputTooLarge)?;
+    let mut rows = vec![0u8; stride * stored_planes];
+    let mut body = Input { b: body_bytes, at: 0 };
     for _ in 0..height {
         request.check_cancelled()?;
         for buffer in rows.chunks_exact_mut(stride) {
@@ -216,10 +233,14 @@ pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRas
     if body.at != body.b.len() {
         return Err(bad("trailing BODY data"));
     }
+    let storage = match reservation {
+        Some(res) => res.try_adopt(pixels).map_err(crate::DecodeError::from)?.into(),
+        None => Arc::new(pixels).into(),
+    };
     Ok(DecodedRaster::new(
         width,
         height,
-        RasterPixels::Rgba8(Arc::new(pixels).into()),
+        RasterPixels::Rgba8(storage),
         RasterColorSpace::AssumedSrgb,
     )?)
 }

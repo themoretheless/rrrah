@@ -1,5 +1,10 @@
 //! GPU RAW-development and display backend.
 #![allow(
+    clippy::pedantic,
+    clippy::collapsible_if,
+    clippy::too_many_arguments,
+    clippy::drop_non_drop,
+    clippy::useless_conversion,
     clippy::missing_errors_doc,
     clippy::too_many_lines,
     clippy::cast_possible_truncation,
@@ -42,17 +47,17 @@ pub use demosaic_compute::{
     ResidentLinearBayer,
 };
 // Backend selection, resource leases, HUD, filmstrip, and mesh/material rendering are shared through Forma's gpu-kit.
-pub use gpu_kit::{
-    BackendError, FilmstripRenderer, FilmstripTile, FilmstripTileId, FilmstripUploadError, GpuBackend,
-    GpuResourceLease, GpuVendor, HUD_SHADER, HudCard, HudCardBounds, HudRenderer, HudVertex,
-    MaterialAlpha, MaterialDraw, MaterialParameters, MaterialRaster, MaterialRenderError,
-    MaterialRenderer, MaterialSampler, MaterialTexture, MaterialTextureError, MaterialTextureUploader,
-    MaterialVertex, ModelRenderer, ModelUploadError, ModelUploadPreparer, PreparedModelUpload,
-    STRIP_HEIGHT, STRIP_PADDING, TILE_GAP, TILE_HEIGHT, TILE_STRIDE, TILE_WIDTH, floor_to_usize,
-    glyph_rows, hud_card_layout, push_hud_text, push_quad, take_chars, wrap_hud_text,
-};
 pub use gpu_kit::filmstrip::{
     self, max_scroll, point_in_strip, scroll_to_reveal, strip_band_y, tile_index_at, tile_x,
+};
+pub use gpu_kit::{
+    BackendError, FilmstripRenderer, FilmstripTile, FilmstripTileId, FilmstripUploadError, GpuBackend,
+    GpuResourceLease, GpuVendor, HUD_SHADER, HudCard, HudCardBounds, HudRenderer, HudVertex, MaterialAlpha,
+    MaterialDraw, MaterialParameters, MaterialRaster, MaterialRenderError, MaterialRenderer, MaterialSampler,
+    MaterialTexture, MaterialTextureError, MaterialTextureUploader, MaterialVertex, ModelRenderer,
+    ModelUploadError, ModelUploadPreparer, PreparedModelUpload, STRIP_HEIGHT, STRIP_PADDING, TILE_GAP,
+    TILE_HEIGHT, TILE_STRIDE, TILE_WIDTH, floor_to_usize, glyph_rows, hud_card_layout, push_hud_text,
+    push_quad, take_chars, wrap_hud_text,
 };
 use gpu_kit::{MAX_EAGER_ATLAS_BYTES, QueuedUploadReservation};
 

@@ -20,7 +20,7 @@ pub struct AnchorRankPolicy {
 pub struct AnchorRankEvidence {
     pub forward_anchors: usize,
     pub reverse_anchors: usize,
-    /// Bounding rectangles [x,y,width,height] of the selected center windows,
+    /// Bounding rectangles `[x,y,width,height]` of the selected center windows,
     /// in original source/target coordinates. Context padding is excluded;
     /// gaps between windows are not evidence of compared pixels.
     pub source_window_bounds: [u32; 4],

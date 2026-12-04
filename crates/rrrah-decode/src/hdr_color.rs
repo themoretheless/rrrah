@@ -194,12 +194,11 @@ mod tests {
             declaration(&header(TAG)).unwrap(),
             Some(RasterColorSpace::LinearSrgb)
         );
-        for h in [header("")] {
-            assert_eq!(
-                declaration(&h).unwrap(),
-                Some(RasterColorSpace::LinearRgbUnspecified)
-            );
-        }
+        let h = header("");
+        assert_eq!(
+            declaration(&h).unwrap(),
+            Some(RasterColorSpace::LinearRgbUnspecified)
+        );
         assert!(matches!(
             declaration(&header(&TAG.replace(".30", ".29"))).unwrap(),
             Some(RasterColorSpace::LinearRgb(_))

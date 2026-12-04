@@ -13,7 +13,9 @@
     clippy::needless_range_loop,
     clippy::manual_range_patterns,
     clippy::precedence,
-    clippy::needless_borrow
+    clippy::needless_borrow,
+    clippy::needless_borrows_for_generic_args,
+    clippy::type_complexity
 )]
 
 use std::path::PathBuf;
@@ -214,6 +216,7 @@ mod ora;
 mod pfm;
 mod qoi_bounds;
 mod raster;
+pub use raster::decode_raster_in_memory;
 #[cfg(test)]
 mod raster_corpus;
 mod sun;

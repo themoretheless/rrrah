@@ -95,6 +95,35 @@ pub fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, Ra
             )));
         }
     }
+    let validate_embedded_png = |data: &[u8], total: &mut u64| -> Result<(), RasterDecodeError> {
+        let declaration = crate::png_color::declaration_for_request(data, request)?;
+        if !matches!(
+            declaration.color,
+            Some(RasterColorSpace::Srgb | RasterColorSpace::AssumedSrgb)
+        ) {
+            return Err(RasterDecodeError::InvalidSvg(
+                "embedded PNG color requires a transform".into(),
+            ));
+        }
+        let mut reader = image::ImageReader::with_format(Cursor::new(data), image::ImageFormat::Png);
+        let mut limits = image::Limits::default();
+        limits.max_alloc = Some(MAX_RASTER_BYTES);
+        reader.limits(limits);
+        let mut decoder = reader.into_decoder()?;
+        let (w, h) = decoder.dimensions();
+        *total = total.saturating_add(u64::from(w) * u64::from(h) * 8);
+        if *total > MAX_RASTER_BYTES {
+            return Err(RasterDecodeError::OutputTooLarge);
+        }
+        if decoder.icc_profile()?.is_some() {
+            return Err(RasterDecodeError::InvalidSvg(
+                "embedded ICC PNG requires color conversion".into(),
+            ));
+        }
+        image::DynamicImage::from_decoder(decoder)?;
+        request.check_cancelled()?;
+        Ok(())
+    };
     for node in doc.descendants().filter(|n| n.is_element()) {
         if node.tag_name().name() == "use"
             && node
@@ -105,58 +134,91 @@ pub fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, Ra
                 "external use reference unsupported".into(),
             ));
         }
-        if node.tag_name().name() != "image" {
+        if !matches!(node.tag_name().name(), "image" | "feImage") {
             continue;
         }
-        let href = node
-            .attributes()
-            .find(|a| a.name() == "href")
-            .map(|a| a.value())
-            .ok_or_else(|| RasterDecodeError::InvalidSvg("image missing href".into()))?;
-        if !href.starts_with("data:image/png;") {
-            return Err(RasterDecodeError::InvalidSvg(
-                "only embedded PNG images are supported".into(),
-            ));
+        let hrefs: Vec<_> = node.attributes().filter(|a| a.name() == "href").collect();
+        if hrefs.is_empty() {
+            return Err(RasterDecodeError::InvalidSvg("image missing href".into()));
         }
-        let url =
-            data_url::DataUrl::process(href).map_err(|e| RasterDecodeError::InvalidSvg(e.to_string()))?;
-        let (data, _) = url
-            .decode_to_vec()
-            .map_err(|e| RasterDecodeError::InvalidSvg(e.to_string()))?;
-        let declaration = crate::png_color::declaration_for_request(&data, request)?;
-        if !matches!(
-            declaration.color,
-            Some(RasterColorSpace::Srgb | RasterColorSpace::AssumedSrgb)
-        ) {
-            return Err(RasterDecodeError::InvalidSvg(
-                "embedded PNG color requires a transform".into(),
-            ));
+        for attr in hrefs {
+            if let Some(ns) = attr.namespace()
+                && ns != "http://www.w3.org/1999/xlink"
+                && ns != "http://www.w3.org/2000/svg"
+            {
+                return Err(RasterDecodeError::InvalidSvg(
+                    "unsupported namespace on href attribute".into(),
+                ));
+            }
+            let href = attr.value();
+            if node.tag_name().name() == "feImage" && href.starts_with('#') {
+                continue;
+            }
+            if !href.starts_with("data:image/png;") {
+                return Err(RasterDecodeError::InvalidSvg(
+                    "only embedded PNG images are supported".into(),
+                ));
+            }
+            let url =
+                data_url::DataUrl::process(href).map_err(|e| RasterDecodeError::InvalidSvg(e.to_string()))?;
+            let (data, _) = url
+                .decode_to_vec()
+                .map_err(|e| RasterDecodeError::InvalidSvg(e.to_string()))?;
+            validate_embedded_png(&data, &mut embedded_bytes)?;
         }
-        let mut reader = image::ImageReader::with_format(Cursor::new(&data), image::ImageFormat::Png);
-        let mut limits = image::Limits::default();
-        limits.max_alloc = Some(MAX_RASTER_BYTES);
-        reader.limits(limits);
-        let mut decoder = reader.into_decoder()?;
-        let (w, h) = decoder.dimensions();
-        embedded_bytes = embedded_bytes.saturating_add(u64::from(w) * u64::from(h) * 8);
-        if embedded_bytes > MAX_RASTER_BYTES {
-            return Err(RasterDecodeError::OutputTooLarge);
-        }
-        if decoder.icc_profile()?.is_some() {
-            return Err(RasterDecodeError::InvalidSvg(
-                "embedded ICC PNG requires color conversion".into(),
-            ));
-        }
-        image::DynamicImage::from_decoder(decoder)?;
-        request.check_cancelled()?;
     }
+    let resolver_error: std::sync::Mutex<Option<RasterDecodeError>> = std::sync::Mutex::new(None);
+    let resolver_bytes = std::sync::atomic::AtomicU64::new(0);
+    let resolver_request = request.clone();
     let mut options = usvg::Options::default();
     options.image_href_resolver.resolve_string = Box::new(|_, _| None);
-    options.image_href_resolver.resolve_data = Box::new(|mime, data, _| {
-        if mime == "image/png" {
-            Some(usvg::ImageKind::PNG(data))
-        } else {
-            None
+    let error_slot = std::sync::Arc::new(resolver_error);
+    let resolver_error_ref = std::sync::Arc::clone(&error_slot);
+    options.image_href_resolver.resolve_data = Box::new(move |mime, data, _| {
+        if mime != "image/png" {
+            return None;
+        }
+        let check = (|| -> Result<(), RasterDecodeError> {
+            let declaration = crate::png_color::declaration_for_request(&data, &resolver_request)?;
+            if !matches!(
+                declaration.color,
+                Some(RasterColorSpace::Srgb | RasterColorSpace::AssumedSrgb)
+            ) {
+                return Err(RasterDecodeError::InvalidSvg(
+                    "embedded PNG color requires a transform".into(),
+                ));
+            }
+            let mut reader =
+                image::ImageReader::with_format(Cursor::new(data.as_slice()), image::ImageFormat::Png);
+            let mut limits = image::Limits::default();
+            limits.max_alloc = Some(MAX_RASTER_BYTES);
+            reader.limits(limits);
+            let mut decoder = reader.into_decoder()?;
+            let (w, h) = decoder.dimensions();
+            let add = u64::from(w) * u64::from(h) * 8;
+            let prev = resolver_bytes.fetch_add(add, std::sync::atomic::Ordering::Relaxed);
+            if prev.saturating_add(add) > MAX_RASTER_BYTES {
+                return Err(RasterDecodeError::OutputTooLarge);
+            }
+            if decoder.icc_profile()?.is_some() {
+                return Err(RasterDecodeError::InvalidSvg(
+                    "embedded ICC PNG requires color conversion".into(),
+                ));
+            }
+            image::DynamicImage::from_decoder(decoder)?;
+            resolver_request.check_cancelled()?;
+            Ok(())
+        })();
+        match check {
+            Ok(()) => Some(usvg::ImageKind::PNG(data)),
+            Err(err) => {
+                if let Ok(mut guard) = resolver_error_ref.lock()
+                    && guard.is_none()
+                {
+                    *guard = Some(err);
+                }
+                None
+            }
         }
     });
     if doc
@@ -167,6 +229,11 @@ pub fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, Ra
     }
     let tree =
         usvg::Tree::from_str(text, &options).map_err(|e| RasterDecodeError::InvalidSvg(e.to_string()))?;
+    if let Ok(mut guard) = error_slot.lock()
+        && let Some(err) = guard.take()
+    {
+        return Err(err);
+    }
     let size = tree.size().to_int_size();
     let width = size.width();
     let height = size.height();
@@ -262,5 +329,13 @@ mod tests {
             ),
             Err(RasterDecodeError::OutputTooLarge)
         ));
+    }
+    #[test]
+    fn feimage_and_namespaced_href_cannot_bypass_embedded_png_preflight() {
+        let feimage_ext = br#"<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><defs><filter id="f"><feImage href="https://example.invalid/a.png"/></filter></defs><rect width="4" height="4" filter="url(#f)"/></svg>"#;
+        assert!(decode(feimage_ext, &DecodeRequest::new("fe.svg")).is_err());
+
+        let dual_href = br#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:x="urn:x" width="4" height="4"><image x:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" xlink:href="https://example.invalid/bypass.png" width="4" height="4"/></svg>"#;
+        assert!(decode(dual_href, &DecodeRequest::new("dual.svg")).is_err());
     }
 }

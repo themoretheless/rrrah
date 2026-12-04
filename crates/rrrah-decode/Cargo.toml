@@ -15,7 +15,7 @@ charls = { version = "=0.4.2", features = ["static"] }
 flate2 = { version = "=1.1.10", default-features = false, features = ["zlib-rs"] }
 jpeg2k = { version = "=0.10.1", default-features = false, features = ["openjpeg-sys", "strict-mode"] }
 jxl-oxide = { version = "=0.12.6", default-features = false, features = ["image"] }
-zip = { version = "=6.0.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 moxcms = { version = "=0.8.1", default-features = false, features = ["extended_range"] }
 image = { version = "0.25.9", default-features = false, features = ["avif-native", "bmp", "exr", "ff", "gif", "hdr", "ico", "jpeg", "png", "pnm", "qoi", "tga", "tiff", "webp"] }
 blake3.workspace = true
@@ -33,10 +33,10 @@ thiserror.workspace = true
 libheif-rs = { version = "=3.0.0", default-features = false, features = ["v1_17"] }
 
 [dev-dependencies]
-rrrah-memory = { package = "memory-budget", git = "https://github.com/themoretheless/forma", branch = "release" }
+rrrah-memory.workspace = true
 # Independent encoder used only by examples/generate_basis_fixtures.rs.
 basis-universal = "=0.3.1"
-rrrah-swap = { package = "swap-store", git = "https://github.com/themoretheless/forma", branch = "release" }
+rrrah-swap.workspace = true
 moxcms = { version = "=0.8.1", default-features = false, features = ["options", "extended_range"] }
 serde_json.workspace = true
 criterion = "0.5"
@@ -45,8 +45,25 @@ criterion = "0.5"
 name = "dng_decoders"
 harness = false
 
-[lints]
-workspace = true
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = "allow"
+chunks_exact_to_as_chunks = "allow"
+collapsible_if = "allow"
+manual_is_multiple_of = "allow"
+manual_checked_ops = "allow"
+too_many_arguments = "allow"
+manual_div_ceil = "allow"
+needless_range_loop = "allow"
+manual_range_patterns = "allow"
+precedence = "allow"
+needless_borrow = "allow"
+needless_borrows_for_generic_args = "allow"
+type_complexity = "allow"
 
 [features]
 experimental-shared-partitions = ["rrrah-vector/experimental-shared-partitions"]

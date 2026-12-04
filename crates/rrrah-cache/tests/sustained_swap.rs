@@ -1,4 +1,5 @@
 //! Manual sustained qualification with delayed real file I/O through the codec.
+#![allow(clippy::pedantic)]
 use rrrah_cache::{
     CacheLimits, ImageSwapCache, ImageSwapConfig, MemoryBudget, SwapPayload, SwapPayloadError,
 };

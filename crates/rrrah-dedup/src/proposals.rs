@@ -52,7 +52,7 @@ pub struct ProposalPolicy {
 /// No model downloads, inference or pixel verdict occur in this function.
 ///
 /// # Errors
-/// Invalid dimensions, confidence outside [0,1], nonfinite coordinates/separation,
+/// Invalid dimensions, confidence outside `[0,1]`, nonfinite coordinates/separation,
 /// excessive count, allocation/work refusal or cancellation. No partial output.
 pub fn select_scored_proposals(
     proposals: &[ScoredProposal],

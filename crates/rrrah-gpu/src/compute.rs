@@ -75,9 +75,7 @@ impl LinearExposureCompute {
         cancelled: F,
     ) -> Result<ResidentExposure, ExposureError> {
         if raster.color_space() != &rrrah_core::RasterColorSpace::LinearSrgb {
-            return Err(ExposureError::Invalid(
-                "raster requires linear sRGB preparation",
-            ));
+            return Err(ExposureError::Invalid("raster requires linear sRGB preparation"));
         }
         let rrrah_core::RasterPixels::Rgba32Float(values) = raster.pixels() else {
             return Err(ExposureError::Invalid("raster requires float preparation"));
@@ -126,14 +124,8 @@ impl LinearExposureCompute {
         cpu_budget: &rrrah_core::MemoryBudget,
         cancelled: impl FnMut() -> bool,
     ) -> Result<rrrah_core::PixelBuffer<[f32; 4]>, ExposureError> {
-        self.0.execute_managed_with_cancel(
-            queue,
-            source_pixels,
-            stops,
-            gpu_budget,
-            cpu_budget,
-            cancelled,
-        )
+        self.0
+            .execute_managed_with_cancel(queue, source_pixels, stops, gpu_budget, cpu_budget, cancelled)
     }
 
     pub fn execute_interleaved_with_cancel(

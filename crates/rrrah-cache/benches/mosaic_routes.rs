@@ -26,7 +26,11 @@
 //! Workload controls: `RRRAH_MOSAIC_BENCH_FRAMES`, `RRRAH_MOSAIC_BENCH_SAMPLES`,
 //! `RRRAH_MOSAIC_BENCH_NAV_STEPS`.
 
-#![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+#![allow(
+    clippy::pedantic,
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation
+)]
 
 use std::{
     hint::black_box,

@@ -1,4 +1,5 @@
 //! Reproduce aggregate restore-cap bypass while a previous budget owner lives.
+#![allow(clippy::pedantic)]
 use rrrah_cache::{CacheLimits, ImageSwapCache, ImageSwapConfig, SwapPayload, SwapPayloadError};
 use rrrah_memory::{MemoryBudget, SharedBuffer};
 use std::io::{Read, Write};

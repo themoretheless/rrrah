@@ -1313,7 +1313,7 @@ mod write_cancellation_tests {
                 let before_release = received.recv_timeout(std::time::Duration::from_secs(2));
                 drop(admission);
                 worker.join().unwrap();
-                assert_eq!(before_release.unwrap(), true);
+                assert!(before_release.unwrap());
             });
             assert_eq!(root.used(), 0);
             assert_eq!(swap.stats().reads, 0);

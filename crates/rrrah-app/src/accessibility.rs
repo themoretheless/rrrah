@@ -1,5 +1,5 @@
 //! Accessible command surface for the keyboard-driven viewer.
-use accesskit::{Action, Live, Node, NodeId, Role, Tree, TreeId, TreeUpdate};
+use accesskit::{Action, Live, Node, NodeId, Role, TreeId, TreeInfo, TreeUpdate};
 pub const ROOT: NodeId = NodeId(1);
 pub const IMAGE: NodeId = NodeId(2);
 pub const STATUS: NodeId = NodeId(3);
@@ -114,7 +114,7 @@ pub fn tree(name: &str, status: &str, folder: Option<&str>, focus: NodeId) -> Tr
     nodes.push((ROOT, root));
     TreeUpdate {
         nodes,
-        tree: Some(Tree::new(ROOT)),
+        tree: Some(TreeInfo::new(ROOT)),
         tree_id: TreeId::ROOT,
         focus,
     }

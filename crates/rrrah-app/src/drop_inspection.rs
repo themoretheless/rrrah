@@ -37,11 +37,12 @@ fn inspect(path: &Path) -> Result<DropKind, String> {
 }
 
 pub struct DropInspector {
-    tx: Sender<(u64, PathBuf)>,
+    tx: Option<Sender<(u64, PathBuf)>>,
     pending: Receiver<(u64, PathBuf)>,
     ready: Receiver<DropReady>,
     generation: Arc<AtomicU64>,
     publication: Arc<Mutex<()>>,
+    thread: Option<std::thread::JoinHandle<()>>,
 }
 
 impl DropInspector {
@@ -59,7 +60,7 @@ impl DropInspector {
         let current = generation.clone();
         let publication = Arc::new(Mutex::new(()));
         let publish = publication.clone();
-        std::thread::Builder::new()
+        let thread = std::thread::Builder::new()
             .name("rrrah-drop-inspect".into())
             .spawn(move || {
                 while let Ok((generation, path)) = jobs.recv() {
@@ -79,11 +80,12 @@ impl DropInspector {
             })
             .expect("spawn dropped-path inspector");
         Self {
-            tx,
+            tx: Some(tx),
             pending,
             ready,
             generation,
             publication,
+            thread: Some(thread),
         }
     }
 
@@ -108,7 +110,9 @@ impl DropInspector {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let generation = self.cancel_locked();
-        let _ = self.tx.try_send((generation, path));
+        if let Some(tx) = &self.tx {
+            let _ = tx.try_send((generation, path));
+        }
         generation
     }
 
@@ -128,6 +132,10 @@ impl DropInspector {
 impl Drop for DropInspector {
     fn drop(&mut self) {
         self.cancel();
+        self.tx.take();
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
     }
 }
 

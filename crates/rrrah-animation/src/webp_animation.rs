@@ -396,7 +396,7 @@ mod tests {
         request.image_index = 0;
         assert!(decode(&earlier, &request).is_err());
         let cs = chunks(&b[12..], &request).unwrap();
-        let f = cs.iter().filter(|c| c.0 == b"ANMF").last().unwrap().1;
+        let f = cs.iter().rfind(|c| c.0 == b"ANMF").unwrap().1;
         let offset = f.as_ptr() as usize - b.as_ptr() as usize + 24;
         b[offset] = 0;
         assert!(decode(&b, &request).is_ok());

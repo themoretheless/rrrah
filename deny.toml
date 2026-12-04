@@ -19,6 +19,21 @@ allow = [
     "MPL-2.0",
 ]
 confidence-threshold = 0.8
+
+# Internal workspace crates in `forma` have `publish = false` without individual license fields.
+[licenses.private]
+ignore = true
+
+[[licenses.clarify]]
+name = "gpu-runtime"
+expression = "MIT OR Apache-2.0"
+license-files = []
+
+[[licenses.clarify]]
+name = "gpu-shader"
+expression = "MIT OR Apache-2.0"
+license-files = []
+
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
@@ -27,3 +42,4 @@ highlight = "all"
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = ["https://github.com/themoretheless/forma"]

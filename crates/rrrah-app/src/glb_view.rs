@@ -3,8 +3,8 @@ use rrrah_core::{BufferError, MemoryBudget, Reservation};
 use rrrah_decode::glb::{GlbAlphaMode, GlbError, GlbSampler, GlbTextureRole};
 use rrrah_decode::{DecodeRequest, GlbAsset, GltfTexturePixels};
 use rrrah_gpu::{
-    GpuResourceLease, MaterialAlpha, MaterialDraw, MaterialParameters, MaterialRaster,
-    MaterialRenderer, MaterialSampler, MaterialTextureUploader, MaterialVertex,
+    GpuResourceLease, MaterialAlpha, MaterialDraw, MaterialParameters, MaterialRaster, MaterialRenderer,
+    MaterialSampler, MaterialTextureUploader, MaterialVertex,
 };
 use std::{
     ops::{Deref, DerefMut},

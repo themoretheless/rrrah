@@ -4,8 +4,8 @@
 
 use rrrah_core::MemoryBudget;
 use rrrah_gpu::{
-    MaterialAlpha, MaterialDraw, MaterialParameters, MaterialRaster, MaterialRenderer,
-    MaterialSampler, MaterialTextureUploader, MaterialVertex,
+    MaterialAlpha, MaterialDraw, MaterialParameters, MaterialRaster, MaterialRenderer, MaterialSampler,
+    MaterialTextureUploader, MaterialVertex,
 };
 
 #[test]

@@ -14,7 +14,11 @@
     clippy::similar_names,
     clippy::needless_range_loop,
     clippy::too_many_arguments,
-    clippy::too_many_lines
+    clippy::too_many_lines,
+    clippy::excessive_precision,
+    clippy::bool_assert_comparison,
+    clippy::manual_div_ceil,
+    clippy::items_after_test_module
 )]
 pub mod bayer;
 pub mod curve;

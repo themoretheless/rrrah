@@ -34,8 +34,7 @@ use rrrah_cache::{
 use rrrah_core::DecodedMosaic;
 use rrrah_decode::{DecodeRequest, DecodeTimings, GenerationToken, NativeRawDecoder, RawDecoder};
 use rrrah_gpu::{
-    FilmstripRenderer, GpuUploadTimings, HudCard, HudEditPanelExt, HudRenderer, RawRenderer,
-    ViewParameters,
+    FilmstripRenderer, GpuUploadTimings, HudCard, HudEditPanelExt, HudRenderer, RawRenderer, ViewParameters,
 };
 use winit::{
     application::ApplicationHandler,
@@ -664,6 +663,18 @@ enum LoadEvent {
     },
 }
 
+impl LoadEvent {
+    fn generation(&self) -> u64 {
+        match self {
+            Self::Progress { generation, .. }
+            | Self::Ready { generation, .. }
+            | Self::ModelReady { generation, .. }
+            | Self::RasterReady { generation, .. }
+            | Self::Failed { generation, .. } => *generation,
+        }
+    }
+}
+
 fn main() -> Result<()> {
     env_logger::init();
     let cli = Cli::parse();
@@ -1126,6 +1137,7 @@ fn run_viewer(
         untagged_color,
     )
     .context("start foreground RAW worker")?;
+    foreground_loader.bind_event_drain(receiver.clone());
     foreground_loader.development = development;
     if let Some(path) = &path {
         foreground_loader.submit_initial_with_window(path.clone(), image_index, scalar_window)?;
@@ -1344,6 +1356,7 @@ struct ForegroundLoader {
     duplicate: std::sync::Mutex<Option<DuplicateForeground>>,
     tx: Sender<LoadRequest>,
     pending: Receiver<LoadRequest>,
+    stale_events: Option<Receiver<LoadEvent>>,
     generation: Arc<AtomicU64>,
     decode_gate: Arc<DecodeGate>,
     telemetry: Arc<CacheTelemetry>,
@@ -1357,6 +1370,29 @@ impl Drop for ForegroundLoader {
 }
 
 impl ForegroundLoader {
+    fn bind_event_drain(&mut self, receiver: Receiver<LoadEvent>) {
+        self.stale_events = Some(receiver);
+    }
+
+    fn drain_stale_events(&self) {
+        let Some(receiver) = &self.stale_events else {
+            return;
+        };
+        let current = self.current_generation();
+        let mut retained = Vec::new();
+        while let Ok(event) = receiver.try_recv() {
+            if event.generation() == current {
+                retained.push(event);
+            }
+        }
+        if !retained.is_empty() {
+            log::warn!(
+                "unexpected current-generation events ({}) observed while draining stale mailbox",
+                retained.len()
+            );
+        }
+    }
+
     fn shutdown(&mut self) {
         self.cancel_pending();
         let (disconnected, _) = bounded(1);
@@ -1368,6 +1404,7 @@ impl ForegroundLoader {
     /// Supersede a file selection even when no replacement file is available.
     fn cancel_pending(&self) {
         self.generation.fetch_add(1, Ordering::AcqRel);
+        self.drain_stale_events();
         self.duplicate
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -1835,6 +1872,7 @@ impl ForegroundLoader {
             duplicate: std::sync::Mutex::new(None),
             tx,
             pending,
+            stale_events: None,
             generation,
             decode_gate,
             telemetry,
@@ -2000,7 +2038,9 @@ impl ForegroundLoader {
     ) -> Result<u64> {
         let requested_at = Instant::now();
         let generation = if advance {
-            self.generation.fetch_add(1, Ordering::AcqRel).wrapping_add(1)
+            let next = self.generation.fetch_add(1, Ordering::AcqRel).wrapping_add(1);
+            self.drain_stale_events();
+            next
         } else {
             self.current_generation()
         };
@@ -2251,6 +2291,12 @@ impl<M: CachedModel> ModelCache<M> {
             swap.discard_pending_writes();
         }
         self.entries.take_lru().is_some()
+    }
+    fn clear_visible(&mut self) {
+        if let Some(previous) = self.visible.take() {
+            self.entries.unpin(&previous);
+            self.spill_expired();
+        }
     }
     fn insert(&mut self, key: M::Key, model: M) -> bool {
         self.spill_expired();
@@ -3593,14 +3639,24 @@ fn execute_load(
         }
         #[cfg(debug_assertions)]
         let swap_reads_before = model_cache.swap.as_ref().map_or(0, |swap| swap.stats().reads);
-        let result = model_cache.load(&decode_request, true, || {
-            let Some(permit) = foreground.acquire_decode(|| token.is_cancelled()) else {
-                return Err("model load cancelled".into());
-            };
-            let result = model_asset::ModelAsset::decode(&decode_request);
-            drop(permit);
-            result
-        });
+        let result = loop {
+            let attempt = model_cache.load(&decode_request, true, || {
+                let Some(permit) = foreground.acquire_decode(|| token.is_cancelled()) else {
+                    return Err("model load cancelled".into());
+                };
+                let result = model_asset::ModelAsset::decode(&decode_request);
+                drop(permit);
+                result
+            });
+            if attempt.is_err()
+                && !token.is_cancelled()
+                && (raster_cache.release_lru_unpinned()
+                    || ram_cache.as_mut().is_some_and(|ram| ram.release_lru_unpinned()))
+            {
+                continue;
+            }
+            break attempt;
+        };
         if token.is_cancelled() {
             return;
         }
@@ -3625,16 +3681,22 @@ fn execute_load(
             gpu_recovery_probe::record_model_cache_hit(&path, swap_reads_before, after);
         }
         match result {
-            Ok(mesh) => publish_load_event(
-                LoadEvent::ModelReady {
-                    generation,
-                    lease: model_cache.visible_lease_for(&mesh),
-                    mesh,
-                    elapsed: requested_at.elapsed(),
-                },
-                sender,
-                proxy,
-            ),
+            Ok(mesh) => {
+                raster_cache.clear_visible();
+                if let Some(ram) = ram_cache.as_mut() {
+                    ram.clear_visible();
+                }
+                publish_load_event(
+                    LoadEvent::ModelReady {
+                        generation,
+                        lease: model_cache.visible_lease_for(&mesh),
+                        mesh,
+                        elapsed: requested_at.elapsed(),
+                    },
+                    sender,
+                    proxy,
+                );
+            }
             Err(error) => publish_load_failure(generation, error.to_string(), &token, sender, proxy),
         }
         return;
@@ -3647,19 +3709,33 @@ fn execute_load(
         Some(model_cache),
     ) {
         Ok(rrrah_decode::ImageSourceKind::Raster) => {
-            let result = load_cached_raster_with(&decode_request, scalar_window, raster_cache, || {
-                let Some(permit) = foreground.acquire_decode(|| token.is_cancelled()) else {
-                    return Err("raster load cancelled".into());
-                };
-                let result = load_raster_for_display_typed(&decode_request, scalar_window);
-                drop(permit);
-                result
-            });
+            let result = loop {
+                let attempt = load_cached_raster_with(&decode_request, scalar_window, raster_cache, || {
+                    let Some(permit) = foreground.acquire_decode(|| token.is_cancelled()) else {
+                        return Err("raster load cancelled".into());
+                    };
+                    let result = load_raster_for_display_typed(&decode_request, scalar_window);
+                    drop(permit);
+                    result
+                });
+                if attempt.is_err()
+                    && !token.is_cancelled()
+                    && (model_cache.release_lru_unpinned()
+                        || ram_cache.as_mut().is_some_and(|ram| ram.release_lru_unpinned()))
+                {
+                    continue;
+                }
+                break attempt;
+            };
             if token.is_cancelled() {
                 return;
             }
             match result {
                 Ok((raster, assumed_srgb)) => {
+                    model_cache.clear_visible();
+                    if let Some(ram) = ram_cache.as_mut() {
+                        ram.clear_visible();
+                    }
                     *selected_raster_prefetch = Some((
                         raster.image_count(),
                         raster
@@ -3814,6 +3890,8 @@ fn execute_load(
                 // The RAM hit becomes the visible frame: pin it before
                 // publishing so no later admission can evict it.
                 ram_cache.mark_visible(&key);
+                raster_cache.clear_visible();
+                model_cache.clear_visible();
                 frontend.cache_lookup = Some(ram_lookup);
                 telemetry.record_hit(
                     generation,
@@ -3855,7 +3933,9 @@ fn execute_load(
                     .or(managed_budget);
                 let result = cache.load_with_cancel(key, budget, || token.is_cancelled());
                 if matches!(&result, Err(rrrah_cache::CacheError::Memory(error)) if retryable_memory_pressure(error))
-                    && ram_cache.as_mut().is_some_and(|ram| ram.release_lru_unpinned())
+                    && (ram_cache.as_mut().is_some_and(|ram| ram.release_lru_unpinned())
+                        || raster_cache.release_lru_unpinned()
+                        || model_cache.release_lru_unpinned())
                 {
                     continue;
                 }
@@ -3873,6 +3953,8 @@ fn execute_load(
                     if let Some(ram_cache) = ram_cache.as_mut() {
                         ram_cache.insert_visible(key, hit.mosaic.clone());
                     }
+                    raster_cache.clear_visible();
+                    model_cache.clear_visible();
                     telemetry.record_hit(
                         generation,
                         hit.elapsed,
@@ -3947,7 +4029,9 @@ fn execute_load(
     let decode_result = loop {
         let result = NativeRawDecoder.decode(&decode_request);
         if matches!(&result, Err(rrrah_decode::DecodeError::Memory(error)) if retryable_memory_pressure(error))
-            && ram_cache.as_mut().is_some_and(|ram| ram.release_lru_unpinned())
+            && (ram_cache.as_mut().is_some_and(|ram| ram.release_lru_unpinned())
+                || raster_cache.release_lru_unpinned()
+                || model_cache.release_lru_unpinned())
         {
             if token.is_cancelled() {
                 return;
@@ -3986,6 +4070,8 @@ fn execute_load(
                         if let Some(ram) = ram_cache.as_mut() {
                             ram.insert_visible(key, mosaic.clone());
                         }
+                        raster_cache.clear_visible();
+                        model_cache.clear_visible();
                         telemetry.record_hit(
                             generation,
                             elapsed,
@@ -4034,6 +4120,8 @@ fn execute_load(
     if let (Some(ram_cache), Some(key)) = (ram_cache.as_mut(), cache_key) {
         ram_cache.insert_visible(key, mosaic.clone());
     }
+    raster_cache.clear_visible();
+    model_cache.clear_visible();
     let write_back = cache_key.map(|key| (key, mosaic.clone()));
     let elapsed = requested_at.elapsed();
     // Publish the usable frame before enqueueing persistence. Even an already
@@ -4293,6 +4381,7 @@ fn submit_upload_lease<V: Send + Sync + 'static>(
 
 struct App {
     editor: editor::Editor,
+    failed_editor_sync: Option<(PathBuf, usize, u64)>,
     accesskit: Option<accesskit_winit::Adapter>,
     access_focus: accesskit::NodeId,
     event_proxy: Option<EventLoopProxy<WakeEvent>>,
@@ -4473,6 +4562,7 @@ impl App {
                 ),
                 edit_journal_root,
             ),
+            failed_editor_sync: None,
             before: false,
             ready_generation: None,
             playback: Default::default(),
@@ -4554,12 +4644,15 @@ impl App {
                             completed_event = Some(event);
                         }
                         Err(error) => {
+                            finish_foreground_flight(&self.foreground_loader.flight, current);
+                            self.pending_image_index = None;
                             self.pending_first_present = None;
                             self.pipeline = PipelineSnapshot::idle(current);
                             if let Some(telemetry) = self.telemetry.as_mut() {
                                 telemetry.set_pipeline(&self.pipeline);
                             }
                             self.set_status(format!("GLB GPU preparation failed: {error}"));
+                            self.submit_raw_neighbours();
                             continue;
                         }
                     }
@@ -4578,12 +4671,15 @@ impl App {
                             completed_event = Some(event);
                         }
                         Err(error) => {
+                            finish_foreground_flight(&self.foreground_loader.flight, current);
+                            self.pending_image_index = None;
                             self.pending_first_present = None;
                             self.pipeline = PipelineSnapshot::idle(current);
                             if let Some(telemetry) = self.telemetry.as_mut() {
                                 telemetry.set_pipeline(&self.pipeline);
                             }
                             self.set_status(format!("GPU model preparation failed: {error}"));
+                            self.submit_raw_neighbours();
                             continue;
                         }
                     }
@@ -4604,7 +4700,10 @@ impl App {
                             completed_event = Some(event);
                         }
                         Err(error) => {
+                            finish_foreground_flight(&self.foreground_loader.flight, current);
+                            self.pending_image_index = None;
                             self.set_status(format!("HDR level preparation failed: {error}"));
+                            self.submit_raw_neighbours();
                             continue;
                         }
                     }
@@ -4687,12 +4786,15 @@ impl App {
                                     self.set_status("preparing model on GPU".into());
                                 }
                                 Err(error) => {
+                                    finish_foreground_flight(&self.foreground_loader.flight, current);
+                                    self.pending_image_index = None;
                                     self.pending_first_present = None;
                                     self.pipeline = PipelineSnapshot::idle(current);
                                     if let Some(telemetry) = self.telemetry.as_mut() {
                                         telemetry.set_pipeline(&self.pipeline);
                                     }
                                     self.set_status(format!("model worker unavailable: {error}"));
+                                    self.submit_raw_neighbours();
                                 }
                             }
                             continue;
@@ -4734,7 +4836,10 @@ impl App {
                                 ) {
                                     Ok(size) => size,
                                     Err(error) => {
+                                        finish_foreground_flight(&self.foreground_loader.flight, current);
+                                        self.pending_image_index = None;
                                         self.set_status(format!("HDR level unavailable: {error}"));
+                                        self.submit_raw_neighbours();
                                         continue;
                                     }
                                 };
@@ -4755,7 +4860,10 @@ impl App {
                                         continue;
                                     }
                                     Err(error) => {
+                                        finish_foreground_flight(&self.foreground_loader.flight, current);
+                                        self.pending_image_index = None;
                                         self.set_status(format!("HDR worker unavailable: {error}"));
+                                        self.submit_raw_neighbours();
                                         continue;
                                     }
                                 }
@@ -4873,6 +4981,7 @@ impl App {
                                     }
                                     self.image_index = 0;
                                     self.ready_generation = Some(generation);
+                                    self.failed_editor_sync = None;
                                     self.image_count = 1;
                                     gpu.raster_active = use_compute;
                                     gpu.raster_viewport = None;
@@ -5036,6 +5145,7 @@ impl App {
                         Some(Ok(())) => {
                             self.image_index = 0;
                             self.ready_generation = Some(generation);
+                            self.failed_editor_sync = None;
                             self.image_count = 1;
                             self.scalar_window = None;
                             format!(
@@ -5151,6 +5261,7 @@ impl App {
                             );
                             self.image_index = image_index;
                             self.ready_generation = Some(generation);
+                            self.failed_editor_sync = None;
                             self.scalar_window = scalar_window;
                             self.image_count = raster.image_count();
                             self.playback.ready(
@@ -5482,6 +5593,23 @@ impl App {
             Err(error) => self.set_status(format!("curve unchanged: {error}")),
         }
     }
+    fn needs_editor_sync(&self) -> bool {
+        if self.path.as_os_str().is_empty() {
+            return false;
+        }
+        let generation = self.foreground_loader.current_generation();
+        if self.ready_generation != Some(generation) {
+            return false;
+        }
+        if self
+            .editor
+            .is_current_version(&self.path, self.image_index, generation)
+        {
+            return false;
+        }
+        self.failed_editor_sync.as_ref() != Some(&(self.path.clone(), self.image_index, generation))
+    }
+
     fn sync_editor(&mut self) {
         if self.ready_generation != Some(self.foreground_loader.current_generation()) {
             return;
@@ -5506,12 +5634,16 @@ impl App {
             .activate_admitted(self.path.clone(), self.image_index, generation, admitted)
         {
             Ok(true) => {
+                self.failed_editor_sync = None;
                 self.curve_drag = None;
                 self.editor.end_curve_gesture();
                 self.before = false;
             }
-            Ok(false) => {}
+            Ok(false) => {
+                self.failed_editor_sync = None;
+            }
             Err(error) => {
+                self.failed_editor_sync = Some((self.path.clone(), self.image_index, generation));
                 self.status = format!("edit session unavailable: {error:#}");
             }
         }
@@ -5587,13 +5719,19 @@ impl App {
         self.update_view();
     }
     fn poll_editor_without_view(&mut self) {
-        let (_, message) = self.editor.poll();
+        let (changed, message) = self.editor.poll();
+        if changed {
+            self.failed_editor_sync = None;
+        }
         if let Some(message) = message {
             self.status = message;
         }
     }
     fn poll_editor(&mut self) {
         let (changed, message) = self.editor.poll();
+        if changed {
+            self.failed_editor_sync = None;
+        }
         if let Some(message) = message {
             self.set_status(message);
         }
@@ -5953,6 +6091,7 @@ impl App {
             {
                 Ok(generation) => generation,
                 Err(error) => {
+                    self.submit_raw_neighbours();
                     self.set_status(format!("image loader failed: {error}"));
                     return;
                 }
@@ -5994,6 +6133,7 @@ impl App {
             }
             Err(error) => {
                 self.playback.reset();
+                self.submit_raw_neighbours();
                 self.set_status(format!("animation loader failed: {error}"));
             }
         }
@@ -6027,6 +6167,7 @@ impl App {
             }
             Err(error) => {
                 self.playback.reset();
+                self.submit_raw_neighbours();
                 self.set_status(format!("image loader failed: {error}"));
             }
         }
@@ -6057,7 +6198,10 @@ impl App {
                     window.maximum()
                 ));
             }
-            Err(error) => self.set_status(format!("image loader failed: {error}")),
+            Err(error) => {
+                self.submit_raw_neighbours();
+                self.set_status(format!("image loader failed: {error}"));
+            }
         }
     }
 
@@ -6153,6 +6297,7 @@ impl App {
                 .last_gpu_recovery
                 .is_some_and(|last| last.elapsed() < Duration::from_secs(30))
         {
+            self.submit_raw_neighbours();
             self.set_status("display unavailable — refocus window to retry".into());
             return;
         }
@@ -6171,6 +6316,7 @@ impl App {
             Ok(gpu) => gpu,
             Err(error) => {
                 log::error!("viewer GPU recreation failed: {error:#}");
+                self.submit_raw_neighbours();
                 self.set_status("display unavailable — refocus window to retry".into());
                 return;
             }
@@ -6214,8 +6360,13 @@ impl App {
                         telemetry.set_pipeline(&self.pipeline);
                     }
                 }
-                Err(error) => self.set_status(format!("image reload failed: {error}")),
+                Err(error) => {
+                    self.submit_raw_neighbours();
+                    self.set_status(format!("image reload failed: {error}"));
+                }
             }
+        } else {
+            self.submit_raw_neighbours();
         }
         window.request_redraw();
     }
@@ -6247,6 +6398,8 @@ impl ApplicationHandler<WakeEvent> for App {
         self.histogram_worker.cancel();
         self.raster_lod_worker.cancel();
         self.pending_raster_lod = None;
+        self.pending_model_upload = None;
+        self.model_upload_worker.cancel();
         // macOS terminate may exit without Rust stack unwinding. Release transient
         // storage owners here while the application still receives exit callbacks.
         self.gpu = None;
@@ -6355,19 +6508,16 @@ impl ApplicationHandler<WakeEvent> for App {
                     }
                     self.set_status(format!("source changed; reloading {}", display_name(&self.path)));
                 }
-                Err(error) => self.set_status(format!("image loader failed: {error}")),
+                Err(error) => {
+                    self.submit_raw_neighbours();
+                    self.set_status(format!("image loader failed: {error}"));
+                }
             }
         }
         self.drain_folder_scan();
         self.drain_load_events();
         self.advance_animation();
-        if !self.path.as_os_str().is_empty()
-            && !self.editor.is_current_version(
-                &self.path,
-                self.image_index,
-                self.foreground_loader.current_generation(),
-            )
-        {
+        if self.needs_editor_sync() {
             self.update_view();
         }
         self.drain_thumbnails();
@@ -6489,13 +6639,7 @@ impl ApplicationHandler<WakeEvent> for App {
             self.histogram = Some(histogram);
         }
         self.drain_load_events();
-        if !self.path.as_os_str().is_empty()
-            && !self.editor.is_current_version(
-                &self.path,
-                self.image_index,
-                self.foreground_loader.current_generation(),
-            )
-        {
+        if self.needs_editor_sync() {
             self.update_view();
         }
         self.drain_thumbnails();
@@ -7018,7 +7162,10 @@ impl TelemetryState {
             .await
             .context("request telemetry GPU adapter")?;
         let (device, queue) = adapter
-            .request_device(&wgpu::DeviceDescriptor::default())
+            .request_device(&wgpu::DeviceDescriptor {
+                required_limits: viewer_device_limits(&adapter.limits()),
+                ..Default::default()
+            })
             .await
             .context("request telemetry GPU device")?;
         let loss = DeviceLossSignal::default();
@@ -7036,14 +7183,19 @@ impl TelemetryState {
             .copied()
             .find(wgpu::TextureFormat::is_srgb)
             .unwrap_or(capabilities.formats[0]);
-        let size = window.inner_size();
+        let max_dim = device.limits().max_texture_dimension_2d.max(1);
+        let raw_size = window.inner_size();
+        let size = PhysicalSize::new(
+            raw_size.width.clamp(1, max_dim),
+            raw_size.height.clamp(1, max_dim),
+        );
         let config = wgpu::SurfaceConfiguration {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
             format: surface_format,
             view_formats: vec![],
             alpha_mode: capabilities.alpha_modes[0],
-            width: size.width.max(1),
-            height: size.height.max(1),
+            width: size.width,
+            height: size.height,
             present_mode: wgpu::PresentMode::AutoVsync,
             desired_maximum_frame_latency: 2,
             color_space: wgpu::SurfaceColorSpace::Auto,
@@ -7161,6 +7313,8 @@ impl TelemetryState {
         if size.width == 0 || size.height == 0 {
             return;
         }
+        let max_dim = self.device.limits().max_texture_dimension_2d.max(1);
+        let size = PhysicalSize::new(size.width.clamp(1, max_dim), size.height.clamp(1, max_dim));
         self.size = size;
         self.config.width = size.width;
         self.config.height = size.height;
@@ -7602,14 +7756,19 @@ impl GpuState {
             surface_format,
             surface_color_space
         );
-        let size = window.inner_size();
+        let max_dim = device.limits().max_texture_dimension_2d.max(1);
+        let raw_size = window.inner_size();
+        let size = PhysicalSize::new(
+            raw_size.width.clamp(1, max_dim),
+            raw_size.height.clamp(1, max_dim),
+        );
         let config = wgpu::SurfaceConfiguration {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
             format: surface_format,
             view_formats: vec![],
             alpha_mode: capabilities.alpha_modes[0],
-            width: size.width.max(1),
-            height: size.height.max(1),
+            width: size.width,
+            height: size.height,
             present_mode: wgpu::PresentMode::AutoVsync,
             desired_maximum_frame_latency: 2,
             color_space: surface_color_space,
@@ -7896,6 +8055,8 @@ impl GpuState {
             self.model_resize_retry = None;
             return;
         }
+        let max_dim = self.device.limits().max_texture_dimension_2d.max(1);
+        let size = PhysicalSize::new(size.width.clamp(1, max_dim), size.height.clamp(1, max_dim));
         // Admit the replacement depth attachment before changing the surface.
         // A refused resize must preserve the current model and compatible target.
         if self.model_active {
@@ -10085,6 +10246,7 @@ mod foreground_loader_tests {
             duplicate: std::sync::Mutex::new(None),
             tx,
             pending: worker_rx.clone(),
+            stale_events: None,
             generation: Arc::new(AtomicU64::new(0)),
             decode_gate: Arc::new(DecodeGate::new()),
             telemetry: Arc::new(CacheTelemetry::new(true, 1024)),
@@ -10260,6 +10422,7 @@ mod foreground_loader_tests {
             duplicate: std::sync::Mutex::new(None),
             tx,
             pending: requests.clone(),
+            stale_events: None,
             generation: Arc::new(AtomicU64::new(0)),
             decode_gate: Arc::new(DecodeGate::new()),
             telemetry: Arc::new(CacheTelemetry::new(true, 1024)),
@@ -11203,6 +11366,7 @@ mod foreground_loader_tests {
             duplicate: std::sync::Mutex::new(None),
             tx,
             pending: worker_rx.clone(),
+            stale_events: None,
             generation: Arc::new(AtomicU64::new(0)),
             decode_gate: Arc::new(DecodeGate::new()),
             telemetry: Arc::new(CacheTelemetry::new(true, 1024)),
@@ -11232,6 +11396,7 @@ mod foreground_loader_tests {
             duplicate: std::sync::Mutex::new(None),
             tx,
             pending: worker_rx.clone(),
+            stale_events: None,
             generation: Arc::new(AtomicU64::new(0)),
             decode_gate: Arc::clone(&gate),
             telemetry: Arc::new(CacheTelemetry::new(true, 1024)),
@@ -11360,6 +11525,7 @@ mod foreground_loader_tests {
             duplicate: std::sync::Mutex::new(None),
             tx,
             pending: worker_rx.clone(),
+            stale_events: None,
             generation: Arc::new(AtomicU64::new(0)),
             decode_gate: Arc::new(DecodeGate::new()),
             telemetry: Arc::new(CacheTelemetry::new(true, 1024)),
@@ -13559,6 +13725,7 @@ mod foreground_loader_tests {
             duplicate: std::sync::Mutex::new(None),
             tx,
             pending: worker_rx.clone(),
+            stale_events: None,
             generation: Arc::new(AtomicU64::new(0)),
             decode_gate: gate.clone(),
             telemetry: Arc::new(CacheTelemetry::new(true, 4096)),
@@ -13628,6 +13795,7 @@ mod foreground_loader_tests {
             duplicate: std::sync::Mutex::new(None),
             tx,
             pending: worker_rx.clone(),
+            stale_events: None,
             generation: Arc::new(AtomicU64::new(0)),
             decode_gate: gate.clone(),
             telemetry: Arc::new(CacheTelemetry::new(true, 4096)),
@@ -13701,6 +13869,7 @@ mod foreground_loader_tests {
             duplicate: std::sync::Mutex::new(None),
             tx,
             pending: worker_rx.clone(),
+            stale_events: None,
             generation: Arc::new(AtomicU64::new(0)),
             decode_gate: gate.clone(),
             telemetry: Arc::new(CacheTelemetry::new(true, 4096)),
@@ -13788,6 +13957,7 @@ mod foreground_loader_tests {
             duplicate: std::sync::Mutex::new(None),
             tx,
             pending: worker_rx.clone(),
+            stale_events: None,
             generation: Arc::new(AtomicU64::new(0)),
             decode_gate: gate.clone(),
             telemetry: Arc::new(CacheTelemetry::new(true, 4096)),

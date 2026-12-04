@@ -14,11 +14,7 @@ type Cancel = Arc<dyn Fn() -> bool + Send + Sync>;
 pub struct GpuHistogram(gpu_kit::histogram::GpuHistogram);
 
 impl GpuHistogram {
-    pub fn new(
-        device: &wgpu::Device,
-        budget: MemoryBudget,
-        wake: Arc<dyn Fn() + Send + Sync>,
-    ) -> Self {
+    pub fn new(device: &wgpu::Device, budget: MemoryBudget, wake: Arc<dyn Fn() + Send + Sync>) -> Self {
         Self(gpu_kit::histogram::GpuHistogram::new(device, budget, wake))
     }
 

@@ -3,6 +3,7 @@
 //! calls add overhead; stream time includes file I/O, buffering and integrity.
 //! `--features restore-profile-parallel` adds bounded 2/4-thread hash controls
 //! after streaming measurements. It does not enable parallel production swap.
+#![allow(clippy::pedantic)]
 use rrrah_cache::SwapPayload;
 use rrrah_core::{DecodedRaster, MemoryBudget, RasterColorSpace, RasterPixels};
 use std::{

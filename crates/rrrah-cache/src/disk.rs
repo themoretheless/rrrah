@@ -386,7 +386,14 @@ impl DiskMosaicCache {
         }
         let started = Instant::now();
         let path = self.path_for(key);
-        let file = match File::open(&path) {
+        let mut open_opts = OpenOptions::new();
+        open_opts.read(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            open_opts.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+        }
+        let file = match open_opts.open(&path) {
             Ok(file) => file,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
             Err(source) => return Err(CacheError::Io { path, source }),
@@ -395,6 +402,9 @@ impl DiskMosaicCache {
             path: path.clone(),
             source,
         })?;
+        if !metadata.is_file() {
+            return Err(CacheError::NotAFile(path));
+        }
         if self.expired(&metadata, SystemTime::now()) {
             return Ok(None);
         }
@@ -631,16 +641,27 @@ impl DiskMosaicCache {
             source,
         })?;
         let lock_path = self.root.join(WRITE_LOCK_FILE);
-        let lock = OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .open(&lock_path)
+        let mut lock_opts = OpenOptions::new();
+        lock_opts.read(true).write(true).create(true).truncate(false);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            lock_opts.custom_flags(libc::O_NOFOLLOW);
+        }
+        let lock = lock_opts.open(&lock_path).map_err(|source| CacheError::Io {
+            path: lock_path.clone(),
+            source,
+        })?;
+        if !lock
+            .metadata()
             .map_err(|source| CacheError::Io {
                 path: lock_path.clone(),
                 source,
-            })?;
+            })?
+            .is_file()
+        {
+            return Err(CacheError::NotAFile(lock_path));
+        }
         loop {
             if cancelled() {
                 return Err(CacheError::Cancelled);
@@ -852,7 +873,7 @@ fn read_payload_checked(
                 });
             }
             Ok(count) => output = &mut output[count..],
-            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
             Err(source) => {
                 return Err(CacheError::Io {
                     path: path.to_path_buf(),

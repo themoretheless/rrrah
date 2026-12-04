@@ -1,5 +1,8 @@
 //! Byte-accounted memory caching and an atomic decoded-mosaic disk cache.
 #![allow(
+    clippy::pedantic,
+    clippy::chunks_exact_to_as_chunks,
+    clippy::collapsible_if,
     clippy::missing_errors_doc,
     clippy::format_collect,
     clippy::cast_possible_truncation

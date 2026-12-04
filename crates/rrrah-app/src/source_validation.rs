@@ -41,8 +41,9 @@ impl Drop for Check {
 }
 
 pub struct SourceValidator {
-    jobs: Sender<Job>,
+    jobs: Option<Sender<Job>>,
     pending: Receiver<Job>,
+    thread: Option<std::thread::JoinHandle<()>>,
 }
 impl SourceValidator {
     pub fn new() -> Self {
@@ -52,7 +53,7 @@ impl SourceValidator {
     pub(super) fn with_reader(reader: impl Fn(&std::path::Path) -> SourceStamp + Send + 'static) -> Self {
         let (jobs, pending) = bounded::<Job>(1);
         let worker = pending.clone();
-        std::thread::Builder::new()
+        let thread = std::thread::Builder::new()
             .name("rrrah-source-validation".into())
             .spawn(move || {
                 while let Ok(job) = worker.recv() {
@@ -67,7 +68,11 @@ impl SourceValidator {
                 }
             })
             .expect("spawn source validator");
-        Self { jobs, pending }
+        Self {
+            jobs: Some(jobs),
+            pending,
+            thread: Some(thread),
+        }
     }
 
     /// Keep at most one active and one queued source check. Replacing a queued
@@ -76,15 +81,27 @@ impl SourceValidator {
         while self.pending.try_recv().is_ok() {}
         let (reply, receive) = bounded(1);
         let cancelled = Arc::new(AtomicBool::new(false));
-        let _ = self.jobs.try_send(Job {
-            path,
-            expected,
-            reply,
-            cancelled: cancelled.clone(),
-        });
+        if let Some(jobs) = &self.jobs {
+            let _ = jobs.try_send(Job {
+                path,
+                expected,
+                reply,
+                cancelled: cancelled.clone(),
+            });
+        }
         Check {
             cancelled,
             reply: receive,
+        }
+    }
+}
+
+impl Drop for SourceValidator {
+    fn drop(&mut self) {
+        while self.pending.try_recv().is_ok() {}
+        self.jobs.take();
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
         }
     }
 }

@@ -178,13 +178,16 @@ fn pnm_pair_ids_remain_correct_for_every_input_permutation() {
         for b in 0..4 {
             for c in 0..4 {
                 for d in 0..4 {
-                    if [a, b, c, d].into_iter().collect::<std::collections::BTreeSet<_>>().len() != 4 {
+                    if [a, b, c, d]
+                        .into_iter()
+                        .collect::<std::collections::BTreeSet<_>>()
+                        .len()
+                        != 4
+                    {
                         continue;
                     }
                     let report = scan_equal_pixels(
-                        [a, b, c, d].map(|i| {
-                            (files[i].0, DecodeRequest::new(dir.path().join(files[i].1)))
-                        }),
+                        [a, b, c, d].map(|i| (files[i].0, DecodeRequest::new(dir.path().join(files[i].1)))),
                         PixelSearchPolicy {
                             decode: FingerprintPolicy {
                                 recipe: [0; 32],
@@ -203,12 +206,22 @@ fn pnm_pair_ids_remain_correct_for_every_input_permutation() {
                     assert!(report.source_issues.is_empty());
                     assert_eq!(report.pixels.equal, [(7, 90)]);
                     assert_eq!(
-                        report.pixels.different.iter().copied().collect::<std::collections::BTreeSet<_>>(),
+                        report
+                            .pixels
+                            .different
+                            .iter()
+                            .copied()
+                            .collect::<std::collections::BTreeSet<_>>(),
                         [(7, 42), (42, 90)].into()
                     );
                     assert_eq!(report.pixels.issues.len(), 3);
                     assert_eq!(
-                        report.pixels.issues.iter().map(|issue| (issue.left, issue.right)).collect::<std::collections::BTreeSet<_>>(),
+                        report
+                            .pixels
+                            .issues
+                            .iter()
+                            .map(|issue| (issue.left, issue.right))
+                            .collect::<std::collections::BTreeSet<_>>(),
                         [(3, 7), (3, 42), (3, 90)].into()
                     );
                     assert_eq!(budget.used(), 0);

@@ -533,7 +533,7 @@ mod area_tests {
 
 // Validate the identity smoothing recipe without allocating a duplicate frame.
 // Its samples are read through LinearRgbaView, which already canonicalizes zero.
-#[cfg(feature = "raster")]
+#[cfg(any(feature = "decode", all(test, feature = "raster")))]
 pub(crate) fn validate_unsmoothed_gradient_candidates(
     image: &LinearRgbaView<'_>,
     max_sample_taps: u64,

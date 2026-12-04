@@ -1,3 +1,4 @@
+#![allow(clippy::pedantic)]
 use rrrah_cache::{CacheLimits, ImageSwapConfig, MemoryBudget, RasterSwapCache};
 use rrrah_core::{DecodedRaster, RasterColorSpace, RasterPixels};
 use std::io::{Read, Write};

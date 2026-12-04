@@ -11,15 +11,32 @@ bytemuck.workspace = true
 log.workspace = true
 rrrah-core = { path = "../rrrah-core", version = "0.1.0" }
 thiserror.workspace = true
-gpu-kit = { git = "https://github.com/themoretheless/forma", branch = "release" }
+gpu-kit.workspace = true
 wgpu = { package = "rrrah-wgpu", path = "../rrrah-wgpu", version = "0.1.0" }
 
 [dev-dependencies]
 rrrah-decode = { path = "../rrrah-decode", version = "0.1.0" }
 pollster.workspace = true
 
-[lints]
-workspace = true
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = "allow"
+chunks_exact_to_as_chunks = "allow"
+collapsible_if = "allow"
+too_many_arguments = "allow"
+drop_non_drop = "allow"
+useless_conversion = "allow"
+excessive_precision = "allow"
+manual_midpoint = "allow"
+needless_range_loop = "allow"
+manual_assert = "allow"
+field_reassign_with_default = "allow"
+comparison_chain = "allow"
+double_ended_iterator_last = "allow"
 
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 objc2-metal = { version = "=0.3.2", default-features = false, features = ["std", "MTLDevice"] }

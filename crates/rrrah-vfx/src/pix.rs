@@ -21,11 +21,30 @@ pub fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, Ra
     if count * 4 > MAX_RASTER_BYTES {
         return Err(RasterDecodeError::OutputTooLarge);
     }
-    let mut output = Vec::with_capacity(count as usize * 4);
+    let packet = if depth == 24 { 4 } else { 2 };
+    // Each row-bounded packet encodes at most 255 pixels, so reject truncated
+    // headers before reserving up to 512 MiB of output memory.
+    let min_packets_per_row = u64::from(width).div_ceil(255);
+    let min_stream_bytes = min_packets_per_row
+        .saturating_mul(u64::from(height))
+        .saturating_mul(packet as u64);
+    if (bytes.len().saturating_sub(10) as u64) < min_stream_bytes {
+        return Err(bad("truncated run"));
+    }
+    let out_len = count as usize * 4;
+    let reservation = request
+        .memory_budget
+        .as_ref()
+        .map(|b| b.try_reserve(out_len as u64))
+        .transpose()
+        .map_err(crate::DecodeError::from)?;
+    let mut output = Vec::new();
+    output
+        .try_reserve_exact(out_len)
+        .map_err(|_| RasterDecodeError::OutputTooLarge)?;
     let mut at = 10;
     let mut x = 0u32;
-    let packet = if depth == 24 { 4 } else { 2 };
-    while output.len() < count as usize * 4 {
+    while output.len() < out_len {
         request.check_cancelled()?;
         let run = bytes.get(at..at + packet).ok_or_else(|| bad("truncated run"))?;
         at += packet;
@@ -49,10 +68,14 @@ pub fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, Ra
     if at != bytes.len() {
         return Err(bad("trailing pixels"));
     }
+    let storage = match reservation {
+        Some(res) => res.try_adopt(output).map_err(crate::DecodeError::from)?.into(),
+        None => Arc::new(output).into(),
+    };
     Ok(DecodedRaster::new(
         width,
         height,
-        RasterPixels::Rgba8(Arc::new(output).into()),
+        RasterPixels::Rgba8(storage),
         RasterColorSpace::AssumedSrgb,
     )?)
 }

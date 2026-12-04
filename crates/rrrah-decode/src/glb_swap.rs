@@ -160,8 +160,7 @@ pub fn read_glb_asset_swap_payload(
     let scene = u64::from_le_bytes(header[8..16].try_into().unwrap());
     let source_len = u64::from_le_bytes(header[16..24].try_into().unwrap());
     let image_count = u64::from_le_bytes(header[24..32].try_into().unwrap());
-    if source_len < 12
-        || source_len > crate::bounded_io::MAX_INPUT_BYTES
+    if !(12..=crate::bounded_io::MAX_INPUT_BYTES).contains(&source_len)
         || image_count > 65536
         || source_len + image_count * 32 + 32 > reader.limit()
     {

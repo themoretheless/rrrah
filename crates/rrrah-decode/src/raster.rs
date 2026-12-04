@@ -473,6 +473,15 @@ pub(crate) fn decode_raster_inspected(
     decode_raster_bytes(read_bounded(request)?, request)
 }
 
+/// Decode a raster directly from an already bounded in-memory buffer without
+/// creating temporary disk copies.
+pub fn decode_raster_in_memory(
+    source: impl AsMut<[u8]>,
+    request: &DecodeRequest,
+) -> Result<DecodedRaster, RasterDecodeError> {
+    decode_raster_bytes(source, request)
+}
+
 pub(crate) fn decode_raster_bytes(
     mut source: impl AsMut<[u8]>,
     request: &DecodeRequest,

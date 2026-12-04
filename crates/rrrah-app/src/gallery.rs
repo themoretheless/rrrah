@@ -1041,12 +1041,13 @@ pub struct FolderScanReady {
 type FolderScanJob = (u64, PathBuf, Vec<crate::filmstrip_ui::CachedThumbSource>);
 
 pub struct FolderScanner {
-    tx: Sender<FolderScanJob>,
+    tx: Option<Sender<FolderScanJob>>,
     pending: Receiver<FolderScanJob>,
     rx: Receiver<FolderScanReady>,
     paths_rx: Receiver<FolderPathsReady>,
     generation: Arc<AtomicU64>,
     publication: Arc<Mutex<()>>,
+    thread: Option<thread::JoinHandle<()>>,
 }
 impl FolderScanner {
     pub fn new() -> Self {
@@ -1153,16 +1154,21 @@ impl FolderScanner {
                     }
                 }
             });
-        if let Err(error) = spawn {
-            log::warn!("failed to start folder scan worker: {error}");
-        }
+        let thread = match spawn {
+            Ok(handle) => Some(handle),
+            Err(error) => {
+                log::warn!("failed to start folder scan worker: {error}");
+                None
+            }
+        };
         Self {
-            tx,
+            tx: Some(tx),
             pending,
             rx,
             paths_rx,
             generation,
             publication,
+            thread,
         }
     }
     #[cfg(test)]
@@ -1182,7 +1188,9 @@ impl FolderScanner {
         while self.pending.try_recv().is_ok() {}
         while self.rx.try_recv().is_ok() {}
         while self.paths_rx.try_recv().is_ok() {}
-        let _ = self.tx.try_send((generation, folder, cached));
+        if let Some(tx) = &self.tx {
+            let _ = tx.try_send((generation, folder, cached));
+        }
         generation
     }
     pub fn try_recv(&self) -> Result<Option<FolderScanReady>, crossbeam_channel::TryRecvError> {
@@ -1224,14 +1232,20 @@ impl FolderScanner {
 }
 impl Drop for FolderScanner {
     fn drop(&mut self) {
-        let _guard = self
-            .publication
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        self.generation.fetch_add(1, Ordering::AcqRel);
-        while self.pending.try_recv().is_ok() {}
-        while self.rx.try_recv().is_ok() {}
-        while self.paths_rx.try_recv().is_ok() {}
+        {
+            let _guard = self
+                .publication
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            self.generation.fetch_add(1, Ordering::AcqRel);
+            while self.pending.try_recv().is_ok() {}
+            while self.rx.try_recv().is_ok() {}
+            while self.paths_rx.try_recv().is_ok() {}
+        }
+        self.tx.take();
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
     }
 }
 
@@ -1877,12 +1891,13 @@ mod tests {
         let (paths_ready, paths_rx) = bounded(1);
         drop(paths_ready);
         let scanner = FolderScanner {
-            tx,
+            tx: Some(tx),
             pending,
             rx,
             paths_rx,
             generation: Arc::new(AtomicU64::new(0)),
             publication: Arc::new(Mutex::new(())),
+            thread: None,
         };
         scanner.submit(PathBuf::from("unavailable"));
         assert!(matches!(
@@ -4035,6 +4050,7 @@ mod tests {
 }
 
 #[cfg(test)]
+#[allow(unused_imports)]
 mod cyclic_prefetch_tests {
     use super::*;
     #[test]
@@ -4152,6 +4168,7 @@ mod cyclic_prefetch_tests {
 }
 
 #[cfg(test)]
+#[allow(unused_imports)]
 mod repeat_phase_prefetch_tests {
     use super::*;
     #[test]

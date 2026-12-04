@@ -1,8 +1,10 @@
 //! Exact one-slot versus bounded geometric result growth microbenchmark, not collection throughput evidence.
 use gradient::{GradientCellRecipe, GradientDescriptor};
 use rrrah_dedup::{gradient, local};
+#[allow(dead_code)]
 #[path = "../src/gradient_index.rs"]
 mod borrowed;
+#[allow(dead_code)]
 #[path = "../../../docs/research/dedup-gradient-index-before-bounded-result-growth.rs"]
 mod owned;
 fn descriptor(mut state: u64) -> GradientDescriptor {

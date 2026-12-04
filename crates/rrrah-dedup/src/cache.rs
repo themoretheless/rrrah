@@ -84,12 +84,28 @@ impl FingerprintCache {
             return Err(CacheError::Cancelled);
         }
         let path = path.as_ref();
+        let existing_permissions = match std::fs::symlink_metadata(path) {
+            Ok(meta) => {
+                if !meta.is_file() {
+                    return Err(CacheError::Io(std::io::Error::new(
+                        std::io::ErrorKind::InvalidInput,
+                        "fingerprint cache destination must be a regular file",
+                    )));
+                }
+                Some(meta.permissions())
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => None,
+            Err(err) => return Err(CacheError::Io(err)),
+        };
         let parent = path
             .parent()
             .filter(|p| !p.as_os_str().is_empty())
             .unwrap_or_else(|| std::path::Path::new("."));
         let mut temporary = tempfile::NamedTempFile::new_in(parent)?;
         self.write(temporary.as_file_mut(), &cancel)?;
+        if let Some(permissions) = existing_permissions {
+            temporary.as_file().set_permissions(permissions)?;
+        }
         temporary.as_file_mut().flush()?;
         temporary.as_file().sync_all()?;
         if cancel() {

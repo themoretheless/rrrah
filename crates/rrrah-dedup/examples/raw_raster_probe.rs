@@ -555,7 +555,7 @@ fn collection_inputs(
     if paths.len() < 2 || paths.len() > 32 {
         return Err("diagnostic collection requires 2..32 paths".into());
     }
-    Ok(paths
+    paths
         .iter()
         .zip(1u64..)
         .map(|(path, id)| {
@@ -563,7 +563,7 @@ fn collection_inputs(
             request.assume_untagged_srgb = true;
             Ok((id, request))
         })
-        .collect::<Result<Vec<_>, Box<dyn std::error::Error>>>()?)
+        .collect::<Result<Vec<_>, Box<dyn std::error::Error>>>()
 }
 
 fn verify_known_shift(paths: &[String], budget: &MemoryBudget) -> Result<(), Box<dyn std::error::Error>> {

@@ -53,7 +53,7 @@ impl<'a> LinearRgbaView<'a> {
     ///
     /// # Errors
     /// Returns layout/budget errors or cancellation. Non-finite visible RGB and
-    /// alpha outside [0,1] are invalid. Invisible RGB is deliberately ignored.
+    /// alpha outside `[0,1]` are invalid. Invisible RGB is deliberately ignored.
     pub fn new(
         width: u32,
         height: u32,

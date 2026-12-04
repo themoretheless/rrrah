@@ -98,7 +98,7 @@ pub enum Opcode {
 }
 
 impl Opcode {
-    /// Whether [`apply_list`] / [`apply_list3`] implement this opcode.
+    /// Whether `apply_list` / `apply_list3` implement this opcode.
     pub fn is_applied(&self) -> bool {
         matches!(
             self,

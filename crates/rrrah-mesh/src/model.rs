@@ -345,8 +345,10 @@ mod ownership_tests {
         assert_eq!(model.minimum_restore_weight(), size_of::<StlMesh>() as u64);
         assert!(model.minimum_restore_weight() < model.capacity_bytes());
         assert_eq!(model.clone().capacity_bytes(), model.capacity_bytes());
-        let mut mesh = ObjMesh::default();
-        mesh.positions = Vec::with_capacity(32);
+        let mut mesh = ObjMesh {
+            positions: Vec::with_capacity(32),
+            ..ObjMesh::default()
+        };
         mesh.material_libraries
             .push("retained-material-library.mtl".into());
         let minimum = size_of::<ObjMesh>()
