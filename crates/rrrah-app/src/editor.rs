@@ -284,6 +284,9 @@ impl Editor {
                                         Err(error)=>return Err(error),
                                     };
                                     let digest = if sidecar {
+                                        // Continue writing whichever sidecar was read: a legacy
+                                        // `<stem>.xmp` stays the single file for that stem, so
+                                        // external edits to it are still detected on the next save.
                                         let target_sidecar = if context.sidecar.is_some() {
                                             context.sidecar_path.clone()
                                         } else {
@@ -1661,5 +1664,65 @@ mod tests {
             "returning to RAW must not trigger a false conflict"
         );
         assert_eq!(editor.current().exposure_stops, 2.0);
+    }
+    #[test]
+    fn legacy_shared_sidecar_stays_visible_and_writable_for_stem_siblings() {
+        let dir = tempfile::tempdir().unwrap();
+        let raw = dir.path().join("DSC_0002.CR3");
+        let jpg = dir.path().join("DSC_0002.JPG");
+        std::fs::write(&raw, b"raw sensor bytes").unwrap();
+        std::fs::write(&jpg, b"camera jpeg bytes").unwrap();
+        let legacy = dir.path().join("DSC_0002.xmp");
+        let mut seeded = EditState::default();
+        seeded.exposure_stops = 3.0;
+        edit_store::write_sidecar(&legacy, 0, seeded, None).unwrap();
+        let root = dir.path().join("journals");
+        let mut editor = Editor::new(MemoryBudget::new(1024 * 1024), root.clone());
+
+        // Earlier releases wrote one shared `<stem>.xmp`; its edits must stay visible
+        // for both stem siblings instead of silently starting from defaults.
+        editor.activate_version(raw.clone(), 0, 1).unwrap();
+        drain(&mut editor);
+        assert!(editor.is_ready());
+        assert_eq!(editor.current().exposure_stops, 3.0);
+
+        editor.apply_exposure(1.25).unwrap();
+        drain(&mut editor);
+        assert!(editor.request_save());
+        drain(&mut editor);
+        // The existing legacy file remains the single sidecar for this stem.
+        assert_eq!(
+            edit_store::read_sidecar(&legacy, 0)
+                .unwrap()
+                .0
+                .unwrap()
+                .exposure_stops,
+            1.25
+        );
+        assert!(!dir.path().join("DSC_0002.CR3.xmp").exists());
+        assert!(!dir.path().join("DSC_0002.JPG.xmp").exists());
+
+        editor.activate_version(jpg.clone(), 0, 2).unwrap();
+        drain(&mut editor);
+        assert!(editor.is_ready());
+        assert_eq!(editor.current().exposure_stops, 1.25);
+        // An external edit to the legacy file is still detected on the next save.
+        let mut external = EditState::default();
+        external.exposure_stops = -2.0;
+        let digest = edit_store::read_sidecar(&legacy, 0).unwrap().1.unwrap();
+        edit_store::write_sidecar(&legacy, 0, external, Some(digest)).unwrap();
+        editor.apply_exposure(0.5).unwrap();
+        drain(&mut editor);
+        assert!(editor.request_save());
+        drain(&mut editor);
+        assert_eq!(
+            edit_store::read_sidecar(&legacy, 0)
+                .unwrap()
+                .0
+                .unwrap()
+                .exposure_stops,
+            -2.0,
+            "an external legacy edit must never be overwritten silently"
+        );
     }
 }

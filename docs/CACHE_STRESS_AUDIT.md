@@ -91,6 +91,16 @@ serial entropy stream.
 
 ## Verdict
 
+> Update 2026-12-09: перечисленные ниже P0-блокеры закрыты на уровне поведения —
+> generation gate (`rrrah-app/src/decode_gate.rs`, stale-publish тест
+> `rrrah-cache/tests/cache_stress.rs:233`), RAII-резервации (`impl Drop for
+> Reservation` в memory-budget), пиннинг (`LeaseCache::pin/unpin`,
+> `visible_lease_for`), удержание GPU-кредита до завершения submission
+> (`gpu-kit::GpuResourceLease`), coalescing одинаковых запросов
+> (`raster_lod_worker`), device-loss recovery (`gpu_recovery_probe`). Открытым
+> остаётся GPU page table/residency и его ABA-тест: см. `P0_QUALITY_AUDIT.md`
+> и `FINAL_AUDIT_CRITIC.md`, блокер 3.
+
 Current cache fallback has bounded byte admission and atomic disk persistence,
 and now has a deterministic stress oracle. The scheduler/residency layer is not
 implemented yet; generation gate, RAII reservations, pinning, duplicate-work

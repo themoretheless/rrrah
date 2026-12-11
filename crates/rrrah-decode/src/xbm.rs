@@ -90,8 +90,10 @@ pub(crate) fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRas
         .checked_mul(height as usize)
         .ok_or(RasterDecodeError::OutputTooLarge)?;
     let mut values = Vec::new();
+    // The header is attacker-controlled: reserve at most one entry per source byte
+    // so a 90-byte file cannot demand hundreds of MiB before its first value.
     values
-        .try_reserve_exact(expected_words)
+        .try_reserve_exact(expected_words.min(text.len()))
         .map_err(|_| RasterDecodeError::OutputTooLarge)?;
     for (idx, token) in text[start + 1..end].split(',').enumerate() {
         if idx % 16384 == 0 {

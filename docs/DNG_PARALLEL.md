@@ -1,5 +1,7 @@
 # DNG tile decode и параллельный full-quality путь
 
+> Update 2026-12-09: `rawler` удалён из графа; раздел «Что уже умеет rawler» ниже — историческая запись на 2026-07-21. Текущий native-путь: `rrrah-raw/src/dng/lossless_storage.rs` собирает независимо закодированные strips/tiles, `dng/uncompressed.rs` и `dng/lossless_jpeg.rs` дают распаковку, `NativeDngDecoder` (`dng_backend.rs`, backend ID 3) выдаёт мозаику. Viewport-first GPU residency из этого плана по-прежнему не реализована (`P0_QUALITY_AUDIT.md`).
+
 Этот документ описывает следующий этап после downsample fallback: полный RAW не
 уменьшается перед GPU, а хранится как набор immutable tiles и в GPU резидентны
 только tiles, пересекающие viewport.

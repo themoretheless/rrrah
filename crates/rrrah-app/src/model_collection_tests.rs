@@ -274,3 +274,14 @@ fn exhausted_model_root_preserves_visible_lease_and_recovers_after_pressure_rele
     drop((restored, cache));
     assert_eq!(root.used(), 0);
 }
+
+#[test]
+fn model_load_retry_requires_memory_pressure() {
+    // Memory pressure with a live request is the only retryable failure.
+    assert!(retry_model_load_after_pressure(true, false, true));
+    // Corrupt, unsupported or headroom failures must not churn neighbour caches.
+    assert!(!retry_model_load_after_pressure(true, false, false));
+    // Cancellation is terminal.
+    assert!(!retry_model_load_after_pressure(true, true, true));
+    assert!(!retry_model_load_after_pressure(false, false, true));
+}

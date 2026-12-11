@@ -241,6 +241,21 @@ APNG supports selected 8-bit animation source frames via `image_index`, presente
 
 `rrrah_decode::decode_model` loads binary/ASCII STL, indexed OBJ ASCII/binary LE/BE PLY meshes and ASCII/binary OFF meshes, including bounded concave-polygon triangulation, source metadata, bounds and cancellation. These formats open in the existing window with depth-tested GPU rendering, drag-to-orbit, wheel zoom and F reset; CLI inspection and mixed-folder discovery are connected. PLY/OFF source attributes and float64 coordinates are retained; world coordinates are centered before GPU float32 conversion. Model previews, point clouds, material/color interpretation and broader 3D formats remain pending; see [MODEL_FORMATS.md](docs/MODEL_FORMATS.md) for validation boundaries and speed measurements.
 
+### Plain text
+
+`rrrah_decode::decode_image_file` and the viewer open plain-text files: any file
+that is valid UTF-8 (optionally with a byte-order mark) or UTF-16 with a BOM and
+has fewer than 1% control characters. Text is paginated at 64 lines × 120
+display columns per page and rendered with the system monospace font through the
+existing SVG text pipeline, so the ordinary raster viewer supplies zoom, fit and
+`[`/`]` page navigation; the title shows `page N of M`. Tabs expand to the next
+4-column stop, control characters display as `·`, and long lines wrap at display
+width — the decoded text itself is never modified. Legacy single-byte encodings
+(for example Windows-1251) are refused explicitly instead of being guessed; the
+same applies to binary payloads, empty files and sources above 32 MiB. CLI
+`--inspect` and `--image-index` work per page. See
+[TEXT_VIEW.md](docs/TEXT_VIEW.md) for limits and tests.
+
 ### Shared managed RAW admission budget
 
 `--managed-memory-mb N` optionally caps the combined reservations of RAW

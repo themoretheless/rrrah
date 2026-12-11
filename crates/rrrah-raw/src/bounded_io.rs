@@ -168,6 +168,10 @@ pub enum SourceBuffer {
     Legacy(Vec<u8>),
     Managed(rrrah_core::MutableBuffer<u8>),
     Shared(rrrah_core::SharedBuffer<u8>),
+    /// Mutable copy of an admitted shared source. The shared owner is retained so
+    /// its reservation keeps covering the source while the copy is alive; dropping
+    /// it early would release budget that the copy still occupies.
+    SharedCopy(rrrah_core::SharedBuffer<u8>, Vec<u8>),
 }
 impl AsRef<[u8]> for SourceBuffer {
     fn as_ref(&self) -> &[u8] {
@@ -175,18 +179,24 @@ impl AsRef<[u8]> for SourceBuffer {
             Self::Legacy(v) => v,
             Self::Managed(v) => v,
             Self::Shared(v) => v,
+            Self::SharedCopy(_, copy) => copy,
         }
     }
 }
 impl AsMut<[u8]> for SourceBuffer {
     fn as_mut(&mut self) -> &mut [u8] {
-        if let Self::Shared(shared) = self {
-            *self = Self::Legacy(shared.to_vec());
+        if let Self::Shared(_) = self {
+            let Self::Shared(shared) = std::mem::replace(self, Self::Legacy(Vec::new())) else {
+                unreachable!("matched shared source")
+            };
+            let copy = shared.to_vec();
+            *self = Self::SharedCopy(shared, copy);
         }
         match self {
             Self::Legacy(v) => v,
             Self::Managed(v) => v,
-            Self::Shared(_) => unreachable!(),
+            Self::SharedCopy(_, copy) => copy,
+            Self::Shared(_) => unreachable!("shared source is copied above"),
         }
     }
 }
@@ -202,6 +212,7 @@ pub fn read_managed(request: &DecodeRequest) -> Result<rrrah_core::PixelBuffer<u
         SourceBuffer::Legacy(bytes) => std::sync::Arc::new(bytes).into(),
         SourceBuffer::Managed(bytes) => bytes.freeze().into(),
         SourceBuffer::Shared(bytes) => bytes.into(),
+        SourceBuffer::SharedCopy(_, copy) => std::sync::Arc::new(copy).into(),
     })
 }
 
@@ -348,5 +359,27 @@ mod interrupted_read_tests {
             matches!(read_exact_checked(&mut &b"ab"[..], &request, &mut output), Err(DecodeError::Io { source, .. }) if source.kind() == std::io::ErrorKind::UnexpectedEof)
         );
         assert_eq!(read_checked(&mut &b""[..], &request, &mut output).unwrap(), 0);
+    }
+
+    #[test]
+    fn mutable_copy_keeps_the_shared_source_reservation_charged() {
+        let budget = rrrah_core::MemoryBudget::new(4096);
+        let reservation = budget.try_reserve(1024).unwrap();
+        let shared = reservation.try_adopt(vec![7_u8; 1024]).unwrap();
+        let mut source = SourceBuffer::Shared(shared);
+        assert_eq!(budget.used(), 1024);
+        {
+            let bytes = source.as_mut();
+            assert_eq!(bytes[..3], [7, 7, 7]);
+            bytes[0] = 9;
+            assert_eq!(
+                budget.used(),
+                1024,
+                "the admitted source must stay charged while the mutable copy exists"
+            );
+        }
+        assert_eq!(&source.as_ref()[..2], &[9, 7]);
+        drop(source);
+        assert_eq!(budget.used(), 0);
     }
 }

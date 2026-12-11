@@ -24,7 +24,19 @@ Code zero is permanently invalid/reserved. Allocated codes MUST NOT be reused wi
 | Registry | Code | Meaning |
 |---|---:|---|
 | artifact kind | 1 | full decoded sensor mosaic |
-| decoder backend | 1 | Rawler family |
+| decoder backend | 1 | retired: Rawler family (crate removed 2026-12; code MUST NOT be reused) |
+| decoder backend | 2 | native CR3 (`rrrah-raw/src/native_backend.rs`) |
+| decoder backend | 3 | native DNG/TIFF (`rrrah-raw/src/dng_backend.rs`) |
+| decoder backend | 4–11, 13–22 | native camera formats (`rrrah-raw/src/camtiff/mod.rs`, `CameraFormat::backend_id`) |
+
+> Update 2026-12-09: `rawler` удалён из графа, поэтому код 1 больше не выдаётся и
+> не переиспользуется. Актуальные коды живут в коде: 2 — native CR3, 3 — native
+> DNG, 4 CR2, 5 NEF, 6 ARW, 7 ORF, 8 PEF, 9 RW2, 10 RAF, 11 NRW, 13 ERF, 14 KDC,
+> 15 SRW, 16 3FR, 17 FFF, 18 DCR, 19 MOS, 20 IIQ, 21 SRF, 22 DCS. Dependency-closure
+> digest теперь `WORKSPACE_LOCK_DIGEST` (`crates/rrrah-raw/src/lib.rs:81`), он
+> сверяется с `scripts/native-cr3-semantic-lock.sha256` тестом
+> `crates/rrrah-raw/src/native_backend.rs:557`; упомянутый ниже
+> `scripts/recipe_lock.py` больше не существует.
 
 A compatible Rawler update retains backend ID 1 and changes its dependency-closure digest and backend contract revision. A semantically independent fork receives another backend ID. An unknown non-zero backend is structurally parseable, but MUST remain untrusted; dispatch and cache admission compare the complete registered recipe ID, never the backend ID alone.
 

@@ -351,51 +351,21 @@ pub fn sidecar_path_for_source(source: &Path) -> PathBuf {
     PathBuf::from(os)
 }
 
-fn has_stem_sibling_source(source: &Path) -> bool {
-    let Some(parent) = source.parent() else {
-        return false;
-    };
-    let Some(stem) = source.file_stem() else {
-        return false;
-    };
-    let Some(source_name) = source.file_name() else {
-        return false;
-    };
-    let Ok(entries) = fs::read_dir(parent) else {
-        return true;
-    };
-    for entry in entries.flatten() {
-        let name = entry.file_name();
-        if name == source_name {
-            continue;
-        }
-        let candidate = Path::new(&name);
-        if candidate.file_stem() != Some(stem) {
-            continue;
-        }
-        let ext = candidate.extension().and_then(|e| e.to_str()).unwrap_or_default();
-        if ext.eq_ignore_ascii_case("xmp")
-            || ext.contains("rrrah-lock")
-            || name.to_string_lossy().starts_with(".rrrah-edit-")
-        {
-            continue;
-        }
-        return true;
-    }
-    false
-}
-
-/// Resolves which sidecar path to read/write for `source`:
-/// - Prefers `<name>.<ext>.xmp` whenever it already exists or when another
-///   source file shares the same stem in the directory (e.g. `RAW + JPEG`).
-/// - Falls back to an existing legacy `<stem>.xmp` only when unambiguous.
+/// Resolves which sidecar path to read and write for `source`:
+/// - Prefers `<name>.<ext>.xmp` whenever it exists.
+/// - Falls back to a legacy `<stem>.xmp` when the per-source file does not exist
+///   yet. Earlier releases wrote one shared `<stem>.xmp` per stem, so RAW+JPEG
+///   siblings pointed at the same file; ignoring it would hide edits that are
+///   still on disk. A legacy file therefore stays the single sidecar for that
+///   stem (including external-edit conflict detection), while pairs created
+///   without one start on isolated per-source paths.
 pub fn resolve_sidecar_for_source(source: &Path) -> PathBuf {
     let primary = sidecar_path_for_source(source);
     let legacy = source.with_extension("xmp");
     if primary == legacy || fs::symlink_metadata(&primary).is_ok() {
         return primary;
     }
-    if fs::symlink_metadata(&legacy).is_ok() && !has_stem_sibling_source(source) {
+    if fs::symlink_metadata(&legacy).is_ok() {
         return legacy;
     }
     primary
@@ -1196,6 +1166,46 @@ mod tests {
         let sidecar = source.with_extension("xmp");
         write_sidecar(&sidecar, 0, state, None).unwrap();
         assert_eq!(read_sidecar(&sidecar, 0).unwrap().0, Some(state));
+    }
+    #[test]
+    fn legacy_stem_sidecar_stays_readable_for_stem_siblings() {
+        let dir = tempfile::tempdir().unwrap();
+        let raw = dir.path().join("DSC_0001.CR3");
+        let jpeg = dir.path().join("DSC_0001.JPG");
+        fs::write(&raw, b"raw sensor bytes").unwrap();
+        fs::write(&jpeg, b"camera jpeg bytes").unwrap();
+        // With no sidecar at all the per-source path is used, so new RAW+JPEG
+        // pairs start isolated instead of sharing one file.
+        assert_eq!(
+            resolve_sidecar_for_source(&raw),
+            dir.path().join("DSC_0001.CR3.xmp")
+        );
+        assert_eq!(
+            resolve_sidecar_for_source(&jpeg),
+            dir.path().join("DSC_0001.JPG.xmp")
+        );
+        // An existing shared legacy file stays visible for both sources.
+        let legacy = raw.with_extension("xmp");
+        fs::write(&legacy, b"<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"/>").unwrap();
+        assert_eq!(resolve_sidecar_for_source(&raw), legacy);
+        assert_eq!(resolve_sidecar_for_source(&jpeg), legacy);
+        assert_eq!(sidecar_path_for_source(&raw), dir.path().join("DSC_0001.CR3.xmp"));
+        // A per-source file created later wins for that source only.
+        fs::write(
+            sidecar_path_for_source(&raw),
+            b"<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"/>",
+        )
+        .unwrap();
+        assert_eq!(
+            resolve_sidecar_for_source(&raw),
+            dir.path().join("DSC_0001.CR3.xmp")
+        );
+        assert_eq!(resolve_sidecar_for_source(&jpeg), legacy);
+        // A source without an extension has exactly one sidecar path.
+        let bare = dir.path().join("no-extension");
+        fs::write(&bare, b"bytes").unwrap();
+        assert_eq!(resolve_sidecar_for_source(&bare), bare.with_extension("xmp"));
+        assert_eq!(sidecar_path_for_source(&bare), bare.with_extension("xmp"));
     }
     #[test]
     fn oversized_and_non_regular_sidecars_are_refused() {

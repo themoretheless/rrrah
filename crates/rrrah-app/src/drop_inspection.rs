@@ -149,14 +149,16 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let image = root.path().join("image.png");
         let model = root.path().join("model.obj");
-        let unsupported = root.path().join("notes.txt");
-        for path in [&image, &model, &unsupported] {
+        let text = root.path().join("notes.txt");
+        let unsupported = root.path().join("archive.zzz");
+        for path in [&image, &model, &text, &unsupported] {
             std::fs::write(path, b"fixture").unwrap();
         }
         let inspector = DropInspector::new();
         for (path, expected) in [
             (image, Some(DropKind::File)),
             (model, Some(DropKind::File)),
+            (text, Some(DropKind::File)),
             (root.path().to_path_buf(), Some(DropKind::Folder)),
             (unsupported, None),
             (root.path().join("missing.png"), None),

@@ -1,5 +1,7 @@
 # CI, lint и toolchain audit
 
+> Update 2026-12-09: локальные ворота зелёные (`cargo fmt --check`, `cargo check/clippy -D warnings` по всем 20 крейтам, 324 тест-цели / 2714 passed / 0 failed, `cargo doc` с `-Dwarnings`, Python schema 30 ok). Dependency gate по Rust больше не красный: в lockfile нет применимых advisories (RustSec 2026-12-08, `advisories.ignore = []`), поэтому строки ниже про «`cargo audit`/`deny` должен fail при текущем lockfile» описывают историческое состояние на 2026-07-21, а не текущее. Оставшиеся причины красного CI на коммите `51c640026` были не линтовые: `setup-libtorch` (пин `mpmath==1.4.1` против `sympy 1.14.0` → `mpmath<1.4`) и `dedup-windows` (отслеживаемые пути с `:` под `docs/`), исправлены 2026-12-09.
+
 > Update 2026-10-14: workspace and CI now declare Rust 1.92 because the locked Hayro family requires it. The Rust 1.89 statements below describe the historical 2026-07-21 audit. Current validation is recorded in `research/msrv-1.92-2026-10-14/report.json`.
 
 **Дата:** 2026-07-21  

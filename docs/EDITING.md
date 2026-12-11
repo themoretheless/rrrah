@@ -7,7 +7,11 @@ toggles a shared-geometry 50/50 split. Neither mode decodes the sensor again or
 allocates another image texture. Comparison currently changes exposure only;
 it is not a comparison of different demosaicers or camera rendering profiles.
 
-`Ctrl/Cmd+S` explicitly writes the source's `.xmp` sidecar. Unknown XML outside
+`Ctrl/Cmd+S` explicitly writes the source's sidecar: the per-source
+`<name>.<ext>.xmp` (for example `IMG_0001.CR3.xmp`), falling back to an existing
+legacy `<stem>.xmp` (`IMG_0001.xmp`) so edits written by earlier releases — where
+RAW and JPEG siblings shared one file — stay visible and conflict-checked instead
+of being silently ignored. Unknown XML outside
 the owned rrrah record and other page records are retained. An external change,
 invalid/oversized document, busy writer or symlink is refused. Source image
 bytes are never rewritten. Cooperative writers use a transaction lock; an

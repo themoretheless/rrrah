@@ -38,6 +38,7 @@ pub fn is_supported_image_path(path: &Path) -> bool {
             .iter()
             .any(|ext| s.eq_ignore_ascii_case(ext))
         })
+        || crate::text::has_text_extension(path)
 }
 
 /// Supported RAW extension candidates. A candidate may still contain an

@@ -5,7 +5,15 @@
 сейчас, и то, что ещё нельзя выдавать за production support. В тестах нет
 embedded JPEG: `RawlerDecoder` всегда вызывает `Decoder::raw_image(..., false)`.
 
-## 1. Что делает текущий adapter
+> Update 2026-12-09: `rawler` удалён из графа целиком — в `Cargo.lock` пакета нет,
+> `RawlerDecoder` в коде отсутствует. Единственный ingest-путь — `NativeRawDecoder`
+> (`crates/rrrah-raw/src/native_router.rs` + `native_backend.rs` и форматные модули
+> `camtiff/`, `dng/`), его вызывает приложение (`crates/rrrah-app/src/main.rs:960,981`).
+> Поэтому раздел 1 и колонка «Current rawler adapter» ниже описывают исторический
+> adapter на 2026-07-21; актуальные возможности — колонка «Current rrrah contract»
+> и раздел 4 (licensed release corpus).
+
+## 1. Что делает текущий adapter (историческая запись 2026-07-21: rawler; в текущем дереве его нет)
 
 Путь ingest сегодня такой:
 

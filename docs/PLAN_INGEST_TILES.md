@@ -6,6 +6,13 @@ viewport-first decode: его публичный `Decoder::raw_image` матер
 `RawImage`, а `RawSource::new` создаёт `mmap` с `populate`. До реализации
 отдельного bounded probe/reader это остаётся full-file/full-frame путём.
 
+> Update 2026-12-09: `rawler` удалён из графа, поэтому контракт ниже действует,
+> но его «текущее состояние» — историческое. Native-путь уже стримит CR3 по
+> четырём plane-потокам (`rrrah-raw/src/cr3/`, `native_backend.rs`) и собирает
+> независимые DNG strips/tiles (`dng/lossless_storage.rs`), однако
+> metadata-only probe и viewport-first reader не реализованы — это открытые
+> пункты в `IMPLEMENTATION_AGENT_PLAN.md` (Definition of done, пакет A).
+
 ## 1. Граница ответственности
 
 Ingest отвечает только за безопасное превращение недоверенного файла в

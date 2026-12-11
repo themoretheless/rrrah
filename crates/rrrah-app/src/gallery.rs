@@ -1502,7 +1502,7 @@ mod tests {
         for index in (0..100_000).rev() {
             std::fs::File::create(directory.path().join(format!("{index:06}.png"))).unwrap();
         }
-        std::fs::File::create(directory.path().join("ignore.txt")).unwrap();
+        std::fs::File::create(directory.path().join("ignore.zzz")).unwrap();
         std::fs::create_dir(directory.path().join("directory.png")).unwrap();
         let start = std::time::Instant::now();
         let paths = scan_folder(directory.path());
@@ -1557,7 +1557,7 @@ mod tests {
         write_file(&parent.join("b-session").join("IMG_0001.DNG"));
         write_file(&parent.join("a-session").join("photo.dng"));
         // c-session has only unsupported files and must be skipped.
-        write_file(&parent.join("c-session").join("notes.txt"));
+        write_file(&parent.join("c-session").join("notes.zzz"));
         write_file(&parent.join("loose-file.dng"));
 
         let tiles = sibling_folder_tiles(&parent.join("b-session"));
@@ -3215,7 +3215,7 @@ mod tests {
         for name in names {
             std::fs::write(directory.path().join(name), []).unwrap();
         }
-        std::fs::write(directory.path().join("unsupported.txt"), []).unwrap();
+        std::fs::write(directory.path().join("unsupported.zzz"), []).unwrap();
         std::fs::create_dir(directory.path().join("directory.3FR")).unwrap();
         let paths = scan_folder(directory.path());
         assert_eq!(paths, names.map(|name| directory.path().join(name)));
@@ -3227,6 +3227,24 @@ mod tests {
         assert_eq!(
             neighbour_prefetch_paths(&paths, 2, NavDirection::Backward, window),
             [paths[1].clone(), paths[0].clone(), paths[3].clone()]
+        );
+    }
+
+    #[test]
+    fn plain_text_candidates_enter_the_gallery() {
+        let directory = tempfile::tempdir().unwrap();
+        std::fs::write(directory.path().join("notes.txt"), b"hello").unwrap();
+        // Markdown and source files are regular text candidates too.
+        std::fs::write(directory.path().join("module.py"), b"print(1)").unwrap();
+        std::fs::write(directory.path().join("image.png"), b"not a real png").unwrap();
+        let paths = scan_folder(directory.path());
+        assert_eq!(
+            paths,
+            [
+                directory.path().join("image.png"),
+                directory.path().join("module.py"),
+                directory.path().join("notes.txt"),
+            ]
         );
     }
 

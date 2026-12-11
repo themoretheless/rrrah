@@ -216,6 +216,7 @@ mod ora;
 mod pfm;
 mod qoi_bounds;
 mod raster;
+mod text;
 pub use raster::decode_raster_in_memory;
 #[cfg(test)]
 mod raster_corpus;

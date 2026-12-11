@@ -5,7 +5,7 @@
 > Исторический benchmark snapshot. Подтверждённые CPU-изменения уже находятся
 > в main (`60766c2`, `8ba4443`), где packed DNG дополнительно получил
 > fixed-group и parallel decode. GPU policy после этого отчёта уточнена
-> адаптивным follow-up в [`C.md`](C.md).
+> адаптивным follow-up (см. `SUMMARY.md`, строка C2).
 
 ## Итог
 
@@ -64,7 +64,7 @@ wall-clock p50/p95.
 
 Именно регрессия `4096×3072` привела к adaptive planner: aligned 1022
 остаётся базой, а один frame-sized tile выбирается, когда materially уменьшает
-atlas. Актуальные числа находятся в `C.md`.
+atlas. Актуальные числа — в `SUMMARY.md` (строка C2).
 
 ## Воспроизведение
 

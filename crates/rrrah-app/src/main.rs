@@ -2207,6 +2207,13 @@ impl ModelLoadError {
     }
 }
 
+/// A failed model load is retried after evicting unpinned neighbours only when the
+/// decode itself reported memory pressure. Unsupported or corrupt files otherwise
+/// re-decoded once per cached neighbour and discarded queued cache write-backs.
+fn retry_model_load_after_pressure(failed: bool, cancelled: bool, memory_pressure: bool) -> bool {
+    failed && !cancelled && memory_pressure
+}
+
 type ModelDisplayKey = (PathBuf, u64, u128, [u8; 32], usize);
 fn model_display_key(request: &DecodeRequest) -> Option<ModelDisplayKey> {
     SourceFingerprint::from_path_with_cancel(&request.path, || {
@@ -3640,16 +3647,19 @@ fn execute_load(
         #[cfg(debug_assertions)]
         let swap_reads_before = model_cache.swap.as_ref().map_or(0, |swap| swap.stats().reads);
         let result = loop {
+            let mut decode_memory_pressure = false;
             let attempt = model_cache.load(&decode_request, true, || {
                 let Some(permit) = foreground.acquire_decode(|| token.is_cancelled()) else {
                     return Err("model load cancelled".into());
                 };
                 let result = model_asset::ModelAsset::decode(&decode_request);
                 drop(permit);
+                if let Err(error) = &result {
+                    decode_memory_pressure = error.retryable_memory_pressure();
+                }
                 result
             });
-            if attempt.is_err()
-                && !token.is_cancelled()
+            if retry_model_load_after_pressure(attempt.is_err(), token.is_cancelled(), decode_memory_pressure)
                 && (raster_cache.release_lru_unpinned()
                     || ram_cache.as_mut().is_some_and(|ram| ram.release_lru_unpinned()))
             {
@@ -11126,7 +11136,7 @@ mod foreground_loader_tests {
             assert!(Instant::now() < deadline);
             thread::yield_now();
         }
-        app.open_dropped_path("invalid.txt".into());
+        app.open_dropped_path("invalid.zzz".into());
         observed.recv_timeout(Duration::from_secs(5)).unwrap();
         app.drain_folder_scan();
         assert_eq!(app.pending_folder_scan, expected_scan);
@@ -11696,6 +11706,24 @@ mod foreground_loader_tests {
         assert_eq!(cache.len(), 2);
     }
     #[test]
+    fn text_candidates_load_pages_through_the_raster_display_path() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("notes.txt");
+        std::fs::write(&path, "line\n".repeat(130)).unwrap();
+        let mut request = DecodeRequest::new(&path);
+        // A page is about 5 MiB, so the cache must admit more than one of them.
+        let mut cache = RasterDisplayCache::new(rrrah_cache::CacheLimits::bytes(64 * 1024 * 1024));
+        let (first, _) = load_cached_raster_for_display(&request, None, &mut cache).unwrap();
+        assert_eq!((first.image_index(), first.image_count()), (0, 3));
+        request.image_index = 2;
+        let (last, _) = load_cached_raster_for_display(&request, None, &mut cache).unwrap();
+        assert_eq!((last.image_index(), last.image_count()), (2, 3));
+        // The page index is part of the raster cache key, so pages never share
+        // one entry and the second decode is a miss.
+        assert_eq!(cache.len(), 2);
+    }
+
+    #[test]
     fn raster_limits_are_independent_of_raw_limits_and_accept_zero() {
         let defaults = Cli::try_parse_from(["rrrah"]).unwrap().raster_limits();
         assert_eq!(defaults.max_bytes, 512 * 1024 * 1024);
@@ -11736,7 +11764,8 @@ mod foreground_loader_tests {
         let request = DecodeRequest::new(&path);
         let mut cache = RasterDisplayCache::new(rrrah_cache::CacheLimits::bytes(1024 * 1024));
         assert!(load_cached_raster_for_display(&request, None, &mut cache).is_ok());
-        std::fs::write(&path, b"replaced invalid image").unwrap();
+        // Binary filler, not valid text: the replaced source must fail to decode.
+        std::fs::write(&path, b"\0\0replaced invalid image\0\0").unwrap();
         assert!(load_cached_raster_for_display(&request, None, &mut cache).is_err());
         let request = DecodeRequest::new(fixtures.join("mrc-i16-big.mrc"));
         let a = rrrah_decode::ScalarWindow::new(-32768., 32767.).unwrap();
@@ -13447,7 +13476,9 @@ mod foreground_loader_tests {
         assert!(foreground_neighbour_supported(&path));
         assert!(foreground_neighbour_supported(Path::new("image.TIFF")));
         assert!(foreground_neighbour_supported(Path::new("image.TIF")));
-        assert!(!foreground_neighbour_supported(Path::new("notes.txt")));
+        assert!(foreground_neighbour_supported(Path::new("notes.txt")));
+        assert!(foreground_neighbour_supported(Path::new("README.md")));
+        assert!(!foreground_neighbour_supported(Path::new("notes.zzz")));
         // Dedicated camera extensions retain the separate RAW prefetch worker.
         assert!(!foreground_neighbour_supported(Path::new("image.CR3")));
         let mut request = DecodeRequest::new(path);

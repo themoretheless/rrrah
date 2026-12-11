@@ -71,15 +71,21 @@ Implemented and unit-tested:
 * padded WebGPU upload rows;
 * finite metadata and matrix singularity checks.
 
-Not yet production-complete:
+Status per item (re-verified 2026-12-09; five of six are now implemented):
 
-* runtime WGSL/device golden renders;
-* arbitrary black-level grids in the shader (the current uniform is a 2x2
-  approximation);
-* four-plane camera matrices/G1-G2 combination;
-* DNG linearization and OpcodeList execution;
-* MHC/RCD quality demosaic;
-* streaming GPU residency (the atlas currently uploads all decoded tiles).
+* runtime WGSL/device golden renders — done: device-golden Metal qualifications exist
+  in `rrrah-gpu`/`rrrah-app` (`#[ignore]` without a GPU, i.e. hardware-gated);
+* arbitrary black-level grids in the shader — done: the `black_grid` storage buffer in
+  `rrrah-gpu/shaders/raw_view.wgsl` indexes the full grid; the 2x2 uniform remains a fallback;
+* four-plane camera matrices/G1-G2 combination — done: the `rrrah-color` four-plane
+  transform refuses diverging G1/G2 planes instead of silently averaging;
+* DNG linearization and OpcodeList execution — done: `rrrah-raw/src/dng/mod.rs::opcode_lists`
+  parses the lists and `rrrah-develop/src/opcodes.rs` executes them;
+* MHC/RCD quality demosaic — done for the RCD family (Rcd, RcdVng, RcdLmmse and dual
+  variants in `rrrah-demosaic`); there is no separate MHC algorithm in the tree;
+* streaming GPU residency (the atlas currently uploads all decoded tiles) — still open:
+  the only path is the eager atlas bounded by `MAX_EAGER_ATLAS_BYTES`.
 
 These are release blockers for a claim of full photographic quality, even if
-the fast path is visually useful and the RAW decode itself is lossless.
+the fast path is visually useful and the RAW decode itself is lossless. After
+2026-12-09 the remaining blocker in this list is streaming GPU residency.

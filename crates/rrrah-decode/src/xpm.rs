@@ -71,7 +71,9 @@ fn strings<'a>(text: &'a str, request: &DecodeRequest) -> Result<XpmStrings<'a>,
             .checked_add(height as usize)
             .ok_or(RasterDecodeError::OutputTooLarge)?;
         let mut out = Vec::new();
-        out.try_reserve_exact(needed)
+        // Reserve at most what this many source bytes could hold: one string needs
+        // at least two bytes, so a header alone must not demand a huge allocation.
+        out.try_reserve_exact(needed.min(rest.len()))
             .map_err(|_| RasterDecodeError::OutputTooLarge)?;
         for (idx, line) in iter.take(needed).enumerate() {
             if idx % 1024 == 0 {
@@ -151,8 +153,10 @@ fn strings<'a>(text: &'a str, request: &DecodeRequest) -> Result<XpmStrings<'a>,
             let needed = colors
                 .checked_add(height as usize)
                 .ok_or(RasterDecodeError::OutputTooLarge)?;
+            // Same bound as the XPM2 path: the untrusted header cannot ask for a
+            // reservation larger than the source that still has to provide the entries.
             values
-                .try_reserve_exact(needed)
+                .try_reserve_exact(needed.min(text.len()))
                 .map_err(|_| RasterDecodeError::OutputTooLarge)?;
             expected_total = Some((width, height, colors, cpp, needed));
         }

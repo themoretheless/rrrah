@@ -1,5 +1,7 @@
 # Security and dependency audit
 
+> Update 2026-12-09: findings по зависимостям закрыты. `quick-xml` резолвится в 0.41.0, `ttf-parser` ушёл из графа, а `rawler 0.7.2` (P0/P1: LGPL-2.1 и недоверенная decoder-граница) закрыт удалением крейта — `Cargo.lock` его не содержит, приложение декодирует через `NativeRawDecoder`. `option-ext` MPL-2.0 разрешён явным `allow` в `deny.toml`, `advisories.ignore` пуст. Открыто: отдельный процесс-воркер декодера с лимитами RSS/wall-time (см. `FINAL_AUDIT_CRITIC.md`, блокер 2) и 29 имён крейтов с несколькими версиями (`cargo tree -d`; политика `multiple-versions = "warn"`).
+
 Date: 2026-07-21  
 Scope: the locked six-crate workspace, all target-specific dependencies, release and CI configuration.
 

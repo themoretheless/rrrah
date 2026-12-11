@@ -206,6 +206,8 @@ pub enum RasterDecodeError {
     InvalidPngColor(&'static str),
     #[error("invalid PNG physical pixel dimensions")]
     InvalidPngPhysicalDimensions,
+    #[error("invalid or unsupported text document: {0}")]
+    InvalidText(String),
 }
 
 impl From<rrrah_vector::VectorDecodeError> for RasterDecodeError {
@@ -462,7 +464,11 @@ pub(crate) fn decode_raster_inspected(
                 || crate::basis::has_magic(&prefix)
                 || crate::pdf::has_magic(&prefix)
                 || crate::ktx2::has_magic(&prefix)
-                || prefix.starts_with(b"\x89PNG\r\n\x1a\n"));
+                || prefix.starts_with(b"\x89PNG\r\n\x1a\n")
+                // Text pages are selected by image_index; the 216-byte prefix
+                // detects extensionless text while the extension keeps the
+                // common case independent of the first-line length.
+                || crate::text::is_text_candidate(&request.path, &prefix));
         if !selectable {
             return Err(DecodeError::UnsupportedImageIndex {
                 index: request.image_index,
@@ -716,7 +722,11 @@ fn decode_raster_bytes_inner(
     if crate::jxl::has_magic(&bytes) {
         return crate::jxl::decode(&bytes, request);
     }
-    if request.image_index != 0 {
+    if request.image_index != 0
+        // Detection stays bounded: this gate runs on an error path for large
+        // single-image containers, so a full-buffer scan is not acceptable.
+        && !crate::text::is_text_candidate(&request.path, &bytes[..bytes.len().min(4096)])
+    {
         return Err(DecodeError::UnsupportedImageIndex {
             index: request.image_index,
         }
@@ -857,6 +867,12 @@ fn decode_raster_bytes_inner(
         && image::guess_format(&bytes).is_err()
     {
         return Ok(crate::pix::decode(&bytes, request)?);
+    }
+    // Plain text has no container magic. Admit it only when no image format was
+    // recognized, and before the weak "first byte 0x0A" PCX heuristic so a text
+    // file starting with an empty line is not mistaken for a PCX container.
+    if image::guess_format(&bytes).is_err() && crate::text::is_text_candidate(&request.path, &bytes) {
+        return crate::text::decode_page(&bytes, request);
     }
     if bytes.first() == Some(&0x0a) {
         return Ok(crate::pcx::decode(&bytes, request)?);

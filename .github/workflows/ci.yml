@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: themoretheless/.github/.github/actions/setup-rust@eb557370f9aae2547ddbbdce8bf2a8798e68dad2 # v1
-        with: { components: rustfmt, clippy }
+        with: { components: "rustfmt, clippy" }
       - run: cargo fmt --all -- --check
       - run: cargo metadata --locked --format-version 1 >/dev/null
       - name: Install image decoder libraries
