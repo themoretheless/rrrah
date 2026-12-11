@@ -174,23 +174,21 @@ pub(crate) fn decode_page(bytes: &[u8], request: &DecodeRequest) -> Result<Decod
         .into());
     }
     let text = decode_text(bytes)?;
-    let mut lines = Vec::new();
+    let mut page = TextPage::new(request.image_index);
     for (index, line) in text.split('\n').enumerate() {
         if index % 4096 == 0 {
             request.check_cancelled()?;
         }
-        wrap_line(line, &mut lines);
+        page.wrap_line(line);
     }
-    let page_count = lines.len().div_ceil(PAGE_LINES).max(1);
+    let page_count = page.total.div_ceil(PAGE_LINES).max(1);
     if request.image_index >= page_count {
         return Err(DecodeError::UnsupportedImageIndex {
             index: request.image_index,
         }
         .into());
     }
-    let start = request.image_index * PAGE_LINES;
-    let end = (start + PAGE_LINES).min(lines.len());
-    let svg = page_svg(&lines[start..end]);
+    let svg = page_svg(&page.lines);
     let raster = crate::svg::decode(svg.as_bytes(), request)?;
     Ok(raster.with_image_selection(request.image_index, page_count)?)
 }
@@ -286,35 +284,67 @@ fn printable_share(text: &str) -> usize {
     printable.saturating_mul(100).saturating_div(total)
 }
 
-/// Splits `line` into display-width segments of at most [`MAX_COLUMNS`] cells.
-/// Tabs expand to the next tab stop and control characters are shown as `·`;
-/// the decoded text itself is never modified.
-fn wrap_line(line: &str, out: &mut Vec<String>) {
-    let mut current = String::new();
-    let mut column = 0usize;
-    for c in line.chars() {
-        if c == '\t' {
-            let spaces = TAB_WIDTH - column % TAB_WIDTH;
-            for _ in 0..spaces {
-                if column == MAX_COLUMNS {
-                    out.push(std::mem::take(&mut current));
-                    column = 0;
-                }
-                current.push(' ');
-                column += 1;
-            }
-            continue;
+/// Splits the document into pages while storing only the requested rows.
+struct TextPage {
+    index: usize,
+    total: usize,
+    lines: Vec<String>,
+}
+
+impl TextPage {
+    fn new(index: usize) -> Self {
+        Self {
+            index,
+            total: 0,
+            lines: Vec::new(),
         }
-        let c = if c.is_control() { '·' } else { c };
-        let width = char_columns(c);
-        if column + width > MAX_COLUMNS && column > 0 {
-            out.push(std::mem::take(&mut current));
-            column = 0;
-        }
-        current.push(c);
-        column += width;
     }
-    out.push(current);
+
+    fn selected(&self) -> bool {
+        self.total / PAGE_LINES == self.index
+    }
+
+    fn finish_line(&mut self, current: &mut String) {
+        if self.selected() {
+            self.lines.push(std::mem::take(current));
+        }
+        self.total += 1;
+    }
+
+    /// Splits `line` into display-width segments of at most [`MAX_COLUMNS`] cells.
+    /// Tabs expand to the next tab stop and control characters are shown as `·`;
+    /// the decoded text itself is never modified.
+    fn wrap_line(&mut self, line: &str) {
+        let mut current = String::new();
+        let mut column = 0usize;
+        for c in line.chars() {
+            if c == '\t' {
+                let spaces = TAB_WIDTH - column % TAB_WIDTH;
+                for _ in 0..spaces {
+                    if column == MAX_COLUMNS {
+                        self.finish_line(&mut current);
+                        column = 0;
+                    }
+                    if self.selected() {
+                        current.push(' ');
+                    }
+                    column += 1;
+                }
+                continue;
+            }
+            let c = if c.is_control() { '·' } else { c };
+            let width = char_columns(c);
+            if column + width > MAX_COLUMNS && column > 0 {
+                self.finish_line(&mut current);
+                column = 0;
+            }
+            if self.selected() {
+                current.push(c);
+            }
+            column += width;
+        }
+        self.finish_line(&mut current);
+    }
 }
 
 fn char_columns(c: char) -> usize {
@@ -504,29 +534,54 @@ mod tests {
     }
 
     #[test]
+    fn retains_only_requested_rows_across_wraps_and_blank_lines() {
+        let mut page = TextPage::new(1);
+        for _ in 1..PAGE_LINES {
+            page.wrap_line("");
+        }
+        page.wrap_line(&format!("{}漢", "a".repeat(MAX_COLUMNS)));
+        for _ in 1..PAGE_LINES {
+            page.wrap_line("");
+        }
+        page.wrap_line("outside");
+        assert_eq!(page.total, 2 * PAGE_LINES + 1);
+        assert_eq!(page.lines.len(), PAGE_LINES);
+        assert_eq!(page.lines[0], "漢");
+        assert!(page.lines[1..].iter().all(String::is_empty));
+        let mut missing = TextPage::new(usize::MAX);
+        missing.wrap_line("outside");
+        assert!(missing.lines.is_empty());
+    }
+
+    #[test]
     fn wrapping_expands_tabs_and_counts_wide_and_combining_glyphs() {
-        let mut out = Vec::new();
-        wrap_line(&"a".repeat(MAX_COLUMNS + 1), &mut out);
+        let mut page = TextPage::new(0);
+        page.wrap_line(&"a".repeat(MAX_COLUMNS + 1));
+        let out = page.lines;
         assert_eq!(out.len(), 2);
         assert_eq!(out[0].chars().count(), MAX_COLUMNS);
         assert_eq!(out[1], "a");
 
         // East Asian glyphs occupy two cells, so half as many fit on one line.
-        let mut wide = Vec::new();
-        wrap_line(&"漢".repeat(MAX_COLUMNS), &mut wide);
+        let mut page = TextPage::new(0);
+        page.wrap_line(&"漢".repeat(MAX_COLUMNS));
+        let wide = page.lines;
         assert_eq!(wide[0].chars().count(), MAX_COLUMNS / 2);
 
         // A combining mark stays inside its base character's cell.
-        let mut combining = Vec::new();
-        wrap_line("e\u{0301}", &mut combining);
+        let mut page = TextPage::new(0);
+        page.wrap_line("e\u{0301}");
+        let combining = page.lines;
         assert_eq!(combining, vec!["e\u{0301}".to_owned()]);
 
-        let mut tabs = Vec::new();
-        wrap_line("a\tb", &mut tabs);
+        let mut page = TextPage::new(0);
+        page.wrap_line("a\tb");
+        let tabs = page.lines;
         assert_eq!(tabs, vec!["a   b".to_owned()]);
 
-        let mut controls = Vec::new();
-        wrap_line("a\u{1}b", &mut controls);
+        let mut page = TextPage::new(0);
+        page.wrap_line("a\u{1}b");
+        let controls = page.lines;
         assert_eq!(controls, vec!["a·b".to_owned()]);
     }
 

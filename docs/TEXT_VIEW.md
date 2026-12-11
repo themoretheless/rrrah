@@ -70,14 +70,15 @@ escapes `&`, `<`, `>`; the page is black text on white.
 - System fonts are the same snapshot identity already used by SVG text
   rendering (`rrrah_decode::svg_font_resource_identity`); the text decoder adds
   no new font source.
-- Output size is fixed by the page geometry, so a small source cannot request a
-  large allocation.
+- Pagination counts all wrapped rows but keeps only the requested 64 rows.
+  The source and normalized text still occupy memory. Combining marks can
+  increase row byte length without consuming display columns.
 
 ## Tests
 
 `crates/rrrah-decode/src/text.rs` covers UTF-8/UTF-16/BOM acceptance, CRLF
 normalization, legacy-encoding and binary refusal, pagination and typed
-out-of-range pages, tab expansion, wide/combining glyph column accounting, SVG
+out-of-range pages, page boundaries across wraps and empty rows, tab expansion, wide/combining glyph column accounting, SVG
 escaping, cancellation, and the public `decode_image` entrypoint routing a
 `.txt` file to the text page. The glyph-ink test is `#[ignore]`d because it
 depends on a system monospace font. Viewer-side tests cover discovery
