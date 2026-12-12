@@ -10931,7 +10931,9 @@ mod foreground_loader_tests {
     }
     #[test]
     fn passive_empty_sibling_scan_does_not_stop_current_standalone_animation() {
-        let folder = tempfile::tempdir().unwrap();
+        // Keep sibling-cover discovery inside the fixture.
+        let workspace = tempfile::tempdir().unwrap();
+        let folder = tempfile::tempdir_in(workspace.path()).unwrap();
         let (mut app, requests) = app_with_drop_inspector(drop_inspection::DropInspector::new());
         app.path = PathBuf::from("standalone.gif");
         app.image_count = 4;
