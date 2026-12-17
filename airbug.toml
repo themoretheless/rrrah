@@ -1,0 +1,23 @@
+# Rush Hub configuration for rrrah (Stage 1 Rush migration + Rust/GPU workspace orchestration)
+
+[service.rrrah_rush_worker]
+cmd = "/Users/themoretheless/Documents/Sources/rush/build/rush --io rush/rrrah_worker.r"
+port = "9095"
+url = "http://127.0.0.1:9095"
+health = "http://127.0.0.1:9095/health"
+
+[app.rrrah_desktop]
+cmd = "cargo run -p rrrah-app"
+autostart = false
+
+[cli.rrrah_rush_tests]
+cmd = "/Users/themoretheless/Documents/Sources/rush/build/tests --root rush"
+autostart = false
+
+[cli.rrrah_rush_bench]
+cmd = "/Users/themoretheless/Documents/Sources/rush/build/tests bench --root rush --job short"
+autostart = false
+
+[cli.rrrah_rust_tests]
+cmd = "cargo test -p rrrah-color"
+autostart = false

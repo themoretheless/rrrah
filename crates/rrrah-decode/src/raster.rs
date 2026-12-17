@@ -871,8 +871,10 @@ fn decode_raster_bytes_inner(
     // Plain text has no container magic. Admit it only when no image format was
     // recognized, and before the weak "first byte 0x0A" PCX heuristic so a text
     // file starting with an empty line is not mistaken for a PCX container.
-    if image::guess_format(&bytes).is_err() && crate::text::is_text_candidate(&request.path, &bytes) {
-        return crate::text::decode_page(&bytes, request);
+    if image::guess_format(&bytes).is_err()
+        && let Some(page) = crate::text::decode_if_text(&bytes, request)?
+    {
+        return Ok(page);
     }
     if bytes.first() == Some(&0x0a) {
         return Ok(crate::pcx::decode(&bytes, request)?);

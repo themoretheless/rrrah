@@ -14,6 +14,7 @@ use crate::{
     raster::{MAX_RASTER_BYTES, RasterDecodeError},
 };
 use rrrah_core::DecodedRaster;
+use std::borrow::Cow;
 
 /// Largest text source admitted for viewing. Larger files keep a typed error
 /// instead of being truncated or partially rendered.
@@ -29,12 +30,13 @@ const MARGIN: f32 = 16.0;
 /// two cells so their rendered width stays inside the page.
 const CELL_ADVANCE: f32 = 8.6;
 const TAB_WIDTH: usize = 4;
-/// Bytes that are control characters in UTF-8 (`\t`, `\n`, `\r` excluded).
+/// Allowed percentage of control characters, excluding tabs and line endings.
 const MAX_CONTROL_SHARE_PERCENT: usize = 1;
+const UTF8_BOM: &[u8] = b"\xEF\xBB\xBF";
 
 /// Extension candidates for plain-text discovery and page selection. Content
 /// is validated separately; a binary file with one of these names is refused by
-/// [`decode_page`] instead of being rendered.
+/// [`decode_if_text`] instead of being rendered.
 pub(crate) const TEXT_EXTENSIONS: &[&str] = &[
     "txt",
     "text",
@@ -123,46 +125,38 @@ pub(crate) fn has_text_extension(path: &std::path::Path) -> bool {
 /// text page. Text extensions and unknown/extension-less names are admitted by
 /// content.
 pub(crate) fn is_text_candidate(path: &std::path::Path, bytes: &[u8]) -> bool {
-    if has_text_extension(path) {
-        // The extension is authoritative: a binary or legacy-encoded `.txt`
-        // reaches the text decoder and gets a precise encoding/control error
-        // instead of the generic "unsupported raster container".
-        return true;
-    }
-    if crate::image_router::is_supported_image_path(path) {
-        // A named image/RAW/vector container keeps its typed decoder.
-        return false;
-    }
-    looks_like_text(bytes)
+    has_text_extension(path) || probe_content(path, bytes).is_some()
 }
 
-pub(crate) fn looks_like_text(bytes: &[u8]) -> bool {
-    if bytes.is_empty() {
-        return false;
+fn probe_content<'a>(path: &std::path::Path, bytes: &'a [u8]) -> Option<Cow<'a, str>> {
+    if crate::image_router::is_supported_container_path(path) {
+        return None;
     }
-    if bytes.starts_with(&[0xFF, 0xFE]) {
-        // UTF-32LE starts with the same prefix; it is not a supported text encoding.
-        if bytes.starts_with(&[0xFF, 0xFE, 0x00, 0x00]) {
-            return false;
-        }
-        return utf16_body(bytes, true)
-            .is_some_and(|text| printable_share(&text) >= 100 - MAX_CONTROL_SHARE_PERCENT);
-    }
-    if bytes.starts_with(&[0xFE, 0xFF]) {
-        return utf16_body(bytes, false)
-            .is_some_and(|text| printable_share(&text) >= 100 - MAX_CONTROL_SHARE_PERCENT);
+    if bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) {
+        return decode_text(bytes).ok();
     }
     if bytes.contains(&0) {
-        return false;
+        return None;
     }
-    let Ok(text) = std::str::from_utf8(bytes) else {
-        return false;
-    };
-    printable_share(text) >= 100 - MAX_CONTROL_SHARE_PERCENT && text.chars().any(|c| !c.is_whitespace())
+    let text = std::str::from_utf8(bytes).ok()?;
+    (printable_share(text) >= 100 - MAX_CONTROL_SHARE_PERCENT && text.chars().any(|c| !c.is_whitespace()))
+        .then_some(Cow::Borrowed(text))
 }
 
-/// Decodes one page of `bytes` selected by `request.image_index`.
-pub(crate) fn decode_page(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, RasterDecodeError> {
+/// Named text must report encoding errors. Unrecognized content without a text
+/// extension falls through to the remaining raster decoders.
+pub(crate) fn decode_if_text(
+    bytes: &[u8],
+    request: &DecodeRequest,
+) -> Result<Option<DecodedRaster>, RasterDecodeError> {
+    let detected = if has_text_extension(&request.path) {
+        None
+    } else {
+        let Some(text) = probe_content(&request.path, bytes) else {
+            return Ok(None);
+        };
+        Some(text)
+    };
     request.check_cancelled()?;
     let actual = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
     if actual > MAX_TEXT_BYTES {
@@ -173,14 +167,24 @@ pub(crate) fn decode_page(bytes: &[u8], request: &DecodeRequest) -> Result<Decod
         }
         .into());
     }
-    let text = decode_text(bytes)?;
+    // The UTF-8 probe counts the BOM as content. Validate the body alone
+    // after stripping it, as for a named text file.
+    let text = match detected {
+        Some(text) if !bytes.starts_with(UTF8_BOM) => text,
+        _ => decode_text(bytes)?,
+    };
     let mut page = TextPage::new(request.image_index);
-    for (index, line) in text.split('\n').enumerate() {
-        if index % 4096 == 0 {
-            request.check_cancelled()?;
-        }
-        page.wrap_line(line);
-    }
+    normalized_lines(&text)
+        .enumerate()
+        .try_for_each(|(index, line)| {
+            if index % 4096 == 0 {
+                request.check_cancelled()?;
+            }
+            page.wrap_line(line);
+            Ok::<_, DecodeError>(())
+        })?;
+    // Release decoded UTF-16 storage before the first page initializes fonts.
+    drop(text);
     let page_count = page.total.div_ceil(PAGE_LINES).max(1);
     if request.image_index >= page_count {
         return Err(DecodeError::UnsupportedImageIndex {
@@ -190,97 +194,94 @@ pub(crate) fn decode_page(bytes: &[u8], request: &DecodeRequest) -> Result<Decod
     }
     let svg = page_svg(&page.lines);
     let raster = crate::svg::decode(svg.as_bytes(), request)?;
-    Ok(raster.with_image_selection(request.image_index, page_count)?)
+    Ok(Some(
+        raster.with_image_selection(request.image_index, page_count)?,
+    ))
 }
 
-fn decode_text(bytes: &[u8]) -> Result<String, RasterDecodeError> {
-    if let Some(body) = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]) {
-        let text = std::str::from_utf8(body).map_err(|_| {
+fn decode_text(bytes: &[u8]) -> Result<Cow<'_, str>, RasterDecodeError> {
+    let text = if let Some(body) = bytes.strip_prefix(UTF8_BOM) {
+        Cow::Borrowed(std::str::from_utf8(body).map_err(|_| {
             RasterDecodeError::InvalidText("UTF-8 byte-order mark followed by invalid UTF-8".into())
-        })?;
-        return finish_text(text);
-    }
-    if bytes.starts_with(&[0xFF, 0xFE]) && !bytes.starts_with(&[0xFF, 0xFE, 0x00, 0x00]) {
-        let text = utf16_body(bytes, true).ok_or_else(|| {
+        })?)
+    } else if bytes.starts_with(&[0xFF, 0xFE]) && !bytes.starts_with(&[0xFF, 0xFE, 0x00, 0x00]) {
+        Cow::Owned(utf16_body(bytes, true).ok_or_else(|| {
             RasterDecodeError::InvalidText("invalid UTF-16LE text: odd length or unpaired surrogate".into())
-        })?;
-        return finish_text(&text);
-    }
-    if bytes.starts_with(&[0xFE, 0xFF]) {
-        let text = utf16_body(bytes, false).ok_or_else(|| {
+        })?)
+    } else if bytes.starts_with(&[0xFE, 0xFF]) {
+        Cow::Owned(utf16_body(bytes, false).ok_or_else(|| {
             RasterDecodeError::InvalidText("invalid UTF-16BE text: odd length or unpaired surrogate".into())
-        })?;
-        return finish_text(&text);
-    }
-    let text = std::str::from_utf8(bytes).map_err(|_| {
-        RasterDecodeError::InvalidText(
-            "not UTF-8 text; UTF-16 requires a byte-order mark and legacy single-byte encodings are refused"
-                .into(),
-        )
-    })?;
-    finish_text(text)
-}
-
-fn finish_text(text: &str) -> Result<String, RasterDecodeError> {
-    if printable_share(text) < 100 - MAX_CONTROL_SHARE_PERCENT {
+        })?)
+    } else {
+        Cow::Borrowed(std::str::from_utf8(bytes).map_err(|_| {
+            RasterDecodeError::InvalidText(
+                "not UTF-8 text; UTF-16 requires a byte-order mark and legacy single-byte encodings are refused"
+                    .into(),
+            )
+        })?)
+    };
+    if printable_share(&text) < 100 - MAX_CONTROL_SHARE_PERCENT {
         return Err(RasterDecodeError::InvalidText(
             "control-character share exceeds the text threshold".into(),
         ));
     }
-    Ok(normalize(text))
+    Ok(text)
 }
 
 fn utf16_body(bytes: &[u8], little_endian: bool) -> Option<String> {
-    let body = bytes.get(2..)?;
-    if body.len() % 2 != 0 {
+    let (pairs, extra) = bytes.get(2..)?.as_chunks::<2>();
+    if !extra.is_empty() {
         return None;
     }
-    let units: Vec<u16> = body
-        .chunks_exact(2)
-        .map(|pair| {
-            if little_endian {
-                u16::from_le_bytes([pair[0], pair[1]])
-            } else {
-                u16::from_be_bytes([pair[0], pair[1]])
-            }
-        })
-        .collect();
-    String::from_utf16(&units).ok()
-}
-
-fn normalize(text: &str) -> String {
-    if !text.contains('\r') {
-        return text.to_owned();
-    }
-    let mut output = String::with_capacity(text.len());
-    let mut chars = text.chars().peekable();
-    while let Some(c) = chars.next() {
-        if c == '\r' {
-            if chars.peek() == Some(&'\n') {
-                chars.next();
-            }
-            output.push('\n');
+    let units = pairs.iter().map(|&pair| {
+        if little_endian {
+            u16::from_le_bytes(pair)
         } else {
-            output.push(c);
+            u16::from_be_bytes(pair)
         }
+    });
+    let mut text = String::with_capacity(pairs.len());
+    for c in char::decode_utf16(units) {
+        text.push(c.ok()?);
     }
-    output
+    Some(text)
 }
 
-/// Share of characters that are not C0/C1 controls and not the replacement
-/// character, in whole percent.
+/// Split at CR first so only the LF immediately after each CR is consumed.
+/// The final empty row is significant for page counts.
+fn normalized_lines(text: &str) -> impl Iterator<Item = &str> {
+    text.split('\r').enumerate().flat_map(|(index, part)| {
+        let part = if index == 0 {
+            part
+        } else {
+            part.strip_prefix('\n').unwrap_or(part)
+        };
+        part.split('\n')
+    })
+}
+
+/// Printable Unicode scalars as a whole percentage before line normalization.
 fn printable_share(text: &str) -> usize {
-    let mut printable = 0usize;
-    let mut total = 0usize;
-    for c in text.chars() {
-        total += 1;
-        if c == '\t' || c == '\n' || c == '\r' || !c.is_control() {
-            printable += 1;
-        }
-    }
-    if total == 0 {
+    if text.is_empty() {
         return 100;
     }
+    let (printable, total) = if text.is_ascii() {
+        let controls = text
+            .bytes()
+            .filter(|b| b.is_ascii_control() && !matches!(b, b'\t' | b'\n' | b'\r'))
+            .count();
+        (text.len() - controls, text.len())
+    } else {
+        let mut printable = 0usize;
+        let mut total = 0usize;
+        for c in text.chars() {
+            total += 1;
+            if !c.is_control() || matches!(c, '\t' | '\n' | '\r') {
+                printable += 1;
+            }
+        }
+        (printable, total)
+    };
     printable.saturating_mul(100).saturating_div(total)
 }
 
@@ -315,6 +316,25 @@ impl TextPage {
     /// Tabs expand to the next tab stop and control characters are shown as `·`;
     /// the decoded text itself is never modified.
     fn wrap_line(&mut self, line: &str) {
+        if !self.selected() && guaranteed_single_row(line) {
+            self.total += 1;
+            return;
+        }
+        if line.len() > MAX_COLUMNS && line.is_ascii() && !line.as_bytes().contains(&b'\t') {
+            // One byte per cell. Only turn the selected rows into display strings.
+            for row in line.as_bytes().chunks(MAX_COLUMNS) {
+                if self.selected() {
+                    self.lines
+                        .push(row.iter().map(|&byte| display_char(char::from(byte))).collect());
+                }
+                self.total += 1;
+            }
+            return;
+        }
+        self.wrap_cells(line);
+    }
+
+    fn wrap_cells(&mut self, line: &str) {
         let mut current = String::new();
         let mut column = 0usize;
         for c in line.chars() {
@@ -332,7 +352,7 @@ impl TextPage {
                 }
                 continue;
             }
-            let c = if c.is_control() { '·' } else { c };
+            let c = display_char(c);
             let width = char_columns(c);
             if column + width > MAX_COLUMNS && column > 0 {
                 self.finish_line(&mut current);
@@ -345,6 +365,24 @@ impl TextPage {
         }
         self.finish_line(&mut current);
     }
+}
+
+/// Every non-tab character occupies at most its UTF-8 byte length in
+/// cells. Each tab adds at most TAB_WIDTH - 1 cells to that upper bound.
+fn guaranteed_single_row(line: &str) -> bool {
+    if line.len() > MAX_COLUMNS {
+        return false;
+    }
+    let mut columns = line.len();
+    if columns <= MAX_COLUMNS / TAB_WIDTH || !line.as_bytes().contains(&b'\t') {
+        return true;
+    }
+    columns += (TAB_WIDTH - 1) * line.bytes().filter(|&b| b == b'\t').count();
+    columns <= MAX_COLUMNS
+}
+
+fn display_char(c: char) -> char {
+    if c.is_control() { '·' } else { c }
 }
 
 fn char_columns(c: char) -> usize {
@@ -425,6 +463,14 @@ mod tests {
         atomic::{AtomicU64, Ordering},
     };
 
+    fn decode_page(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, RasterDecodeError> {
+        Ok(decode_if_text(bytes, request)?.expect("a text candidate"))
+    }
+
+    fn looks_like_text(bytes: &[u8]) -> bool {
+        is_text_candidate(std::path::Path::new("README"), bytes)
+    }
+
     fn page_width() -> u32 {
         (MARGIN * 2.0 + MAX_COLUMNS as f32 * CELL_ADVANCE).ceil() as u32
     }
@@ -449,8 +495,11 @@ mod tests {
         // UTF-8 BOM is stripped, not rendered as a zero-width character.
         let bom = decode_text(b"\xEF\xBB\xBFhi").unwrap();
         assert_eq!(bom, "hi");
+        assert!(matches!(bom, Cow::Borrowed(_)));
         // CRLF and lone CR normalize to one line feed each.
-        assert_eq!(decode_text(b"a\r\nb\rc").unwrap(), "a\nb\nc");
+        let decoded = decode_text(b"a\r\nb\rc").unwrap();
+        assert!(matches!(decoded, Cow::Borrowed(_)));
+        assert_eq!(normalized_lines(&decoded).collect::<Vec<_>>(), ["a", "b", "c"]);
     }
 
     #[test]
@@ -495,6 +544,63 @@ mod tests {
             decode_page(b"\0\0", &DecodeRequest::new("notes.txt")),
             Err(RasterDecodeError::InvalidText(_))
         ));
+    }
+
+    #[test]
+    fn content_routing_keeps_bom_thresholds_and_container_fallbacks() {
+        let blank = decode_page(b"", &DecodeRequest::new("blank.txt")).unwrap();
+        assert_eq!((blank.image_index(), blank.image_count()), (0, 1));
+        let mut request = DecodeRequest::new("README");
+        for bytes in [
+            b"".as_slice(),
+            b"text\0",
+            b" \r\n",
+            b"\xff\xfe\0\0",
+            b"\xfe\xff\xd8\0",
+        ] {
+            assert!(decode_if_text(bytes, &request).unwrap().is_none());
+        }
+        assert!(
+            decode_if_text(b"hello", &DecodeRequest::new("photo.jpg"))
+                .unwrap()
+                .is_none()
+        );
+
+        // The BOM makes the probe pass at exactly 99%. The page must still
+        // reject the stripped body, whose one control is over the threshold.
+        let bytes = format!("\u{feff}{}\u{1}", "x".repeat(98));
+        assert!(is_text_candidate(&request.path, bytes.as_bytes()));
+        assert!(matches!(
+            decode_if_text(bytes.as_bytes(), &request),
+            Err(RasterDecodeError::InvalidText(_))
+        ));
+
+        let source = "word\r\n".repeat(PAGE_LINES);
+        let mut utf16 = vec![0xff, 0xfe];
+        utf16.extend(source.encode_utf16().flat_map(u16::to_le_bytes));
+        request.image_index = 1;
+        for bytes in [source.as_bytes(), &utf16] {
+            let page = decode_if_text(bytes, &request).unwrap().unwrap();
+            assert_eq!((page.image_index(), page.image_count()), (1, 2));
+        }
+    }
+
+    #[test]
+    fn size_limit_precedes_validation_only_for_declared_text() {
+        let oversized = vec![0; MAX_TEXT_BYTES as usize + 1];
+        assert!(matches!(
+            decode_if_text(&oversized, &DecodeRequest::new("data.txt")),
+            Err(RasterDecodeError::Source(DecodeError::InputTooLarge {
+                limit: MAX_TEXT_BYTES,
+                actual,
+                ..
+            })) if actual == MAX_TEXT_BYTES + 1
+        ));
+        assert!(
+            decode_if_text(&oversized, &DecodeRequest::new("README"))
+                .unwrap()
+                .is_none()
+        );
     }
 
     #[test]
@@ -583,6 +689,90 @@ mod tests {
         page.wrap_line("a\u{1}b");
         let controls = page.lines;
         assert_eq!(controls, vec!["a·b".to_owned()]);
+    }
+
+    #[test]
+    fn row_shortcuts_match_full_cell_layout() {
+        let lines = [
+            String::new(),
+            "\t".repeat(MAX_COLUMNS / TAB_WIDTH),
+            "\t".repeat(MAX_COLUMNS / TAB_WIDTH + 1),
+            "漢".repeat(MAX_COLUMNS / 2 + 1),
+            "e\u{0301}".repeat(MAX_COLUMNS),
+            format!("\t{}", "x".repeat(MAX_COLUMNS - TAB_WIDTH)),
+            format!("\t{}\t", "x".repeat(MAX_COLUMNS - TAB_WIDTH)),
+            "x".repeat(MAX_COLUMNS - 1) + "\tZ",
+            "A".repeat(MAX_COLUMNS * PAGE_LINES) + "\u{1}B",
+            "B".repeat(MAX_COLUMNS * 2),
+            "c".repeat(MAX_COLUMNS) + "\t",
+        ];
+        for index in [0, 1, 2, usize::MAX] {
+            let mut page = TextPage::new(index);
+            let mut reference = TextPage::new(index);
+            for line in &lines {
+                page.wrap_line(line);
+                reference.wrap_cells(line);
+                assert_eq!(page.total, reference.total);
+                assert_eq!(page.lines, reference.lines);
+            }
+        }
+    }
+
+    #[test]
+    fn normalized_rows_preserve_empty_and_trailing_lines() {
+        for source in [
+            "",
+            "\r",
+            "\n",
+            "\n\r",
+            "\r\r\n",
+            "\r\nabc\r",
+            "a\rb\nc\r\nd\n\n",
+            "a\r\n\n\r\r",
+        ] {
+            let normalized = source.replace("\r\n", "\n").replace('\r', "\n");
+            assert_eq!(
+                normalized_lines(source).collect::<Vec<_>>(),
+                normalized.split('\n').collect::<Vec<_>>()
+            );
+        }
+    }
+
+    #[test]
+    fn control_threshold_uses_original_character_count() {
+        for (printable, control) in [('a', '\u{7f}'), ('漢', '\u{80}'), ('©', '\u{9f}')] {
+            let mut sample = printable.to_string().repeat(98);
+            sample.push(control);
+            assert!(matches!(
+                decode_text(sample.as_bytes()),
+                Err(RasterDecodeError::InvalidText(_))
+            ));
+            sample.push(printable);
+            assert_eq!(decode_text(sample.as_bytes()).unwrap(), sample);
+        }
+    }
+
+    #[test]
+    fn utf16_surrogates_and_truncated_units_in_both_byte_orders() {
+        let source = "x🌲\r\n漢";
+        for (bom, encode) in [
+            ([255, 254], u16::to_le_bytes as fn(u16) -> [u8; 2]),
+            ([254, 255], u16::to_be_bytes),
+        ] {
+            let mut bytes = bom.to_vec();
+            bytes.extend(source.encode_utf16().flat_map(encode));
+            assert_eq!(decode_text(&bytes).unwrap(), source);
+            bytes.extend(encode(0xd800));
+            assert!(matches!(
+                decode_text(&bytes),
+                Err(RasterDecodeError::InvalidText(_))
+            ));
+            bytes.pop();
+            assert!(matches!(
+                decode_text(&bytes),
+                Err(RasterDecodeError::InvalidText(_))
+            ));
+        }
     }
 
     #[test]

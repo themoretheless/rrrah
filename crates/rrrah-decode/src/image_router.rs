@@ -23,6 +23,11 @@ pub enum DecodedImage {
 /// File-extension candidates for the shipped decoders, not a promise that
 /// every storage/color variant can be decoded or displayed.
 pub fn is_supported_image_path(path: &Path) -> bool {
+    is_supported_container_path(path) || crate::text::has_text_extension(path)
+}
+
+/// Container extensions take precedence over heuristically recognized text.
+pub(crate) fn is_supported_container_path(path: &Path) -> bool {
     is_supported_raw_path(path)
         || path.extension().and_then(|s| s.to_str()).is_some_and(|s| {
             [
@@ -38,7 +43,6 @@ pub fn is_supported_image_path(path: &Path) -> bool {
             .iter()
             .any(|ext| s.eq_ignore_ascii_case(ext))
         })
-        || crate::text::has_text_extension(path)
 }
 
 /// Supported RAW extension candidates. A candidate may still contain an
