@@ -1,14 +1,38 @@
 //! Explicit opaque linear-light gradient histogram recipe. This is a descriptor
 //! primitive, not a SIFT detector or independently qualified copy decision.
+use std::sync::OnceLock;
+
 use crate::{linear::LinearRgbaView, local::LocalError};
 
-// Wider independent lanes are measured on Apple Silicon. Keep other targets
-// on the established four-lane path until separately qualified.
-const FIRST_PASS_LANES: usize = if cfg!(all(target_arch = "aarch64", target_os = "macos")) {
-    16
-} else {
-    4
-};
+fn orient_gauss_weights() -> &'static [[f64; 16]; 16] {
+    static WEIGHTS: OnceLock<[[f64; 16]; 16]> = OnceLock::new();
+    WEIGHTS.get_or_init(|| {
+        let mut table = [[0.0_f64; 16]; 16];
+        for (row, slot_row) in table.iter_mut().enumerate() {
+            let v = f64::from(row as u32) - 8.0;
+            for (col, slot) in slot_row.iter_mut().enumerate() {
+                let u = f64::from(col as u32) - 8.0;
+                *slot = (-(u * u + v * v) / 32.0).exp();
+            }
+        }
+        table
+    })
+}
+
+fn desc_gauss_weights() -> &'static [[f64; 16]; 16] {
+    static WEIGHTS: OnceLock<[[f64; 16]; 16]> = OnceLock::new();
+    WEIGHTS.get_or_init(|| {
+        let mut table = [[0.0_f64; 16]; 16];
+        for (row, slot_row) in table.iter_mut().enumerate() {
+            let v = f64::from(row as u32) - 7.5;
+            for (col, slot) in slot_row.iter_mut().enumerate() {
+                let u = f64::from(col as u32) - 7.5;
+                *slot = (-(u * u + v * v) / 128.0).exp();
+            }
+        }
+        table
+    })
+}
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GradientDescriptor(pub [f64; 128]);
@@ -50,6 +74,7 @@ pub fn gradient_orientation(
         }
         Ok(p[0] * 0.2126 + p[1] * 0.7152 + p[2] * 0.0722)
     };
+    let weights = orient_gauss_weights();
     let mut histogram = [0.; 36];
     for row in 0..16_u32 {
         for col in 0..16_u32 {
@@ -59,8 +84,7 @@ pub fn gradient_orientation(
             let (px, py) = (x - 8 + col, y - 8 + row);
             let gx = sample(px + 1, py)? - sample(px - 1, py)?;
             let gy = sample(px, py + 1)? - sample(px, py - 1)?;
-            let (u, v) = (f64::from(col) - 8., f64::from(row) - 8.);
-            let magnitude = gx.hypot(gy) * (-(u * u + v * v) / 32.).exp();
+            let magnitude = gx.hypot(gy) * weights[row as usize][col as usize];
             let direction = gy.atan2(gx).rem_euclid(std::f64::consts::TAU) * 36. / std::f64::consts::TAU;
             let bin = direction.floor() as usize;
             let fraction = direction - bin as f64;
@@ -283,44 +307,75 @@ fn extract_gradients_selected(
     if cancel() {
         return Err(LocalError::Cancelled);
     }
-    let corners = if let Some((columns, rows, max_per_cell)) = grid {
-        crate::local::extract_spatial(image, local, columns, rows, max_per_cell, &cancel)?
-    } else {
-        crate::local::extract(image, local, &cancel)?
-    };
+    let (gray, width_u, _height_u, corners, all_opaque) =
+        crate::local::detect_corners_with_gray_and_opacity(image, local, grid, &cancel)?;
     let (width, height) = image.dimensions();
     let mut output = Vec::new();
     output
         .try_reserve_exact(corners.len())
         .map_err(|_| LocalError::Budget)?;
-    for corner in corners {
-        if cancel() {
-            return Err(LocalError::Cancelled);
+    let interpolate = recipe == GradientCellRecipe::Interpolated;
+    if all_opaque {
+        debug_assert_eq!(width_u, width as usize);
+        for (x_usize, y_usize) in corners {
+            if cancel() {
+                return Err(LocalError::Cancelled);
+            }
+            let x = u32::try_from(x_usize).map_err(|_| LocalError::Invalid)?;
+            let y = u32::try_from(y_usize).map_err(|_| LocalError::Invalid)?;
+            if x < 13
+                || y < 13
+                || x.checked_add(13).is_none_or(|v| v >= width)
+                || y.checked_add(13).is_none_or(|v| v >= height)
+            {
+                continue;
+            }
+            let corner_pos = [f64::from(x), f64::from(y)];
+            let Some(angle) = gradient_orientation_from_gray(&gray, width, height, [x, y], &cancel)? else {
+                continue;
+            };
+            if let Some(descriptor) = describe_gradient_cells_from_gray(
+                &gray,
+                width,
+                height,
+                corner_pos,
+                1.,
+                angle,
+                interpolate,
+                &cancel,
+            )? {
+                output.push(GradientFeature {
+                    position: corner_pos,
+                    descriptor,
+                });
+            }
         }
-        let [x, y] = corner.position.map(|v| v as u32);
-        if x < 13
-            || y < 13
-            || x.checked_add(13).is_none_or(|v| v >= width)
-            || y.checked_add(13).is_none_or(|v| v >= height)
-        {
-            continue;
-        }
-        let Some(angle) = gradient_orientation(image, [x, y], 256, &cancel)? else {
-            continue;
-        };
-        if let Some(descriptor) = describe_gradient_cells(
-            image,
-            corner.position,
-            1.,
-            angle,
-            256,
-            recipe == GradientCellRecipe::Interpolated,
-            &cancel,
-        )? {
-            output.push(GradientFeature {
-                position: corner.position,
-                descriptor,
-            });
+    } else {
+        for (x_usize, y_usize) in corners {
+            if cancel() {
+                return Err(LocalError::Cancelled);
+            }
+            let x = u32::try_from(x_usize).map_err(|_| LocalError::Invalid)?;
+            let y = u32::try_from(y_usize).map_err(|_| LocalError::Invalid)?;
+            if x < 13
+                || y < 13
+                || x.checked_add(13).is_none_or(|v| v >= width)
+                || y.checked_add(13).is_none_or(|v| v >= height)
+            {
+                continue;
+            }
+            let corner_pos = [f64::from(x), f64::from(y)];
+            let Some(angle) = gradient_orientation(image, [x, y], 256, &cancel)? else {
+                continue;
+            };
+            if let Some(descriptor) =
+                describe_gradient_cells(image, corner_pos, 1., angle, 256, interpolate, &cancel)?
+            {
+                output.push(GradientFeature {
+                    position: corner_pos,
+                    descriptor,
+                });
+            }
         }
     }
     if cancel() {
@@ -749,6 +804,7 @@ mod matching_tests;
 
 // Four independent accumulators preserve each scalar summation order.
 // Incomplete blocks evaluate only actual pairs. No heap scratch or unsafe SIMD.
+#[inline]
 fn distances_four(a: &GradientDescriptor, b: &[GradientFeature]) -> [f64; 4] {
     // No repeated/phantom comparisons in partial blocks.
     if b.len() < 4 {
@@ -1119,11 +1175,17 @@ fn match_gradients_selected_with_scratch<
         if cancel() {
             return Err(LocalError::Cancelled);
         }
+        if feature.position.iter().any(|v| !v.is_finite()) {
+            return Err(LocalError::Invalid);
+        }
         let d = &feature.descriptor.0;
-        if feature.position.iter().any(|v| !v.is_finite())
-            || d.iter().any(|v| !v.is_finite() || *v < 0.)
-            || (d.iter().map(|v| v * v).sum::<f64>() - 1.).abs() > 1e-6
-        {
+        let mut norm_sq = 0.0;
+        let mut has_neg = false;
+        for &v in d {
+            has_neg |= v < 0.0;
+            norm_sq += v * v;
+        }
+        if has_neg || !norm_sq.is_finite() || (norm_sq - 1.0).abs() > 1e-6 {
             return Err(LocalError::Invalid);
         }
         if runner_entries.is_some() {
@@ -1140,14 +1202,30 @@ fn match_gradients_selected_with_scratch<
         }
         return Ok(Vec::new());
     }
-    let allocate = |len| {
-        let mut v = Vec::new();
-        v.try_reserve_exact(len).map_err(|_| LocalError::Budget)?;
-        v.resize(len, (f64::INFINITY, f64::INFINITY, usize::MAX));
-        Ok::<_, LocalError>(v)
+    const STACK_CAP: usize = 32;
+    let init = (f64::INFINITY, f64::INFINITY, usize::MAX);
+    let mut forward_stack = [init; STACK_CAP];
+    let mut forward_heap = Vec::new();
+    let forward: &mut [(f64, f64, usize)] = if left.len() <= STACK_CAP {
+        &mut forward_stack[..left.len()]
+    } else {
+        forward_heap
+            .try_reserve_exact(left.len())
+            .map_err(|_| LocalError::Budget)?;
+        forward_heap.resize(left.len(), init);
+        &mut forward_heap
     };
-    let mut forward = allocate(left.len())?;
-    let mut reverse = allocate(right.len())?;
+    let mut reverse_stack = [init; STACK_CAP];
+    let mut reverse_heap = Vec::new();
+    let reverse: &mut [(f64, f64, usize)] = if right.len() <= STACK_CAP {
+        &mut reverse_stack[..right.len()]
+    } else {
+        reverse_heap
+            .try_reserve_exact(right.len())
+            .map_err(|_| LocalError::Budget)?;
+        reverse_heap.resize(right.len(), init);
+        &mut reverse_heap
+    };
     let mut distance_cache = distance_cache_pairs(left.len(), right.len(), distinct_radius_squared.is_some())
         .and_then(|pairs| make_cache(pairs).filter(|values| values.len() == pairs));
     let contained = distinct_radius_squared.is_some_and(|radius| {
@@ -1174,31 +1252,152 @@ fn match_gradients_selected_with_scratch<
             best.1 = best.1.min(distance);
         }
     };
-    for (i, a) in left.iter().enumerate() {
-        for (block, chunk) in right.chunks(FIRST_PASS_LANES).enumerate() {
-            for _ in chunk {
-                if cancel() {
-                    return Err(LocalError::Cancelled);
+    let first_pass_step = |i: usize,
+                           j_start: usize,
+                           distances: &[f64],
+                           forward: &mut [(f64, f64, usize)],
+                           reverse: &mut [(f64, f64, usize)],
+                           runners: &mut Option<U>,
+                           distance_cache: &mut Option<C>,
+                           right_len: usize,
+                           left_len: usize| {
+        if let Some(cache) = distance_cache.as_mut() {
+            let start = i * right_len + j_start;
+            cache[start..start + distances.len()].copy_from_slice(distances);
+        }
+        if let Some(runners) = runners.as_mut() {
+            for (lane, &distance) in distances.iter().enumerate() {
+                let j = j_start + lane;
+                update_runner(&mut forward[i], &mut runners[i], distance, j);
+                update_runner(&mut reverse[j], &mut runners[left_len + j], distance, i);
+            }
+        } else {
+            for (lane, &distance) in distances.iter().enumerate() {
+                let j = j_start + lane;
+                update(&mut forward[i], distance, j);
+                update(&mut reverse[j], distance, i);
+            }
+        }
+    };
+    if runners.is_none() && distance_cache.is_none() {
+        for (i, a) in left.iter().enumerate() {
+            #[cfg(all(target_arch = "aarch64", target_os = "macos"))]
+            {
+                let mut j_start = 0;
+                let mut chunks16 = right.chunks_exact(16);
+                for chunk in &mut chunks16 {
+                    for _ in chunk {
+                        if cancel() {
+                            return Err(LocalError::Cancelled);
+                        }
+                    }
+                    let distances = distances_sixteen(&a.descriptor, chunk);
+                    for (lane, distance) in distances.into_iter().enumerate() {
+                        let j = j_start + lane;
+                        update(&mut forward[i], distance, j);
+                        update(&mut reverse[j], distance, i);
+                    }
+                    j_start += 16;
+                }
+                for chunk in chunks16.remainder().chunks(4) {
+                    for _ in chunk {
+                        if cancel() {
+                            return Err(LocalError::Cancelled);
+                        }
+                    }
+                    let distances = distances_four(&a.descriptor, chunk);
+                    for (lane, &distance) in distances[..chunk.len()].iter().enumerate() {
+                        let j = j_start + lane;
+                        update(&mut forward[i], distance, j);
+                        update(&mut reverse[j], distance, i);
+                    }
+                    j_start += chunk.len();
                 }
             }
-            #[cfg(all(target_arch = "aarch64", target_os = "macos"))]
-            let distances = distances_sixteen(&a.descriptor, chunk);
             #[cfg(not(all(target_arch = "aarch64", target_os = "macos")))]
-            let distances = distances_four(&a.descriptor, chunk);
-            if let Some(cache) = distance_cache.as_mut() {
-                let start = i * right.len() + block * FIRST_PASS_LANES;
-                cache[start..start + chunk.len()].copy_from_slice(&distances[..chunk.len()]);
+            {
+                for (block, chunk) in right.chunks(4).enumerate() {
+                    for _ in chunk {
+                        if cancel() {
+                            return Err(LocalError::Cancelled);
+                        }
+                    }
+                    let distances = distances_four(&a.descriptor, chunk);
+                    for (lane, &distance) in distances[..chunk.len()].iter().enumerate() {
+                        let j = block * 4 + lane;
+                        update(&mut forward[i], distance, j);
+                        update(&mut reverse[j], distance, i);
+                    }
+                }
             }
-            for (lane, _b) in chunk.iter().enumerate() {
-                let j = block * FIRST_PASS_LANES + lane;
-
-                let distance = distances[lane];
-                if let Some(runners) = runners.as_mut() {
-                    update_runner(&mut forward[i], &mut runners[i], distance, j);
-                    update_runner(&mut reverse[j], &mut runners[left.len() + j], distance, i);
-                } else {
-                    update(&mut forward[i], distance, j);
-                    update(&mut reverse[j], distance, i);
+        }
+    } else {
+        for (i, a) in left.iter().enumerate() {
+            #[cfg(all(target_arch = "aarch64", target_os = "macos"))]
+            {
+                let mut j_start = 0;
+                let mut chunks16 = right.chunks_exact(16);
+                for chunk in &mut chunks16 {
+                    for _ in chunk {
+                        if cancel() {
+                            return Err(LocalError::Cancelled);
+                        }
+                    }
+                    let distances = distances_sixteen(&a.descriptor, chunk);
+                    first_pass_step(
+                        i,
+                        j_start,
+                        &distances,
+                        forward,
+                        reverse,
+                        &mut runners,
+                        &mut distance_cache,
+                        right.len(),
+                        left.len(),
+                    );
+                    j_start += 16;
+                }
+                for chunk in chunks16.remainder().chunks(4) {
+                    for _ in chunk {
+                        if cancel() {
+                            return Err(LocalError::Cancelled);
+                        }
+                    }
+                    let distances = distances_four(&a.descriptor, chunk);
+                    first_pass_step(
+                        i,
+                        j_start,
+                        &distances[..chunk.len()],
+                        forward,
+                        reverse,
+                        &mut runners,
+                        &mut distance_cache,
+                        right.len(),
+                        left.len(),
+                    );
+                    j_start += chunk.len();
+                }
+            }
+            #[cfg(not(all(target_arch = "aarch64", target_os = "macos")))]
+            {
+                for (block, chunk) in right.chunks(4).enumerate() {
+                    for _ in chunk {
+                        if cancel() {
+                            return Err(LocalError::Cancelled);
+                        }
+                    }
+                    let distances = distances_four(&a.descriptor, chunk);
+                    first_pass_step(
+                        i,
+                        block * 4,
+                        &distances[..chunk.len()],
+                        forward,
+                        reverse,
+                        &mut runners,
+                        &mut distance_cache,
+                        right.len(),
+                        left.len(),
+                    );
                 }
             }
         }
@@ -1405,6 +1604,7 @@ fn describe_gradient_cells(
         let bottom = values[2] + (values[3] - values[2]) * tx;
         Ok(top + (bottom - top) * ty)
     };
+    let weights = desc_gauss_weights();
     let (sin, cos) = angle.sin_cos();
     let mut descriptor = [0.; 128];
     for row in 0..16 {
@@ -1417,7 +1617,194 @@ fn describe_gradient_cells(
             let y = position[1] + scale * (u * sin + v * cos);
             let gx = sample(x + scale * cos, y + scale * sin)? - sample(x - scale * cos, y - scale * sin)?;
             let gy = sample(x - scale * sin, y + scale * cos)? - sample(x + scale * sin, y - scale * cos)?;
-            let magnitude = gx.hypot(gy) * (-(u * u + v * v) / 128.).exp();
+            let magnitude = gx.hypot(gy) * weights[row as usize][col as usize];
+            let direction = gy.atan2(gx).rem_euclid(std::f64::consts::TAU) * 8. / std::f64::consts::TAU;
+            let bin = direction.floor() as usize;
+            let fraction = direction - bin as f64;
+            if interpolate {
+                let cx = (f64::from(col) + 0.5) / 4. - 0.5;
+                let cy = (f64::from(row) + 0.5) / 4. - 0.5;
+                let ix = cx.floor() as i32;
+                let iy = cy.floor() as i32;
+                let fx = cx - f64::from(ix);
+                let fy = cy - f64::from(iy);
+                for dy in 0..2 {
+                    for dx in 0..2 {
+                        let xcell = ix + dx;
+                        let ycell = iy + dy;
+                        if !(0..4).contains(&xcell) || !(0..4).contains(&ycell) {
+                            continue;
+                        }
+                        let weight = magnitude
+                            * if dx == 0 { 1. - fx } else { fx }
+                            * if dy == 0 { 1. - fy } else { fy };
+                        let cell = (ycell * 4 + xcell) as usize * 8;
+                        descriptor[cell + bin % 8] += weight * (1. - fraction);
+                        descriptor[cell + (bin + 1) % 8] += weight * fraction;
+                    }
+                }
+            } else {
+                let cell = ((row / 4) * 4 + col / 4) as usize * 8;
+                descriptor[cell + bin % 8] += magnitude * (1. - fraction);
+                descriptor[cell + (bin + 1) % 8] += magnitude * fraction;
+            }
+        }
+    }
+    let normalize = |values: &mut [f64; 128]| {
+        let norm = values.iter().map(|v| v * v).sum::<f64>().sqrt();
+        if norm == 0. || !norm.is_finite() {
+            return false;
+        }
+        for v in values {
+            *v /= norm;
+        }
+        true
+    };
+    if !normalize(&mut descriptor) {
+        if cancel() {
+            return Err(LocalError::Cancelled);
+        }
+        return Ok(None);
+    }
+    for v in &mut descriptor {
+        *v = v.min(0.2);
+    }
+    if !normalize(&mut descriptor) {
+        return Err(LocalError::Invalid);
+    }
+    if cancel() {
+        return Err(LocalError::Cancelled);
+    }
+    Ok(Some(GradientDescriptor(descriptor)))
+}
+
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn gradient_orientation_from_gray(
+    gray: &[f64],
+    width: u32,
+    height: u32,
+    position: [u32; 2],
+    cancel: &impl Fn() -> bool,
+) -> Result<Option<f64>, LocalError> {
+    let [x, y] = position;
+    if x < 9
+        || y < 9
+        || x.checked_add(9).is_none_or(|v| v >= width)
+        || y.checked_add(9).is_none_or(|v| v >= height)
+    {
+        return Err(LocalError::Invalid);
+    }
+    let w = width as usize;
+    let weights = orient_gauss_weights();
+    let mut histogram = [0.; 36];
+    for row in 0..16_u32 {
+        let py = (y - 8 + row) as usize;
+        let row_cur = py * w;
+        let row_prev = (py - 1) * w;
+        let row_next = (py + 1) * w;
+        for col in 0..16_u32 {
+            if cancel() {
+                return Err(LocalError::Cancelled);
+            }
+            let px = (x - 8 + col) as usize;
+            let gx = gray[row_cur + px + 1] - gray[row_cur + px - 1];
+            let gy = gray[row_next + px] - gray[row_prev + px];
+            let magnitude = gx.hypot(gy) * weights[row as usize][col as usize];
+            let direction = gy.atan2(gx).rem_euclid(std::f64::consts::TAU) * 36. / std::f64::consts::TAU;
+            let bin = direction.floor() as usize;
+            let fraction = direction - bin as f64;
+            histogram[bin % 36] += magnitude * (1. - fraction);
+            histogram[(bin + 1) % 36] += magnitude * fraction;
+        }
+    }
+    for _ in 0..6 {
+        if cancel() {
+            return Err(LocalError::Cancelled);
+        }
+        histogram =
+            std::array::from_fn(|i| (histogram[(i + 35) % 36] + histogram[i] + histogram[(i + 1) % 36]) / 3.);
+    }
+    let best = (0..36)
+        .max_by(|&a, &b| histogram[a].total_cmp(&histogram[b]))
+        .unwrap();
+    let peak = histogram[best];
+    if !peak.is_finite() {
+        return Err(LocalError::Invalid);
+    }
+    let tied = histogram.iter().enumerate().any(|(i, &v)| {
+        i != best
+            && i != (best + 1) % 36
+            && i != (best + 35) % 36
+            && (peak - v).abs() <= peak * f64::EPSILON * 8.
+    });
+    let result = if peak == 0. || tied {
+        None
+    } else {
+        let (previous, next) = (histogram[(best + 35) % 36], histogram[(best + 1) % 36]);
+        let denominator = previous - 2. * peak + next;
+        let offset = if denominator == 0. {
+            0.
+        } else {
+            0.5 * (previous - next) / denominator
+        };
+        Some(
+            ((best as f64 + offset.clamp(-0.5, 0.5)) * std::f64::consts::TAU / 36.)
+                .rem_euclid(std::f64::consts::TAU),
+        )
+    };
+    if cancel() {
+        return Err(LocalError::Cancelled);
+    }
+    Ok(result)
+}
+
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::too_many_arguments
+)]
+fn describe_gradient_cells_from_gray(
+    gray: &[f64],
+    width: u32,
+    height: u32,
+    position: [f64; 2],
+    scale: f64,
+    angle: f64,
+    interpolate: bool,
+    cancel: &impl Fn() -> bool,
+) -> Result<Option<GradientDescriptor>, LocalError> {
+    if !scale.is_finite() || scale <= 0. || !angle.is_finite() || position.iter().any(|v| !v.is_finite()) {
+        return Err(LocalError::Invalid);
+    }
+    let w = width as usize;
+    let wf = f64::from(width);
+    let hf = f64::from(height);
+    let sample = |x: f64, y: f64| -> Result<f64, LocalError> {
+        if !x.is_finite() || !y.is_finite() || x < 0. || y < 0. || x + 1. >= wf || y + 1. >= hf {
+            return Err(LocalError::Invalid);
+        }
+        let (ix, iy) = (x.floor() as usize, y.floor() as usize);
+        let (tx, ty) = (x - ix as f64, y - iy as f64);
+        let row0 = iy * w + ix;
+        let row1 = row0 + w;
+        let top = gray[row0] + (gray[row0 + 1] - gray[row0]) * tx;
+        let bottom = gray[row1] + (gray[row1 + 1] - gray[row1]) * tx;
+        Ok(top + (bottom - top) * ty)
+    };
+    let weights = desc_gauss_weights();
+    let (sin, cos) = angle.sin_cos();
+    let mut descriptor = [0.; 128];
+    for row in 0..16 {
+        for col in 0..16 {
+            if cancel() {
+                return Err(LocalError::Cancelled);
+            }
+            let (u, v) = (f64::from(col) - 7.5, f64::from(row) - 7.5);
+            let x = position[0] + scale * (u * cos - v * sin);
+            let y = position[1] + scale * (u * sin + v * cos);
+            let gx = sample(x + scale * cos, y + scale * sin)? - sample(x - scale * cos, y - scale * sin)?;
+            let gy = sample(x - scale * sin, y + scale * cos)? - sample(x + scale * sin, y - scale * cos)?;
+            let magnitude = gx.hypot(gy) * weights[row as usize][col as usize];
             let direction = gy.atan2(gx).rem_euclid(std::f64::consts::TAU) * 8. / std::f64::consts::TAU;
             let bin = direction.floor() as usize;
             let fraction = direction - bin as f64;

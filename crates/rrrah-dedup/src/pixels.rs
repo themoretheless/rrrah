@@ -53,9 +53,29 @@ impl Fingerprint {
             && self.luminance_stddev >= 0.0
     }
 
+    pub(crate) fn is_informative(&self) -> bool {
+        self.valid_statistics() && self.luminance_stddev > 0.001
+    }
+
     /// Compare to the best transform. Always expose low-information inputs.
     /// A caller must qualify thresholds with positive and negative fixtures.
     pub fn compare(&self, other: &Self, allow_transforms: bool) -> Comparison {
+        self.compare_with_informative(
+            self.is_informative(),
+            other,
+            other.is_informative(),
+            allow_transforms,
+        )
+    }
+
+    #[inline]
+    pub(crate) fn compare_with_informative(
+        &self,
+        self_informative: bool,
+        other: &Self,
+        other_informative: bool,
+        allow_transforms: bool,
+    ) -> Comparison {
         let count = if allow_transforms { 8 } else { 1 };
         let v0 = self.variants[0];
         let mut min_distance = u32::MAX;
@@ -76,10 +96,7 @@ impl Fingerprint {
         Comparison {
             distance: if min_distance == u32::MAX { 0 } else { min_distance },
             right_transform: best_transform,
-            informative: self.valid_statistics()
-                && other.valid_statistics()
-                && self.luminance_stddev > 0.001
-                && other.luminance_stddev > 0.001,
+            informative: self_informative && other_informative,
         }
     }
 }

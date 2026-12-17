@@ -133,35 +133,57 @@ fn extract_scales_selected(
                 .ok_or(LocalError::Budget)?;
             let mut pixels = Vec::new();
             pixels.try_reserve_exact(count).map_err(|_| LocalError::Budget)?;
-            for y in 0..h {
-                for x in 0..w {
-                    if cancel() {
-                        return Err(LocalError::Cancelled);
-                    }
-                    if area_taps.is_some() {
+            if area_taps.is_some() {
+                for y in 0..h {
+                    for x in 0..w {
+                        if cancel() {
+                            return Err(LocalError::Cancelled);
+                        }
                         pixels.extend(sample_area(image, x, y, factor, &cancel)?);
-                        continue;
                     }
-                    let sx = ((f64::from(x) + 0.5) * factor - 0.5).clamp(0., f64::from(width - 1));
-                    let sy = ((f64::from(y) + 0.5) * factor - 0.5).clamp(0., f64::from(height - 1));
-                    let ix = sx.floor() as u32;
+                }
+            } else {
+                let samples = image.samples_rgba();
+                let w_usize = width as usize;
+                let max_xf = f64::from(width - 1);
+                let max_yf = f64::from(height - 1);
+                let x_taps: Vec<(usize, usize, f64)> = (0..w)
+                    .map(|x| {
+                        let sx = ((f64::from(x) + 0.5) * factor - 0.5).clamp(0., max_xf);
+                        let ix = sx.floor() as u32;
+                        let ix1 = (ix + 1).min(width - 1) as usize;
+                        (ix as usize, ix1, sx - f64::from(ix))
+                    })
+                    .collect();
+                for y in 0..h {
+                    let sy = ((f64::from(y) + 0.5) * factor - 0.5).clamp(0., max_yf);
                     let iy = sy.floor() as u32;
-                    let dx = sx - f64::from(ix);
                     let dy = sy - f64::from(iy);
-                    let taps = [
-                        (ix, iy, (1. - dx) * (1. - dy)),
-                        ((ix + 1).min(width - 1), iy, dx * (1. - dy)),
-                        (ix, (iy + 1).min(height - 1), (1. - dx) * dy),
-                        ((ix + 1).min(width - 1), (iy + 1).min(height - 1), dx * dy),
-                    ];
-                    let mut p = [0.; 4];
-                    for (tx, ty, weight) in taps {
-                        let source = image.pixel(tx, ty).ok_or(LocalError::Invalid)?;
+                    let om_dy = 1. - dy;
+                    let row0 = iy as usize * w_usize;
+                    let row1 = (iy + 1).min(height - 1) as usize * w_usize;
+                    for &(ix0, ix1, dx) in &x_taps {
+                        if cancel() {
+                            return Err(LocalError::Cancelled);
+                        }
+                        let om_dx = 1. - dx;
+                        let w00 = om_dx * om_dy;
+                        let w10 = dx * om_dy;
+                        let w01 = om_dx * dy;
+                        let w11 = dx * dy;
+                        let s00 = LinearRgbaView::canonical_rgba(&samples[row0 + ix0]);
+                        let s10 = LinearRgbaView::canonical_rgba(&samples[row0 + ix1]);
+                        let s01 = LinearRgbaView::canonical_rgba(&samples[row1 + ix0]);
+                        let s11 = LinearRgbaView::canonical_rgba(&samples[row1 + ix1]);
                         for c in 0..4 {
-                            p[c] += f64::from(f32::from_bits(source[c])) * weight;
+                            let mut acc = 0.;
+                            acc += f64::from(s00[c]) * w00;
+                            acc += f64::from(s10[c]) * w10;
+                            acc += f64::from(s01[c]) * w01;
+                            acc += f64::from(s11[c]) * w11;
+                            pixels.push(acc as f32);
                         }
                     }
-                    pixels.extend(p.map(|v| v as f32));
                 }
             }
             let view =

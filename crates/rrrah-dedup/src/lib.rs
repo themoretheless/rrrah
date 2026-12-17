@@ -151,7 +151,8 @@ pub struct SearchCancelled;
 struct Node {
     hash: u64,
     first_id: u64,
-    other_ids: std::collections::HashSet<u64>,
+    #[allow(clippy::box_collection)] // Keep Node compact in Vec<Node>; most nodes have no collision set.
+    other_ids: Option<Box<std::collections::HashSet<u64>>>,
     children: Vec<(u32, usize)>,
 }
 
@@ -168,7 +169,7 @@ fn new_node(id: u64, hash: u64) -> Node {
     Node {
         hash,
         first_id: id,
-        other_ids: std::collections::HashSet::new(),
+        other_ids: None,
         children: Vec::new(),
     }
 }
@@ -254,18 +255,30 @@ impl HammingIndex {
             }
             let distance = (hash ^ self.nodes[cursor].hash).count_ones();
             if distance == 0 {
-                if self.nodes[cursor].first_id == id || self.nodes[cursor].other_ids.contains(&id) {
+                if self.nodes[cursor].first_id == id
+                    || self.nodes[cursor]
+                        .other_ids
+                        .as_ref()
+                        .is_some_and(|set| set.contains(&id))
+                {
                     return Ok(());
                 }
                 self.admit_entry(max_entries)?;
-                self.nodes[cursor]
-                    .other_ids
-                    .try_reserve(1)
-                    .map_err(|_| IndexError::Budget)?;
-                if cancel() {
-                    return Err(IndexError::Cancelled);
+                if let Some(set) = self.nodes[cursor].other_ids.as_mut() {
+                    set.try_reserve(1).map_err(|_| IndexError::Budget)?;
+                    if cancel() {
+                        return Err(IndexError::Cancelled);
+                    }
+                    set.insert(id);
+                } else {
+                    let mut set = std::collections::HashSet::new();
+                    set.try_reserve(1).map_err(|_| IndexError::Budget)?;
+                    if cancel() {
+                        return Err(IndexError::Cancelled);
+                    }
+                    set.insert(id);
+                    self.nodes[cursor].other_ids = Some(Box::new(set));
                 }
-                self.nodes[cursor].other_ids.insert(id);
                 self.entries += 1;
                 return Ok(());
             }
@@ -364,7 +377,9 @@ impl HammingIndex {
         }
         let radius = radius.min(64);
         let mut stack = Vec::new();
-        local::reserve_slot(&mut stack, self.nodes.len()).map_err(|_| IndexError::Budget)?;
+        stack
+            .try_reserve_exact(64.min(self.nodes.len()))
+            .map_err(|_| IndexError::Budget)?;
         stack.push(0);
         while let Some(cursor) = stack.pop() {
             if cancel() {
@@ -377,7 +392,9 @@ impl HammingIndex {
             let node = &self.nodes[cursor];
             let distance = (hash ^ node.hash).count_ones();
             if distance <= radius {
-                for id in std::iter::once(node.first_id).chain(node.other_ids.iter().copied()) {
+                for id in std::iter::once(node.first_id)
+                    .chain(node.other_ids.iter().flat_map(|s| s.iter().copied()))
+                {
                     if cancel() {
                         return Err(IndexError::Cancelled);
                     }

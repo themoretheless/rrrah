@@ -52,18 +52,17 @@ pub fn calibrate_rank_exposure_into<'a>(
         return Err(ExposureError::Budget);
     }
     let mut exposure = measure_rank_exposure(image, pixels, &cancel)?;
-    for y in 0..height {
-        for x in 0..width {
-            if cancel() {
-                return Err(ExposureError::Cancelled);
-            }
-            let p = image.rgba(x, y).ok_or(ExposureError::UnsupportedPixels)?;
-            let offset = ((u64::from(y) * u64::from(width) + u64::from(x)) * 4) as usize;
-            for channel in 0..3 {
-                scratch[offset + channel] = (f64::from(p[channel]) * exposure.gain) as f32;
-            }
-            scratch[offset + 3] = 1.0;
+    let samples = image.samples_rgba();
+    for (offset_idx, raw) in samples.iter().enumerate() {
+        if cancel() {
+            return Err(ExposureError::Cancelled);
         }
+        let p = LinearRgbaView::canonical_rgba(raw);
+        let offset = offset_idx * 4;
+        for channel in 0..3 {
+            scratch[offset + channel] = (f64::from(p[channel]) * exposure.gain) as f32;
+        }
+        scratch[offset + 3] = 1.0;
     }
     let view = LinearRgbaView::new(width, height, scratch, pixels, &cancel).map_err(|e| match e {
         crate::pixels::PixelError::Cancelled => ExposureError::Cancelled,
@@ -92,18 +91,16 @@ pub fn measure_rank_exposure(
         return Err(ExposureError::Budget);
     }
     let mut peak = 0.0_f64;
-    for y in 0..height {
-        for x in 0..width {
-            if cancel() {
-                return Err(ExposureError::Cancelled);
-            }
-            let p = image.rgba(x, y).ok_or(ExposureError::UnsupportedPixels)?;
-            if p[3] != 1.0 || p[..3].iter().any(|v| !v.is_finite() || *v < 0.0) {
-                return Err(ExposureError::UnsupportedPixels);
-            }
-            for value in &p[..3] {
-                peak = peak.max(f64::from(*value));
-            }
+    for raw in image.samples_rgba() {
+        if cancel() {
+            return Err(ExposureError::Cancelled);
+        }
+        let p = LinearRgbaView::canonical_rgba(raw);
+        if p[3] != 1.0 || p[..3].iter().any(|v| !v.is_finite() || *v < 0.0) {
+            return Err(ExposureError::UnsupportedPixels);
+        }
+        for value in &p[..3] {
+            peak = peak.max(f64::from(*value));
         }
     }
     if cancel() {

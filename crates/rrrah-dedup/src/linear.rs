@@ -49,6 +49,16 @@ impl<'a> LinearRgbaView<'a> {
         self.samples.as_chunks::<4>().0.get(index).map(canonical)
     }
 
+    #[inline]
+    pub(crate) fn samples_rgba(&self) -> &[[f32; 4]] {
+        self.samples.as_chunks::<4>().0
+    }
+
+    #[inline]
+    pub(crate) fn canonical_rgba(rgba: &[f32; 4]) -> [f32; 4] {
+        canonical(rgba).map(f32::from_bits)
+    }
+
     /// Validate dimensions, allocation budget, finite samples and alpha.
     ///
     /// # Errors

@@ -1,8 +1,76 @@
 //! Ordinal luminance candidates; original linear pixels remain verification evidence.
 use crate::{
     linear::LinearRgbaView,
-    local::{Feature, FeatureRecipe, LocalError, LocalPolicy, extract_multiscale_oriented},
+    local::{Feature, FeatureRecipe, LocalError, LocalPolicy, extract_multiscale_oriented_from_gray},
 };
+
+#[inline]
+const fn f64_total_key(v: f64) -> u64 {
+    let bits = v.to_bits();
+    if (bits >> 63) != 0 {
+        !bits
+    } else {
+        bits ^ (1_u64 << 63)
+    }
+}
+
+fn radix_sort_intensity(order: &mut [(u64, u32)]) -> Result<(), LocalError> {
+    let len = order.len();
+    if len <= 1 {
+        return Ok(());
+    }
+    let mut scratch = Vec::new();
+    scratch.try_reserve_exact(len).map_err(|_| LocalError::Budget)?;
+    scratch.resize(len, (0_u64, 0_u32));
+
+    let mut src_is_order = true;
+    for shift in [0_u32, 11, 22, 33, 44, 55] {
+        let mask = 0x7FF_u64;
+        let src: &[(u64, u32)] = if src_is_order { order } else { &scratch };
+        let mut counts = [0_u32; 2048];
+        let mut first_bucket = usize::MAX;
+        let mut seen_multiple = false;
+        for &(key, _) in src {
+            let bucket = ((key >> shift) & mask) as usize;
+            counts[bucket] += 1;
+            if first_bucket == usize::MAX {
+                first_bucket = bucket;
+            } else if bucket != first_bucket {
+                seen_multiple = true;
+            }
+        }
+        if !seen_multiple {
+            continue;
+        }
+        let mut acc = 0_u32;
+        for count in &mut counts {
+            let c = *count;
+            *count = acc;
+            acc += c;
+        }
+        if src_is_order {
+            for &(key, index) in order.iter() {
+                let bucket = ((key >> shift) & mask) as usize;
+                let dst = counts[bucket] as usize;
+                counts[bucket] = dst as u32 + 1;
+                scratch[dst] = (key, index);
+            }
+        } else {
+            for &(key, index) in &scratch {
+                let bucket = ((key >> shift) & mask) as usize;
+                let dst = counts[bucket] as usize;
+                counts[bucket] = dst as u32 + 1;
+                order[dst] = (key, index);
+            }
+        }
+        src_is_order = !src_is_order;
+    }
+    if !src_is_order {
+        order.copy_from_slice(&scratch);
+    }
+    Ok(())
+}
+
 /// Extract oriented multiscale BRIEF from global luminance ranks. A strictly
 /// increasing neutral opaque transfer preserves ranks; RGB channel transforms,
 /// changed crops and quantization are not promised invariant. The recipe is
@@ -28,51 +96,101 @@ pub fn extract_rank_oriented(
         return Err(LocalError::Budget);
     }
     let count = usize::try_from(count).map_err(|_| LocalError::Budget)?;
-    let mut order = Vec::new();
-    order.try_reserve_exact(count).map_err(|_| LocalError::Budget)?;
-    let mut ranked = Vec::new();
-    ranked
-        .try_reserve_exact(count.checked_mul(4).ok_or(LocalError::Budget)?)
-        .map_err(|_| LocalError::Budget)?;
-    for y in 0..height {
-        for x in 0..width {
+    let samples = image.samples_rgba();
+    if samples.len() != count {
+        return Err(LocalError::Invalid);
+    }
+    let mut gray = Vec::new();
+    gray.try_reserve_exact(count).map_err(|_| LocalError::Budget)?;
+    gray.resize(count, 0.0_f64);
+
+    if let Ok(count_u32) = u32::try_from(count) {
+        let _ = count_u32;
+        let mut order = Vec::new();
+        order.try_reserve_exact(count).map_err(|_| LocalError::Budget)?;
+        for (index, raw) in samples.iter().enumerate() {
             if cancel() {
                 return Err(LocalError::Cancelled);
             }
-            let p = image.rgba(x, y).ok_or(LocalError::Invalid)?;
+            let p = LinearRgbaView::canonical_rgba(raw);
             let intensity = (f64::from(p[0]) * 0.2126 + f64::from(p[1]) * 0.7152 + f64::from(p[2]) * 0.0722)
                 * f64::from(p[3]);
-            order.push((intensity, ranked.len() / 4));
-            ranked.extend_from_slice(&[0.0, 0.0, 0.0, p[3]]);
+            order.push((f64_total_key(intensity), index as u32));
         }
-    }
-    order.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
-    if cancel() {
-        return Err(LocalError::Cancelled);
-    }
-    let mut begin = 0;
-    while begin < count {
+        radix_sort_intensity(&mut order)?;
         if cancel() {
             return Err(LocalError::Cancelled);
         }
-        let mut end = begin + 1;
-        while end < count && order[end].0.total_cmp(&order[begin].0).is_eq() {
-            end += 1;
-        }
-        #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
-        let rank = (f64::midpoint(begin as f64, end as f64) / count as f64) as f32;
-        for &(_, index) in &order[begin..end] {
+        let mut begin = 0;
+        while begin < count {
             if cancel() {
                 return Err(LocalError::Cancelled);
             }
-            ranked[index * 4..index * 4 + 3].fill(rank);
+            let key_begin = order[begin].0;
+            let mut end = begin + 1;
+            while end < count && order[end].0 == key_begin {
+                end += 1;
+            }
+            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+            let rank = f64::from((f64::midpoint(begin as f64, end as f64) / count as f64) as f32);
+            let luma_base = rank * 0.2126 + rank * 0.7152 + rank * 0.0722;
+            for &(_, index_u32) in &order[begin..end] {
+                if cancel() {
+                    return Err(LocalError::Cancelled);
+                }
+                let index = index_u32 as usize;
+                let alpha = LinearRgbaView::canonical_rgba(&samples[index])[3];
+                gray[index] = luma_base * f64::from(alpha);
+            }
+            begin = end;
         }
-        begin = end;
+    } else {
+        let mut order = Vec::new();
+        order.try_reserve_exact(count).map_err(|_| LocalError::Budget)?;
+        for (index, raw) in samples.iter().enumerate() {
+            if cancel() {
+                return Err(LocalError::Cancelled);
+            }
+            let p = LinearRgbaView::canonical_rgba(raw);
+            let intensity = (f64::from(p[0]) * 0.2126 + f64::from(p[1]) * 0.7152 + f64::from(p[2]) * 0.0722)
+                * f64::from(p[3]);
+            order.push((intensity, index));
+        }
+        order.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+        if cancel() {
+            return Err(LocalError::Cancelled);
+        }
+        let mut begin = 0;
+        while begin < count {
+            if cancel() {
+                return Err(LocalError::Cancelled);
+            }
+            let mut end = begin + 1;
+            while end < count && order[end].0.total_cmp(&order[begin].0).is_eq() {
+                end += 1;
+            }
+            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+            let rank = f64::from((f64::midpoint(begin as f64, end as f64) / count as f64) as f32);
+            let luma_base = rank * 0.2126 + rank * 0.7152 + rank * 0.0722;
+            for &(_, index) in &order[begin..end] {
+                if cancel() {
+                    return Err(LocalError::Cancelled);
+                }
+                let alpha = LinearRgbaView::canonical_rgba(&samples[index])[3];
+                gray[index] = luma_base * f64::from(alpha);
+            }
+            begin = end;
+        }
     }
-    drop(order);
-    let view = LinearRgbaView::new(width, height, &ranked, policy.max_pixels, &cancel)
-        .map_err(|_| LocalError::Invalid)?;
-    let mut features = extract_multiscale_oriented(&view, policy, &cancel)?;
+
+    let mut features = extract_multiscale_oriented_from_gray(
+        &gray,
+        width as usize,
+        height as usize,
+        policy,
+        FeatureRecipe::RankOrientedScaleBriefV1,
+        &cancel,
+    )?;
     for feature in &mut features {
         feature.recipe = FeatureRecipe::RankOrientedScaleBriefV1;
     }

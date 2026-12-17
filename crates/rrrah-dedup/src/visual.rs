@@ -6,7 +6,7 @@ use crate::{
     HammingIndex, IndexError,
     pixels::{Comparison, Fingerprint},
 };
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum VisualError {
@@ -28,8 +28,8 @@ pub struct VisualCandidate {
 /// exactly one recipe. Internal slots avoid arithmetic on application ids.
 #[derive(Debug)]
 pub struct VisualIndex {
-    entries: HashMap<u64, Fingerprint>,
-    slots: Vec<u64>,
+    entries: Vec<(u64, Fingerprint, bool)>,
+    slots: Vec<usize>,
     channels: [HammingIndex; 4],
 }
 
@@ -45,21 +45,23 @@ impl VisualIndex {
         cancel: impl Fn() -> bool,
     ) -> Result<Self, VisualError> {
         let mut index = Self {
-            entries: HashMap::new(),
+            entries: Vec::new(),
             slots: Vec::new(),
             channels: std::array::from_fn(|_| HammingIndex::new()),
         };
+        let mut seen_ids = HashSet::new();
         for (id, fingerprint) in entries {
             if cancel() {
                 return Err(VisualError::Cancelled);
             }
-            if index.entries.contains_key(&id) {
+            if !seen_ids.insert(id) {
                 return Err(VisualError::DuplicateId);
             }
             if index.entries.len() >= max_entries {
                 return Err(VisualError::Budget);
             }
-            index.entries.try_reserve(1).map_err(|_| VisualError::Budget)?;
+            let entry_idx = index.entries.len();
+            crate::local::reserve_slot(&mut index.entries, max_entries).map_err(|_| VisualError::Budget)?;
             for (variant_index, variant) in fingerprint.variants.iter().copied().enumerate() {
                 if cancel() {
                     return Err(VisualError::Cancelled);
@@ -72,7 +74,7 @@ impl VisualIndex {
                 let slot = u64::try_from(index.slots.len()).map_err(|_| VisualError::Budget)?;
                 crate::local::reserve_slot(&mut index.slots, max_entries.saturating_mul(8))
                     .map_err(|_| VisualError::Budget)?;
-                index.slots.push(id);
+                index.slots.push(entry_idx);
                 for (channel, hash) in index.channels.iter_mut().zip(variant) {
                     channel
                         .try_insert_with_cancel(slot, hash, max_entries.saturating_mul(8), &cancel)
@@ -82,7 +84,8 @@ impl VisualIndex {
                         })?;
                 }
             }
-            index.entries.insert(id, fingerprint);
+            let informative = fingerprint.is_informative();
+            index.entries.push((id, fingerprint, informative));
         }
         if cancel() {
             return Err(VisualError::Cancelled);
@@ -106,13 +109,19 @@ impl VisualIndex {
         cancel: impl Fn() -> bool,
     ) -> Result<Vec<VisualCandidate>, VisualError> {
         let radius = radius.min(256);
-        if radius == 256 {
+        if radius == 256 || (radius / 4 >= 12 && self.entries.len() <= 2_048) {
             return self.search_all(query, radius, allow_transforms, cancel);
         }
         // Bound total tree visits, child checks and collision-bucket emissions.
         // Exhaustion switches to complete comparison; allocation errors do not.
         let mut remaining = self.entries.len().saturating_mul(4);
-        let mut ids = HashSet::new();
+        let word_count = self.entries.len().div_ceil(64);
+        let mut seen_words = Vec::new();
+        seen_words
+            .try_reserve_exact(word_count)
+            .map_err(|_| VisualError::Budget)?;
+        seen_words.resize(word_count, 0_u64);
+        let mut ordered = Vec::new();
         for (channel, hash) in self.channels.iter().zip(query.variants[0]) {
             if cancel() {
                 return Err(VisualError::Cancelled);
@@ -131,32 +140,32 @@ impl VisualIndex {
                     return Err(VisualError::Cancelled);
                 }
                 if let Ok(slot) = usize::try_from(hit.id)
-                    && let Some(&id) = self.slots.get(slot)
-                    && !ids.contains(&id)
+                    && let Some(&entry_idx) = self.slots.get(slot)
                 {
-                    ids.try_reserve(1).map_err(|_| VisualError::Budget)?;
-                    ids.insert(id);
+                    let word_idx = entry_idx >> 6;
+                    let mask = 1_u64 << (entry_idx & 63);
+                    if (seen_words[word_idx] & mask) == 0 {
+                        seen_words[word_idx] |= mask;
+                        crate::local::reserve_slot(&mut ordered, self.entries.len())
+                            .map_err(|_| VisualError::Budget)?;
+                        ordered.push(entry_idx);
+                    }
                 }
             }
         }
-        let mut ordered = Vec::new();
-        ordered
-            .try_reserve_exact(ids.len())
-            .map_err(|_| VisualError::Budget)?;
-        ordered.extend(ids);
-        ordered.sort_unstable();
+        ordered.sort_unstable_by_key(|&idx| self.entries[idx].0);
+        let q_inf = query.is_informative();
         let mut matches = Vec::new();
-        for id in ordered {
+        for entry_idx in ordered {
             if cancel() {
                 return Err(VisualError::Cancelled);
             }
-            if let Some(other) = self.entries.get(&id) {
-                let evidence = query.compare(other, allow_transforms);
-                if evidence.distance <= radius {
-                    crate::local::reserve_slot(&mut matches, self.entries.len())
-                        .map_err(|_| VisualError::Budget)?;
-                    matches.push(VisualCandidate { id, evidence });
-                }
+            let (id, ref other, other_inf) = self.entries[entry_idx];
+            let evidence = query.compare_with_informative(q_inf, other, other_inf, allow_transforms);
+            if evidence.distance <= radius {
+                crate::local::reserve_slot(&mut matches, self.entries.len())
+                    .map_err(|_| VisualError::Budget)?;
+                matches.push(VisualCandidate { id, evidence });
             }
         }
         matches.sort_unstable_by_key(|candidate| (candidate.evidence.distance, candidate.id));
@@ -172,16 +181,17 @@ impl VisualIndex {
         allow_transforms: bool,
         cancel: impl Fn() -> bool,
     ) -> Result<Vec<VisualCandidate>, VisualError> {
+        let q_inf = query.is_informative();
         let mut matches = Vec::new();
-        for (&id, other) in &self.entries {
+        for (id, other, other_inf) in &self.entries {
             if cancel() {
                 return Err(VisualError::Cancelled);
             }
-            let evidence = query.compare(other, allow_transforms);
+            let evidence = query.compare_with_informative(q_inf, other, *other_inf, allow_transforms);
             if evidence.distance <= radius {
                 crate::local::reserve_slot(&mut matches, self.entries.len())
                     .map_err(|_| VisualError::Budget)?;
-                matches.push(VisualCandidate { id, evidence });
+                matches.push(VisualCandidate { id: *id, evidence });
             }
         }
         matches.sort_unstable_by_key(|candidate| (candidate.evidence.distance, candidate.id));

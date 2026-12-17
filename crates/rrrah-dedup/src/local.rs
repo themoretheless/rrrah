@@ -55,7 +55,20 @@ pub fn extract(
     policy: LocalPolicy,
     cancel: impl Fn() -> bool,
 ) -> Result<Vec<Feature>, LocalError> {
-    extract_selected(image, policy, None, &cancel, false)
+    extract_selected(image, policy, None, &cancel)
+}
+
+fn validate_grid(grid: Option<(usize, usize, usize)>, max_features: usize) -> Result<(), LocalError> {
+    if let Some((columns, rows, max_per_cell)) = grid {
+        if columns == 0 || rows == 0 || max_per_cell == 0 {
+            return Err(LocalError::Invalid);
+        }
+        let cells = columns.checked_mul(rows).ok_or(LocalError::Budget)?;
+        if cells > max_features {
+            return Err(LocalError::Budget);
+        }
+    }
+    Ok(())
 }
 
 /// Native corner/BRIEF extraction with an independent quota per spatial cell.
@@ -72,14 +85,8 @@ pub fn extract_spatial(
     max_per_cell: usize,
     cancel: impl Fn() -> bool,
 ) -> Result<Vec<Feature>, LocalError> {
-    if columns == 0 || rows == 0 || max_per_cell == 0 {
-        return Err(LocalError::Invalid);
-    }
-    let cells = columns.checked_mul(rows).ok_or(LocalError::Budget)?;
-    if cells > policy.max_features {
-        return Err(LocalError::Budget);
-    }
-    extract_selected(image, policy, Some((columns, rows, max_per_cell)), &cancel, false)
+    validate_grid(Some((columns, rows, max_per_cell)), policy.max_features)?;
+    extract_selected(image, policy, Some((columns, rows, max_per_cell)), &cancel)
 }
 
 /// Spatial quotas bound how many strong corners one region can contribute.
@@ -96,22 +103,42 @@ pub fn extract_spatial_oriented(
     max_per_cell: usize,
     cancel: impl Fn() -> bool,
 ) -> Result<Vec<Feature>, LocalError> {
-    if columns == 0 || rows == 0 || max_per_cell == 0 {
-        return Err(LocalError::Invalid);
-    }
-    let cells = columns.checked_mul(rows).ok_or(LocalError::Budget)?;
-    if cells > policy.max_features {
-        return Err(LocalError::Budget);
-    }
-    let features = extract_selected(image, policy, Some((columns, rows, max_per_cell)), &cancel, false)?;
-    oriented_from_features(
-        image,
-        features,
+    validate_grid(Some((columns, rows, max_per_cell)), policy.max_features)?;
+    let (gray, w, h, selected) =
+        detect_corners_with_gray(image, policy, Some((columns, rows, max_per_cell)), &cancel, false)?;
+    oriented_from_corners(
+        &gray,
+        w,
+        h,
+        &selected,
         &[0.75, 1.0, 1.25, 1.5],
         FeatureRecipe::OrientedScaleBriefV1,
         &cancel,
-        false,
     )
+}
+
+pub(crate) fn detect_corners_with_gray_and_opacity(
+    image: &LinearRgbaView<'_>,
+    policy: LocalPolicy,
+    grid: Option<(usize, usize, usize)>,
+    cancel: &impl Fn() -> bool,
+) -> Result<(Vec<f64>, usize, usize, Vec<(usize, usize)>, bool), LocalError> {
+    detect_corners_with_gray_inner(image, policy, grid, cancel, false)
+}
+
+pub(crate) fn extract_multiscale_oriented_from_gray(
+    gray: &[f64],
+    w: usize,
+    h: usize,
+    policy: LocalPolicy,
+    recipe: FeatureRecipe,
+    cancel: &impl Fn() -> bool,
+) -> Result<Vec<Feature>, LocalError> {
+    if !policy.minimum_corner_score.is_finite() || policy.minimum_corner_score < 0.0 {
+        return Err(LocalError::Invalid);
+    }
+    let selected = detect_corners_from_gray(gray, w, h, policy, None, cancel)?;
+    oriented_from_corners(gray, w, h, &selected, &[0.75, 1.0, 1.25, 1.5], recipe, cancel)
 }
 
 // Grow detector buffers fallibly, requesting no more elements than the
@@ -129,14 +156,55 @@ pub(crate) fn reserve_slot<T>(items: &mut Vec<T>, limit: usize) -> Result<(), Lo
     Ok(())
 }
 
-#[allow(clippy::too_many_lines)] // Keep detector scores, suppression and spatial admission together.
 fn extract_selected(
     image: &LinearRgbaView<'_>,
     policy: LocalPolicy,
     grid: Option<(usize, usize, usize)>,
     cancel: &impl Fn() -> bool,
-    reflected: bool,
 ) -> Result<Vec<Feature>, LocalError> {
+    let (gray, w, _h, selected) = detect_corners_with_gray(image, policy, grid, cancel, false)?;
+    let mut features = Vec::new();
+    features
+        .try_reserve_exact(selected.len())
+        .map_err(|_| LocalError::Budget)?;
+    for (x, y) in selected {
+        let variants = descriptors(&gray, w, x, y, cancel)?;
+        features.push(Feature {
+            recipe: FeatureRecipe::QuarterTurnBriefV1,
+            position: [
+                f64::from(u32::try_from(x).map_err(|_| LocalError::Invalid)?),
+                f64::from(u32::try_from(y).map_err(|_| LocalError::Invalid)?),
+            ],
+            descriptor: variants[0],
+            quarter_turns: [variants[1], variants[2], variants[3]],
+        });
+    }
+    if cancel() {
+        return Err(LocalError::Cancelled);
+    }
+    Ok(features)
+}
+
+fn detect_corners_with_gray(
+    image: &LinearRgbaView<'_>,
+    policy: LocalPolicy,
+    grid: Option<(usize, usize, usize)>,
+    cancel: &impl Fn() -> bool,
+    reflected: bool,
+) -> Result<(Vec<f64>, usize, usize, Vec<(usize, usize)>), LocalError> {
+    let (gray, w, h, selected, _all_opaque) =
+        detect_corners_with_gray_inner(image, policy, grid, cancel, reflected)?;
+    Ok((gray, w, h, selected))
+}
+
+fn detect_corners_with_gray_inner(
+    image: &LinearRgbaView<'_>,
+    policy: LocalPolicy,
+    grid: Option<(usize, usize, usize)>,
+    cancel: &impl Fn() -> bool,
+    reflected: bool,
+) -> Result<(Vec<f64>, usize, usize, Vec<(usize, usize)>, bool), LocalError> {
+    validate_grid(grid, policy.max_features)?;
     if !policy.minimum_corner_score.is_finite() || policy.minimum_corner_score < 0.0 {
         return Err(LocalError::Invalid);
     }
@@ -146,47 +214,113 @@ fn extract_selected(
         return Err(LocalError::Budget);
     }
     let length = usize::try_from(pixels).map_err(|_| LocalError::Budget)?;
+    let samples = image.samples_rgba();
+    if samples.len() != length {
+        return Err(LocalError::Invalid);
+    }
     let mut gray = Vec::new();
     gray.try_reserve_exact(length).map_err(|_| LocalError::Budget)?;
-    for y in 0..height {
-        for x in 0..width {
-            if cancel() {
-                return Err(LocalError::Cancelled);
-            }
-            let p = image
-                .pixel(if reflected { width - 1 - x } else { x }, y)
-                .ok_or(LocalError::Invalid)?
-                .map(|v| f64::from(f32::from_bits(v)));
-            gray.push((p[0] * 0.2126 + p[1] * 0.7152 + p[2] * 0.0722) * p[3]);
-        }
-    }
     let w = usize::try_from(width).map_err(|_| LocalError::Budget)?;
     let h = usize::try_from(height).map_err(|_| LocalError::Budget)?;
-    let mut corners = Vec::new();
-    for y in 10..h.saturating_sub(10) {
-        for x in 10..w.saturating_sub(10) {
+    let mut all_opaque = true;
+    if !reflected {
+        for raw in samples {
             if cancel() {
                 return Err(LocalError::Cancelled);
             }
-            let mut tensor = [0.0; 3];
-            for sy in y - 1..=y + 1 {
-                for sx in x - 1..=x + 1 {
-                    let gx = (gray[sy * w + sx + 1] - gray[sy * w + sx - 1]) / 2.0;
-                    let gy = (gray[(sy + 1) * w + sx] - gray[(sy - 1) * w + sx]) / 2.0;
-                    tensor[0] += gx * gx;
-                    tensor[1] += gy * gy;
-                    tensor[2] += gx * gy;
+            let p = LinearRgbaView::canonical_rgba(raw);
+            if p[3].to_bits() != 1.0_f32.to_bits() {
+                all_opaque = false;
+            }
+            gray.push(
+                (f64::from(p[0]) * 0.2126 + f64::from(p[1]) * 0.7152 + f64::from(p[2]) * 0.0722)
+                    * f64::from(p[3]),
+            );
+        }
+    } else {
+        for row in samples.chunks_exact(w) {
+            for raw in row.iter().rev() {
+                if cancel() {
+                    return Err(LocalError::Cancelled);
                 }
+                let p = LinearRgbaView::canonical_rgba(raw);
+                if p[3].to_bits() != 1.0_f32.to_bits() {
+                    all_opaque = false;
+                }
+                gray.push(
+                    (f64::from(p[0]) * 0.2126 + f64::from(p[1]) * 0.7152 + f64::from(p[2]) * 0.0722)
+                        * f64::from(p[3]),
+                );
             }
-            let score = (tensor[0] + tensor[1] - (tensor[0] - tensor[1]).hypot(2.0 * tensor[2])) / 2.0;
-            if score <= policy.minimum_corner_score {
-                continue;
+        }
+    }
+    let selected = detect_corners_from_gray(&gray, w, h, policy, grid, cancel)?;
+    Ok((gray, w, h, selected, all_opaque))
+}
+
+#[allow(clippy::too_many_lines)] // Keep detector scores, suppression and spatial admission together.
+fn detect_corners_from_gray(
+    gray: &[f64],
+    w: usize,
+    h: usize,
+    policy: LocalPolicy,
+    grid: Option<(usize, usize, usize)>,
+    cancel: &impl Fn() -> bool,
+) -> Result<Vec<(usize, usize)>, LocalError> {
+    let mut corners = Vec::new();
+    if w > 20 && h > 20 {
+        let gw = w - 18;
+        let gh = h - 18;
+        let mut grad_products = Vec::new();
+        grad_products
+            .try_reserve_exact(gw * gh)
+            .map_err(|_| LocalError::Budget)?;
+        for sy in 9..h - 9 {
+            let row = sy * w;
+            let prev_row = (sy - 1) * w;
+            let next_row = (sy + 1) * w;
+            for sx in 9..w - 9 {
+                let gx = (gray[row + sx + 1] - gray[row + sx - 1]) * 0.5;
+                let gy = (gray[next_row + sx] - gray[prev_row + sx]) * 0.5;
+                grad_products.push([gx * gx, gy * gy, gx * gy]);
             }
-            if corners.len() >= policy.max_candidates {
-                return Err(LocalError::Budget);
+        }
+        let score_limit_2 = 2.0 * policy.minimum_corner_score;
+        for y in 10..h - 10 {
+            let gy_base = y - 1 - 9;
+            for x in 10..w - 10 {
+                if cancel() {
+                    return Err(LocalError::Cancelled);
+                }
+                let gx_base = x - 1 - 9;
+                let mut tensor = [0.0_f64; 3];
+                for dy in 0..3 {
+                    let row = &grad_products[(gy_base + dy) * gw + gx_base..];
+                    tensor[0] += row[0][0] + row[1][0] + row[2][0];
+                    tensor[1] += row[0][1] + row[1][1] + row[2][1];
+                    tensor[2] += row[0][2] + row[1][2] + row[2][2];
+                }
+                let trace = tensor[0] + tensor[1];
+                if trace <= score_limit_2 {
+                    continue;
+                }
+                let diff = tensor[0] - tensor[1];
+                let cross = 2.0 * tensor[2];
+                let mag = if diff.abs().max(cross.abs()) > 1e-100 && diff.abs().max(cross.abs()) < 1e100 {
+                    (diff * diff + cross * cross).sqrt()
+                } else {
+                    diff.hypot(cross)
+                };
+                let score = (trace - mag) * 0.5;
+                if score <= policy.minimum_corner_score {
+                    continue;
+                }
+                if corners.len() >= policy.max_candidates {
+                    return Err(LocalError::Budget);
+                }
+                reserve_slot(&mut corners, policy.max_candidates)?;
+                corners.push((score, x, y));
             }
-            reserve_slot(&mut corners, policy.max_candidates)?;
-            corners.push((score, x, y));
         }
     }
     corners.sort_unstable_by(|a, b| b.0.total_cmp(&a.0).then_with(|| (a.2, a.1).cmp(&(b.2, b.1))));
@@ -201,12 +335,11 @@ fn extract_selected(
     } else {
         None
     };
-    let mut features = Vec::new();
     for (_, x, y) in corners {
         if cancel() {
             return Err(LocalError::Cancelled);
         }
-        if features.len() >= policy.max_features {
+        if selected.len() >= policy.max_features {
             break;
         }
         let cell = if let Some((columns, rows, _)) = grid {
@@ -231,27 +364,16 @@ fn extract_selected(
         {
             continue;
         }
-        let variants = descriptors(&gray, w, x, y, &cancel)?;
         reserve_slot(&mut selected, policy.max_features)?;
-        reserve_slot(&mut features, policy.max_features)?;
         selected.push((x, y));
         if let (Some(index), Some(counts)) = (cell, &mut occupancy) {
             counts[index] += 1;
         }
-        features.push(Feature {
-            recipe: FeatureRecipe::QuarterTurnBriefV1,
-            position: [
-                f64::from(u32::try_from(x).map_err(|_| LocalError::Invalid)?),
-                f64::from(u32::try_from(y).map_err(|_| LocalError::Invalid)?),
-            ],
-            descriptor: variants[0],
-            quarter_turns: [variants[1], variants[2], variants[3]],
-        });
     }
     if cancel() {
         return Err(LocalError::Cancelled);
     }
-    Ok(features)
+    Ok(selected)
 }
 fn offset(seed: &mut u64) -> (i32, i32) {
     let mut next = || {
@@ -269,6 +391,59 @@ pub struct MatchPolicy {
     pub max_comparisons: u64,
     pub max_distance: u32,
 }
+#[inline(always)]
+fn hamming256(a: &[u64; 4], b: &[u64; 4]) -> u32 {
+    (a[0] ^ b[0]).count_ones()
+        + (a[1] ^ b[1]).count_ones()
+        + (a[2] ^ b[2]).count_ones()
+        + (a[3] ^ b[3]).count_ones()
+}
+
+#[inline(always)]
+fn min_hamming_1x4(av: &[u64; 4], bs: &[[u64; 4]; 4]) -> u32 {
+    let d0 = hamming256(av, &bs[0]);
+    let d1 = hamming256(av, &bs[1]);
+    let d2 = hamming256(av, &bs[2]);
+    let d3 = hamming256(av, &bs[3]);
+    d0.min(d1).min(d2).min(d3)
+}
+
+#[inline(always)]
+fn min_hamming_4x4(a: &Feature, bs: &[[u64; 4]; 4]) -> u32 {
+    let d0 = min_hamming_1x4(&a.descriptor, bs);
+    let d1 = min_hamming_1x4(&a.quarter_turns[0], bs);
+    let d2 = min_hamming_1x4(&a.quarter_turns[1], bs);
+    let d3 = min_hamming_1x4(&a.quarter_turns[2], bs);
+    d0.min(d1).min(d2).min(d3)
+}
+
+#[inline]
+fn run_match_loop(
+    left: &[Feature],
+    right_packed: &[[[u64; 4]; 4]],
+    l: &mut [(u32, u32, usize)],
+    r: &mut [(u32, u32, usize)],
+    cutoff: u32,
+    cancel: &impl Fn() -> bool,
+    eval: impl Fn(&Feature, &[[u64; 4]; 4]) -> u32,
+) -> Result<(), LocalError> {
+    for (i, a) in left.iter().enumerate() {
+        let mut best_i = (u32::MAX, u32::MAX, 0);
+        for (j, bs) in right_packed.iter().enumerate() {
+            if cancel() {
+                return Err(LocalError::Cancelled);
+            }
+            let distance = eval(a, bs);
+            if distance < cutoff {
+                update(&mut best_i, distance, j);
+                update(&mut r[j], distance, i);
+            }
+        }
+        l[i] = best_i;
+    }
+    Ok(())
+}
+
 /// Mutual unique nearest descriptors with a strict 3/4 ambiguity ratio on both
 /// sides. Equal nearest distances never produce a correspondence. Distance is
 /// recipe-specific evidence and needs calibration on a real image corpus.
@@ -282,6 +457,8 @@ pub fn match_features(
     policy: MatchPolicy,
     cancel: impl Fn() -> bool,
 ) -> Result<Vec<Correspondence>, LocalError> {
+    const STACK_CAP: usize = 64;
+
     if cancel() {
         return Err(LocalError::Cancelled);
     }
@@ -305,47 +482,60 @@ pub fn match_features(
             return Err(LocalError::Invalid);
         }
     }
-    let mut l = Vec::new();
-    l.try_reserve_exact(left.len()).map_err(|_| LocalError::Budget)?;
-    l.resize(left.len(), (u32::MAX, u32::MAX, 0));
-    let mut r = Vec::new();
-    r.try_reserve_exact(right.len()).map_err(|_| LocalError::Budget)?;
-    r.resize(right.len(), (u32::MAX, u32::MAX, 0));
-    let mut work = 0;
-    for (i, a) in left.iter().enumerate() {
-        for (j, b) in right.iter().enumerate() {
-            if cancel() {
-                return Err(LocalError::Cancelled);
-            }
-            if work >= policy.max_comparisons {
-                return Err(LocalError::Budget);
-            }
-            work += 1;
-            let mut distance = 256;
-            let left_variants = std::iter::once(&a.descriptor).chain(
-                a.quarter_turns
-                    .iter()
-                    .take(if recipe.has_scale_variants() { 3 } else { 0 }),
-            );
-            for av in left_variants {
-                for bv in std::iter::once(&b.descriptor).chain(&b.quarter_turns) {
-                    let d = (av[0] ^ bv[0]).count_ones()
-                        + (av[1] ^ bv[1]).count_ones()
-                        + (av[2] ^ bv[2]).count_ones()
-                        + (av[3] ^ bv[3]).count_ones();
-                    distance = distance.min(d);
-                    if distance == 0 {
-                        break;
-                    }
-                }
-                if distance == 0 {
-                    break;
-                }
-            }
-            update(&mut l[i], distance, j);
-            update(&mut r[j], distance, i);
-        }
+
+    let mut l_stack = [(u32::MAX, u32::MAX, 0); STACK_CAP];
+    let mut l_heap = Vec::new();
+    let l: &mut [(u32, u32, usize)] = if left.len() <= STACK_CAP {
+        &mut l_stack[..left.len()]
+    } else {
+        l_heap
+            .try_reserve_exact(left.len())
+            .map_err(|_| LocalError::Budget)?;
+        l_heap.resize(left.len(), (u32::MAX, u32::MAX, 0));
+        &mut l_heap
+    };
+
+    let mut r_stack = [(u32::MAX, u32::MAX, 0); STACK_CAP];
+    let mut r_heap = Vec::new();
+    let r: &mut [(u32, u32, usize)] = if right.len() <= STACK_CAP {
+        &mut r_stack[..right.len()]
+    } else {
+        r_heap
+            .try_reserve_exact(right.len())
+            .map_err(|_| LocalError::Budget)?;
+        r_heap.resize(right.len(), (u32::MAX, u32::MAX, 0));
+        &mut r_heap
+    };
+
+    let mut right_stack = [[[0_u64; 4]; 4]; STACK_CAP];
+    let mut right_heap = Vec::new();
+    let right_packed: &mut [[[u64; 4]; 4]] = if right.len() <= STACK_CAP {
+        &mut right_stack[..right.len()]
+    } else {
+        right_heap
+            .try_reserve_exact(right.len())
+            .map_err(|_| LocalError::Budget)?;
+        right_heap.resize(right.len(), [[0; 4]; 4]);
+        &mut right_heap
+    };
+    for (dst, feat) in right_packed.iter_mut().zip(right.iter()) {
+        *dst = [
+            feat.descriptor,
+            feat.quarter_turns[0],
+            feat.quarter_turns[1],
+            feat.quarter_turns[2],
+        ];
     }
+
+    let cutoff: u32 = u32::try_from((u64::from(policy.max_distance) * 4) / 3 + 1).unwrap_or(u32::MAX);
+    if recipe.has_scale_variants() {
+        run_match_loop(left, right_packed, l, r, cutoff, &cancel, min_hamming_4x4)?;
+    } else {
+        run_match_loop(left, right_packed, l, r, cutoff, &cancel, |a, bs| {
+            min_hamming_1x4(&a.descriptor, bs)
+        })?;
+    }
+
     let mut matches = Vec::new();
     for (i, &(distance, second, j)) in l.iter().enumerate() {
         if cancel() {
@@ -458,6 +648,49 @@ pub fn extract_multiscale_oriented(
     )
 }
 
+const fn next_offset(seed: &mut u64) -> (i32, i32) {
+    *seed ^= *seed << 13;
+    *seed ^= *seed >> 7;
+    *seed ^= *seed << 17;
+    let x = (*seed % 17) as i32 - 8;
+    *seed ^= *seed << 13;
+    *seed ^= *seed >> 7;
+    *seed ^= *seed << 17;
+    let y = (*seed % 17) as i32 - 8;
+    (x, y)
+}
+
+const BRIEF_PAIRS: [(i32, i32, i32, i32); 256] = {
+    let mut pairs = [(0_i32, 0_i32, 0_i32, 0_i32); 256];
+    let mut seed = 0x4d59_5df4_d0f3_3173_u64;
+    let mut bit = 0;
+    while bit < 256 {
+        let (ax, ay) = next_offset(&mut seed);
+        let (bx, by) = next_offset(&mut seed);
+        pairs[bit] = (ax, ay, bx, by);
+        bit += 1;
+    }
+    pairs
+};
+
+const MOMENT_DISK: [(f64, f64); 253] = {
+    let mut pts = [(0.0_f64, 0.0_f64); 253];
+    let mut idx = 0;
+    let mut dy = -9_i32;
+    while dy <= 9 {
+        let mut dx = -9_i32;
+        while dx <= 9 {
+            if dx * dx + dy * dy <= 81 {
+                pts[idx] = (dx as f64, dy as f64);
+                idx += 1;
+            }
+            dx += 1;
+        }
+        dy += 1;
+    }
+    pts
+};
+
 #[allow(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -470,8 +703,73 @@ fn oriented_variants(
     recipe: FeatureRecipe,
     cancel: impl Fn() -> bool,
 ) -> Result<Vec<Feature>, LocalError> {
-    let features = extract(image, policy, &cancel)?;
-    oriented_from_features(image, features, scales, recipe, &cancel, false)
+    let (gray, w, h, selected) = detect_corners_with_gray(image, policy, None, &cancel, false)?;
+    oriented_from_corners(&gray, w, h, &selected, scales, recipe, &cancel)
+}
+
+const fn compute_brief_unique_count() -> usize {
+    let mut seen = [false; 289];
+    let mut count = 0;
+    let mut i = 0;
+    while i < 256 {
+        let (ax, ay, bx, by) = BRIEF_PAIRS[i];
+        let ia = ((ay + 8) * 17 + (ax + 8)) as usize;
+        if !seen[ia] {
+            seen[ia] = true;
+            count += 1;
+        }
+        let ib = ((by + 8) * 17 + (bx + 8)) as usize;
+        if !seen[ib] {
+            seen[ib] = true;
+            count += 1;
+        }
+        i += 1;
+    }
+    count
+}
+
+const BRIEF_UNIQUE_COUNT: usize = compute_brief_unique_count();
+
+const BRIEF_DEDUP: ([(f64, f64); BRIEF_UNIQUE_COUNT], [(u16, u16); 256]) = {
+    let mut map = [u16::MAX; 289];
+    let mut pts = [(0.0_f64, 0.0_f64); BRIEF_UNIQUE_COUNT];
+    let mut pairs = [(0_u16, 0_u16); 256];
+    let mut next_id = 0_u16;
+    let mut i = 0;
+    while i < 256 {
+        let (ax, ay, bx, by) = BRIEF_PAIRS[i];
+        let slot_a = ((ay + 8) * 17 + (ax + 8)) as usize;
+        let idx_a = if map[slot_a] == u16::MAX {
+            let id = next_id;
+            next_id += 1;
+            map[slot_a] = id;
+            pts[id as usize] = (ax as f64, ay as f64);
+            id
+        } else {
+            map[slot_a]
+        };
+        let slot_b = ((by + 8) * 17 + (bx + 8)) as usize;
+        let idx_b = if map[slot_b] == u16::MAX {
+            let id = next_id;
+            next_id += 1;
+            map[slot_b] = id;
+            pts[id as usize] = (bx as f64, by as f64);
+            id
+        } else {
+            map[slot_b]
+        };
+        pairs[i] = (idx_a, idx_b);
+        i += 1;
+    }
+    (pts, pairs)
+};
+
+const BRIEF_UNIQUE_PTS: [(f64, f64); BRIEF_UNIQUE_COUNT] = BRIEF_DEDUP.0;
+const BRIEF_PAIR_IDX: [(u16, u16); 256] = BRIEF_DEDUP.1;
+
+enum MomentScalePlan {
+    Unit([(isize, f64, f64); 253]),
+    Bilinear([(isize, f64, f64, f64, f64, f64, f64); 253]),
 }
 
 #[allow(
@@ -479,65 +777,91 @@ fn oriented_variants(
     clippy::cast_sign_loss,
     clippy::cast_precision_loss
 )]
-fn oriented_from_features(
-    image: &LinearRgbaView<'_>,
-    features: Vec<Feature>,
+fn oriented_from_corners(
+    gray: &[f64],
+    w: usize,
+    h: usize,
+    corners: &[(usize, usize)],
     scales: &[f64],
     recipe: FeatureRecipe,
     cancel: &impl Fn() -> bool,
-    reflected: bool,
 ) -> Result<Vec<Feature>, LocalError> {
-    let (width, height) = image.dimensions();
-    let (w, h) = (width as usize, height as usize);
     let margin = (scales.iter().copied().fold(1.0_f64, f64::max) * 12.0).ceil() as usize + 1;
-    let mut gray = Vec::new();
-    gray.try_reserve_exact(w * h).map_err(|_| LocalError::Budget)?;
-    for y in 0..height {
-        for x in 0..width {
-            if cancel() {
-                return Err(LocalError::Cancelled);
+    let w_isize = isize::try_from(w).map_err(|_| LocalError::Budget)?;
+    let moment_plans: Vec<MomentScalePlan> = scales
+        .iter()
+        .map(|&scale| {
+            if scale.to_bits() == 1.0_f64.to_bits() {
+                let mut entries = [(0_isize, 0.0_f64, 0.0_f64); 253];
+                for (slot, &(fdx, fdy)) in entries.iter_mut().zip(&MOMENT_DISK) {
+                    let off = (fdy as isize) * w_isize + (fdx as isize);
+                    *slot = (off, fdx, fdy);
+                }
+                MomentScalePlan::Unit(entries)
+            } else {
+                let mut entries = [(0_isize, 0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64); 253];
+                for (slot, &(fdx, fdy)) in entries.iter_mut().zip(&MOMENT_DISK) {
+                    let sx = fdx * scale;
+                    let sy = fdy * scale;
+                    let ix = sx.floor() as isize;
+                    let iy = sy.floor() as isize;
+                    let tx = sx - ix as f64;
+                    let ty = sy - iy as f64;
+                    let off = iy * w_isize + ix;
+                    *slot = (off, 1.0 - tx, tx, 1.0 - ty, ty, fdx, fdy);
+                }
+                MomentScalePlan::Bilinear(entries)
             }
-            let p = image
-                .pixel(if reflected { width - 1 - x } else { x }, y)
-                .ok_or(LocalError::Invalid)?
-                .map(|v| f64::from(f32::from_bits(v)));
-            gray.push((p[0] * 0.2126 + p[1] * 0.7152 + p[2] * 0.0722) * p[3]);
-        }
-    }
+        })
+        .collect();
     let sample = |px: f64, py: f64| {
         let (ix, iy) = (px.floor() as usize, py.floor() as usize);
         let (tx, ty) = (px - ix as f64, py - iy as f64);
-        let row = |yy| gray[yy * w + ix] * (1.0 - tx) + gray[yy * w + ix + 1] * tx;
-        row(iy) * (1.0 - ty) + row(iy + 1) * ty
+        let row0 = iy * w + ix;
+        let row1 = row0 + w;
+        let v0 = gray[row0] * (1.0 - tx) + gray[row0 + 1] * tx;
+        let v1 = gray[row1] * (1.0 - tx) + gray[row1 + 1] * tx;
+        v0 * (1.0 - ty) + v1 * ty
     };
     let mut output = Vec::new();
     output
-        .try_reserve_exact(features.len())
+        .try_reserve_exact(corners.len())
         .map_err(|_| LocalError::Budget)?;
-    for mut feature in features {
+    for &(x, y) in corners {
         if cancel() {
             return Err(LocalError::Cancelled);
         }
-        let (x, y) = (feature.position[0] as usize, feature.position[1] as usize);
         if x < margin || y < margin || x + margin >= w || y + margin >= h {
             continue;
         }
+        let fx = x as f64;
+        let fy = y as f64;
+        let center = (y * w + x) as isize;
         let mut variants = [[0_u64; 4]; 4];
         let mut valid = true;
-        for (index, &scale) in scales.iter().enumerate() {
+        for (index, (&scale, plan)) in scales.iter().zip(&moment_plans).enumerate() {
             if cancel() {
                 return Err(LocalError::Cancelled);
             }
             let mut moment = [0.0_f64; 2];
-            for dy in -9_i32..=9 {
-                for dx in -9_i32..=9 {
-                    if dx * dx + dy * dy > 81 {
-                        continue;
+            match plan {
+                MomentScalePlan::Unit(entries) => {
+                    for &(off, fdx, fdy) in entries {
+                        let intensity = gray[(center + off) as usize];
+                        moment[0] += fdx * intensity;
+                        moment[1] += fdy * intensity;
                     }
-                    let intensity =
-                        sample(x as f64 + f64::from(dx) * scale, y as f64 + f64::from(dy) * scale);
-                    moment[0] += f64::from(dx) * intensity;
-                    moment[1] += f64::from(dy) * intensity;
+                }
+                MomentScalePlan::Bilinear(entries) => {
+                    for &(off, omtx, tx, omty, ty, fdx, fdy) in entries {
+                        let row0 = (center + off) as usize;
+                        let row1 = row0 + w;
+                        let v0 = gray[row0] * omtx + gray[row0 + 1] * tx;
+                        let v1 = gray[row1] * omtx + gray[row1 + 1] * tx;
+                        let intensity = v0 * omty + v1 * ty;
+                        moment[0] += fdx * intensity;
+                        moment[1] += fdy * intensity;
+                    }
                 }
             }
             let norm = moment[0].hypot(moment[1]);
@@ -546,20 +870,20 @@ fn oriented_from_features(
                 break;
             }
             let (cos, sin) = (moment[0] / norm, moment[1] / norm);
-            let steered = |dx: i32, dy: i32| {
-                sample(
-                    x as f64 + scale * (f64::from(dx) * cos - f64::from(dy) * sin),
-                    y as f64 + scale * (f64::from(dx) * sin + f64::from(dy) * cos),
-                )
-            };
-            let mut seed = 0x4d59_5df4_d0f3_3173_u64;
-            for bit in 0..256 {
+            let s_cos = scale * cos;
+            let s_sin = scale * sin;
+            let mut brief_samples = [0.0_f64; BRIEF_UNIQUE_COUNT];
+            for (slot, &(fdx, fdy)) in brief_samples.iter_mut().zip(&BRIEF_UNIQUE_PTS) {
                 if cancel() {
                     return Err(LocalError::Cancelled);
                 }
-                let (ax, ay) = offset(&mut seed);
-                let (bx, by) = offset(&mut seed);
-                if steered(ax, ay) < steered(bx, by) {
+                *slot = sample(fx + fdx * s_cos - fdy * s_sin, fy + fdx * s_sin + fdy * s_cos);
+            }
+            for (bit, &(ia, ib)) in BRIEF_PAIR_IDX.iter().enumerate() {
+                if cancel() {
+                    return Err(LocalError::Cancelled);
+                }
+                if brief_samples[ia as usize] < brief_samples[ib as usize] {
                     variants[index][bit / 64] |= 1 << (bit % 64);
                 }
             }
@@ -570,10 +894,15 @@ fn oriented_from_features(
         if scales.len() == 1 {
             variants = [variants[0]; 4];
         }
-        feature.recipe = recipe;
-        feature.descriptor = variants[0];
-        feature.quarter_turns = [variants[1], variants[2], variants[3]];
-        output.push(feature);
+        output.push(Feature {
+            recipe,
+            position: [
+                f64::from(u32::try_from(x).map_err(|_| LocalError::Invalid)?),
+                f64::from(u32::try_from(y).map_err(|_| LocalError::Invalid)?),
+            ],
+            descriptor: variants[0],
+            quarter_turns: [variants[1], variants[2], variants[3]],
+        });
     }
     if cancel() {
         return Err(LocalError::Cancelled);
@@ -632,8 +961,8 @@ fn extract_reflected_variants(
     grid: Option<(usize, usize, usize)>,
     cancel: impl Fn() -> bool,
 ) -> Result<Vec<Feature>, LocalError> {
-    let features = extract_selected(image, policy, grid, &cancel, true)?;
-    let mut features = oriented_from_features(image, features, scales, recipe, &cancel, true)?;
+    let (gray, w, h, selected) = detect_corners_with_gray(image, policy, grid, &cancel, true)?;
+    let mut features = oriented_from_corners(&gray, w, h, &selected, scales, recipe, &cancel)?;
     let last_x = f64::from(image.dimensions().0 - 1);
     for feature in &mut features {
         if cancel() {
@@ -661,13 +990,7 @@ pub fn extract_reflected_spatial_oriented(
     max_per_cell: usize,
     cancel: impl Fn() -> bool,
 ) -> Result<Vec<Feature>, LocalError> {
-    if columns == 0 || rows == 0 || max_per_cell == 0 {
-        return Err(LocalError::Invalid);
-    }
-    let cells = columns.checked_mul(rows).ok_or(LocalError::Budget)?;
-    if cells > policy.max_features {
-        return Err(LocalError::Budget);
-    }
+    validate_grid(Some((columns, rows, max_per_cell)), policy.max_features)?;
     extract_reflected_variants(
         image,
         policy,
@@ -676,4 +999,121 @@ pub fn extract_reflected_spatial_oriented(
         Some((columns, rows, max_per_cell)),
         cancel,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn brute_force_match(left: &[Feature], right: &[Feature], policy: MatchPolicy) -> Vec<Correspondence> {
+        let eval = |a: &Feature, b: &Feature| {
+            let avs: [&[u64; 4]; 4] = if left[0].recipe.has_scale_variants() {
+                [
+                    &a.descriptor,
+                    &a.quarter_turns[0],
+                    &a.quarter_turns[1],
+                    &a.quarter_turns[2],
+                ]
+            } else {
+                [&a.descriptor; 4]
+            };
+            let bvs = [
+                &b.descriptor,
+                &b.quarter_turns[0],
+                &b.quarter_turns[1],
+                &b.quarter_turns[2],
+            ];
+            let mut best = u32::MAX;
+            for av in avs {
+                for bv in bvs {
+                    let d = (av[0] ^ bv[0]).count_ones()
+                        + (av[1] ^ bv[1]).count_ones()
+                        + (av[2] ^ bv[2]).count_ones()
+                        + (av[3] ^ bv[3]).count_ones();
+                    best = best.min(d);
+                }
+            }
+            best
+        };
+        let mut l = vec![(u32::MAX, u32::MAX, 0); left.len()];
+        let mut r = vec![(u32::MAX, u32::MAX, 0); right.len()];
+        for (i, a) in left.iter().enumerate() {
+            for (j, b) in right.iter().enumerate() {
+                let d = eval(a, b);
+                update(&mut l[i], d, j);
+                update(&mut r[j], d, i);
+            }
+        }
+        let mut out = Vec::new();
+        for (i, &(d, s, j)) in l.iter().enumerate() {
+            if d <= policy.max_distance && u64::from(d) * 4 < u64::from(s) * 3 {
+                let (rd, rs, ri) = r[j];
+                if ri == i && u64::from(rd) * 4 < u64::from(rs) * 3 {
+                    out.push(Correspondence {
+                        source: left[i].position,
+                        target: right[j].position,
+                    });
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn match_features_cutoff_matches_brute_force() {
+        let mut state = 0x1234_5678_9abc_def0_u64;
+        let mut next = || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        let make_set =
+            |recipe: FeatureRecipe, n: usize, seed_offset: usize, next: &mut dyn FnMut() -> u64| {
+                (0..n)
+                    .map(|i| Feature {
+                        recipe,
+                        position: [i as f64 + seed_offset as f64, (i * 2) as f64],
+                        descriptor: [next(), next(), next(), next()],
+                        quarter_turns: [
+                            [next(), next(), next(), next()],
+                            [next(), next(), next(), next()],
+                            [next(), next(), next(), next()],
+                        ],
+                    })
+                    .collect::<Vec<_>>()
+            };
+
+        for recipe in [
+            FeatureRecipe::OrientedBriefV1,
+            FeatureRecipe::OrientedScaleBriefV1,
+        ] {
+            let left = make_set(recipe, 24, 0, &mut next);
+            let mut right = left[..10].to_vec();
+            right[3].quarter_turns[1][0] ^= 0x3FF; // 10-bit distance
+            right[4].descriptor[2] ^= 0xFFFF_FFFF; // 32-bit distance
+            right.push(left[5]); // exact tie
+            right.extend(make_set(recipe, 12, 100, &mut next));
+
+            for max_distance in [0_u32, 68, 256, u32::MAX] {
+                let policy = MatchPolicy {
+                    max_comparisons: 100_000,
+                    max_distance,
+                };
+                let got: Vec<_> = match_features(&left, &right, policy, || false)
+                    .unwrap()
+                    .into_iter()
+                    .map(|c| (c.source, c.target))
+                    .collect();
+                let expected: Vec<_> = brute_force_match(&left, &right, policy)
+                    .into_iter()
+                    .map(|c| (c.source, c.target))
+                    .collect();
+                assert_eq!(
+                    got, expected,
+                    "mismatch for {recipe:?} max_distance={max_distance}"
+                );
+            }
+        }
+    }
 }
