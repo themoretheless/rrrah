@@ -49,6 +49,7 @@ mod accessibility;
 mod cache_maintenance;
 mod cache_telemetry;
 mod cache_writer;
+mod catalog_cli;
 mod curve_ui;
 mod decode_gate;
 mod drop_inspection;
@@ -548,6 +549,52 @@ struct Cli {
     /// Files to preload ahead in the direction of navigation; zero disables that side.
     #[arg(long, visible_alias = "prefetch-next", default_value_t = gallery::PREFETCH_AHEAD)]
     prefetch_ahead: usize,
+    /// SQLite catalog of the photo manager (default: the app data directory).
+    #[arg(long, value_name = "PATH", conflicts_with = "path")]
+    catalog: Option<PathBuf>,
+    /// Import the JSON written by `osxphotos query --json`.
+    #[arg(long, value_name = "MANIFEST")]
+    import_apple: Option<PathBuf>,
+    /// Root directory that owns imported originals; required with --import-apple.
+    #[arg(long, value_name = "DIR")]
+    library: Option<PathBuf>,
+    /// Files are already exported as `<uuid>_<name>` under --library; do not copy.
+    #[arg(long, requires = "import_apple")]
+    library_exported: bool,
+    /// Import metadata without writing it into files or sidecars.
+    #[arg(long, visible_alias = "no-sidecars", requires = "import_apple")]
+    no_metadata: bool,
+    /// Never embed XMP into JPEG/PNG; always write a sidecar instead.
+    #[arg(long, requires = "import_apple")]
+    no_embed: bool,
+    /// Stage and report the import without writing files or catalog rows.
+    #[arg(long, requires = "import_apple")]
+    dry_run: bool,
+    /// Stop after this many manifest entries; zero imports everything.
+    #[arg(long, default_value_t = 0, requires = "import_apple")]
+    import_limit: usize,
+    /// Print catalog statistics, facets and a sample page as JSON; opens no window.
+    #[arg(long, conflicts_with = "path")]
+    catalog_stats: bool,
+    /// Open the catalog browser window (the rrrah-manager binary next to this one).
+    #[arg(long, conflicts_with_all = ["path", "catalog_stats", "import_apple"])]
+    library_ui: bool,
+    /// Write an incremental snapshot backup of every library root and the catalog.
+    #[arg(long, value_name = "DIR", conflicts_with_all = ["path", "catalog_stats", "import_apple", "library_ui", "verify_backup"])]
+    backup: Option<PathBuf>,
+    /// Snapshots to retain in the backup directory; one keeps a single mirror.
+    #[arg(long, default_value_t = rrrah_catalog::snapshot::DEFAULT_KEEP, requires = "backup")]
+    backup_keep: usize,
+    /// Report what the backup would copy without writing anything.
+    #[arg(long, requires = "backup")]
+    backup_dry_run: bool,
+    /// Copy unchanged files instead of hard-linking them; snapshots become
+    /// independent at the cost of full disk usage.
+    #[arg(long, requires = "backup")]
+    backup_copy: bool,
+    /// Verify the newest snapshot in this backup directory against its manifest.
+    #[arg(long, value_name = "DIR", conflicts_with_all = ["path", "catalog_stats", "import_apple", "library_ui", "backup"])]
+    verify_backup: Option<PathBuf>,
     #[arg(value_name = "IMAGE")]
     path: Option<PathBuf>,
 }
@@ -721,6 +768,43 @@ fn main() -> Result<()> {
     let raster_swap_config = cli.raster_swap_config();
     let model_swap_config = cli.model_swap_config();
     let cache_root = cli.cache_dir.or_else(default_cache_dir);
+    if let Some(manifest) = cli.import_apple.clone() {
+        let Some(library) = cli.library.clone() else {
+            bail!("--import-apple requires --library <DIR>");
+        };
+        catalog_cli::ensure_library(&library)?;
+        let catalog = catalog_cli::resolve_catalog_path(cli.catalog.clone())?;
+        return catalog_cli::run_import(&catalog_cli::ImportCommand {
+            catalog,
+            manifest,
+            library,
+            exported: cli.library_exported,
+            write_metadata: !cli.no_metadata,
+            embed: !cli.no_embed,
+            dry_run: cli.dry_run,
+            limit: (cli.import_limit > 0).then_some(cli.import_limit),
+        });
+    }
+    if cli.catalog_stats {
+        let catalog = catalog_cli::resolve_catalog_path(cli.catalog.clone())?;
+        return catalog_cli::run_stats(&catalog_cli::StatsCommand { catalog, sample: 20 });
+    }
+    if cli.library_ui {
+        return catalog_cli::launch_manager(cli.catalog.clone());
+    }
+    if let Some(destination) = cli.backup.clone() {
+        let catalog = catalog_cli::resolve_catalog_path(cli.catalog.clone())?;
+        return catalog_cli::run_backup(&catalog_cli::BackupCommand {
+            catalog,
+            destination,
+            keep: cli.backup_keep,
+            dry_run: cli.backup_dry_run,
+            copy: cli.backup_copy,
+        });
+    }
+    if let Some(destination) = cli.verify_backup.clone() {
+        return catalog_cli::run_verify(&destination);
+    }
     if cli.inspect {
         let path = cli
             .path

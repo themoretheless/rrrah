@@ -256,6 +256,21 @@ same applies to binary payloads, empty files and sources above 32 MiB. CLI
 `--inspect` and `--image-index` work per page. See
 [TEXT_VIEW.md](docs/TEXT_VIEW.md) for limits and tests.
 
+### Photo library manager
+
+`rrrah-manager` is a separate catalog browser for libraries imported from Apple
+Photos (`rrrah --import-apple`): sidebar filters, tag editing with XMP/sidecar
+projection, incremental snapshots and a split-screen review for exact
+duplicates. The review groups byte-identical files by the catalog's stored
+BLAKE3 `content_hash`; deleting a copy moves the file (and its `.xmp` sidecar)
+to the OS Trash (recoverable from Finder/the Recycle Bin) and removes only that
+catalog row, leaving the other copy in place. Visual near-duplicate matching
+via `rrrah-dedup` is not wired to the review yet. See
+[PHOTO_MANAGER.md](docs/PHOTO_MANAGER.md) for the import
+pipeline, catalog schema, backup format and duplicate-review controls.
+
+![Duplicate review](docs/images/duplicates-review.png)
+
 ### Shared managed RAW admission budget
 
 `--managed-memory-mb N` optionally caps the combined reservations of RAW

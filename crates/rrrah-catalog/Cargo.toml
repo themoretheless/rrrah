@@ -1,0 +1,52 @@
+[package]
+name = "rrrah-catalog"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Photo library catalog: Apple Photos manifest import, tags, XMP sidecars"
+
+[dependencies]
+blake3.workspace = true
+lin = { git = "https://github.com/themoretheless/lin", rev = "8b8866939b32fc32dbb95bed0de108fe3aabcd4a", default-features = false }
+roxmltree = "=0.21.1"
+rrrah-core = { path = "../rrrah-core", version = "0.1.0" }
+rrrah-dedup = { path = "../rrrah-dedup", version = "0.1.0", features = ["raster"] }
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+thiserror.workspace = true
+
+[dev-dependencies]
+rusqlite = { version = "0.44", features = ["bundled"] }
+tempfile.workspace = true
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = "allow"
+chunks_exact_to_as_chunks = "allow"
+collapsible_if = "allow"
+too_many_arguments = "allow"
+type_complexity = "allow"
+needless_range_loop = "allow"
+needless_continue = "allow"
+needless_borrows_for_generic_args = "allow"
+redundant_closure_call = "allow"
+identity_op = "allow"
+clone_on_copy = "allow"
+manual_assert_eq = "allow"
+large_stack_arrays = "allow"
+manual_range_contains = "allow"
+unnecessary_debug_formatting = "allow"
+useless_vec = "allow"
+large_enum_variant = "allow"
+manual_is_multiple_of = "allow"
+items_after_test_module = "allow"
+needless_borrow = "allow"
+while_let_on_iterator = "allow"
+large_const_arrays = "allow"

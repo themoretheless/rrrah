@@ -1,0 +1,59 @@
+[package]
+name = "rrrah-manager"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Photo library browser for the rrrah catalog"
+
+[[bin]]
+name = "rrrah-manager"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+bytemuck.workspace = true
+clap.workspace = true
+crossbeam-channel = "0.5"
+directories.workspace = true
+env_logger.workspace = true
+image = { version = "0.25", default-features = false, features = ["png"] }
+log.workspace = true
+pollster.workspace = true
+rrrah-catalog = { path = "../rrrah-catalog", version = "0.1.0" }
+rrrah-core = { path = "../rrrah-core", version = "0.1.0" }
+rrrah-decode = { path = "../rrrah-decode", version = "0.1.0" }
+rrrah-dedup = { path = "../rrrah-dedup", version = "0.1.0", features = ["decode"] }
+rrrah-gpu = { path = "../rrrah-gpu", version = "0.1.0" }
+serde.workspace = true
+serde_json.workspace = true
+trash = { version = "=5.4.0", default-features = false }
+wgpu = { package = "rrrah-wgpu", path = "../rrrah-wgpu", version = "0.1.0" }
+winit.workspace = true
+
+[dev-dependencies]
+blake3.workspace = true
+tempfile.workspace = true
+
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = "allow"
+too_many_arguments = "allow"
+type_complexity = "allow"
+too_many_lines = "allow"
+cast_possible_truncation = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
+cast_lossless = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+uninlined_format_args = "allow"
+collapsible_if = "allow"
+manual_is_multiple_of = "allow"
