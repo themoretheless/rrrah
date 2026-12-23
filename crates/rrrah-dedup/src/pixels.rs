@@ -77,14 +77,12 @@ impl Fingerprint {
         allow_transforms: bool,
     ) -> Comparison {
         let count = if allow_transforms { 8 } else { 1 };
-        let v0 = self.variants[0];
+        let q0 = pack_u128_pair(&self.variants[0]);
         let mut min_distance = u32::MAX;
         let mut best_transform = 0;
         for (index, vi) in other.variants[..count].iter().enumerate() {
-            let distance = (v0[0] ^ vi[0]).count_ones()
-                + (v0[1] ^ vi[1]).count_ones()
-                + (v0[2] ^ vi[2]).count_ones()
-                + (v0[3] ^ vi[3]).count_ones();
+            let b = pack_u128_pair(vi);
+            let distance = (q0[0] ^ b[0]).count_ones() + (q0[1] ^ b[1]).count_ones();
             if distance < min_distance {
                 min_distance = distance;
                 best_transform = index;
@@ -99,6 +97,14 @@ impl Fingerprint {
             informative: self_informative && other_informative,
         }
     }
+}
+
+#[inline(always)]
+pub(crate) const fn pack_u128_pair(w: &[u64; 4]) -> [u128; 2] {
+    [
+        (w[0] as u128) | ((w[1] as u128) << 64),
+        (w[2] as u128) | ((w[3] as u128) << 64),
+    ]
 }
 
 impl<'a> Rgba8View<'a> {
@@ -210,22 +216,28 @@ impl<'a> Rgba8View<'a> {
     /// # Errors
     /// Returns cancellation at most 4096 source contributions after a request.
     pub fn fingerprint(&self, cancel: impl Fn() -> bool) -> Result<Fingerprint, PixelError> {
+        let lut = srgb_u8_to_linear_lut();
+        let pixels = self.bytes.as_chunks::<4>().0;
         fingerprint_from_linear(
             self.width,
             self.height,
-            |x, y| {
-                let index = usize::try_from(u64::from(y) * u64::from(self.width) + u64::from(x)).ok()?;
-                let pixel = self.bytes.as_chunks::<4>().0.get(index)?;
-                Some([
-                    linear(pixel[0]),
-                    linear(pixel[1]),
-                    linear(pixel[2]),
+            |idx| {
+                let pixel = pixels[idx];
+                [
+                    lut[pixel[0] as usize],
+                    lut[pixel[1] as usize],
+                    lut[pixel[2] as usize],
                     f64::from(pixel[3]) / 255.0,
-                ])
+                ]
             },
             cancel,
         )
     }
+}
+
+fn srgb_u8_to_linear_lut() -> &'static [f64; 256] {
+    static LUT: std::sync::OnceLock<[f64; 256]> = std::sync::OnceLock::new();
+    LUT.get_or_init(|| std::array::from_fn(|i| linear(i as u8)))
 }
 
 #[allow(
@@ -236,44 +248,81 @@ impl<'a> Rgba8View<'a> {
 pub(crate) fn fingerprint_from_linear(
     width: u32,
     height: u32,
-    sample: impl Fn(u32, u32) -> Option<[f64; 4]>,
+    read_pixel: impl Fn(usize) -> [f64; 4],
     cancel: impl Fn() -> bool,
 ) -> Result<Fingerprint, PixelError> {
     if cancel() {
         return Err(PixelError::Cancelled);
     }
+    let w_usize = usize::try_from(width).map_err(|_| PixelError::Layout)?;
     let mut black = [0.0; EDGE * EDGE];
     let mut white = [0.0; EDGE * EDGE];
     let mut mean_rgb = [0.0; 3];
     let mut contributions = 0_usize;
+    let w_f = f64::from(width);
+    let h_f = f64::from(height);
+    let edge_f = EDGE as f64;
     for y in 0..EDGE {
+        let top = y as f64 * h_f / edge_f;
+        let bottom = (y + 1) as f64 * h_f / edge_f;
+        let sy_start = top.floor() as u32;
+        let sy_end = (bottom.ceil() as u32).min(height);
         for x in 0..EDGE {
-            let left = x as f64 * f64::from(width) / EDGE as f64;
-            let right = (x + 1) as f64 * f64::from(width) / EDGE as f64;
-            let top = y as f64 * f64::from(height) / EDGE as f64;
-            let bottom = (y + 1) as f64 * f64::from(height) / EDGE as f64;
+            let left = x as f64 * w_f / edge_f;
+            let right = (x + 1) as f64 * w_f / edge_f;
             let area = (right - left) * (bottom - top);
-            for sy in top.floor() as u32..(bottom.ceil() as u32).min(height) {
-                for sx in left.floor() as u32..(right.ceil() as u32).min(width) {
+            let sx_start = left.floor() as u32;
+            let sx_end = (right.ceil() as u32).min(width);
+            let mut b_acc = 0.0;
+            let mut w_acc = 0.0;
+            let mut mr = 0.0;
+            let mut mg = 0.0;
+            let mut mb = 0.0;
+            for sy in sy_start..sy_end {
+                let wy = bottom.min(f64::from(sy + 1)) - top.max(f64::from(sy));
+                let row_base = sy as usize * w_usize;
+                for sx in sx_start..sx_end {
                     if contributions.is_multiple_of(4096) && cancel() {
                         return Err(PixelError::Cancelled);
                     }
                     contributions += 1;
-                    let weight = (right.min(f64::from(sx + 1)) - left.max(f64::from(sx)))
-                        * (bottom.min(f64::from(sy + 1)) - top.max(f64::from(sy)))
-                        / area;
-                    let pixel = sample(sx, sy).ok_or(PixelError::Layout)?;
-                    let alpha = pixel[3];
-                    let rgb = [pixel[0], pixel[1], pixel[2]];
-                    let luminance = rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-                    black[y * EDGE + x] += luminance * alpha * weight;
-                    white[y * EDGE + x] += (luminance * alpha + 1.0 - alpha) * weight;
-                    for channel in 0..3 {
-                        mean_rgb[channel] += rgb[channel] * alpha * weight / (EDGE * EDGE) as f64;
+                    let wx = right.min(f64::from(sx + 1)) - left.max(f64::from(sx));
+                    let weight = wx * wy / area;
+                    let [r, g, b, alpha] = read_pixel(row_base + sx as usize);
+                    if alpha == 0.0 {
+                        w_acc += weight;
+                        continue;
+                    }
+                    let luminance = r * 0.2126 + g * 0.7152 + b * 0.0722;
+                    if alpha == 1.0 {
+                        let lw = luminance * weight;
+                        b_acc += lw;
+                        w_acc += lw;
+                        mr += r * weight;
+                        mg += g * weight;
+                        mb += b * weight;
+                    } else {
+                        let aw = alpha * weight;
+                        let lw = luminance * aw;
+                        b_acc += lw;
+                        w_acc += lw + (1.0 - alpha) * weight;
+                        mr += r * aw;
+                        mg += g * aw;
+                        mb += b * aw;
                     }
                 }
             }
+            let cell = y * EDGE + x;
+            black[cell] = b_acc;
+            white[cell] = w_acc;
+            mean_rgb[0] += mr;
+            mean_rgb[1] += mg;
+            mean_rgb[2] += mb;
         }
+    }
+    let inv_cells = 1.0 / (EDGE * EDGE) as f64;
+    for ch in &mut mean_rgb {
+        *ch *= inv_cells;
     }
     if cancel() {
         return Err(PixelError::Cancelled);

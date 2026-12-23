@@ -48,7 +48,28 @@ impl SourceFingerprint {
             return Err(CacheError::Cancelled);
         }
         let path = path.as_ref();
-        let metadata = fs::metadata(path).map_err(|source| CacheError::Io {
+        let pre_meta = fs::metadata(path).map_err(|source| CacheError::Io {
+            path: path.to_owned(),
+            source,
+        })?;
+        if !pre_meta.is_file() {
+            return Err(CacheError::NotAFile(path.to_owned()));
+        }
+        if cancelled() {
+            return Err(CacheError::Cancelled);
+        }
+        let mut options = OpenOptions::new();
+        options.read(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.custom_flags(libc::O_NONBLOCK);
+        }
+        let mut file = options.open(path).map_err(|source| CacheError::Io {
+            path: path.to_owned(),
+            source,
+        })?;
+        let metadata = file.metadata().map_err(|source| CacheError::Io {
             path: path.to_owned(),
             source,
         })?;
@@ -64,10 +85,6 @@ impl SourceFingerprint {
         if cancelled() {
             return Err(CacheError::Cancelled);
         }
-        let mut file = File::open(path).map_err(|source| CacheError::Io {
-            path: path.to_owned(),
-            source,
-        })?;
         let mut hasher = blake3::Hasher::new();
         hasher.update(b"rrrah/source-sample/v1\0");
         hasher.update(&file_size.to_le_bytes());
@@ -312,36 +329,67 @@ impl DiskMosaicCache {
                 source,
             })?;
             let shard_path = shard.path();
-            let shard_type = shard.file_type().map_err(|source| CacheError::Io {
-                path: shard_path.clone(),
-                source,
-            })?;
+            let shard_type = match shard.file_type() {
+                Ok(kind) => kind,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+                Err(source) => {
+                    return Err(CacheError::Io {
+                        path: shard_path.clone(),
+                        source,
+                    });
+                }
+            };
             if !shard_type.is_dir() {
                 continue;
             }
-            for entry in fs::read_dir(&shard_path).map_err(|source| CacheError::Io {
-                path: shard_path.clone(),
-                source,
-            })? {
-                let entry = entry.map_err(|source| CacheError::Io {
-                    path: shard_path.clone(),
-                    source,
-                })?;
+            let entries = match fs::read_dir(&shard_path) {
+                Ok(entries) => entries,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+                Err(source) => {
+                    return Err(CacheError::Io {
+                        path: shard_path.clone(),
+                        source,
+                    });
+                }
+            };
+            for entry in entries {
+                let entry = match entry {
+                    Ok(entry) => entry,
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+                    Err(source) => {
+                        return Err(CacheError::Io {
+                            path: shard_path.clone(),
+                            source,
+                        });
+                    }
+                };
                 let entry_path = entry.path();
                 if entry_path.extension().and_then(|value| value.to_str()) != Some("rrc") {
                     continue;
                 }
-                let entry_type = entry.file_type().map_err(|source| CacheError::Io {
-                    path: entry_path.clone(),
-                    source,
-                })?;
+                let entry_type = match entry.file_type() {
+                    Ok(kind) => kind,
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+                    Err(source) => {
+                        return Err(CacheError::Io {
+                            path: entry_path.clone(),
+                            source,
+                        });
+                    }
+                };
                 if !entry_type.is_file() {
                     continue;
                 }
-                let metadata = entry.metadata().map_err(|source| CacheError::Io {
-                    path: entry_path,
-                    source,
-                })?;
+                let metadata = match entry.metadata() {
+                    Ok(metadata) => metadata,
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+                    Err(source) => {
+                        return Err(CacheError::Io {
+                            path: entry_path,
+                            source,
+                        });
+                    }
+                };
                 usage.resident_bytes = usage
                     .resident_bytes
                     .checked_add(metadata.len())

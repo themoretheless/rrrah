@@ -998,13 +998,50 @@ fn decode_raster_bytes_inner(
         decoder.set_limits(limits)?;
         (decoder, Some(profile))
     } else if format == ImageFormat::Avif {
-        // RGBA8 is the smallest supported AVIF output. This area cap preserves
-        // every frame that could fit MAX_RASTER_BYTES while rejecting excessive
-        // coded dimensions inside dav1d before primary/alpha picture allocation.
-        // Higher-depth output admission and complete codec scratch are separate.
-        let maximum_pixels = (MAX_RASTER_BYTES / 4) as u32;
+        // Bound coded dimensions inside dav1d before primary/alpha picture
+        // allocation using both MAX_RASTER_BYTES (accounting for >8-bit output)
+        // and any caller-supplied memory budget headroom. Never pass 0 to dav1d,
+        // because 0 means unlimited in AvifDecoder::new_with_pixel_limit.
+        let bytes_per_pixel = if avif_properties.bit_depth.is_some_and(|depth| depth > 8) {
+            8_u64
+        } else {
+            4_u64
+        };
+        let (cap_bytes, budget_capped) = match request.memory_budget.as_ref() {
+            Some(budget) => {
+                let available = budget.available_bytes();
+                (MAX_RASTER_BYTES.min(available), available < MAX_RASTER_BYTES)
+            }
+            None => (MAX_RASTER_BYTES, false),
+        };
+        let max_pixels_u64 = cap_bytes / bytes_per_pixel;
+        if max_pixels_u64 == 0 {
+            if let Some(budget) = request.memory_budget.as_ref() {
+                return Err(RasterDecodeError::Source(DecodeError::Memory(
+                    budget.try_reserve(bytes_per_pixel).unwrap_err(),
+                )));
+            }
+            return Err(RasterDecodeError::OutputTooLarge);
+        }
+        let maximum_pixels = max_pixels_u64.min(u64::from(u32::MAX)) as u32;
         let mut decoder =
-            image::codecs::avif::AvifDecoder::new_with_pixel_limit(reader.into_inner(), maximum_pixels)?;
+            match image::codecs::avif::AvifDecoder::new_with_pixel_limit(reader.into_inner(), maximum_pixels)
+            {
+                Ok(decoder) => decoder,
+                Err(error) => {
+                    if budget_capped
+                        && let Some(budget) = request.memory_budget.as_ref()
+                        && matches!(
+                            error,
+                            image::ImageError::Decoding(_) | image::ImageError::Limits(_)
+                        )
+                        && let Err(mem_error) = budget.try_reserve(cap_bytes.saturating_add(1))
+                    {
+                        return Err(RasterDecodeError::Source(DecodeError::Memory(mem_error)));
+                    }
+                    return Err(error.into());
+                }
+            };
         decoder.set_limits(limits)?;
         (Box::new(decoder), None)
     } else if let Some(metadata) = tga_alpha {

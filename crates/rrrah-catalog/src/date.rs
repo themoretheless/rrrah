@@ -123,11 +123,11 @@ impl CaptureTime {
         let local = CivilDate::parse(text.get(0..10)?)?;
         let rest = &text[10..];
         if rest.is_empty() {
-            let offset = fallback_offset_seconds.unwrap_or(0);
-            let utc_seconds = local.days_since_epoch() * 86_400 - offset;
+            let offset_clamped = clamp_offset(fallback_offset_seconds.unwrap_or(0));
+            let utc_seconds = local.days_since_epoch() * 86_400 - i64::from(offset_clamped);
             return Some(Self {
                 utc_seconds,
-                offset_seconds: clamp_offset(offset),
+                offset_seconds: offset_clamped,
                 local,
                 hour: 0,
                 minute: 0,
@@ -136,18 +136,18 @@ impl CaptureTime {
         }
         let rest = rest.strip_prefix('T').or_else(|| rest.strip_prefix(' '))?;
         let (time_part, offset) = split_offset(rest)?;
-        let offset_seconds = match offset {
+        let offset_clamped = clamp_offset(match offset {
             Some(value) => value,
             None => fallback_offset_seconds.unwrap_or(0),
-        };
+        });
         let (hour, minute, second) = parse_time(time_part)?;
         let local_seconds = local.days_since_epoch() * 86_400
             + i64::from(hour) * 3600
             + i64::from(minute) * 60
             + i64::from(second);
         Some(Self {
-            utc_seconds: local_seconds - offset_seconds,
-            offset_seconds: clamp_offset(offset_seconds),
+            utc_seconds: local_seconds - i64::from(offset_clamped),
+            offset_seconds: offset_clamped,
             local,
             hour,
             minute,
@@ -430,5 +430,13 @@ mod tests {
         assert_eq!(moved.local.iso(), "2020-02-29");
         assert!(capture.with_year(0).is_none());
         assert!(capture.with_year(10_000).is_none());
+    }
+
+    #[test]
+    fn extreme_tzoffset_clamps_before_subtraction() {
+        let dt = CaptureTime::parse("2023-05-17T12:00:00", Some(i64::MIN)).unwrap();
+        assert_eq!(dt.offset_seconds, -86_400);
+        let d = CaptureTime::parse("2023-05-17", Some(i64::MIN)).unwrap();
+        assert_eq!(d.offset_seconds, -86_400);
     }
 }

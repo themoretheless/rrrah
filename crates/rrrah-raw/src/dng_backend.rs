@@ -1,6 +1,10 @@
 //! Production adapter for the clean-room TIFF/DNG decoder.
 
-use std::{sync::Arc, time::Instant};
+use std::{
+    path::Path,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 use rrrah_core::{
     CfaColor, CfaPattern, DECODE_CROP_AS_METADATA, DECODE_FULL_SENSOR_RAW, DECODE_IMAGE_INDEX_IN_KEY,
@@ -37,10 +41,53 @@ pub const NATIVE_DNG_MOSAIC_CONTRACT_1: MosaicRecipeManifest = MosaicRecipeManif
     crate::WORKSPACE_LOCK_DIGEST,
 );
 
+#[derive(Debug, Clone)]
+pub struct RawMetadataProbe {
+    pub metadata: RawMetadata,
+    pub sample_count: usize,
+    pub parse_elapsed: Duration,
+    pub adapt_elapsed: Duration,
+}
+
+/// Parses DNG container metadata without allocating or decoding the sensor mosaic buffer.
+pub fn probe_dng_bytes(data: &[u8]) -> Result<RawMetadataProbe, DecodeError> {
+    let parse_started = Instant::now();
+    let image = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| dng::parse(data)))
+        .map_err(|_| DecodeError::DecoderPanicked)?
+        .map_err(|error| map_dng_error(&error))?;
+    let parse_elapsed = parse_started.elapsed();
+    let (metadata, adapt) = adapt_dng_metadata(&image)?;
+    Ok(RawMetadataProbe {
+        metadata,
+        sample_count: image.sample_count,
+        parse_elapsed,
+        adapt_elapsed: adapt.total,
+    })
+}
+
+/// Reads a DNG file boundedly and extracts [`RawMetadata`] without allocating the mosaic.
+pub fn probe_dng_file(path: &Path) -> Result<RawMetadataProbe, DecodeError> {
+    let request = DecodeRequest::new(path);
+    NativeDngDecoder.probe(&request)
+}
+
 #[derive(Debug, Clone, Copy, Default)]
 pub struct NativeDngDecoder;
 
 impl NativeDngDecoder {
+    /// Extracts DNG metadata without reserving or allocating the decoded sensor mosaic buffer.
+    pub fn probe(&self, request: &DecodeRequest) -> Result<RawMetadataProbe, DecodeError> {
+        request.check_cancelled()?;
+        if request.image_index != 0 {
+            return Err(DecodeError::UnsupportedImageIndex {
+                index: request.image_index,
+            });
+        }
+        let data = read_managed(request)?;
+        request.check_cancelled()?;
+        probe_dng_bytes(&data)
+    }
+
     /// Decode an owned or borrowed source without opening a filesystem path.
     /// Source ownership remains alive through borrowed DNG metadata adaptation.
     pub(crate) fn decode_source<S: std::ops::Deref<Target = [u8]>>(
@@ -170,6 +217,16 @@ fn adapt_dng(
     image: &DngImage<'_>,
     pixels: rrrah_core::PixelBuffer<u16>,
 ) -> Result<(DecodedMosaic, AdaptTimings), DecodeError> {
+    let (metadata, mut timings) = adapt_dng_metadata(image)?;
+    let finalize_started = Instant::now();
+    let mosaic = DecodedMosaic::new(metadata, pixels)?;
+    let finalize = finalize_started.elapsed();
+    timings.finalize = finalize;
+    timings.total = timings.total.saturating_add(finalize);
+    Ok((mosaic, timings))
+}
+
+fn adapt_dng_metadata(image: &DngImage<'_>) -> Result<(RawMetadata, AdaptTimings), DecodeError> {
     let total_started = Instant::now();
 
     let layout_started = Instant::now();
@@ -268,7 +325,6 @@ fn adapt_dng(
     let orientation = map_orientation(image.metadata.orientation);
     let geometry = geometry_started.elapsed();
 
-    let finalize_started = Instant::now();
     let metadata = RawMetadata {
         make: image.metadata.make.clone(),
         model: image.metadata.model.clone(),
@@ -286,17 +342,14 @@ fn adapt_dng(
         crop_area,
         orientation,
     };
-    let mosaic = DecodedMosaic::new(metadata, pixels)?;
-    let finalize = finalize_started.elapsed();
-
     Ok((
-        mosaic,
+        metadata,
         AdaptTimings {
             layout_cfa,
             levels,
             color,
             geometry,
-            finalize,
+            finalize: Duration::ZERO,
             total: total_started.elapsed(),
         },
     ))
@@ -793,6 +846,78 @@ mod tests {
         // A malformed row count is ignored rather than misparsed.
         let short = vec![1.0_f64; 6];
         assert_eq!(select_xyz_to_camera_d65(Some(&short), Some(17), None, None), None);
+    }
+
+    #[test]
+    fn probe_dng_returns_exact_metadata_without_allocating_mosaic_budget() {
+        // Minimal 4x4 uncompressed 16-bit RGGB CFA DNG.
+        let width = 4u32;
+        let height = 4u32;
+        let strip_bytes = (width * height * 2) as usize;
+        let entry_count = 17u16;
+        let ifd_start = 8usize;
+        let data_start = ifd_start + 2 + usize::from(entry_count) * 12 + 4;
+        let mut out = vec![0u8; data_start];
+        out[0..4].copy_from_slice(b"II\x2A\x00");
+        out[4..8].copy_from_slice(&(ifd_start as u32).to_le_bytes());
+        out[ifd_start..ifd_start + 2].copy_from_slice(&entry_count.to_le_bytes());
+
+        let strip_off = out.len() as u32;
+        for i in 0..16u16 {
+            out.extend_from_slice(&(100 + i * 100).to_le_bytes());
+        }
+        assert_eq!(out.len() - strip_off as usize, strip_bytes);
+        let model_off = out.len() as u32;
+        out.extend_from_slice(b"TEST\0");
+        let matrix_off = out.len() as u32;
+        for value in [6000_i32, -1000, -1000, -5000, 15000, 1000, -1000, 2000, 6000] {
+            out.extend_from_slice(&value.to_le_bytes());
+            out.extend_from_slice(&10000_i32.to_le_bytes());
+        }
+        let neutral_off = out.len() as u32;
+        for &(num, den) in &[(1u32, 2u32), (1, 1), (2, 3)] {
+            out.extend_from_slice(&num.to_le_bytes());
+            out.extend_from_slice(&den.to_le_bytes());
+        }
+
+        let mut cursor = ifd_start + 2;
+        let mut write_entry = |tag: u16, ty: u16, count: u32, raw: [u8; 4]| {
+            out[cursor..cursor + 2].copy_from_slice(&tag.to_le_bytes());
+            out[cursor + 2..cursor + 4].copy_from_slice(&ty.to_le_bytes());
+            out[cursor + 4..cursor + 8].copy_from_slice(&count.to_le_bytes());
+            out[cursor + 8..cursor + 12].copy_from_slice(&raw);
+            cursor += 12;
+        };
+
+        write_entry(254, 4, 1, 0u32.to_le_bytes()); // NewSubfileType = full-res
+        write_entry(256, 4, 1, width.to_le_bytes()); // ImageWidth
+        write_entry(257, 4, 1, height.to_le_bytes()); // ImageLength
+        write_entry(258, 3, 1, 16u32.to_le_bytes()); // BitsPerSample
+        write_entry(259, 3, 1, 1u32.to_le_bytes()); // Compression = uncompressed
+        write_entry(262, 3, 1, 32_803u32.to_le_bytes()); // Photometric = CFA
+        write_entry(273, 4, 1, strip_off.to_le_bytes()); // StripOffsets
+        write_entry(274, 3, 1, 1u32.to_le_bytes()); // Orientation = top-left
+        write_entry(277, 3, 1, 1u32.to_le_bytes()); // SamplesPerPixel
+        write_entry(278, 4, 1, height.to_le_bytes()); // RowsPerStrip
+        write_entry(279, 4, 1, (strip_bytes as u32).to_le_bytes()); // StripByteCounts
+        write_entry(33_421, 3, 2, [2, 0, 2, 0]); // CFARepeatPatternDim = 2x2
+        write_entry(33_422, 1, 4, [0, 1, 1, 2]); // CFAPattern = RGGB
+        write_entry(50_706, 1, 4, [1, 4, 0, 0]); // DNGVersion = 1.4.0.0
+        write_entry(50_708, 2, 5, model_off.to_le_bytes()); // UniqueCameraModel
+        write_entry(50_721, 10, 9, matrix_off.to_le_bytes()); // ColorMatrix1
+        write_entry(50_728, 5, 3, neutral_off.to_le_bytes()); // AsShotNeutral
+
+        let probed = probe_dng_bytes(&out).unwrap();
+        assert_eq!(probed.sample_count, 16);
+        let decoded = NativeDngDecoder
+            .decode_source(
+                &DecodeRequest::new("synthetic.dng"),
+                out.as_slice(),
+                Duration::ZERO,
+                Instant::now(),
+            )
+            .unwrap();
+        assert_eq!(probed.metadata, decoded.mosaic.metadata);
     }
 }
 

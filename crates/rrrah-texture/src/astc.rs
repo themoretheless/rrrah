@@ -4,7 +4,6 @@ use crate::{
     raster::{MAX_RASTER_BYTES, RasterDecodeError},
 };
 use rrrah_core::{DecodedRaster, RasterColorSpace, RasterPixels};
-use std::sync::Arc;
 
 fn bad(message: impl ToString) -> RasterDecodeError {
     RasterDecodeError::InvalidAstc(message.to_string())
@@ -283,35 +282,45 @@ mod native {
             hdr |= context.inspect(block.try_into().unwrap())?;
         }
         let count = width as usize * height as usize * 4;
+        let budget = request
+            .memory_budget
+            .clone()
+            .unwrap_or_else(|| rrrah_core::MemoryBudget::new(MAX_RASTER_BYTES));
         let result = if hdr {
-            let mut out = vec![0.0f32; count];
+            let mut out = budget
+                .try_buffer(count, 0.0f32)
+                .map_err(crate::DecodeError::Memory)?;
+            let slice: &mut [f32] = &mut out;
             context.decode(
                 payload,
                 width,
                 height,
-                out.as_mut_ptr().cast(),
+                slice.as_mut_ptr().cast(),
                 ffi::astcenc_type_ASTCENC_TYPE_F32,
             )?;
-            if out.iter().any(|v| !v.is_finite()) {
+            if slice.iter().any(|v| !v.is_finite()) {
                 return Err(bad("non-finite HDR sample"));
             }
             (
-                RasterPixels::Rgba32Float(Arc::new(out).into()),
+                RasterPixels::Rgba32Float(out.freeze().into()),
                 RasterColorSpace::LinearRgbUnspecified,
             )
         } else {
             drop(context);
             let mut context = Context::new(bx, by, false)?;
-            let mut out = vec![0u8; count];
+            let mut out = budget
+                .try_buffer(count, 0u8)
+                .map_err(crate::DecodeError::Memory)?;
+            let slice: &mut [u8] = &mut out;
             context.decode(
                 payload,
                 width,
                 height,
-                out.as_mut_ptr().cast(),
+                slice.as_mut_ptr().cast(),
                 ffi::astcenc_type_ASTCENC_TYPE_U8,
             )?;
             (
-                RasterPixels::Rgba8(Arc::new(out).into()),
+                RasterPixels::Rgba8(out.freeze().into()),
                 RasterColorSpace::AssumedSrgb,
             )
         };

@@ -10,7 +10,9 @@
     clippy::uninlined_format_args,
     clippy::unnested_or_patterns,
     clippy::while_let_loop,
-    clippy::too_many_arguments
+    clippy::too_many_arguments,
+    // clap's derived Parser for Cli constructs all options on the stack in unoptimized builds.
+    clippy::large_unopt_stack_frames
 )]
 
 use std::{
@@ -580,7 +582,7 @@ struct Cli {
     #[arg(long, conflicts_with_all = ["path", "catalog_stats", "import_apple"])]
     library_ui: bool,
     /// Write an incremental snapshot backup of every library root and the catalog.
-    #[arg(long, value_name = "DIR", conflicts_with_all = ["path", "catalog_stats", "import_apple", "library_ui", "verify_backup"])]
+    #[arg(long, value_name = "DIR", conflicts_with_all = ["path", "catalog_stats", "import_apple", "library_ui", "verify_backup", "restore_backup"])]
     backup: Option<PathBuf>,
     /// Snapshots to retain in the backup directory; one keeps a single mirror.
     #[arg(long, default_value_t = rrrah_catalog::snapshot::DEFAULT_KEEP, requires = "backup")]
@@ -593,8 +595,14 @@ struct Cli {
     #[arg(long, requires = "backup")]
     backup_copy: bool,
     /// Verify the newest snapshot in this backup directory against its manifest.
-    #[arg(long, value_name = "DIR", conflicts_with_all = ["path", "catalog_stats", "import_apple", "library_ui", "backup"])]
+    #[arg(long, value_name = "DIR", conflicts_with_all = ["path", "catalog_stats", "import_apple", "library_ui", "backup", "restore_backup"])]
     verify_backup: Option<PathBuf>,
+    /// Verify and restore the newest snapshot from this backup directory into `--restore-into`.
+    #[arg(long, value_name = "DIR", requires = "restore_into", conflicts_with_all = ["path", "catalog_stats", "import_apple", "library_ui", "backup", "verify_backup"])]
+    restore_backup: Option<PathBuf>,
+    /// Target (empty or non-existent) directory for `--restore-backup`.
+    #[arg(long, value_name = "DIR", requires = "restore_backup")]
+    restore_into: Option<PathBuf>,
     #[arg(value_name = "IMAGE")]
     path: Option<PathBuf>,
 }
@@ -804,6 +812,9 @@ fn main() -> Result<()> {
     }
     if let Some(destination) = cli.verify_backup.clone() {
         return catalog_cli::run_verify(&destination);
+    }
+    if let (Some(backup), Some(into)) = (cli.restore_backup.clone(), cli.restore_into.clone()) {
+        return catalog_cli::run_restore(&backup, &into);
     }
     if cli.inspect {
         let path = cli
@@ -3021,7 +3032,14 @@ enum RasterCacheLoadError {
     #[error("raster prefetch skipped: all count slots are protected")]
     ProtectedCount,
     #[error("{0}")]
+    MemoryPressure(String),
+    #[error("{0}")]
     Message(String),
+}
+impl RasterCacheLoadError {
+    fn is_memory_pressure(&self) -> bool {
+        matches!(self, Self::MemoryPressure(_))
+    }
 }
 impl From<&str> for RasterCacheLoadError {
     fn from(message: &str) -> Self {
@@ -3168,6 +3186,7 @@ fn load_cached_raster_for_display(
     })
 }
 
+#[cfg(test)]
 fn load_cached_raster_with(
     request: &DecodeRequest,
     window: Option<rrrah_decode::ScalarWindow>,
@@ -3279,6 +3298,7 @@ fn retain_prefetched_raster(
     cache.get_lease(&key)
 }
 
+#[cfg(test)]
 fn load_cached_raster_mode(
     request: &DecodeRequest,
     window: Option<rrrah_decode::ScalarWindow>,
@@ -3296,6 +3316,7 @@ fn load_cached_raster_mode(
     )
 }
 
+#[cfg(test)]
 fn load_cached_raster_mode_resolving_key(
     request: &DecodeRequest,
     resolve_key: impl FnOnce() -> Option<RasterDisplayKey>,
@@ -3521,7 +3542,7 @@ fn load_cached_raster_mode_resolving_key_policy_with_lease(
                         continue;
                     }
                 }
-                return Err(RasterCacheLoadError::Message(error.to_string()));
+                return Err(RasterCacheLoadError::MemoryPressure(error.to_string()));
             }
             Err(error) => return Err(RasterCacheLoadError::Message(error.to_string())),
         }
@@ -3804,22 +3825,30 @@ fn execute_load(
     ) {
         Ok(rrrah_decode::ImageSourceKind::Raster) => {
             let result = loop {
-                let attempt = load_cached_raster_with(&decode_request, scalar_window, raster_cache, || {
-                    let Some(permit) = foreground.acquire_decode(|| token.is_cancelled()) else {
-                        return Err("raster load cancelled".into());
-                    };
-                    let result = load_raster_for_display_typed(&decode_request, scalar_window);
-                    drop(permit);
-                    result
-                });
-                if attempt.is_err()
+                let attempt = load_cached_raster_mode_resolving_key_policy(
+                    &decode_request,
+                    || raster_display_key(&decode_request, scalar_window),
+                    raster_cache,
+                    true,
+                    false,
+                    false,
+                    || {
+                        let Some(permit) = foreground.acquire_decode(|| token.is_cancelled()) else {
+                            return Err("raster load cancelled".into());
+                        };
+                        let result = load_raster_for_display_typed(&decode_request, scalar_window);
+                        drop(permit);
+                        result
+                    },
+                );
+                if matches!(&attempt, Err(error) if error.is_memory_pressure())
                     && !token.is_cancelled()
                     && (model_cache.release_lru_unpinned()
                         || ram_cache.as_mut().is_some_and(|ram| ram.release_lru_unpinned()))
                 {
                     continue;
                 }
-                break attempt;
+                break attempt.map_err(|error| error.to_string());
             };
             if token.is_cancelled() {
                 return;
@@ -4511,6 +4540,7 @@ struct App {
     thumbnail_prefetcher: gallery::Prefetcher,
     thumbnail_validator: source_validation::SourceValidator,
     deferred_thumbnail: Option<DeferredThumbnail>,
+    deferred_load_events: std::collections::VecDeque<LoadEvent>,
     cache_telemetry: Arc<CacheTelemetry>,
     window: Option<Arc<Window>>,
     gpu: Option<GpuState>,
@@ -4626,6 +4656,7 @@ impl App {
             thumbnail_prefetcher,
             thumbnail_validator: source_validation::SourceValidator::new(),
             deferred_thumbnail: None,
+            deferred_load_events: std::collections::VecDeque::new(),
             cache_telemetry,
             window: None,
             gpu: None,
@@ -4805,11 +4836,28 @@ impl App {
             }
             let event = match completed_event {
                 Some(event) => event,
+                None if self.gpu.is_some() && !self.deferred_load_events.is_empty() => {
+                    self.deferred_load_events.pop_front().unwrap()
+                }
                 None => match self.receiver.try_recv() {
                     Ok(event) => event,
                     Err(TryRecvError::Empty) | Err(TryRecvError::Disconnected) => break,
                 },
             };
+            if self.gpu.is_none() {
+                let defer_ready = match &event {
+                    LoadEvent::Ready { generation, .. }
+                    | LoadEvent::RasterReady { generation, .. }
+                    | LoadEvent::ModelReady { generation, .. } => Some(*generation),
+                    LoadEvent::Progress { .. } | LoadEvent::Failed { .. } => None,
+                };
+                if let Some(generation) = defer_ready {
+                    if generation == current {
+                        self.deferred_load_events.push_back(event);
+                    }
+                    continue;
+                }
+            }
             if prepared_model.is_none() && prepared_glb.is_none() {
                 if let LoadEvent::ModelReady { generation, mesh, .. } = &event {
                     if *generation != current {
@@ -6004,6 +6052,9 @@ impl App {
     /// Drain finished cover thumbnails, upload them to the strip and free
     /// LRU-evicted textures.
     fn drain_thumbnails(&mut self) {
+        if self.gpu.is_none() {
+            return;
+        }
         loop {
             let now = Instant::now();
             let (ready, expires_at) = if let Some(mut deferred) = self.deferred_thumbnail.take() {
@@ -6429,7 +6480,10 @@ impl App {
             self.editor.original().exposure_stops,
         );
         self.gpu = Some(gpu);
+        self.strip_thumbs.clear();
+        self.deferred_thumbnail = None;
         self.strip.dirty = true;
+        self.submit_thumb_jobs();
         if !self.path.as_os_str().is_empty() {
             let neighbours = self.gallery_index.map(|index| {
                 gallery::neighbour_prefetch_paths(
@@ -6503,6 +6557,9 @@ impl ApplicationHandler<WakeEvent> for App {
     }
 
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+        if self.window.is_some() {
+            return;
+        }
         let window = match event_loop.create_window(
             Window::default_attributes()
                 .with_title("Rrrah — loading…")
@@ -6586,6 +6643,8 @@ impl ApplicationHandler<WakeEvent> for App {
         if let Some(telemetry_window) = &self.telemetry_window {
             telemetry_window.request_redraw();
         }
+        self.drain_load_events();
+        self.drain_thumbnails();
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
@@ -7276,7 +7335,13 @@ impl TelemetryState {
             .iter()
             .copied()
             .find(wgpu::TextureFormat::is_srgb)
-            .unwrap_or(capabilities.formats[0]);
+            .or_else(|| capabilities.formats.first().copied())
+            .context("surface has no compatible formats")?;
+        let alpha_mode = capabilities
+            .alpha_modes
+            .first()
+            .copied()
+            .context("surface has no compatible alpha modes")?;
         let max_dim = device.limits().max_texture_dimension_2d.max(1);
         let raw_size = window.inner_size();
         let size = PhysicalSize::new(
@@ -7287,7 +7352,7 @@ impl TelemetryState {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
             format: surface_format,
             view_formats: vec![],
-            alpha_mode: capabilities.alpha_modes[0],
+            alpha_mode,
             width: size.width,
             height: size.height,
             present_mode: wgpu::PresentMode::AutoVsync,
@@ -7860,7 +7925,11 @@ impl GpuState {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
             format: surface_format,
             view_formats: vec![],
-            alpha_mode: capabilities.alpha_modes[0],
+            alpha_mode: capabilities
+                .alpha_modes
+                .first()
+                .copied()
+                .context("surface has no compatible alpha modes")?,
             width: size.width,
             height: size.height,
             present_mode: wgpu::PresentMode::AutoVsync,

@@ -92,7 +92,10 @@ use std::{
     time::Duration,
 };
 
-pub use dng_backend::{NATIVE_DNG_BACKEND_ID, NATIVE_DNG_MOSAIC_CONTRACT_1, NativeDngDecoder};
+pub use dng_backend::{
+    NATIVE_DNG_BACKEND_ID, NATIVE_DNG_MOSAIC_CONTRACT_1, NativeDngDecoder, RawMetadataProbe, probe_dng_bytes,
+    probe_dng_file,
+};
 pub use native_backend::{
     NATIVE_CR3_BACKEND_ID, NATIVE_EOS_R8_MOSAIC_CONTRACT_1, NativeCr3Decoder, PreparedCr3,
 };

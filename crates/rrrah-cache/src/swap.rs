@@ -269,7 +269,7 @@ impl<K: Eq + Hash, V> Drop for PendingSpill<K, V> {
 pub struct ImageSwapCache<K, V> {
     #[cfg(feature = "qualification-slow-io")]
     io_qualification: Option<crate::qualification_io::Config>,
-    tx: SyncSender<Command<K, V>>,
+    tx: Option<SyncSender<Command<K, V>>>,
     worker: Mutex<Option<std::thread::JoinHandle<()>>>,
     index: Arc<Mutex<WeightedLru<K, StoredPayload>>>,
     store: SwapStore,
@@ -467,7 +467,7 @@ impl<K: Clone + Eq + Hash + Send + 'static, V: SwapPayload> ImageSwapCache<K, V>
         Ok(Self {
             #[cfg(feature = "qualification-slow-io")]
             io_qualification,
-            tx,
+            tx: Some(tx),
             worker: Mutex::new(Some(worker)),
             index,
             store,
@@ -545,7 +545,11 @@ impl<K: Clone + Eq + Hash + Send + 'static, V: SwapPayload> ImageSwapCache<K, V>
                 entry.value = Some(value);
             }
         }
-        match self.tx.try_send(Command::Spill(
+        let Some(tx) = self.tx.as_ref() else {
+            self.counters.dropped.fetch_add(1, Ordering::Relaxed);
+            return SpillAdmission::WorkerStopped;
+        };
+        match tx.try_send(Command::Spill(
             key,
             mosaic,
             reservation,
@@ -758,7 +762,9 @@ impl<K: Clone + Eq + Hash + Send + 'static, V: SwapPayload> ImageSwapCache<K, V>
     pub fn shutdown(&self) {
         self.cancelled.store(true, Ordering::Release);
         let (wake, _) = mpsc::channel();
-        let _ = self.tx.try_send(Command::Barrier(wake));
+        if let Some(tx) = self.tx.as_ref() {
+            let _ = tx.try_send(Command::Barrier(wake));
+        }
         if let Some(worker) = self
             .worker
             .lock()
@@ -779,7 +785,10 @@ impl<K: Clone + Eq + Hash + Send + 'static, V: SwapPayload> ImageSwapCache<K, V>
             if cancelled() {
                 return Ok(false);
             }
-            match self.tx.try_send(command) {
+            let Some(tx) = self.tx.as_ref() else {
+                return Err(std::io::Error::other("swap worker disconnected"));
+            };
+            match tx.try_send(command) {
                 Ok(()) => break,
                 Err(mpsc::TrySendError::Full(returned)) => {
                     command = returned;
@@ -807,6 +816,8 @@ impl<K: Clone + Eq + Hash + Send + 'static, V: SwapPayload> ImageSwapCache<K, V>
     pub fn wait_idle(&self) -> std::io::Result<()> {
         let (tx, rx) = mpsc::channel();
         self.tx
+            .as_ref()
+            .ok_or_else(|| std::io::Error::other("swap worker disconnected"))?
             .send(Command::Barrier(tx))
             .map_err(|_| std::io::Error::other("swap worker disconnected"))?;
         rx.recv().map_err(std::io::Error::other)
@@ -815,6 +826,13 @@ impl<K: Clone + Eq + Hash + Send + 'static, V: SwapPayload> ImageSwapCache<K, V>
 impl<K, V> Drop for ImageSwapCache<K, V> {
     fn drop(&mut self) {
         self.cancelled.store(true, Ordering::Release);
+        drop(self.tx.take());
+        if let Ok(mut guard) = self.worker.lock()
+            && let Some(worker) = guard.take()
+            && worker.thread().id() != std::thread::current().id()
+        {
+            let _ = worker.join();
+        }
     }
 }
 

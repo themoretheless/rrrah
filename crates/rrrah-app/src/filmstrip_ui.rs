@@ -46,6 +46,12 @@ impl ThumbCache {
         }
     }
 
+    pub fn clear(&mut self) {
+        self.entries.clear();
+        self.sources.clear();
+        self.clock = 0;
+    }
+
     /// A count-bounded inventory; cloning this never accesses the filesystem.
     pub fn source_snapshot(&self) -> Vec<CachedThumbSource> {
         self.sources

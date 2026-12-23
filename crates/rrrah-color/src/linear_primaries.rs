@@ -58,6 +58,58 @@ fn rgb_to_xyz(xy: [f64; 8]) -> Option<([[f64; 3]; 3], [f64; 3])> {
     Some((basis, white))
 }
 
+/// Validated linear RGB primaries/white and optional adopted neutral, held inline.
+/// The inline representation makes swap serialization allocation-free and keeps
+/// exact source coordinates through clones and disk round trips.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct RgbChromaticities([u8; 80]);
+impl RgbChromaticities {
+    pub fn new(xy: [f64; 8]) -> Option<Self> {
+        linear_rgb_to_srgb_from_xy(xy)?;
+        let mut bytes = [0u8; 80];
+        for (chunk, value) in bytes.chunks_exact_mut(8).zip(xy) {
+            chunk.copy_from_slice(&value.to_le_bytes());
+        }
+        Some(Self(bytes))
+    }
+    pub fn from_le_bytes(bytes: [u8; 64]) -> Option<Self> {
+        Self::new(std::array::from_fn(|i| {
+            f64::from_le_bytes(bytes[i * 8..i * 8 + 8].try_into().unwrap())
+        }))
+    }
+    /// Coordinate-only legacy representation; optional adopted neutral is separate.
+    pub fn as_le_bytes(&self) -> &[u8; 64] {
+        self.0[..64].try_into().unwrap()
+    }
+    pub fn with_adopted_neutral(mut self, neutral: [f64; 2]) -> Option<Self> {
+        linear_rgb_to_srgb_with_adopted_neutral_from_xy(self.xy(), neutral)?;
+        for (chunk, value) in self.0[64..].chunks_exact_mut(8).zip(neutral) {
+            chunk.copy_from_slice(&value.to_le_bytes());
+        }
+        Some(self)
+    }
+    pub fn adopted_neutral(&self) -> Option<[f64; 2]> {
+        self.0[64..].iter().any(|v| *v != 0).then(|| {
+            std::array::from_fn(|i| f64::from_le_bytes(self.0[64 + i * 8..72 + i * 8].try_into().unwrap()))
+        })
+    }
+    pub fn color_metadata_bytes(&self) -> &[u8] {
+        &self.0[..if self.adopted_neutral().is_some() { 80 } else { 64 }]
+    }
+    pub fn from_color_bytes(bytes: [u8; 80]) -> Option<Self> {
+        Self::from_le_bytes(bytes[..64].try_into().unwrap())?.with_adopted_neutral(std::array::from_fn(|i| {
+            f64::from_le_bytes(bytes[64 + i * 8..72 + i * 8].try_into().unwrap())
+        }))
+    }
+    pub fn to_linear_srgb_matrix(&self) -> Option<[[f64; 3]; 3]> {
+        let xy = self.xy();
+        linear_rgb_to_srgb_with_adopted_neutral_from_xy(xy, self.adopted_neutral().unwrap_or([xy[6], xy[7]]))
+    }
+    pub fn xy(&self) -> [f64; 8] {
+        std::array::from_fn(|i| f64::from_le_bytes(self.0[i * 8..i * 8 + 8].try_into().unwrap()))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -172,57 +224,5 @@ mod tests {
         ] {
             assert!(linear_rgb_to_srgb_from_xy(xy).is_none());
         }
-    }
-}
-
-/// Validated linear RGB primaries/white and optional adopted neutral, held inline.
-/// The inline representation makes swap serialization allocation-free and keeps
-/// exact source coordinates through clones and disk round trips.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct RgbChromaticities([u8; 80]);
-impl RgbChromaticities {
-    pub fn new(xy: [f64; 8]) -> Option<Self> {
-        linear_rgb_to_srgb_from_xy(xy)?;
-        let mut bytes = [0u8; 80];
-        for (chunk, value) in bytes.chunks_exact_mut(8).zip(xy) {
-            chunk.copy_from_slice(&value.to_le_bytes());
-        }
-        Some(Self(bytes))
-    }
-    pub fn from_le_bytes(bytes: [u8; 64]) -> Option<Self> {
-        Self::new(std::array::from_fn(|i| {
-            f64::from_le_bytes(bytes[i * 8..i * 8 + 8].try_into().unwrap())
-        }))
-    }
-    /// Coordinate-only legacy representation; optional adopted neutral is separate.
-    pub fn as_le_bytes(&self) -> &[u8; 64] {
-        self.0[..64].try_into().unwrap()
-    }
-    pub fn with_adopted_neutral(mut self, neutral: [f64; 2]) -> Option<Self> {
-        linear_rgb_to_srgb_with_adopted_neutral_from_xy(self.xy(), neutral)?;
-        for (chunk, value) in self.0[64..].chunks_exact_mut(8).zip(neutral) {
-            chunk.copy_from_slice(&value.to_le_bytes());
-        }
-        Some(self)
-    }
-    pub fn adopted_neutral(&self) -> Option<[f64; 2]> {
-        self.0[64..].iter().any(|v| *v != 0).then(|| {
-            std::array::from_fn(|i| f64::from_le_bytes(self.0[64 + i * 8..72 + i * 8].try_into().unwrap()))
-        })
-    }
-    pub fn color_metadata_bytes(&self) -> &[u8] {
-        &self.0[..if self.adopted_neutral().is_some() { 80 } else { 64 }]
-    }
-    pub fn from_color_bytes(bytes: [u8; 80]) -> Option<Self> {
-        Self::from_le_bytes(bytes[..64].try_into().unwrap())?.with_adopted_neutral(std::array::from_fn(|i| {
-            f64::from_le_bytes(bytes[64 + i * 8..72 + i * 8].try_into().unwrap())
-        }))
-    }
-    pub fn to_linear_srgb_matrix(&self) -> Option<[[f64; 3]; 3]> {
-        let xy = self.xy();
-        linear_rgb_to_srgb_with_adopted_neutral_from_xy(xy, self.adopted_neutral().unwrap_or([xy[6], xy[7]]))
-    }
-    pub fn xy(&self) -> [f64; 8] {
-        std::array::from_fn(|i| f64::from_le_bytes(self.0[i * 8..i * 8 + 8].try_into().unwrap()))
     }
 }

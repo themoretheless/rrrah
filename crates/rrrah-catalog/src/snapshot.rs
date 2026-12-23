@@ -91,6 +91,8 @@ pub struct SnapshotManifest {
     pub schema: u32,
     pub created_at: String,
     pub roots: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub catalog_hash: Option<String>,
     pub files: Vec<ManifestEntry>,
 }
 
@@ -111,10 +113,6 @@ pub fn create(catalog: &Catalog, request: &SnapshotRequest) -> Result<SnapshotRe
         ));
     }
     let destination = request.destination.clone();
-    if !request.dry_run {
-        fs::create_dir_all(destination.join(SNAPSHOTS_DIR))
-            .map_err(|error| io_error("create snapshot destination", &destination, error))?;
-    }
     let roots = catalog.roots()?;
     if roots.is_empty() {
         return Err(CatalogError::Invalid(
@@ -122,6 +120,10 @@ pub fn create(catalog: &Catalog, request: &SnapshotRequest) -> Result<SnapshotRe
         ));
     }
     ensure_destination_outside_roots(&destination, &roots)?;
+    if !request.dry_run {
+        fs::create_dir_all(destination.join(SNAPSHOTS_DIR))
+            .map_err(|error| io_error("create snapshot destination", &destination, error))?;
+    }
 
     let previous = newest_snapshot(&destination);
     let previous_manifest = match &previous {
@@ -162,126 +164,135 @@ pub fn create(catalog: &Catalog, request: &SnapshotRequest) -> Result<SnapshotRe
     }
 
     let mut files: Vec<ManifestEntry> = Vec::new();
-    if request.dry_run {
-        for (path, source) in &work {
-            let metadata = match fs::metadata(source) {
-                Ok(metadata) => metadata,
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+    let build_result: Result<(), CatalogError> = (|| {
+        if request.dry_run {
+            for (path, source) in &work {
+                let metadata = match fs::metadata(source) {
+                    Ok(metadata) => metadata,
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                        report.skipped += 1;
+                        continue;
+                    }
+                    Err(error) => return Err(io_error("inspect snapshot source", source, error)),
+                };
+                if !metadata.is_file() {
                     report.skipped += 1;
                     continue;
                 }
-                Err(error) => return Err(io_error("inspect snapshot source", source, error)),
-            };
-            if !metadata.is_file() {
-                report.skipped += 1;
-                continue;
+                report.files_total += 1;
+                report.bytes_total += metadata.len();
+                let modified_ns = modified_ns(&metadata);
+                let unchanged = previous_entries
+                    .get(path)
+                    .is_some_and(|entry| entry.bytes == metadata.len() && entry.modified_ns == modified_ns);
+                if unchanged && request.strategy == LinkStrategy::Hardlink {
+                    report.files_reused += 1;
+                } else {
+                    report.files_copied += 1;
+                    report.bytes_copied += metadata.len();
+                }
+                files.push(ManifestEntry {
+                    path: path.clone(),
+                    bytes: metadata.len(),
+                    modified_ns,
+                    hash: String::new(),
+                });
             }
-            report.files_total += 1;
-            report.bytes_total += metadata.len();
-            let modified_ns = modified_ns(&metadata);
-            let unchanged = previous_entries
-                .get(path)
-                .is_some_and(|entry| entry.bytes == metadata.len() && entry.modified_ns == modified_ns);
-            if unchanged && request.strategy == LinkStrategy::Hardlink {
-                report.files_reused += 1;
-            } else {
-                report.files_copied += 1;
-                report.bytes_copied += metadata.len();
-            }
-            files.push(ManifestEntry {
-                path: path.clone(),
-                bytes: metadata.len(),
-                modified_ns,
-                hash: String::new(),
+        } else {
+            let workers = worker_count(work.len());
+            let next = AtomicUsize::new(0);
+            let previous_dir = previous.as_deref();
+            let results: Vec<(usize, Result<FileOutcome, CatalogError>)> = std::thread::scope(|scope| {
+                let mut handles = Vec::with_capacity(workers);
+                for _ in 0..workers {
+                    handles.push(scope.spawn(|| {
+                        let mut local = Vec::new();
+                        loop {
+                            let start = next.fetch_add(PARALLEL_CHUNK, Ordering::Relaxed);
+                            if start >= work.len() {
+                                break;
+                            }
+                            let end = (start + PARALLEL_CHUNK).min(work.len());
+                            for (index, (path, source)) in work.iter().enumerate().take(end).skip(start) {
+                                local.push((
+                                    index,
+                                    snapshot_file(
+                                        path,
+                                        source,
+                                        &snapshot_dir,
+                                        previous_dir,
+                                        &previous_entries,
+                                        request.strategy,
+                                    ),
+                                ));
+                            }
+                        }
+                        local
+                    }));
+                }
+                handles
+                    .into_iter()
+                    .flat_map(|handle| handle.join().unwrap_or_default())
+                    .collect()
             });
-        }
-    } else {
-        let workers = worker_count(work.len());
-        let next = AtomicUsize::new(0);
-        let previous_dir = previous.as_deref();
-        let results: Vec<(usize, Result<FileOutcome, CatalogError>)> = std::thread::scope(|scope| {
-            let mut handles = Vec::with_capacity(workers);
-            for _ in 0..workers {
-                handles.push(scope.spawn(|| {
-                    let mut local = Vec::new();
-                    loop {
-                        let start = next.fetch_add(PARALLEL_CHUNK, Ordering::Relaxed);
-                        if start >= work.len() {
-                            break;
-                        }
-                        let end = (start + PARALLEL_CHUNK).min(work.len());
-                        for (index, (path, source)) in work.iter().enumerate().take(end).skip(start) {
-                            local.push((
-                                index,
-                                snapshot_file(
-                                    path,
-                                    source,
-                                    &snapshot_dir,
-                                    previous_dir,
-                                    &previous_entries,
-                                    request.strategy,
-                                ),
-                            ));
-                        }
-                    }
-                    local
-                }));
-            }
-            handles
-                .into_iter()
-                .flat_map(|handle| handle.join().unwrap_or_default())
-                .collect()
-        });
 
-        let mut ordered: Vec<Option<Result<FileOutcome, CatalogError>>> =
-            (0..work.len()).map(|_| None).collect();
-        for (index, result) in results {
-            ordered[index] = Some(result);
-        }
-        for result in ordered {
-            let Some(result) = result else {
-                return Err(CatalogError::Invalid(
-                    "a snapshot worker terminated before finishing its files".to_owned(),
-                ));
-            };
-            match result? {
-                FileOutcome::Skipped => report.skipped += 1,
-                FileOutcome::Done {
-                    entry,
-                    copied,
-                    bytes_copied,
-                } => {
-                    report.files_total += 1;
-                    report.bytes_total += entry.bytes;
-                    if copied {
-                        report.files_copied += 1;
-                        report.bytes_copied += bytes_copied;
-                    } else {
-                        report.files_reused += 1;
+            let mut ordered: Vec<Option<Result<FileOutcome, CatalogError>>> =
+                (0..work.len()).map(|_| None).collect();
+            for (index, result) in results {
+                ordered[index] = Some(result);
+            }
+            for result in ordered {
+                let Some(result) = result else {
+                    return Err(CatalogError::Invalid(
+                        "a snapshot worker terminated before finishing its files".to_owned(),
+                    ));
+                };
+                match result? {
+                    FileOutcome::Skipped => report.skipped += 1,
+                    FileOutcome::Done {
+                        entry,
+                        copied,
+                        bytes_copied,
+                    } => {
+                        report.files_total += 1;
+                        report.bytes_total += entry.bytes;
+                        if copied {
+                            report.files_copied += 1;
+                            report.bytes_copied += bytes_copied;
+                        } else {
+                            report.files_reused += 1;
+                        }
+                        files.push(entry);
                     }
-                    files.push(entry);
                 }
             }
         }
-    }
 
-    if !request.dry_run {
-        let catalog_target = snapshot_dir.join(CATALOG_DIR).join("catalog.lin");
-        if let Some(parent) = catalog_target.parent() {
-            fs::create_dir_all(parent)
-                .map_err(|error| io_error("create snapshot catalog directory", parent, error))?;
+        if !request.dry_run {
+            let catalog_target = snapshot_dir.join(CATALOG_DIR).join("catalog.lin");
+            if let Some(parent) = catalog_target.parent() {
+                fs::create_dir_all(parent)
+                    .map_err(|error| io_error("create snapshot catalog directory", parent, error))?;
+            }
+            backup_catalog(catalog, &catalog_target)?;
+            report.catalog_bytes = fs::metadata(&catalog_target).map(|m| m.len()).unwrap_or(0);
+            let catalog_hash = Some(crate::fsutil::hash_file(&catalog_target)?);
+            let manifest = SnapshotManifest {
+                schema: SNAPSHOT_SCHEMA,
+                created_at: utc_now_iso(),
+                roots: roots.iter().map(|root| root.path.display().to_string()).collect(),
+                catalog_hash,
+                files,
+            };
+            write_manifest(&snapshot_dir, &manifest)?;
+            report.pruned = prune(&destination, request.keep)?;
         }
-        backup_catalog(catalog, &catalog_target)?;
-        report.catalog_bytes = fs::metadata(&catalog_target).map(|m| m.len()).unwrap_or(0);
-        let manifest = SnapshotManifest {
-            schema: SNAPSHOT_SCHEMA,
-            created_at: utc_now_iso(),
-            roots: roots.iter().map(|root| root.path.display().to_string()).collect(),
-            files,
-        };
-        write_manifest(&snapshot_dir, &manifest)?;
-        report.pruned = prune(&destination, request.keep)?;
+        Ok(())
+    })();
+    if build_result.is_err() && !request.dry_run {
+        let _ = fs::remove_dir_all(&snapshot_dir);
     }
+    build_result?;
     Ok(report)
 }
 
@@ -361,16 +372,16 @@ fn snapshot_file(
             });
         }
     }
-    let hash = copy_hashed(source, &target)?;
+    let (hash, bytes_written) = copy_hashed(source, &target)?;
     Ok(FileOutcome::Done {
         entry: ManifestEntry {
             path: path.to_owned(),
-            bytes: metadata.len(),
+            bytes: bytes_written,
             modified_ns,
             hash,
         },
         copied: true,
-        bytes_copied: metadata.len(),
+        bytes_copied: bytes_written,
     })
 }
 
@@ -433,9 +444,114 @@ pub fn verify(destination: &Path) -> Result<VerifyReport, CatalogError> {
     let catalog_copy = snapshot.join(CATALOG_DIR).join("catalog.lin");
     if !catalog_copy.is_file() {
         report.missing.push(catalog_copy.display().to_string());
+    } else if let Some(expected) = &manifest.catalog_hash {
+        let actual = crate::fsutil::hash_file(&catalog_copy)?;
+        if &actual != expected {
+            report.mismatched.push(catalog_copy.display().to_string());
+        }
     }
     report.ok = report.missing.is_empty() && report.mismatched.is_empty();
     Ok(report)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RestoreReport {
+    pub snapshot: String,
+    pub catalog_dir: String,
+    pub files_restored: usize,
+    pub bytes_restored: u64,
+}
+
+/// Verifies the newest snapshot in `backup_root` and restores both the library
+/// files and a writable `lin` catalog directory into `target_dir`.
+pub fn restore(backup_root: &Path, target_dir: &Path) -> Result<RestoreReport, CatalogError> {
+    let verification = verify(backup_root)?;
+    if !verification.ok {
+        return Err(CatalogError::Invalid(format!(
+            "backup verification failed ({} missing, {} mismatched); refusing to restore",
+            verification.missing.len(),
+            verification.mismatched.len()
+        )));
+    }
+    let backup_canon = canonicalize_existing_ancestor(backup_root);
+    let target_canon = canonicalize_existing_ancestor(target_dir);
+    if target_canon.starts_with(&backup_canon) {
+        return Err(CatalogError::Invalid(format!(
+            "refusing to restore into {} inside backup root {}",
+            target_dir.display(),
+            backup_root.display()
+        )));
+    }
+    if target_dir.exists() {
+        if !target_dir.is_dir() {
+            return Err(CatalogError::Invalid(format!(
+                "restore target {} is not a directory",
+                target_dir.display()
+            )));
+        }
+        if fs::read_dir(target_dir)
+            .map_err(|error| io_error("read restore target", target_dir, error))?
+            .next()
+            .is_some()
+        {
+            return Err(CatalogError::Invalid(format!(
+                "refusing to restore into non-empty directory {}",
+                target_dir.display()
+            )));
+        }
+    }
+    let snapshot = newest_snapshot(backup_root).ok_or_else(|| {
+        CatalogError::Invalid(format!("no snapshots found under {}", backup_root.display()))
+    })?;
+    let manifest = read_manifest(&snapshot)?;
+
+    fs::create_dir_all(target_dir).map_err(|error| io_error("create restore target", target_dir, error))?;
+    let catalog_backup = snapshot.join(CATALOG_DIR).join("catalog.lin");
+    let catalog_dir = target_dir.join(CATALOG_DIR);
+    {
+        let _db = lin::Db::import_backup_into_checked(&catalog_backup, &catalog_dir, false)?;
+    }
+
+    let mut files_restored = 0usize;
+    let mut bytes_restored = 0u64;
+    for entry in &manifest.files {
+        let rel = Path::new(&entry.path);
+        if rel.as_os_str().is_empty() || !rel.components().all(|c| matches!(c, Component::Normal(_))) {
+            return Err(CatalogError::Invalid(format!(
+                "refusing non-normal manifest path {:?}",
+                entry.path
+            )));
+        }
+        let src = snapshot.join(rel);
+        let metadata = fs::symlink_metadata(&src)
+            .map_err(|error| io_error("inspect snapshot file for restore", &src, error))?;
+        if !metadata.is_file() {
+            return Err(CatalogError::Invalid(format!(
+                "snapshot entry {} is not a regular file",
+                src.display()
+            )));
+        }
+        let dst = target_dir.join(rel);
+        if let Some(parent) = dst.parent() {
+            fs::create_dir_all(parent).map_err(|error| io_error("create restore parent", parent, error))?;
+        }
+        let (actual_hash, written) = copy_hashed(&src, &dst)?;
+        if actual_hash != entry.hash {
+            return Err(CatalogError::Invalid(format!(
+                "hash mismatch while restoring {}",
+                entry.path
+            )));
+        }
+        files_restored += 1;
+        bytes_restored += written;
+    }
+
+    Ok(RestoreReport {
+        snapshot: snapshot.display().to_string(),
+        catalog_dir: catalog_dir.display().to_string(),
+        files_restored,
+        bytes_restored,
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -446,11 +562,21 @@ enum VerifyOutcome {
 }
 
 fn verify_file(snapshot: &Path, entry: &ManifestEntry) -> Result<VerifyOutcome, CatalogError> {
-    let path = snapshot.join(&entry.path);
-    let metadata = match fs::metadata(&path) {
+    let rel = Path::new(&entry.path);
+    if rel.as_os_str().is_empty() || !rel.components().all(|c| matches!(c, Component::Normal(_))) {
+        return Err(CatalogError::Invalid(format!(
+            "refusing non-normal manifest path {:?}",
+            entry.path
+        )));
+    }
+    let path = snapshot.join(rel);
+    let metadata = match fs::symlink_metadata(&path) {
         Ok(metadata) => metadata,
         Err(_) => return Ok(VerifyOutcome::Missing),
     };
+    if !metadata.is_file() {
+        return Ok(VerifyOutcome::Mismatch);
+    }
     if metadata.len() != entry.bytes {
         return Ok(VerifyOutcome::Mismatch);
     }
@@ -499,10 +625,30 @@ fn prune(destination: &Path, keep: usize) -> Result<Vec<String>, CatalogError> {
     Ok(pruned)
 }
 
+fn canonicalize_existing_ancestor(path: &Path) -> PathBuf {
+    let mut suffix: Vec<std::ffi::OsString> = Vec::new();
+    let mut cursor = path;
+    loop {
+        if let Ok(resolved) = cursor.canonicalize() {
+            let mut full = resolved;
+            for part in suffix.into_iter().rev() {
+                full.push(part);
+            }
+            return full;
+        }
+        let Some(name) = cursor.file_name() else {
+            return path.to_path_buf();
+        };
+        let Some(parent) = cursor.parent() else {
+            return path.to_path_buf();
+        };
+        suffix.push(name.to_os_string());
+        cursor = parent;
+    }
+}
+
 fn ensure_destination_outside_roots(destination: &Path, roots: &[RootInfo]) -> Result<(), CatalogError> {
-    let destination = destination
-        .canonicalize()
-        .unwrap_or_else(|_| destination.to_path_buf());
+    let destination = canonicalize_existing_ancestor(destination);
     for root in roots {
         let source = root.path.canonicalize().unwrap_or_else(|_| root.path.clone());
         if destination.starts_with(&source) {
@@ -587,7 +733,7 @@ fn collect_root_files(
 fn entry_name_is_temporary(path: &Path) -> bool {
     path.file_name()
         .and_then(|name| name.to_str())
-        .is_some_and(|name| name.contains(".rrrah-tmp-"))
+        .is_some_and(|name| name.contains(".rrrah-tmp-") || name.contains(".rrrah-embed-"))
 }
 
 fn normalize_relative(path: &Path) -> Result<String, CatalogError> {
@@ -607,13 +753,14 @@ fn normalize_relative(path: &Path) -> Result<String, CatalogError> {
     Ok(parts.join("/"))
 }
 
-fn copy_hashed(source: &Path, target: &Path) -> Result<String, CatalogError> {
+fn copy_hashed(source: &Path, target: &Path) -> Result<(String, u64), CatalogError> {
     let mut input =
         fs::File::open(source).map_err(|error| io_error("open snapshot source", source, error))?;
     let mut output =
         fs::File::create(target).map_err(|error| io_error("create snapshot file", target, error))?;
     let mut hasher = blake3::Hasher::new();
     let mut buffer = vec![0u8; 1 << 20];
+    let mut written = 0u64;
     loop {
         let read = input
             .read(&mut buffer)
@@ -625,10 +772,11 @@ fn copy_hashed(source: &Path, target: &Path) -> Result<String, CatalogError> {
         output
             .write_all(&buffer[..read])
             .map_err(|error| io_error("write snapshot file", target, error))?;
+        written += u64::try_from(read).unwrap_or(0);
     }
     // Payload durability is left to the OS flush, as with rsync; the
     // manifest is the commit record and is synced once in `write_manifest`.
-    Ok(hasher.finalize().to_hex().to_string())
+    Ok((hasher.finalize().to_hex().to_string(), written))
 }
 
 fn backup_catalog(catalog: &Catalog, target: &Path) -> Result<(), CatalogError> {
@@ -651,20 +799,24 @@ fn write_manifest(snapshot: &Path, manifest: &SnapshotManifest) -> Result<(), Ca
         .map_err(|error| CatalogError::Invalid(format!("serialize snapshot manifest failed: {error}")))?;
     // One F_FULLFSYNC for the commit record of the whole snapshot instead of
     // one per copied payload file.
-    let mut file = fs::File::create(&temporary)
-        .map_err(|error| io_error("write snapshot manifest", &temporary, error))?;
-    file.write_all(&json)
-        .map_err(|error| io_error("write snapshot manifest", &temporary, error))?;
-    file.sync_all()
-        .map_err(|error| io_error("sync snapshot manifest", &temporary, error))?;
-    drop(file);
-    fs::rename(&temporary, &path).map_err(|error| io_error("publish snapshot manifest", &path, error))?;
-    if let Some(parent) = snapshot.parent()
-        && let Ok(handle) = fs::File::open(parent)
-    {
-        let _ = handle.sync_all();
+    let result = (|| -> Result<(), CatalogError> {
+        let mut file = fs::File::create(&temporary)
+            .map_err(|error| io_error("write snapshot manifest", &temporary, error))?;
+        file.write_all(&json)
+            .map_err(|error| io_error("write snapshot manifest", &temporary, error))?;
+        file.sync_all()
+            .map_err(|error| io_error("sync snapshot manifest", &temporary, error))?;
+        drop(file);
+        fs::rename(&temporary, &path).map_err(|error| io_error("publish snapshot manifest", &path, error))?;
+        if let Ok(handle) = fs::File::open(snapshot) {
+            let _ = handle.sync_all();
+        }
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&temporary);
     }
-    Ok(())
+    result
 }
 
 fn read_manifest(snapshot: &Path) -> Result<SnapshotManifest, CatalogError> {
@@ -977,5 +1129,121 @@ mod tests {
         .unwrap_err()
         .to_string();
         assert!(error.contains("retention"), "{error}");
+    }
+
+    #[test]
+    fn verify_rejects_traversal_manifest_paths() {
+        let directory = tempfile::tempdir().unwrap();
+        let snapshot = directory.path().join("snapshots/s1");
+        fs::create_dir_all(&snapshot).unwrap();
+        let entry = ManifestEntry {
+            path: "../escape".to_owned(),
+            bytes: 0,
+            modified_ns: 0,
+            hash: String::new(),
+        };
+        let err = verify_file(&snapshot, &entry).unwrap_err();
+        assert!(err.to_string().contains("non-normal"), "{err}");
+    }
+
+    #[test]
+    fn verify_detects_tampered_catalog_backup() {
+        let directory = tempfile::tempdir().unwrap();
+        let catalog = prepared(directory.path());
+        let destination = directory.path().join("backup");
+        let report = create(&catalog, &request(&destination)).unwrap();
+        let snapshot = PathBuf::from(&report.snapshot);
+        let manifest = read_manifest(&snapshot).unwrap();
+        assert!(manifest.catalog_hash.as_deref().is_some_and(|h| h.len() == 64));
+        let ok = verify(&destination).unwrap();
+        assert!(ok.ok);
+
+        let catalog_backup = snapshot.join(CATALOG_DIR).join("catalog.lin");
+        fs::write(&catalog_backup, b"corrupted catalog backup").unwrap();
+        let tampered = verify(&destination).unwrap();
+        assert!(!tampered.ok);
+        assert_eq!(tampered.mismatched, vec![catalog_backup.display().to_string()]);
+    }
+
+    #[test]
+    fn backup_catalog_opens_read_only_and_rejects_mutations() {
+        let directory = tempfile::tempdir().unwrap();
+        let catalog = prepared(directory.path());
+        assert!(!catalog.is_read_only());
+        let destination = directory.path().join("backup");
+        let report = create(&catalog, &request(&destination)).unwrap();
+        let backup_file = PathBuf::from(&report.snapshot)
+            .join(CATALOG_DIR)
+            .join("catalog.lin");
+        let before = fs::read(&backup_file).unwrap();
+
+        let mut restored = Catalog::open(&backup_file).unwrap();
+        assert!(restored.is_read_only());
+        assert_eq!(restored.counts().unwrap().assets, 2);
+
+        for (label, err) in [
+            ("set_rating", restored.set_rating(1, Some(5)).unwrap_err()),
+            ("add_album", restored.add_album(1, "Trip", "").unwrap_err()),
+            ("set_year", restored.set_year(1, Some(2025)).unwrap_err()),
+            ("remove_asset", restored.remove_asset(1).unwrap_err()),
+            (
+                "root",
+                restored.root(directory.path(), RootKind::Folder).unwrap_err(),
+            ),
+            (
+                "upsert_visual_hashes",
+                restored.upsert_visual_hashes(&[]).unwrap_err(),
+            ),
+        ] {
+            assert!(
+                err.to_string().contains("read-only backup"),
+                "{label}: unexpected error {err}"
+            );
+        }
+        assert_eq!(fs::read(&backup_file).unwrap(), before);
+    }
+
+    #[test]
+    fn restore_verifies_and_materializes_writable_catalog_and_files() {
+        let directory = tempfile::tempdir().unwrap();
+        let catalog = prepared(directory.path());
+        let destination = directory.path().join("backup");
+        let backup = create(&catalog, &request(&destination)).unwrap();
+
+        let target = directory.path().join("restored");
+        let report = restore(&destination, &target).unwrap();
+        assert_eq!(report.files_restored, 2);
+        assert_eq!(report.bytes_restored, 10);
+        assert_eq!(
+            fs::read(target.join("root-1/a.jpg")).unwrap(),
+            fs::read(directory.path().join("library/a.jpg")).unwrap()
+        );
+        assert_eq!(
+            fs::read(target.join("root-1/2020/b.jpg")).unwrap(),
+            fs::read(directory.path().join("library/2020/b.jpg")).unwrap()
+        );
+
+        let mut restored = Catalog::open(&report.catalog_dir).unwrap();
+        assert!(!restored.is_read_only());
+        assert_eq!(restored.counts().unwrap().assets, 2);
+        restored.set_rating(1, Some(5)).unwrap();
+        drop(restored);
+        let reopened = Catalog::open(&report.catalog_dir).unwrap();
+        assert_eq!(reopened.tag_snapshot(1).unwrap().rating, Some(5));
+
+        let non_empty_err = restore(&destination, &target).unwrap_err();
+        assert!(non_empty_err.to_string().contains("non-empty"), "{non_empty_err}");
+
+        let catalog_backup = PathBuf::from(&backup.snapshot)
+            .join(CATALOG_DIR)
+            .join("catalog.lin");
+        fs::write(&catalog_backup, b"corrupted").unwrap();
+        let target2 = directory.path().join("restored-bad");
+        let verify_err = restore(&destination, &target2).unwrap_err();
+        assert!(
+            verify_err.to_string().contains("verification failed"),
+            "{verify_err}"
+        );
+        assert!(!target2.exists());
     }
 }

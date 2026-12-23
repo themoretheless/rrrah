@@ -4,7 +4,7 @@
 
 use crate::{
     HammingIndex, IndexError,
-    pixels::{Comparison, Fingerprint},
+    pixels::{Comparison, Fingerprint, pack_u128_pair},
 };
 use std::collections::HashSet;
 
@@ -28,9 +28,46 @@ pub struct VisualCandidate {
 /// exactly one recipe. Internal slots avoid arithmetic on application ids.
 #[derive(Debug)]
 pub struct VisualIndex {
-    entries: Vec<(u64, Fingerprint, bool)>,
+    meta: Vec<(u64, bool)>,
+    variants_u128: Vec<[[u128; 2]; 8]>,
     slots: Vec<usize>,
     channels: [HammingIndex; 4],
+}
+
+#[inline(always)]
+fn compare_packed_variants(
+    q0: [u128; 2],
+    q_inf: bool,
+    other: &[[u128; 2]; 8],
+    other_inf: bool,
+    allow_transforms: bool,
+) -> Comparison {
+    if allow_transforms {
+        let mut min_distance = u32::MAX;
+        let mut best_transform = 0;
+        for (index, b) in other.iter().enumerate() {
+            let distance = (q0[0] ^ b[0]).count_ones() + (q0[1] ^ b[1]).count_ones();
+            if distance < min_distance {
+                min_distance = distance;
+                best_transform = index;
+                if min_distance == 0 {
+                    break;
+                }
+            }
+        }
+        Comparison {
+            distance: min_distance,
+            right_transform: best_transform,
+            informative: q_inf && other_inf,
+        }
+    } else {
+        let b = other[0];
+        Comparison {
+            distance: (q0[0] ^ b[0]).count_ones() + (q0[1] ^ b[1]).count_ones(),
+            right_transform: 0,
+            informative: q_inf && other_inf,
+        }
+    }
 }
 
 impl VisualIndex {
@@ -45,7 +82,8 @@ impl VisualIndex {
         cancel: impl Fn() -> bool,
     ) -> Result<Self, VisualError> {
         let mut index = Self {
-            entries: Vec::new(),
+            meta: Vec::new(),
+            variants_u128: Vec::new(),
             slots: Vec::new(),
             channels: std::array::from_fn(|_| HammingIndex::new()),
         };
@@ -57,11 +95,13 @@ impl VisualIndex {
             if !seen_ids.insert(id) {
                 return Err(VisualError::DuplicateId);
             }
-            if index.entries.len() >= max_entries {
+            if index.meta.len() >= max_entries {
                 return Err(VisualError::Budget);
             }
-            let entry_idx = index.entries.len();
-            crate::local::reserve_slot(&mut index.entries, max_entries).map_err(|_| VisualError::Budget)?;
+            let entry_idx = index.meta.len();
+            crate::local::reserve_slot(&mut index.meta, max_entries).map_err(|_| VisualError::Budget)?;
+            crate::local::reserve_slot(&mut index.variants_u128, max_entries)
+                .map_err(|_| VisualError::Budget)?;
             for (variant_index, variant) in fingerprint.variants.iter().copied().enumerate() {
                 if cancel() {
                     return Err(VisualError::Cancelled);
@@ -85,7 +125,9 @@ impl VisualIndex {
                 }
             }
             let informative = fingerprint.is_informative();
-            index.entries.push((id, fingerprint, informative));
+            let packed_variants = std::array::from_fn(|vi| pack_u128_pair(&fingerprint.variants[vi]));
+            index.meta.push((id, informative));
+            index.variants_u128.push(packed_variants);
         }
         if cancel() {
             return Err(VisualError::Cancelled);
@@ -109,13 +151,13 @@ impl VisualIndex {
         cancel: impl Fn() -> bool,
     ) -> Result<Vec<VisualCandidate>, VisualError> {
         let radius = radius.min(256);
-        if radius == 256 || (radius / 4 >= 12 && self.entries.len() <= 2_048) {
+        if radius == 256 || (radius / 4 >= 5 && self.meta.len() <= 2_048) {
             return self.search_all(query, radius, allow_transforms, cancel);
         }
         // Bound total tree visits, child checks and collision-bucket emissions.
         // Exhaustion switches to complete comparison; allocation errors do not.
-        let mut remaining = self.entries.len().saturating_mul(4);
-        let word_count = self.entries.len().div_ceil(64);
+        let mut remaining = self.meta.len().saturating_mul(4);
+        let word_count = self.meta.len().div_ceil(64);
         let mut seen_words = Vec::new();
         seen_words
             .try_reserve_exact(word_count)
@@ -146,25 +188,31 @@ impl VisualIndex {
                     let mask = 1_u64 << (entry_idx & 63);
                     if (seen_words[word_idx] & mask) == 0 {
                         seen_words[word_idx] |= mask;
-                        crate::local::reserve_slot(&mut ordered, self.entries.len())
+                        crate::local::reserve_slot(&mut ordered, self.meta.len())
                             .map_err(|_| VisualError::Budget)?;
                         ordered.push(entry_idx);
                     }
                 }
             }
         }
-        ordered.sort_unstable_by_key(|&idx| self.entries[idx].0);
+        ordered.sort_unstable_by_key(|&idx| self.meta[idx].0);
+        let q0 = pack_u128_pair(&query.variants[0]);
         let q_inf = query.is_informative();
         let mut matches = Vec::new();
         for entry_idx in ordered {
             if cancel() {
                 return Err(VisualError::Cancelled);
             }
-            let (id, ref other, other_inf) = self.entries[entry_idx];
-            let evidence = query.compare_with_informative(q_inf, other, other_inf, allow_transforms);
+            let (id, other_inf) = self.meta[entry_idx];
+            let evidence = compare_packed_variants(
+                q0,
+                q_inf,
+                &self.variants_u128[entry_idx],
+                other_inf,
+                allow_transforms,
+            );
             if evidence.distance <= radius {
-                crate::local::reserve_slot(&mut matches, self.entries.len())
-                    .map_err(|_| VisualError::Budget)?;
+                crate::local::reserve_slot(&mut matches, self.meta.len()).map_err(|_| VisualError::Budget)?;
                 matches.push(VisualCandidate { id, evidence });
             }
         }
@@ -181,17 +229,17 @@ impl VisualIndex {
         allow_transforms: bool,
         cancel: impl Fn() -> bool,
     ) -> Result<Vec<VisualCandidate>, VisualError> {
+        let q0 = pack_u128_pair(&query.variants[0]);
         let q_inf = query.is_informative();
         let mut matches = Vec::new();
-        for (id, other, other_inf) in &self.entries {
+        for (&(id, other_inf), other_vars) in self.meta.iter().zip(self.variants_u128.iter()) {
             if cancel() {
                 return Err(VisualError::Cancelled);
             }
-            let evidence = query.compare_with_informative(q_inf, other, *other_inf, allow_transforms);
+            let evidence = compare_packed_variants(q0, q_inf, other_vars, other_inf, allow_transforms);
             if evidence.distance <= radius {
-                crate::local::reserve_slot(&mut matches, self.entries.len())
-                    .map_err(|_| VisualError::Budget)?;
-                matches.push(VisualCandidate { id: *id, evidence });
+                crate::local::reserve_slot(&mut matches, self.meta.len()).map_err(|_| VisualError::Budget)?;
+                matches.push(VisualCandidate { id, evidence });
             }
         }
         matches.sort_unstable_by_key(|candidate| (candidate.evidence.distance, candidate.id));

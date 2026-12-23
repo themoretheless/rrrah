@@ -95,6 +95,19 @@ pub fn run_verify(destination: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Verifies the newest snapshot and restores its files plus a writable `lin`
+/// catalog directory into `into`.
+pub fn run_restore(backup: &Path, into: &Path) -> Result<()> {
+    let report = snapshot::restore(backup, into)?;
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&serde_json::json!({
+            "restore": report,
+        }))?
+    );
+    Ok(())
+}
+
 fn backup_payload(command: &BackupCommand) -> Result<serde_json::Value> {
     if !command.catalog.exists() {
         bail!("catalog does not exist: {}", command.catalog.display());

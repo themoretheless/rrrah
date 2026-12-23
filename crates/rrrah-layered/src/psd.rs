@@ -393,15 +393,13 @@ pub fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, Ra
         return Err(bad("trailing composition bytes"));
     }
     let data = borrowed_planes.unwrap_or(&data);
-    let color = profile.map_or_else(
-        || {
-            if request.assume_untagged_linear_srgb {
-                RasterColorSpace::LinearSrgb
-            } else if request.assume_untagged_srgb {
-                RasterColorSpace::AssumedSrgb
-            } else {
-                RasterColorSpace::Unspecified
-            }
+    let color = profile.map_or(
+        if request.assume_untagged_linear_srgb {
+            RasterColorSpace::LinearSrgb
+        } else if request.assume_untagged_srgb {
+            RasterColorSpace::AssumedSrgb
+        } else {
+            RasterColorSpace::Unspecified
         },
         RasterColorSpace::Icc,
     );

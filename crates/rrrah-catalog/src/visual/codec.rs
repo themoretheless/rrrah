@@ -4,6 +4,7 @@
 use std::{
     collections::{HashMap, HashSet},
     hash::{BuildHasher, Hasher},
+    sync::OnceLock,
 };
 
 use rrrah_dedup::{
@@ -97,7 +98,16 @@ impl Hasher for FxHasher {
 pub(super) type FastHashMap<K, V> = HashMap<K, V, FastBuildHasher>;
 pub(super) type FastHashSet<K> = HashSet<K, FastBuildHasher>;
 
-const HEX_LOWER: &[u8; 16] = b"0123456789abcdef";
+const HEX_PAIR: [[u8; 2]; 256] = {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let mut pairs = [[0_u8; 2]; 256];
+    let mut i = 0;
+    while i < 256 {
+        pairs[i] = [DIGITS[i >> 4], DIGITS[i & 0x0F]];
+        i += 1;
+    }
+    pairs
+};
 const HEX_DECODE: [u8; 256] = {
     let mut lut = [0xFF_u8; 256];
     let mut i = 0;
@@ -124,68 +134,61 @@ const BYTE_TO_UNIT_F64: [f64; 256] = {
 };
 
 #[inline]
-fn push_hex_u8(out: &mut Vec<u8>, v: u8) {
-    out.push(HEX_LOWER[usize::from(v >> 4)]);
-    out.push(HEX_LOWER[usize::from(v & 0x0F)]);
+fn write_hex_u8(dst: &mut [u8], v: u8) {
+    let p = HEX_PAIR[usize::from(v)];
+    dst[0] = p[0];
+    dst[1] = p[1];
 }
 
 #[inline]
-fn push_hex_u32(out: &mut Vec<u8>, v: u32) {
-    push_hex_u8(out, (v >> 24) as u8);
-    push_hex_u8(out, (v >> 16) as u8);
-    push_hex_u8(out, (v >> 8) as u8);
-    push_hex_u8(out, v as u8);
+fn write_hex_u32(dst: &mut [u8], v: u32) {
+    let b = v.to_be_bytes();
+    write_hex_u8(&mut dst[0..2], b[0]);
+    write_hex_u8(&mut dst[2..4], b[1]);
+    write_hex_u8(&mut dst[4..6], b[2]);
+    write_hex_u8(&mut dst[6..8], b[3]);
 }
 
 #[inline]
-fn push_hex_u64(out: &mut Vec<u8>, v: u64) {
-    push_hex_u32(out, (v >> 32) as u32);
-    push_hex_u32(out, v as u32);
-}
-
-#[inline]
-fn parse_hex_u8(b: &[u8]) -> Option<u8> {
-    if b.len() < 2 {
-        return None;
+fn write_hex_u64(dst: &mut [u8], v: u64) {
+    let b = v.to_be_bytes();
+    for (slot, byte) in dst[..16].as_chunks_mut::<2>().0.iter_mut().zip(b) {
+        *slot = HEX_PAIR[usize::from(byte)];
     }
-    let hi = HEX_DECODE[usize::from(b[0])];
-    let lo = HEX_DECODE[usize::from(b[1])];
-    if (hi | lo) >= 16 {
-        return None;
-    }
-    Some((hi << 4) | lo)
 }
 
 #[inline]
 fn parse_hex_u32(b: &[u8]) -> Option<u32> {
-    if b.len() < 8 {
+    let bytes = b.first_chunk::<8>()?;
+    let mut out = [0_u8; 4];
+    let mut bad = 0_u8;
+    for (dst, pair) in out.iter_mut().zip(bytes.as_chunks::<2>().0) {
+        let hi = HEX_DECODE[usize::from(pair[0])];
+        let lo = HEX_DECODE[usize::from(pair[1])];
+        bad |= hi | lo;
+        *dst = (hi << 4) | lo;
+    }
+    if (bad & 0xF0) != 0 {
         return None;
     }
-    let mut acc = 0_u32;
-    for &byte in &b[..8] {
-        let nib = HEX_DECODE[usize::from(byte)];
-        if nib >= 16 {
-            return None;
-        }
-        acc = (acc << 4) | u32::from(nib);
-    }
-    Some(acc)
+    Some(u32::from_be_bytes(out))
 }
 
 #[inline]
 fn parse_hex_u64(b: &[u8]) -> Option<u64> {
-    if b.len() < 16 {
+    let bytes = b.first_chunk::<16>()?;
+    let mut out = [0_u8; 8];
+    let mut bad = 0_u8;
+    for (dst, pair) in out.iter_mut().zip(bytes.as_chunks::<2>().0) {
+        let hi = HEX_DECODE[usize::from(pair[0])];
+        let lo = HEX_DECODE[usize::from(pair[1])];
+        bad |= hi | lo;
+        *dst = (hi << 4) | lo;
+    }
+    if (bad & 0xF0) != 0 {
         return None;
     }
-    let mut acc = 0_u64;
-    for &byte in &b[..16] {
-        let nib = HEX_DECODE[usize::from(byte)];
-        if nib >= 16 {
-            return None;
-        }
-        acc = (acc << 4) | u64::from(nib);
-    }
-    Some(acc)
+    Some(u64::from_be_bytes(out))
 }
 
 #[inline]
@@ -196,16 +199,18 @@ fn ascii_hex_into_string(bytes: Vec<u8>) -> String {
 /// Compact hex encoding: per feature `[x_f32:8][y_f32:8][desc:4*16][qturns:12*16]` (272 chars).
 #[must_use]
 pub fn encode_local_features(features: &[Feature]) -> String {
-    let mut out = Vec::with_capacity(features.len() * 272);
-    for feat in features {
-        push_hex_u32(&mut out, (feat.position[0] as f32).to_bits());
-        push_hex_u32(&mut out, (feat.position[1] as f32).to_bits());
-        for word in feat.descriptor {
-            push_hex_u64(&mut out, word);
+    let mut out = vec![0_u8; features.len() * 272];
+    for (feat, slot) in features.iter().zip(out.as_chunks_mut::<272>().0.iter_mut()) {
+        write_hex_u32(&mut slot[0..8], (feat.position[0] as f32).to_bits());
+        write_hex_u32(&mut slot[8..16], (feat.position[1] as f32).to_bits());
+        for (wi, &word) in feat.descriptor.iter().enumerate() {
+            let off = 16 + wi * 16;
+            write_hex_u64(&mut slot[off..off + 16], word);
         }
-        for qt in feat.quarter_turns {
-            for word in qt {
-                push_hex_u64(&mut out, word);
+        for (qi, qt) in feat.quarter_turns.iter().enumerate() {
+            for (wi, &word) in qt.iter().enumerate() {
+                let off = 80 + (qi * 4 + wi) * 16;
+                write_hex_u64(&mut slot[off..off + 16], word);
             }
         }
     }
@@ -260,10 +265,11 @@ fn decode_features_with_recipe(text: &str, recipe: FeatureRecipe) -> Option<Vec<
 
 #[must_use]
 pub fn encode_variants(variants: &[[u64; 4]; 8]) -> String {
-    let mut out = Vec::with_capacity(8 * 4 * 16);
-    for variant in variants {
-        for word in variant {
-            push_hex_u64(&mut out, *word);
+    let mut out = vec![0_u8; 8 * 4 * 16];
+    let (slots, _) = out.as_chunks_mut::<16>();
+    for (variant, var_slots) in variants.iter().zip(slots.chunks_exact_mut(4)) {
+        for (&word, slot) in variant.iter().zip(var_slots.iter_mut()) {
+            write_hex_u64(slot, word);
         }
     }
     ascii_hex_into_string(out)
@@ -289,13 +295,18 @@ pub fn decode_variants(text: &str) -> Option<[[u64; 4]; 8]> {
 /// per feature `[x_f32:8hex][y_f32:8hex][128 bins * 2hex]` = 272 chars.
 #[must_use]
 pub fn encode_gradient_features(features: &[GradientFeature]) -> String {
-    let mut out = Vec::with_capacity(features.len() * 272);
-    for feat in features {
-        push_hex_u32(&mut out, (feat.position[0] as f32).to_bits());
-        push_hex_u32(&mut out, (feat.position[1] as f32).to_bits());
-        for &bin in &feat.descriptor.0 {
+    let mut out = vec![0_u8; features.len() * 272];
+    for (feat, slot) in features.iter().zip(out.as_chunks_mut::<272>().0.iter_mut()) {
+        write_hex_u32(&mut slot[0..8], (feat.position[0] as f32).to_bits());
+        write_hex_u32(&mut slot[8..16], (feat.position[1] as f32).to_bits());
+        for (pair_dst, &bin) in slot[16..272]
+            .as_chunks_mut::<2>()
+            .0
+            .iter_mut()
+            .zip(&feat.descriptor.0)
+        {
             let q = (bin.clamp(0.0, 1.0) * 255.0).round() as u8;
-            push_hex_u8(&mut out, q);
+            *pair_dst = HEX_PAIR[usize::from(q)];
         }
     }
     ascii_hex_into_string(out)
@@ -315,12 +326,18 @@ pub fn decode_gradient_features(text: &str) -> Option<Vec<GradientFeature>> {
         let y_bits = parse_hex_u32(&chunk[8..16])?;
         let mut bins = [0.0_f64; 128];
         let mut norm_sq = 0.0_f64;
-        for (bi, bin) in bins.iter_mut().enumerate() {
-            let off = 16 + bi * 2;
-            let byte = parse_hex_u8(&chunk[off..off + 2])?;
+        let mut bad = 0_u8;
+        for (bin, pair) in bins.iter_mut().zip(chunk[16..272].as_chunks::<2>().0) {
+            let hi = HEX_DECODE[usize::from(pair[0])];
+            let lo = HEX_DECODE[usize::from(pair[1])];
+            bad |= hi | lo;
+            let byte = (hi << 4) | lo;
             let val = BYTE_TO_UNIT_F64[usize::from(byte)];
             *bin = val;
             norm_sq += val * val;
+        }
+        if (bad & 0xF0) != 0 {
+            return None;
         }
         let norm = norm_sq.sqrt();
         if !norm.is_finite() || norm <= 1e-12 {
@@ -341,16 +358,32 @@ pub fn decode_gradient_features(text: &str) -> Option<Vec<GradientFeature>> {
     Some(out)
 }
 
+fn phash_cos_table() -> &'static [[f64; 32]; 8] {
+    static TABLE: OnceLock<[[f64; 32]; 8]> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        const N: usize = 32;
+        let pi_over_2n = std::f64::consts::PI / (2.0 * N as f64);
+        let mut table = [[0.0_f64; N]; 8];
+        for (u, row) in table.iter_mut().enumerate() {
+            for (x, slot) in row.iter_mut().enumerate() {
+                *slot = ((2 * x + 1) as f64 * (u as f64) * pi_over_2n).cos();
+            }
+        }
+        table
+    })
+}
+
 #[must_use]
 pub fn compute_phash_and_color_sig(width: u32, height: u32, rgba: &[u8]) -> ([u64; 8], [u8; 24]) {
     let pixel_count = (width as usize).saturating_mul(height as usize);
     if width == 0 || height == 0 || rgba.len() < pixel_count.saturating_mul(4) {
         return ([0; 8], [0; 24]);
     }
+    let pixels = rgba[..pixel_count * 4].as_chunks::<4>().0;
 
     // 24-bin normalized RGB color histogram (8 equal bins per R/G/B channel).
     let mut hist = [[0u64; 8]; 3];
-    for chunk in rgba[..pixel_count * 4].chunks_exact(4) {
+    for chunk in pixels {
         hist[0][(chunk[0] >> 5) as usize] += 1;
         hist[1][(chunk[1] >> 5) as usize] += 1;
         hist[2][(chunk[2] >> 5) as usize] += 1;
@@ -377,27 +410,20 @@ pub fn compute_phash_and_color_sig(width: u32, height: u32, rgba: &[u8]) -> ([u6
             let mut sum = 0.0_f64;
             let mut cnt = 0usize;
             for sy in y0..y1 {
-                let row_off = sy * w * 4;
-                for sx in x0..x1 {
-                    let off = row_off + sx * 4;
-                    let r = f64::from(rgba[off]);
-                    let g = f64::from(rgba[off + 1]);
-                    let b = f64::from(rgba[off + 2]);
+                let row = &pixels[sy * w + x0..sy * w + x1];
+                for p in row {
+                    let r = f64::from(p[0]);
+                    let g = f64::from(p[1]);
+                    let b = f64::from(p[2]);
                     sum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
-                    cnt += 1;
                 }
+                cnt += row.len();
             }
             luma[y][x] = sum / (cnt.max(1) as f64);
         }
     }
 
-    let mut cos_table = [[0.0_f64; N]; 8];
-    let pi_over_2n = std::f64::consts::PI / (2.0 * N as f64);
-    for (u, row) in cos_table.iter_mut().enumerate() {
-        for (x, slot) in row.iter_mut().enumerate() {
-            *slot = ((2 * x + 1) as f64 * (u as f64) * pi_over_2n).cos();
-        }
-    }
+    let cos_table = phash_cos_table();
 
     let mut row_dct = [[0.0_f64; 8]; N];
     for (y, row_out) in row_dct.iter_mut().enumerate() {
@@ -470,9 +496,9 @@ pub fn compute_phash_and_color_sig(width: u32, height: u32, rgba: &[u8]) -> ([u6
 }
 
 pub(super) fn encode_phash_variants(variants: &[u64; 8]) -> String {
-    let mut out = Vec::with_capacity(128);
-    for w in variants {
-        push_hex_u64(&mut out, *w);
+    let mut out = vec![0_u8; 128];
+    for (w, slot) in variants.iter().zip(out.as_chunks_mut::<16>().0.iter_mut()) {
+        write_hex_u64(slot, *w);
     }
     ascii_hex_into_string(out)
 }
@@ -490,9 +516,9 @@ pub(super) fn decode_phash_variants(text: &str) -> Option<[u64; 8]> {
 }
 
 pub(super) fn encode_color_sig(sig: &[u8; 24]) -> String {
-    let mut out = Vec::with_capacity(48);
-    for b in sig {
-        push_hex_u8(&mut out, *b);
+    let mut out = vec![0_u8; 48];
+    for (b, slot) in sig.iter().zip(out.as_chunks_mut::<2>().0.iter_mut()) {
+        *slot = HEX_PAIR[usize::from(*b)];
     }
     ascii_hex_into_string(out)
 }
@@ -503,8 +529,13 @@ pub(super) fn decode_color_sig(text: &str) -> Option<[u8; 24]> {
         return None;
     }
     let mut out = [0u8; 24];
-    for (i, b) in out.iter_mut().enumerate() {
-        *b = parse_hex_u8(&bytes[i * 2..i * 2 + 2])?;
+    for (b, pair) in out.iter_mut().zip(bytes.as_chunks::<2>().0.iter()) {
+        let hi = HEX_DECODE[usize::from(pair[0])];
+        let lo = HEX_DECODE[usize::from(pair[1])];
+        if ((hi | lo) & 0xF0) != 0 {
+            return None;
+        }
+        *b = (hi << 4) | lo;
     }
     Some(out)
 }

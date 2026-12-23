@@ -155,14 +155,15 @@ fn extract_scales_selected(
                         (ix as usize, ix1, sx - f64::from(ix))
                     })
                     .collect();
-                for y in 0..h {
-                    let sy = ((f64::from(y) + 0.5) * factor - 0.5).clamp(0., max_yf);
+                pixels.resize(count, 0.0_f32);
+                for (y, out_row) in pixels.chunks_exact_mut(w as usize * 4).enumerate() {
+                    let sy = ((f64::from(y as u32) + 0.5) * factor - 0.5).clamp(0., max_yf);
                     let iy = sy.floor() as u32;
                     let dy = sy - f64::from(iy);
                     let om_dy = 1. - dy;
                     let row0 = iy as usize * w_usize;
                     let row1 = (iy + 1).min(height - 1) as usize * w_usize;
-                    for &(ix0, ix1, dx) in &x_taps {
+                    for (dst, &(ix0, ix1, dx)) in out_row.as_chunks_mut::<4>().0.iter_mut().zip(&x_taps) {
                         if cancel() {
                             return Err(LocalError::Cancelled);
                         }
@@ -181,7 +182,7 @@ fn extract_scales_selected(
                             acc += f64::from(s10[c]) * w10;
                             acc += f64::from(s01[c]) * w01;
                             acc += f64::from(s11[c]) * w11;
-                            pixels.push(acc as f32);
+                            dst[c] = acc as f32;
                         }
                     }
                 }

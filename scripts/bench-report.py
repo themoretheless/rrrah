@@ -53,8 +53,10 @@ def finite_number(value: Any) -> float | None:
     return number if math.isfinite(number) else None
 
 
-def read_rows(path: Path) -> list[dict[str, Any]]:
-    """Read the existing CSV harness format or one JSON object per line."""
+def read_rows_with_stats(path: Path) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Read CSV/JSON/JSONL rows while counting malformed or non-object records."""
+    stats = {"malformed_lines": 0, "non_object_lines": 0}
+
     def normalize(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         # scripts/bench-harness.py stores an immutable host manifest alongside
         # a nested sample. Flatten only benchmark dimensions here; the original
@@ -83,11 +85,17 @@ def read_rows(path: Path) -> list[dict[str, Any]]:
             stream.seek(0)
             if first == "[":
                 payload = json.load(stream)
-                return normalize([item for item in payload if isinstance(item, dict)])
+                objects = []
+                for item in payload:
+                    if isinstance(item, dict):
+                        objects.append(item)
+                    else:
+                        stats["non_object_lines"] += 1
+                return normalize(objects), stats
             # Benchmark artifacts may be truncated by a killed process. Skip
             # malformed JSONL records rather than turning report generation
-            # into an unbounded/fragile parser; valid rows remain auditable and
-            # the caller can compare the resulting count with the manifest.
+            # into an unbounded/fragile parser; dropped counts are returned so
+            # strict callers and release gates can fail explicitly.
             rows: list[dict[str, Any]] = []
             for line in stream:
                 if not line.strip():
@@ -95,12 +103,21 @@ def read_rows(path: Path) -> list[dict[str, Any]]:
                 try:
                     item = json.loads(line)
                 except json.JSONDecodeError:
+                    stats["malformed_lines"] += 1
                     continue
                 if isinstance(item, dict):
                     rows.append(item)
-            return normalize(rows)
+                else:
+                    stats["non_object_lines"] += 1
+            return normalize(rows), stats
     with path.open(newline="", encoding="utf-8") as stream:
-        return list(csv.DictReader(stream))
+        return list(csv.DictReader(stream)), stats
+
+
+def read_rows(path: Path) -> list[dict[str, Any]]:
+    """Read the existing CSV harness format or one JSON object per line."""
+    rows, _ = read_rows_with_stats(path)
+    return rows
 
 
 def bootstrap_ci(
@@ -270,19 +287,27 @@ def main() -> int:
     parser.add_argument("--exclude-outliers", action="store_true", help="use MAD-filtered values for headline metrics")
     parser.add_argument("--baseline-json", type=Path, help="prior JSON report for regression comparison")
     parser.add_argument("--regression-threshold", type=float, default=0.05, help="relative slowdown threshold (default: 5%%)")
+    parser.add_argument("--strict", action="store_true", help="fail if any malformed, non-object, failed, or non-finite rows were dropped")
+    parser.add_argument("--expected-samples", type=int, default=None, help="fail if total post-warmup sample count differs from this value")
     args = parser.parse_args()
     if args.warmup < 0 or args.bootstrap < 0:
         parser.error("--warmup and --bootstrap must be non-negative")
-    rows = read_rows(Path(args.input))
+    if args.expected_samples is not None and args.expected_samples < 0:
+        parser.error("--expected-samples must be non-negative")
+    rows, input_stats = read_rows_with_stats(Path(args.input))
+    input_stats["failed_status_rows"] = 0
+    input_stats["non_finite_rows"] = 0
     # Keep additional dimensions when available; old CSVs simply use empty strings.
     fields = ["fixture", "mode", "workers", "backend"]
     grouped: dict[tuple[str, ...], list[tuple[int, float]]] = defaultdict(list)
     for ordinal, row in enumerate(rows):
         status = str(row.get("status", "0"))
         if status not in {"0", "ok", "success", ""}:
+            input_stats["failed_status_rows"] += 1
             continue
         value = finite_number(row.get("real_seconds", row.get("latency_ms")))
         if value is None:
+            input_stats["non_finite_rows"] += 1
             continue
         # real_seconds is the legacy CSV unit; JSONL latency_ms is explicit.
         milliseconds = value * 1000.0 if row.get("real_seconds") is not None else value
@@ -392,6 +417,7 @@ def main() -> int:
         "schema": "rrrah.benchmark-report.v2",
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "input": str(args.input),
+        "input_stats": input_stats,
         "statistics": {
             "warmup": args.warmup,
             "bootstrap_samples": args.bootstrap,
@@ -417,6 +443,22 @@ def main() -> int:
             f"{group['mean_ms']:.3f}\t{group['stdev_ms']:.3f}\t{group['mad_ms']:.3f}\t"
             f"{group['outlier_count']}\t[{ci[0]:.3f},{ci[1]:.3f}]"
         )
+    total_samples = sum(group["n"] for group in groups)
+    dropped_total = (
+        input_stats["malformed_lines"]
+        + input_stats["non_object_lines"]
+        + input_stats["failed_status_rows"]
+        + input_stats["non_finite_rows"]
+    )
+    if args.strict and dropped_total > 0:
+        print(f"strict mode failed: input_stats={input_stats}", file=sys.stderr)
+        return 1
+    if args.expected_samples is not None and total_samples != args.expected_samples:
+        print(
+            f"expected_samples mismatch: expected={args.expected_samples} actual={total_samples}",
+            file=sys.stderr,
+        )
+        return 1
     if regressions:
         bad = [item for item in regressions if item["status"] == "regression"]
         print(f"regression_checks={len(regressions)} regressions={len(bad)}", file=sys.stderr)

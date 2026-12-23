@@ -90,8 +90,13 @@ pub(super) fn draw_header(
         );
     }
     let shown = state.assets.len();
+    let sel_suffix = if state.selected_ids.len() > 1 {
+        format!("  ({} SEL)", state.selected_ids.len())
+    } else {
+        String::new()
+    };
     let summary = format!(
-        "SHOWN {shown} / {}   TOTAL {}",
+        "SHOWN {shown} / {}   TOTAL {}{sel_suffix}",
         state.matching, state.library_total
     );
     right_text(

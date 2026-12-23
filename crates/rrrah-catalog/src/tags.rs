@@ -83,6 +83,8 @@ pub struct TagSet {
     pub country_code: Option<String>,
     pub flat_keywords: Vec<String>,
     pub hierarchical: Vec<String>,
+    pub removed_flat_keywords: Vec<String>,
+    pub removed_hierarchical: Vec<String>,
     pub rating: Option<u8>,
     pub clear: ClearScope,
 }
@@ -215,6 +217,8 @@ pub fn build_from(tags: &AssetTags, policy: &TagPolicy) -> TagSet {
         country_code: tags.place.country_code.clone(),
         flat_keywords: flat,
         hierarchical,
+        removed_flat_keywords: Vec::new(),
+        removed_hierarchical: Vec::new(),
         rating,
         clear: ClearScope::none(),
     }

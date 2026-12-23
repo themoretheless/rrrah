@@ -408,8 +408,35 @@ impl Catalog {
             .iter()
             .filter_map(|h| u64::try_from(h.asset_id).ok().map(|id| (id, h.to_fingerprint())))
             .collect();
-        let visual_index =
-            run_visual_dhash_lane(&mut edge_map, &entries, &hash_by_id, &phash_by_id, opts, &cancel)?;
+        let need_grad_visual = opts.include_local
+            && gradients
+                .iter()
+                .filter(|g| g.features.len() >= opts.min_inliers)
+                .count()
+                >= 2;
+        let need_color_visual = opts.include_color_scene;
+        let retain_visual_hits = need_grad_visual || need_color_visual;
+        let grad_relaxed_radius = if need_grad_visual {
+            opts.radius.saturating_mul(2).clamp(48, 84)
+        } else {
+            0
+        };
+        let color_relaxed_radius = if need_color_visual {
+            (opts.radius + 14).clamp(28, 48)
+        } else {
+            0
+        };
+        let max_visual_radius = opts.radius.max(grad_relaxed_radius).max(color_relaxed_radius);
+        let visual_hits = run_visual_dhash_lane(
+            &mut edge_map,
+            &entries,
+            &hash_by_id,
+            &phash_by_id,
+            opts,
+            max_visual_radius,
+            retain_visual_hits,
+            &cancel,
+        )?;
         if cancel() {
             return Ok(Vec::new());
         }
@@ -510,8 +537,7 @@ impl Catalog {
             &feature_docs,
             &retrieved_brief_pairs,
             &retrieved_rank_pairs,
-            visual_index.as_ref(),
-            &entries,
+            visual_hits.as_deref(),
             opts,
             geom_policy,
             &cancel,
@@ -557,8 +583,7 @@ impl Catalog {
 
         run_color_scene_lane(
             &mut edge_map,
-            visual_index.as_ref(),
-            &entries,
+            visual_hits.as_deref(),
             &hash_by_id,
             &phash_by_id,
             opts,

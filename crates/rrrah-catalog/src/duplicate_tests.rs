@@ -668,3 +668,338 @@ fn remove_asset_works_on_reopened_cold_catalog_and_persists() {
     assert_eq!(uuid_list(&groups[0].assets), vec!["u03", "u04"]);
     assert_eq!(catalog.albums_of(survivor).unwrap()[0].title, "Album u02");
 }
+
+#[test]
+fn deterministic_link_ids_survive_remove_reimport_and_reopen() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("catalog.lin");
+    let mut catalog = Catalog::open(&path).unwrap();
+    let root = catalog.root(dir.path(), RootKind::Folder).unwrap();
+    let mut d1 = draft("u1", "u1.jpg");
+    d1.keywords = vec!["apple-tag".to_owned()];
+    d1.albums = vec![AlbumDraft {
+        uuid: Some("alb1".to_owned()),
+        title: "Trip".to_owned(),
+        folder_path: "Travel".to_owned(),
+    }];
+    let d2 = draft("u2", "u2.jpg");
+    catalog.apply(root, &[d1, d2]).unwrap();
+    let id1 = catalog.asset_id_by_uuid("u1").unwrap().unwrap();
+    let id2 = catalog.asset_id_by_uuid("u2").unwrap().unwrap();
+    catalog.add_keyword(id1, "user-tag").unwrap();
+    catalog.add_album(id1, "Extra", "").unwrap();
+    assert!(catalog.remove_asset(id1).unwrap());
+    let mut d3 = draft("u3", "u3.jpg");
+    d3.keywords = vec!["apple-tag".to_owned()];
+    catalog.apply(root, &[d3]).unwrap();
+    drop(catalog);
+
+    let mut catalog = Catalog::open(&path).unwrap();
+    catalog.add_keyword(id2, "user-tag").unwrap();
+    catalog.add_album(id2, "Extra", "").unwrap();
+    let id3 = catalog.asset_id_by_uuid("u3").unwrap().unwrap();
+    catalog.add_keyword(id3, "user-tag").unwrap();
+    assert_eq!(catalog.keywords_of(id2).unwrap(), vec!["user-tag".to_owned()]);
+    assert_eq!(
+        catalog.keywords_of(id3).unwrap(),
+        vec!["apple-tag".to_owned(), "user-tag".to_owned()]
+    );
+}
+
+#[test]
+fn open_recovers_when_meta_collection_has_zero_rows() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("catalog.lin");
+    let catalog = Catalog::open(&path).unwrap();
+    {
+        let mut db = catalog.lock_db();
+        db.execute("delete meta[id == \"schema_version\"] cas each")
+            .unwrap();
+    }
+    drop(catalog);
+
+    let reopened = Catalog::open(&path).unwrap();
+    assert_eq!(reopened.schema_version(), crate::schema::SCHEMA_VERSION);
+}
+
+#[test]
+fn apply_deduplicates_duplicate_uuids_within_single_batch() {
+    let mut catalog = Catalog::open_in_memory().unwrap();
+    let root = catalog.root(Path::new("/lib"), RootKind::Folder).unwrap();
+    let mut first = draft("dup-uuid", "old.jpg");
+    first.keywords = vec!["old-kw".to_owned()];
+    first.sidecar_path = Some(("old.xmp".to_owned(), "h1".to_owned()));
+    let mut second = draft("dup-uuid", "new.jpg");
+    second.keywords = vec!["new-kw".to_owned()];
+    second.sidecar_path = Some(("new.xmp".to_owned(), "h2".to_owned()));
+
+    let stats = catalog.apply(root, &[first, second]).unwrap();
+    assert_eq!(stats.assets, 1);
+    assert_eq!(catalog.counts().unwrap().assets, 1);
+    let id = catalog.asset_id_by_uuid("dup-uuid").unwrap().unwrap();
+    assert_eq!(catalog.keywords_of(id).unwrap(), vec!["new-kw".to_owned()]);
+    assert_eq!(catalog.asset_location(id).unwrap().1, PathBuf::from("new.jpg"));
+}
+
+#[test]
+fn user_album_survives_apple_reimport() {
+    let mut catalog = Catalog::open_in_memory().unwrap();
+    let root = catalog.root(Path::new("/lib"), RootKind::AppleExport).unwrap();
+    let mut d = draft("alb-u1", "a.jpg");
+    d.albums = vec![AlbumDraft {
+        uuid: Some("apple-alb".to_owned()),
+        title: "Old Apple".to_owned(),
+        folder_path: "Travel".to_owned(),
+    }];
+    catalog.apply(root, &[d.clone()]).unwrap();
+    let id = catalog.asset_id_by_uuid("alb-u1").unwrap().unwrap();
+    catalog.add_album(id, "User Pick", "").unwrap();
+
+    // Re-import without Old Apple: Apple link goes away, user link stays.
+    d.albums.clear();
+    catalog.apply(root, &[d]).unwrap();
+    let titles: Vec<String> = catalog
+        .albums_of(id)
+        .unwrap()
+        .into_iter()
+        .map(|a| a.title)
+        .collect();
+    assert_eq!(titles, vec!["User Pick".to_owned()]);
+}
+
+#[test]
+fn migrates_v6_catalog_to_v7_album_source() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("catalog.lin");
+    {
+        let mut db = lin::Db::open_with(
+            &path,
+            lin::OpenOpts {
+                sync: lin::SyncMode::Normal,
+                cold: true,
+            },
+        )
+        .unwrap();
+        let v6_ddl = crate::schema::DDL.replace(
+            "col album_assets { id: id, album_id: i64, asset_id: i64, source: uri }",
+            "col album_assets { id: id, album_id: i64, asset_id: i64 }",
+        );
+        db.execute_batch(&v6_ddl).unwrap();
+        db.execute("insert meta { id: \"schema_version\", val: \"6\" }")
+            .unwrap();
+        db.execute("insert album_assets { id: \"aa-1-1\", album_id: 1, asset_id: 1 }")
+            .unwrap();
+    }
+
+    let catalog = Catalog::open(&path).unwrap();
+    assert_eq!(catalog.schema_version(), crate::schema::SCHEMA_VERSION);
+    let mut db = catalog.lock_db();
+    if db.store.is_disk_backed("album_assets") {
+        db.store.try_promote_disk_col("album_assets").unwrap();
+    }
+    let row = db.store.get_by_id("album_assets", "aa-1-1").unwrap();
+    assert_eq!(row.get("source").and_then(Cell::text), Some("apple"));
+}
+
+#[test]
+fn relocate_for_capture_year_moves_apple_export_asset_and_sidecar() {
+    let dir = tempfile::tempdir().unwrap();
+    let apple_root = dir.path().join("apple");
+    let folder_root = dir.path().join("folder");
+    let old_rel = PathBuf::from("2020/2020-05-17/u1_u1.jpg");
+    let old_abs = apple_root.join(&old_rel);
+    fs::create_dir_all(old_abs.parent().unwrap()).unwrap();
+    fs::write(&old_abs, b"photo-bytes").unwrap();
+    let old_sidecar = crate::xmp::sidecar_for(&old_abs);
+    fs::write(&old_sidecar, b"<x:xmpmeta/>").unwrap();
+
+    let folder_abs = folder_root.join("keep.jpg");
+    fs::create_dir_all(&folder_root).unwrap();
+    fs::write(&folder_abs, b"folder-bytes").unwrap();
+
+    let mut catalog = Catalog::open_in_memory().unwrap();
+    let a_root = catalog.root(&apple_root, RootKind::AppleExport).unwrap();
+    let f_root = catalog.root(&folder_root, RootKind::Folder).unwrap();
+    let mut d_apple = draft("u1", "2020/2020-05-17/u1_u1.jpg");
+    d_apple.sidecar_path = Some((old_sidecar.display().to_string(), "h1".to_owned()));
+    catalog.apply(a_root, &[d_apple]).unwrap();
+    catalog.apply(f_root, &[draft("u2", "keep.jpg")]).unwrap();
+
+    let a_id = catalog.asset_id_by_uuid("u1").unwrap().unwrap();
+    let f_id = catalog.asset_id_by_uuid("u2").unwrap().unwrap();
+    catalog.set_year(a_id, Some(2023)).unwrap();
+    let moved = catalog.relocate_for_capture_year(a_id).unwrap();
+    let expected = PathBuf::from("2023/2023-05-17/u1_u1.jpg");
+    assert_eq!(moved, Some(expected.clone()));
+    assert!(!old_abs.exists());
+    assert!(!old_sidecar.exists());
+    assert!(apple_root.join(&expected).is_file());
+    assert!(crate::xmp::sidecar_for(&apple_root.join(&expected)).is_file());
+    assert_eq!(catalog.asset_location(a_id).unwrap().1, expected);
+
+    // User folder root must never be relocated.
+    catalog.set_year(f_id, Some(2024)).unwrap();
+    assert_eq!(catalog.relocate_for_capture_year(f_id).unwrap(), None);
+    assert!(folder_abs.is_file());
+}
+
+#[test]
+fn relocate_for_capture_year_refuses_existing_target_and_sidecar() {
+    let dir = tempfile::tempdir().unwrap();
+    let apple_root = dir.path().join("apple");
+    let old_rel = PathBuf::from("2020/2020-05-17/u1_u1.jpg");
+    let old_abs = apple_root.join(&old_rel);
+    fs::create_dir_all(old_abs.parent().unwrap()).unwrap();
+    fs::write(&old_abs, b"src-photo").unwrap();
+    let old_sidecar = crate::xmp::sidecar_for(&old_abs);
+    fs::write(&old_sidecar, b"src-xmp").unwrap();
+
+    let new_rel = PathBuf::from("2023/2023-05-17/u1_u1.jpg");
+    let new_abs = apple_root.join(&new_rel);
+    fs::create_dir_all(new_abs.parent().unwrap()).unwrap();
+    fs::write(&new_abs, b"existing-target").unwrap();
+
+    let mut catalog = Catalog::open_in_memory().unwrap();
+    let root_id = catalog.root(&apple_root, RootKind::AppleExport).unwrap();
+    let mut d = draft("u1", "2020/2020-05-17/u1_u1.jpg");
+    d.sidecar_path = Some((old_sidecar.display().to_string(), "h1".to_owned()));
+    catalog.apply(root_id, &[d]).unwrap();
+    let a_id = catalog.asset_id_by_uuid("u1").unwrap().unwrap();
+    catalog.set_year(a_id, Some(2023)).unwrap();
+
+    // Existing destination photo blocks relocation cleanly.
+    assert_eq!(catalog.relocate_for_capture_year(a_id).unwrap(), None);
+    assert_eq!(fs::read(&old_abs).unwrap(), b"src-photo");
+    assert_eq!(fs::read(&new_abs).unwrap(), b"existing-target");
+    assert_eq!(catalog.asset_location(a_id).unwrap().1, old_rel);
+
+    // Existing destination sidecar triggers rollback of asset rename.
+    fs::remove_file(&new_abs).unwrap();
+    let new_sidecar = crate::xmp::sidecar_for(&new_abs);
+    fs::write(&new_sidecar, b"existing-xmp").unwrap();
+    assert_eq!(catalog.relocate_for_capture_year(a_id).unwrap(), None);
+    assert_eq!(fs::read(&old_abs).unwrap(), b"src-photo");
+    assert_eq!(fs::read(&old_sidecar).unwrap(), b"src-xmp");
+    assert!(!new_abs.exists());
+    assert_eq!(fs::read(&new_sidecar).unwrap(), b"existing-xmp");
+    assert_eq!(catalog.asset_location(a_id).unwrap().1, old_rel);
+}
+
+#[test]
+fn apply_tag_edit_is_atomic_on_validation_error() {
+    let mut catalog = Catalog::open_in_memory().unwrap();
+    let root_id = catalog.root(Path::new("/lib"), RootKind::Folder).unwrap();
+    catalog.apply(root_id, &[draft("u1", "a.jpg")]).unwrap();
+    let a_id = catalog.asset_id_by_uuid("u1").unwrap().unwrap();
+    catalog.set_city(a_id, Some("Tbilisi")).unwrap();
+    catalog.add_album(a_id, "Keep", "").unwrap();
+
+    let err = catalog
+        .apply_tag_edit(
+            a_id,
+            &crate::AssetTagEdit {
+                year: Some(Some(2024)),
+                city: Some(Some("Batumi".to_owned())),
+                add_album: Some("ShouldNotExist".to_owned()),
+                favorite: Some(true),
+                rating: Some(Some(9)),
+                ..Default::default()
+            },
+        )
+        .unwrap_err();
+    assert!(err.to_string().contains("outside 1..=5"), "{err}");
+
+    let snap = catalog.tag_snapshot(a_id).unwrap();
+    assert_eq!(snap.capture.map(|c| c.local.year), Some(2020));
+    assert_eq!(snap.place.city.as_deref(), Some("Tbilisi"));
+    assert!(!snap.favorite);
+    assert_eq!(snap.rating, None);
+    assert_eq!(
+        snap.albums.iter().map(|a| a.title.as_str()).collect::<Vec<_>>(),
+        vec!["Keep"]
+    );
+}
+
+#[test]
+fn prune_orphans_removes_unreferenced_tags_and_keeps_live_ones() {
+    let mut catalog = Catalog::open_in_memory().unwrap();
+    let root_id = catalog.root(Path::new("/lib"), RootKind::Folder).unwrap();
+    let mut d1 = draft("u1", "a.jpg");
+    d1.albums = vec![
+        AlbumDraft {
+            uuid: None,
+            title: "Shared".into(),
+            folder_path: String::new(),
+        },
+        AlbumDraft {
+            uuid: None,
+            title: "OnlyFirst".into(),
+            folder_path: String::new(),
+        },
+    ];
+    d1.keywords = vec!["shared-kw".into(), "only-first-kw".into()];
+    d1.persons = vec![
+        crate::ingest::PersonDraft {
+            uuid: None,
+            name: "SharedPerson".into(),
+        },
+        crate::ingest::PersonDraft {
+            uuid: None,
+            name: "OnlyFirstPerson".into(),
+        },
+    ];
+    let mut d2 = draft("u2", "b.jpg");
+    d2.albums = vec![AlbumDraft {
+        uuid: None,
+        title: "Shared".into(),
+        folder_path: String::new(),
+    }];
+    d2.keywords = vec!["shared-kw".into()];
+    d2.persons = vec![crate::ingest::PersonDraft {
+        uuid: None,
+        name: "SharedPerson".into(),
+    }];
+    catalog.apply(root_id, &[d1, d2]).unwrap();
+    let a1 = catalog.asset_id_by_uuid("u1").unwrap().unwrap();
+    assert!(catalog.remove_asset(a1).unwrap());
+
+    let before = catalog.counts().unwrap();
+    assert_eq!((before.albums, before.keywords, before.persons), (2, 2, 2));
+
+    let pruned = catalog.prune_orphans().unwrap();
+    assert_eq!(
+        pruned,
+        crate::OrphanPruneStats {
+            albums: 1,
+            keywords: 1,
+            persons: 1,
+        }
+    );
+    let after = catalog.counts().unwrap();
+    assert_eq!((after.albums, after.keywords, after.persons), (1, 1, 1));
+    let facets = catalog.facets().unwrap();
+    assert_eq!(
+        facets.albums.iter().map(|f| f.label.as_str()).collect::<Vec<_>>(),
+        vec!["Shared"]
+    );
+    assert_eq!(
+        facets
+            .keywords
+            .iter()
+            .map(|f| f.label.as_str())
+            .collect::<Vec<_>>(),
+        vec!["shared-kw"]
+    );
+    assert_eq!(
+        facets
+            .persons
+            .iter()
+            .map(|f| f.label.as_str())
+            .collect::<Vec<_>>(),
+        vec!["SharedPerson"]
+    );
+    assert_eq!(
+        catalog.prune_orphans().unwrap(),
+        crate::OrphanPruneStats::default()
+    );
+}

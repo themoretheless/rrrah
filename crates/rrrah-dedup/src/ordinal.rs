@@ -23,41 +23,41 @@ fn radix_sort_intensity(order: &mut [(u64, u32)]) -> Result<(), LocalError> {
     scratch.try_reserve_exact(len).map_err(|_| LocalError::Budget)?;
     scratch.resize(len, (0_u64, 0_u32));
 
+    let mut hists = [[0_u32; 2048]; 6];
+    let first_key = order[0].0;
+    let mut diff = 0_u64;
+    for &(key, _) in order.iter() {
+        diff |= key ^ first_key;
+        hists[0][(key & 0x7FF) as usize] += 1;
+        hists[1][((key >> 11) & 0x7FF) as usize] += 1;
+        hists[2][((key >> 22) & 0x7FF) as usize] += 1;
+        hists[3][((key >> 33) & 0x7FF) as usize] += 1;
+        hists[4][((key >> 44) & 0x7FF) as usize] += 1;
+        hists[5][((key >> 55) & 0x7FF) as usize] += 1;
+    }
+
     let mut src_is_order = true;
-    for shift in [0_u32, 11, 22, 33, 44, 55] {
-        let mask = 0x7FF_u64;
-        let src: &[(u64, u32)] = if src_is_order { order } else { &scratch };
-        let mut counts = [0_u32; 2048];
-        let mut first_bucket = usize::MAX;
-        let mut seen_multiple = false;
-        for &(key, _) in src {
-            let bucket = ((key >> shift) & mask) as usize;
-            counts[bucket] += 1;
-            if first_bucket == usize::MAX {
-                first_bucket = bucket;
-            } else if bucket != first_bucket {
-                seen_multiple = true;
-            }
-        }
-        if !seen_multiple {
+    for (pass, shift) in [0_u32, 11, 22, 33, 44, 55].into_iter().enumerate() {
+        if ((diff >> shift) & 0x7FF) == 0 {
             continue;
         }
+        let counts = &mut hists[pass];
         let mut acc = 0_u32;
-        for count in &mut counts {
+        for count in counts.iter_mut() {
             let c = *count;
             *count = acc;
             acc += c;
         }
         if src_is_order {
             for &(key, index) in order.iter() {
-                let bucket = ((key >> shift) & mask) as usize;
+                let bucket = ((key >> shift) & 0x7FF) as usize;
                 let dst = counts[bucket] as usize;
                 counts[bucket] = dst as u32 + 1;
                 scratch[dst] = (key, index);
             }
         } else {
             for &(key, index) in &scratch {
-                let bucket = ((key >> shift) & mask) as usize;
+                let bucket = ((key >> shift) & 0x7FF) as usize;
                 let dst = counts[bucket] as usize;
                 counts[bucket] = dst as u32 + 1;
                 order[dst] = (key, index);
@@ -108,11 +108,13 @@ pub fn extract_rank_oriented(
         let _ = count_u32;
         let mut order = Vec::new();
         order.try_reserve_exact(count).map_err(|_| LocalError::Budget)?;
+        let mut all_opaque = true;
         for (index, raw) in samples.iter().enumerate() {
             if cancel() {
                 return Err(LocalError::Cancelled);
             }
             let p = LinearRgbaView::canonical_rgba(raw);
+            all_opaque &= p[3] == 1.0;
             let intensity = (f64::from(p[0]) * 0.2126 + f64::from(p[1]) * 0.7152 + f64::from(p[2]) * 0.0722)
                 * f64::from(p[3]);
             order.push((f64_total_key(intensity), index as u32));
@@ -134,13 +136,22 @@ pub fn extract_rank_oriented(
             #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
             let rank = f64::from((f64::midpoint(begin as f64, end as f64) / count as f64) as f32);
             let luma_base = rank * 0.2126 + rank * 0.7152 + rank * 0.0722;
-            for &(_, index_u32) in &order[begin..end] {
-                if cancel() {
-                    return Err(LocalError::Cancelled);
+            if all_opaque {
+                for &(_, index_u32) in &order[begin..end] {
+                    if cancel() {
+                        return Err(LocalError::Cancelled);
+                    }
+                    gray[index_u32 as usize] = luma_base;
                 }
-                let index = index_u32 as usize;
-                let alpha = LinearRgbaView::canonical_rgba(&samples[index])[3];
-                gray[index] = luma_base * f64::from(alpha);
+            } else {
+                for &(_, index_u32) in &order[begin..end] {
+                    if cancel() {
+                        return Err(LocalError::Cancelled);
+                    }
+                    let index = index_u32 as usize;
+                    let alpha = LinearRgbaView::canonical_rgba(&samples[index])[3];
+                    gray[index] = luma_base * f64::from(alpha);
+                }
             }
             begin = end;
         }

@@ -130,7 +130,7 @@ pub(super) fn draw_grid(
             thumb,
             caption,
             textures,
-            index == state.selected,
+            index == state.selected || state.is_selected_asset(asset.id),
             hover == Some(index),
             thumb_fit,
         );
@@ -264,7 +264,7 @@ pub(super) fn draw_lanes_grid(
                 thumb,
                 caption,
                 textures,
-                asset_index == state.selected,
+                asset_index == state.selected || state.is_selected_asset(asset.id),
                 hover == Some(asset_index),
                 thumb_fit,
             );

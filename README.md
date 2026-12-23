@@ -265,7 +265,9 @@ duplicates. The review groups byte-identical files by the catalog's stored
 BLAKE3 `content_hash`; deleting a copy moves the file (and its `.xmp` sidecar)
 to the OS Trash (recoverable from Finder/the Recycle Bin) and removes only that
 catalog row, leaving the other copy in place. Visual near-duplicate matching
-via `rrrah-dedup` is not wired to the review yet. See
+via 12 lanes in `rrrah-dedup` (grouped lanes, split-screen quality review, async
+indexing, local folder scanning, and threshold/lane settings) is wired into
+the `Similar` mode. See
 [PHOTO_MANAGER.md](docs/PHOTO_MANAGER.md) for the import
 pipeline, catalog schema, backup format and duplicate-review controls.
 

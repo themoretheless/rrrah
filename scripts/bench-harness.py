@@ -151,7 +151,9 @@ def parse_inspect(stdout: str) -> dict[str, Any]:
     return parsed
 
 
-def timed_run(command: list[str], timeout: float) -> dict[str, Any]:
+def timed_run(
+    command: list[str], timeout: float, env: dict[str, str] | None = None
+) -> dict[str, Any]:
     started = time.monotonic_ns()
     stdout = ""
     stderr = ""
@@ -162,6 +164,7 @@ def timed_run(command: list[str], timeout: float) -> dict[str, Any]:
             capture_output=True,
             text=True,
             timeout=timeout,
+            env=env,
         )
         error = None
     except subprocess.TimeoutExpired as exc:
@@ -214,10 +217,20 @@ def run(args: argparse.Namespace) -> int:
         "repetitions": args.repetitions,
         "timeout_s": args.timeout,
         "workers": args.workers,
+        "workers_label": args.workers,
         "backend": args.backend,
+        "backend_label": args.backend,
+        "labels_passed_via_env": True,
+        "allow_failures": args.allow_failures,
         "persistent_cache_state": "disabled|warm",
         "os_page_cache_state": "unknown (not flushed)",
     }
+    child_env = os.environ.copy()
+    if args.workers > 0:
+        child_env["RRAH_WORKERS"] = str(args.workers)
+    if args.backend != "unknown":
+        child_env["RRAH_BACKEND"] = args.backend
+    failure_count = 0
     with output.open("w", encoding="utf-8") as stream:
         for fixture in fixtures:
             fixture_info = file_manifest(fixture)
@@ -226,16 +239,21 @@ def run(args: argparse.Namespace) -> int:
             cache_dir = Path(tempfile.mkdtemp(prefix="rrrah-bench-cache-"))
             try:
                 warm_seed = [str(binary), "--inspect", "--cache-dir", str(cache_dir), str(fixture)]
-                seed = timed_run(warm_seed, args.timeout)
-                if seed["status"] != 0:
+                seed = timed_run(warm_seed, args.timeout, env=child_env)
+                if seed["status"] != 0 or seed["error"] is not None:
+                    failure_count += 1
                     print(f"cache seed failed for {fixture}: {seed['stderr_tail']}", file=sys.stderr)
+                    if not args.allow_failures:
+                        return 1
                 for mode in ("no-persistent-cache", "warm-persistent-cache"):
                     for iteration in range(1, args.repetitions + 1):
                         if mode == "no-persistent-cache":
                             command = [str(binary), "--inspect", "--no-cache", str(fixture)]
                         else:
                             command = [str(binary), "--inspect", "--cache-dir", str(cache_dir), str(fixture)]
-                        sample = timed_run(command, args.timeout)
+                        sample = timed_run(command, args.timeout, env=child_env)
+                        if sample["status"] != 0 or sample["error"] is not None:
+                            failure_count += 1
                         row = dict(manifest)
                         row["sample"] = {
                             "fixture": fixture_info,
@@ -254,6 +272,9 @@ def run(args: argparse.Namespace) -> int:
             finally:
                 shutil.rmtree(cache_dir, ignore_errors=True)
     print(f"results: {output}")
+    if failure_count and not args.allow_failures:
+        print(f"benchmark failed: {failure_count} command failure(s)", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -273,6 +294,11 @@ def main() -> int:
         "--backend",
         default=os.environ.get("RRAH_BACKEND", "unknown"),
         help="backend label, e.g. cpu, wgpu-metal, wgpu-vulkan",
+    )
+    parser.add_argument(
+        "--allow-failures",
+        action="store_true",
+        help="exit 0 even when warm_seed or sample commands fail",
     )
     parser.add_argument("--output", default="target/bench/runs.jsonl")
     args = parser.parse_args()

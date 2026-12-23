@@ -313,17 +313,13 @@ impl ResidentSource {
                     && u64::from(region[a]) + u64::from(region[a + 2])
                         <= u64::from(self.region[a]) + u64::from(self.region[a + 2])
             });
-        if contained
+        Ok(!(contained
             || self.lod_active
             || renderer.can_admit_texture_extent(device, region[2], region[3])
             || self
                 .lod
                 .as_ref()
-                .is_some_and(|lod| renderer.can_admit_texture_extent(device, lod.width(), lod.height()))
-        {
-            return Ok(false);
-        }
-        Ok(true)
+                .is_some_and(|lod| renderer.can_admit_texture_extent(device, lod.width(), lod.height()))))
     }
 
     pub(crate) fn publish_lod(

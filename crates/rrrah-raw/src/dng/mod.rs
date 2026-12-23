@@ -169,7 +169,9 @@ pub(crate) fn parse(data: &[u8]) -> Result<DngImage<'_>, DngError> {
         return Err(DngError::UnsupportedFillOrder { actual: fill_order });
     }
 
-    let bits_values = raw.entry_required(TAG_BITS_PER_SAMPLE)?.unsigned_values()?;
+    let bits_entry = raw.entry_required(TAG_BITS_PER_SAMPLE)?;
+    check_entry_count(bits_entry, TAG_BITS_PER_SAMPLE, 1)?;
+    let bits_values = bits_entry.unsigned_values()?;
     if bits_values.len() != 1 {
         return Err(DngError::InvalidTagCount {
             tag: TAG_BITS_PER_SAMPLE,
@@ -245,7 +247,10 @@ pub(crate) fn parse(data: &[u8]) -> Result<DngImage<'_>, DngError> {
     let mut neutral_matrix_compatible = color_planes == 3;
     for tag in [50723, 50724] {
         // CameraCalibration1/2
-        if let Some(values) = parse_optional_matrix(raw, &root.ifd, tag, color_planes * color_planes)? {
+        let matrix_len = color_planes
+            .checked_mul(color_planes)
+            .ok_or(DngError::ArithmeticOverflow("CameraCalibration count"))?;
+        if let Some(values) = parse_optional_matrix(raw, &root.ifd, tag, matrix_len)? {
             neutral_matrix_compatible &= values.iter().enumerate().all(|(i, v)| {
                 (*v - if i / color_planes == i % color_planes {
                     1.0
@@ -321,6 +326,9 @@ pub(crate) fn opcode_lists(data: &[u8]) -> Result<rrrah_core::develop::OpcodeLis
     if let Some(entry) = raw.entry(50718).map_err(|e| e.to_string())? {
         if entry.field_type != FieldType::Rational {
             return Err("DNG DefaultScale must contain unsigned rationals".into());
+        }
+        if entry.count != 2 {
+            return Err("invalid DNG DefaultScale".into());
         }
         let scales = entry.numeric_values().map_err(|e| e.to_string())?;
         if scales.len() != 2 || scales.iter().any(|v| !v.is_finite() || *v <= 0.0) {
@@ -735,9 +743,9 @@ fn select_raw_ifd<'a>(directories: &'a [Directory<'a>]) -> Result<&'a Directory<
 }
 
 fn parse_cfa(raw: &Directory<'_>) -> Result<CfaPattern, DngError> {
-    let dimensions = raw
-        .entry_required(TAG_CFA_REPEAT_PATTERN_DIM)?
-        .unsigned_values()?;
+    let dim_entry = raw.entry_required(TAG_CFA_REPEAT_PATTERN_DIM)?;
+    check_entry_count(dim_entry, TAG_CFA_REPEAT_PATTERN_DIM, 2)?;
+    let dimensions = dim_entry.unsigned_values()?;
     if dimensions.len() != 2 {
         return Err(DngError::InvalidTagCount {
             tag: TAG_CFA_REPEAT_PATTERN_DIM,
@@ -770,6 +778,16 @@ fn parse_cfa(raw: &Directory<'_>) -> Result<CfaPattern, DngError> {
                 return Err(DngError::InvalidTagType {
                     tag: TAG_CFA_PLANE_COLOR,
                     expected: "BYTE",
+                });
+            }
+            if entry.count == 0 {
+                return Err(DngError::EmptyCfaPlaneColors);
+            }
+            if entry.count > MAX_CFA_CELLS as u64 {
+                return Err(DngError::InvalidTagCount {
+                    tag: TAG_CFA_PLANE_COLOR,
+                    expected: MAX_CFA_CELLS,
+                    actual: usize::try_from(entry.count).unwrap_or(usize::MAX),
                 });
             }
             Ok(entry.raw_bytes().to_vec())
@@ -823,11 +841,13 @@ fn parse_cfa(raw: &Directory<'_>) -> Result<CfaPattern, DngError> {
 }
 
 fn parse_active_area(raw: &Directory<'_>, width: u32, height: u32) -> Result<Rect, DngError> {
-    let values = raw
-        .entry(TAG_ACTIVE_AREA)?
-        .map(Entry::unsigned_values)
-        .transpose()?
-        .unwrap_or_else(|| vec![0, 0, u64::from(height), u64::from(width)]);
+    let values = match raw.entry(TAG_ACTIVE_AREA)? {
+        Some(entry) => {
+            check_entry_count(entry, TAG_ACTIVE_AREA, 4)?;
+            entry.unsigned_values()?
+        }
+        None => vec![0, 0, u64::from(height), u64::from(width)],
+    };
     if values.len() != 4 {
         return Err(DngError::InvalidTagCount {
             tag: TAG_ACTIVE_AREA,
@@ -855,16 +875,20 @@ fn parse_active_area(raw: &Directory<'_>, width: u32, height: u32) -> Result<Rec
 }
 
 fn parse_default_crop(raw: &Directory<'_>, active: Rect) -> Result<Crop, DngError> {
-    let origin = raw
-        .entry(TAG_DEFAULT_CROP_ORIGIN)?
-        .map(Entry::numeric_values)
-        .transpose()?
-        .unwrap_or_else(|| vec![0.0, 0.0]);
-    let size = raw
-        .entry(TAG_DEFAULT_CROP_SIZE)?
-        .map(Entry::numeric_values)
-        .transpose()?
-        .unwrap_or_else(|| vec![f64::from(active.width()), f64::from(active.height())]);
+    let origin = match raw.entry(TAG_DEFAULT_CROP_ORIGIN)? {
+        Some(entry) => {
+            check_entry_count(entry, TAG_DEFAULT_CROP_ORIGIN, 2)?;
+            entry.numeric_values()?
+        }
+        None => vec![0.0, 0.0],
+    };
+    let size = match raw.entry(TAG_DEFAULT_CROP_SIZE)? {
+        Some(entry) => {
+            check_entry_count(entry, TAG_DEFAULT_CROP_SIZE, 2)?;
+            entry.numeric_values()?
+        }
+        None => vec![f64::from(active.width()), f64::from(active.height())],
+    };
     if origin.len() != 2 {
         return Err(DngError::InvalidTagCount {
             tag: TAG_DEFAULT_CROP_ORIGIN,
@@ -902,11 +926,13 @@ fn parse_black_level(
     active: Rect,
     samples_per_pixel: u16,
 ) -> Result<BlackLevel, DngError> {
-    let repeat = raw
-        .entry(TAG_BLACK_LEVEL_REPEAT_DIM)?
-        .map(Entry::unsigned_values)
-        .transpose()?
-        .unwrap_or_else(|| vec![1, 1]);
+    let repeat = match raw.entry(TAG_BLACK_LEVEL_REPEAT_DIM)? {
+        Some(entry) => {
+            check_entry_count(entry, TAG_BLACK_LEVEL_REPEAT_DIM, 2)?;
+            entry.unsigned_values()?
+        }
+        None => vec![1, 1],
+    };
     if repeat.len() != 2 {
         return Err(DngError::InvalidTagCount {
             tag: TAG_BLACK_LEVEL_REPEAT_DIM,
@@ -927,11 +953,13 @@ fn parse_black_level(
             samples_per_pixel,
         });
     }
-    let values = raw
-        .entry(TAG_BLACK_LEVEL)?
-        .map(Entry::numeric_values)
-        .transpose()?
-        .unwrap_or_else(|| vec![0.0; count]);
+    let values = match raw.entry(TAG_BLACK_LEVEL)? {
+        Some(entry) => {
+            check_entry_count(entry, TAG_BLACK_LEVEL, count)?;
+            entry.numeric_values()?
+        }
+        None => vec![0.0; count],
+    };
     if values.len() != count {
         return Err(DngError::InvalidTagCount {
             tag: TAG_BLACK_LEVEL,
@@ -973,12 +1001,14 @@ fn parse_white_level(
     samples_per_pixel: u16,
 ) -> Result<Vec<u16>, DngError> {
     let maximum = (1_u32 << bits_per_sample) - 1;
-    let values = raw
-        .entry(TAG_WHITE_LEVEL)?
-        .map(Entry::unsigned_values)
-        .transpose()?
-        .unwrap_or_else(|| vec![u64::from(maximum)]);
     let expected = usize::from(samples_per_pixel);
+    let values = match raw.entry(TAG_WHITE_LEVEL)? {
+        Some(entry) => {
+            check_entry_count(entry, TAG_WHITE_LEVEL, expected)?;
+            entry.unsigned_values()?
+        }
+        None => vec![u64::from(maximum)],
+    };
     if values.len() != expected {
         return Err(DngError::InvalidTagCount {
             tag: TAG_WHITE_LEVEL,
@@ -1006,6 +1036,12 @@ fn parse_linearization_table(raw: &Directory<'_>) -> Result<Option<Vec<u16>>, Dn
         return Err(DngError::InvalidTagType {
             tag: TAG_LINEARIZATION_TABLE,
             expected: "SHORT",
+        });
+    }
+    if entry.count == 0 || entry.count > MAX_LINEARIZATION_ENTRIES as u64 {
+        return Err(DngError::LinearizationTableSize {
+            actual: usize::try_from(entry.count).unwrap_or(usize::MAX),
+            maximum: MAX_LINEARIZATION_ENTRIES,
         });
     }
     let values = entry.unsigned_values()?;
@@ -1056,6 +1092,7 @@ fn parse_optional_vector(
     let Some(entry) = entry else {
         return Ok(None);
     };
+    check_entry_count(entry, tag, expected)?;
     let values = entry.numeric_values()?;
     if values.len() != expected {
         return Err(DngError::InvalidTagCount {
@@ -1150,6 +1187,13 @@ fn parse_segments<'a>(
         return Err(DngError::SegmentLimit {
             actual: expected,
             limit: MAX_SEGMENTS,
+        });
+    }
+    if offsets.count != expected as u64 || counts.count != expected as u64 {
+        return Err(DngError::SegmentCountMismatch {
+            offsets: usize::try_from(offsets.count).unwrap_or(usize::MAX),
+            byte_counts: usize::try_from(counts.count).unwrap_or(usize::MAX),
+            expected,
         });
     }
     let offsets = offsets.unsigned_values()?;
@@ -1257,6 +1301,17 @@ fn optional_ascii(directory: &Directory<'_>, tag: u16) -> Result<Option<String>,
         .filter(|value| !value.is_empty()))
 }
 
+fn check_entry_count(entry: &Entry<'_>, tag: u16, expected: usize) -> Result<(), DngError> {
+    if entry.count != expected as u64 {
+        return Err(DngError::InvalidTagCount {
+            tag,
+            expected,
+            actual: usize::try_from(entry.count).unwrap_or(usize::MAX),
+        });
+    }
+    Ok(())
+}
+
 fn parse_optional_numeric_count(
     raw: &Directory<'_>,
     tag: u16,
@@ -1265,6 +1320,7 @@ fn parse_optional_numeric_count(
     let Some(entry) = raw.entry(tag)? else {
         return Ok(Vec::new());
     };
+    check_entry_count(entry, tag, expected)?;
     let values = entry.numeric_values()?;
     if values.len() != expected {
         return Err(DngError::InvalidTagCount {

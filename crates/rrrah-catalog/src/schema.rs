@@ -1,7 +1,7 @@
 //! Lin catalog schema. Bump [`SCHEMA_VERSION`] and append a migration step in
 //! `Catalog::migrate` when a collection or index changes.
 
-pub const SCHEMA_VERSION: u32 = 6;
+pub const SCHEMA_VERSION: u32 = 7;
 
 pub const DDL_V2_VISUAL_HASHES: &str = "\
 col visual_hashes {
@@ -129,7 +129,7 @@ index assets [favorite]
 col albums { id: id, row_id: i64, uuid: uri, title: uri, folder_path: uri, first_date: uri, last_date: uri }
 index albums [title]
 
-col album_assets { id: id, album_id: i64, asset_id: i64 }
+col album_assets { id: id, album_id: i64, asset_id: i64, source: uri }
 index album_assets [album_id]
 index album_assets [asset_id]
 

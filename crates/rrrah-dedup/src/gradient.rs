@@ -19,6 +19,44 @@ fn orient_gauss_weights() -> &'static [[f64; 16]; 16] {
     })
 }
 
+struct InterpCells {
+    count: u8,
+    entries: [(usize, f64, f64); 4],
+}
+
+fn interp_cell_table() -> &'static [[InterpCells; 16]; 16] {
+    static TABLE: OnceLock<[[InterpCells; 16]; 16]> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        std::array::from_fn(|row| {
+            std::array::from_fn(|col| {
+                let cx = (f64::from(col as u32) + 0.5) / 4.0 - 0.5;
+                let cy = (f64::from(row as u32) + 0.5) / 4.0 - 0.5;
+                let ix = cx.floor() as i32;
+                let iy = cy.floor() as i32;
+                let fx = cx - f64::from(ix);
+                let fy = cy - f64::from(iy);
+                let mut count = 0_u8;
+                let mut entries = [(0_usize, 0.0_f64, 0.0_f64); 4];
+                for dy in 0..2 {
+                    for dx in 0..2 {
+                        let xcell = ix + dx;
+                        let ycell = iy + dy;
+                        if !(0..4).contains(&xcell) || !(0..4).contains(&ycell) {
+                            continue;
+                        }
+                        let wx = if dx == 0 { 1.0 - fx } else { fx };
+                        let wy = if dy == 0 { 1.0 - fy } else { fy };
+                        let cell = (ycell * 4 + xcell) as usize * 8;
+                        entries[count as usize] = (cell, wx, wy);
+                        count += 1;
+                    }
+                }
+                InterpCells { count, entries }
+            })
+        })
+    })
+}
+
 fn desc_gauss_weights() -> &'static [[f64; 16]; 16] {
     static WEIGHTS: OnceLock<[[f64; 16]; 16]> = OnceLock::new();
     WEIGHTS.get_or_init(|| {
@@ -84,7 +122,7 @@ pub fn gradient_orientation(
             let (px, py) = (x - 8 + col, y - 8 + row);
             let gx = sample(px + 1, py)? - sample(px - 1, py)?;
             let gy = sample(px, py + 1)? - sample(px, py - 1)?;
-            let magnitude = gx.hypot(gy) * weights[row as usize][col as usize];
+            let magnitude = fast_hypot(gx, gy) * weights[row as usize][col as usize];
             let direction = gy.atan2(gx).rem_euclid(std::f64::consts::TAU) * 36. / std::f64::consts::TAU;
             let bin = direction.floor() as usize;
             let fraction = direction - bin as f64;
@@ -657,6 +695,56 @@ pub fn match_gradients(
     match_gradients_selected(left, right, policy, None, cancel)
 }
 
+/// Pre-validated slice of unit-norm gradient descriptors with finite coordinates.
+#[derive(Clone, Copy, Debug)]
+pub struct ValidatedGradientFeatures<'a>(&'a [GradientFeature]);
+
+impl<'a> ValidatedGradientFeatures<'a> {
+    /// Validates finite positions, non-negative descriptor bins, and unit L2 norms once per feature slice.
+    ///
+    /// # Errors
+    /// Returns [`LocalError::Invalid`] if any feature fails validation, or [`LocalError::Cancelled`] on cancellation.
+    pub fn new(features: &'a [GradientFeature], cancel: impl Fn() -> bool) -> Result<Self, LocalError> {
+        for feature in features {
+            if cancel() {
+                return Err(LocalError::Cancelled);
+            }
+            if !gradient_feature_is_valid(feature) {
+                return Err(LocalError::Invalid);
+            }
+        }
+        Ok(Self(features))
+    }
+
+    /// Returns the underlying validated slice.
+    #[must_use]
+    pub const fn as_slice(&self) -> &'a [GradientFeature] {
+        self.0
+    }
+}
+
+/// Mutual unique nearest descriptors for pre-validated feature slices without redundant per-pair norm validation.
+///
+/// # Errors
+/// Invalid policy, work/allocation limits, or cancellation; no partial correspondences are returned.
+pub fn match_validated_gradients(
+    left: ValidatedGradientFeatures<'_>,
+    right: ValidatedGradientFeatures<'_>,
+    policy: GradientMatchPolicy,
+    cancel: impl Fn() -> bool,
+) -> Result<Vec<crate::geometry::Correspondence>, LocalError> {
+    match_gradients_selected_with_scratch(
+        left.0,
+        right.0,
+        policy,
+        None,
+        |_| None::<Vec<f64>>,
+        |_| None::<Vec<(usize, bool)>>,
+        true,
+        cancel,
+    )
+}
+
 /// Explicit ratio alternative for multiscale features: the competing descriptor
 /// must lie outside the supplied radius around the best feature in each image.
 /// Mutual nearest indices still enforce one-to-one correspondence. Both directions
@@ -722,6 +810,7 @@ pub(crate) fn match_gradients_distinct_locations_prepaid(
                 .ok()
                 .filter(|buffer| buffer.capacity_bytes() <= MAX_DISTANCE_CACHE_BYTES)
         },
+        false,
         cancel,
     )
 }
@@ -875,6 +964,48 @@ fn distances_four(a: &GradientDescriptor, b: &[GradientFeature]) -> [f64; 4] {
         }
     }
     [s0, s1, s2, s3]
+}
+
+// Eight independent accumulators preserve each scalar summation order for 8-feature blocks.
+#[cfg(any(test, all(target_arch = "aarch64", target_os = "macos")))]
+fn distances_eight(a: &GradientDescriptor, b: &[GradientFeature]) -> [f64; 8] {
+    if b.len() < 8 {
+        let mut out = [0.; 8];
+        for (block, chunk) in b.chunks(4).enumerate() {
+            let v = distances_four(a, chunk);
+            out[block * 4..block * 4 + chunk.len()].copy_from_slice(&v[..chunk.len()]);
+        }
+        return out;
+    }
+    let b0 = &b[0].descriptor.0;
+    let b1 = &b[1].descriptor.0;
+    let b2 = &b[2].descriptor.0;
+    let b3 = &b[3].descriptor.0;
+    let b4 = &b[4].descriptor.0;
+    let b5 = &b[5].descriptor.0;
+    let b6 = &b[6].descriptor.0;
+    let b7 = &b[7].descriptor.0;
+    let (mut s0, mut s1, mut s2, mut s3, mut s4, mut s5, mut s6, mut s7) = (0., 0., 0., 0., 0., 0., 0., 0.);
+    for k in 0..128 {
+        let x = a.0[k];
+        let d0 = x - b0[k];
+        s0 += d0 * d0;
+        let d1 = x - b1[k];
+        s1 += d1 * d1;
+        let d2 = x - b2[k];
+        s2 += d2 * d2;
+        let d3 = x - b3[k];
+        s3 += d3 * d3;
+        let d4 = x - b4[k];
+        s4 += d4 * d4;
+        let d5 = x - b5[k];
+        s5 += d5 * d5;
+        let d6 = x - b6[k];
+        s6 += d6 * d6;
+        let d7 = x - b7[k];
+        s7 += d7 * d7;
+    }
+    [s0, s1, s2, s3, s4, s5, s6, s7]
 }
 
 // Sixteen independent lanes preserve every per-pair addition order.
@@ -1103,6 +1234,29 @@ fn distance_cache_pairs(left: usize, right: usize, distinct: bool) -> Option<usi
         .filter(|&n| n >= 4096 && n <= MAX_DISTANCE_CACHE_BYTES as usize / std::mem::size_of::<f64>())
 }
 
+#[inline]
+fn gradient_feature_is_valid(feature: &GradientFeature) -> bool {
+    if feature.position.iter().any(|v| !v.is_finite()) {
+        return false;
+    }
+    let d = &feature.descriptor.0;
+    let mut s0 = 0.0;
+    let mut s1 = 0.0;
+    let mut s2 = 0.0;
+    let mut s3 = 0.0;
+    let mut has_neg = false;
+    for c in d.as_chunks::<4>().0 {
+        let [v0, v1, v2, v3] = *c;
+        has_neg |= v0 < 0.0 || v1 < 0.0 || v2 < 0.0 || v3 < 0.0;
+        s0 += v0 * v0;
+        s1 += v1 * v1;
+        s2 += v2 * v2;
+        s3 += v3 * v3;
+    }
+    let norm_sq = (s0 + s1) + (s2 + s3);
+    !has_neg && norm_sq.is_finite() && (norm_sq - 1.0).abs() <= 1e-6
+}
+
 fn match_gradients_selected_with_cache<C: std::ops::DerefMut<Target = [f64]>>(
     left: &[GradientFeature],
     right: &[GradientFeature],
@@ -1118,6 +1272,7 @@ fn match_gradients_selected_with_cache<C: std::ops::DerefMut<Target = [f64]>>(
         distinct_radius_squared,
         make_cache,
         |_| None::<Vec<(usize, bool)>>,
+        false,
         cancel,
     )
 }
@@ -1145,6 +1300,7 @@ fn match_gradients_selected_with_scratch<
     distinct_radius_squared: Option<f64>,
     make_cache: impl FnOnce(usize) -> Option<C>,
     make_runners: impl FnOnce(usize) -> Option<U>,
+    skip_validation: bool,
     cancel: impl Fn() -> bool,
 ) -> Result<Vec<crate::geometry::Correspondence>, LocalError> {
     if !policy.max_squared_distance.is_finite()
@@ -1171,28 +1327,20 @@ fn match_gradients_selected_with_scratch<
     let runner_entries =
         distinct_radius_squared.and_then(|_| distance_runner_entries(left.len(), right.len()));
     let mut bounds = [([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]); 2];
-    for (index, feature) in left.iter().chain(right).enumerate() {
-        if cancel() {
-            return Err(LocalError::Cancelled);
-        }
-        if feature.position.iter().any(|v| !v.is_finite()) {
-            return Err(LocalError::Invalid);
-        }
-        let d = &feature.descriptor.0;
-        let mut norm_sq = 0.0;
-        let mut has_neg = false;
-        for &v in d {
-            has_neg |= v < 0.0;
-            norm_sq += v * v;
-        }
-        if has_neg || !norm_sq.is_finite() || (norm_sq - 1.0).abs() > 1e-6 {
-            return Err(LocalError::Invalid);
-        }
-        if runner_entries.is_some() {
-            let (low, high) = &mut bounds[usize::from(index >= left.len())];
-            for axis in 0..2 {
-                low[axis] = low[axis].min(feature.position[axis]);
-                high[axis] = high[axis].max(feature.position[axis]);
+    if !skip_validation {
+        for (index, feature) in left.iter().chain(right).enumerate() {
+            if cancel() {
+                return Err(LocalError::Cancelled);
+            }
+            if !gradient_feature_is_valid(feature) {
+                return Err(LocalError::Invalid);
+            }
+            if runner_entries.is_some() {
+                let (low, high) = &mut bounds[usize::from(index >= left.len())];
+                for axis in 0..2 {
+                    low[axis] = low[axis].min(feature.position[axis]);
+                    high[axis] = high[axis].max(feature.position[axis]);
+                }
             }
         }
     }
@@ -1280,7 +1428,13 @@ fn match_gradients_selected_with_scratch<
         }
     };
     if runners.is_none() && distance_cache.is_none() {
+        let cutoff_guard = if distinct_radius_squared.is_none() {
+            (policy.max_squared_distance / policy.squared_ratio).mul_add(1.0 + 1e-12, 1e-15)
+        } else {
+            f64::INFINITY
+        };
         for (i, a) in left.iter().enumerate() {
+            let mut best_i = forward[i];
             #[cfg(all(target_arch = "aarch64", target_os = "macos"))]
             {
                 let mut j_start = 0;
@@ -1293,13 +1447,32 @@ fn match_gradients_selected_with_scratch<
                     }
                     let distances = distances_sixteen(&a.descriptor, chunk);
                     for (lane, distance) in distances.into_iter().enumerate() {
-                        let j = j_start + lane;
-                        update(&mut forward[i], distance, j);
-                        update(&mut reverse[j], distance, i);
+                        if distance <= cutoff_guard {
+                            let j = j_start + lane;
+                            update(&mut best_i, distance, j);
+                            update(&mut reverse[j], distance, i);
+                        }
                     }
                     j_start += 16;
                 }
-                for chunk in chunks16.remainder().chunks(4) {
+                let mut chunks8 = chunks16.remainder().chunks_exact(8);
+                for chunk in &mut chunks8 {
+                    for _ in chunk {
+                        if cancel() {
+                            return Err(LocalError::Cancelled);
+                        }
+                    }
+                    let distances = distances_eight(&a.descriptor, chunk);
+                    for (lane, distance) in distances.into_iter().enumerate() {
+                        if distance <= cutoff_guard {
+                            let j = j_start + lane;
+                            update(&mut best_i, distance, j);
+                            update(&mut reverse[j], distance, i);
+                        }
+                    }
+                    j_start += 8;
+                }
+                for chunk in chunks8.remainder().chunks(4) {
                     for _ in chunk {
                         if cancel() {
                             return Err(LocalError::Cancelled);
@@ -1307,9 +1480,11 @@ fn match_gradients_selected_with_scratch<
                     }
                     let distances = distances_four(&a.descriptor, chunk);
                     for (lane, &distance) in distances[..chunk.len()].iter().enumerate() {
-                        let j = j_start + lane;
-                        update(&mut forward[i], distance, j);
-                        update(&mut reverse[j], distance, i);
+                        if distance <= cutoff_guard {
+                            let j = j_start + lane;
+                            update(&mut best_i, distance, j);
+                            update(&mut reverse[j], distance, i);
+                        }
                     }
                     j_start += chunk.len();
                 }
@@ -1324,12 +1499,15 @@ fn match_gradients_selected_with_scratch<
                     }
                     let distances = distances_four(&a.descriptor, chunk);
                     for (lane, &distance) in distances[..chunk.len()].iter().enumerate() {
-                        let j = block * 4 + lane;
-                        update(&mut forward[i], distance, j);
-                        update(&mut reverse[j], distance, i);
+                        if distance <= cutoff_guard {
+                            let j = block * 4 + lane;
+                            update(&mut best_i, distance, j);
+                            update(&mut reverse[j], distance, i);
+                        }
                     }
                 }
             }
+            forward[i] = best_i;
         }
     } else {
         for (i, a) in left.iter().enumerate() {
@@ -1357,7 +1535,28 @@ fn match_gradients_selected_with_scratch<
                     );
                     j_start += 16;
                 }
-                for chunk in chunks16.remainder().chunks(4) {
+                let mut chunks8 = chunks16.remainder().chunks_exact(8);
+                for chunk in &mut chunks8 {
+                    for _ in chunk {
+                        if cancel() {
+                            return Err(LocalError::Cancelled);
+                        }
+                    }
+                    let distances = distances_eight(&a.descriptor, chunk);
+                    first_pass_step(
+                        i,
+                        j_start,
+                        &distances,
+                        forward,
+                        reverse,
+                        &mut runners,
+                        &mut distance_cache,
+                        right.len(),
+                        left.len(),
+                    );
+                    j_start += 8;
+                }
+                for chunk in chunks8.remainder().chunks(4) {
                     for _ in chunk {
                         if cancel() {
                             return Err(LocalError::Cancelled);
@@ -1617,7 +1816,7 @@ fn describe_gradient_cells(
             let y = position[1] + scale * (u * sin + v * cos);
             let gx = sample(x + scale * cos, y + scale * sin)? - sample(x - scale * cos, y - scale * sin)?;
             let gy = sample(x - scale * sin, y + scale * cos)? - sample(x + scale * sin, y - scale * cos)?;
-            let magnitude = gx.hypot(gy) * weights[row as usize][col as usize];
+            let magnitude = fast_hypot(gx, gy) * weights[row as usize][col as usize];
             let direction = gy.atan2(gx).rem_euclid(std::f64::consts::TAU) * 8. / std::f64::consts::TAU;
             let bin = direction.floor() as usize;
             let fraction = direction - bin as f64;
@@ -1678,6 +1877,16 @@ fn describe_gradient_cells(
     Ok(Some(GradientDescriptor(descriptor)))
 }
 
+#[inline]
+fn fast_hypot(gx: f64, gy: f64) -> f64 {
+    let mag_sq = gx * gx + gy * gy;
+    if mag_sq.is_finite() && mag_sq > 1e-300 {
+        mag_sq.sqrt()
+    } else {
+        gx.hypot(gy)
+    }
+}
+
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn gradient_orientation_from_gray(
     gray: &[f64],
@@ -1709,7 +1918,7 @@ fn gradient_orientation_from_gray(
             let px = (x - 8 + col) as usize;
             let gx = gray[row_cur + px + 1] - gray[row_cur + px - 1];
             let gy = gray[row_next + px] - gray[row_prev + px];
-            let magnitude = gx.hypot(gy) * weights[row as usize][col as usize];
+            let magnitude = fast_hypot(gx, gy) * weights[row as usize][col as usize];
             let direction = gy.atan2(gx).rem_euclid(std::f64::consts::TAU) * 36. / std::f64::consts::TAU;
             let bin = direction.floor() as usize;
             let fraction = direction - bin as f64;
@@ -1787,53 +1996,87 @@ fn describe_gradient_cells_from_gray(
         let (tx, ty) = (x - ix as f64, y - iy as f64);
         let row0 = iy * w + ix;
         let row1 = row0 + w;
-        let top = gray[row0] + (gray[row0 + 1] - gray[row0]) * tx;
-        let bottom = gray[row1] + (gray[row1 + 1] - gray[row1]) * tx;
+        let r0 = &gray[row0..row0 + 2];
+        let r1 = &gray[row1..row1 + 2];
+        let top = r0[0] + (r0[1] - r0[0]) * tx;
+        let bottom = r1[0] + (r1[1] - r1[0]) * tx;
         Ok(top + (bottom - top) * ty)
     };
     let weights = desc_gauss_weights();
+    let interp_cells = if interpolate {
+        Some(interp_cell_table())
+    } else {
+        None
+    };
     let (sin, cos) = angle.sin_cos();
+    let step_cos = scale * cos;
+    let step_sin = scale * sin;
+    let all_in_bounds = [
+        (-8.5_f64, -7.5_f64),
+        (8.5_f64, -7.5_f64),
+        (-8.5_f64, 7.5_f64),
+        (8.5_f64, 7.5_f64),
+        (-7.5_f64, -8.5_f64),
+        (7.5_f64, -8.5_f64),
+        (-7.5_f64, 8.5_f64),
+        (7.5_f64, 8.5_f64),
+    ]
+    .iter()
+    .all(|&(u, v)| {
+        let x = position[0] + scale * (u * cos - v * sin);
+        let y = position[1] + scale * (u * sin + v * cos);
+        x.is_finite() && y.is_finite() && x >= 1e-9 && y >= 1e-9 && x + 1.0 < wf - 1e-9 && y + 1.0 < hf - 1e-9
+    });
+    let sample_unchecked = |x: f64, y: f64| -> f64 {
+        let (ix, iy) = (x.floor() as usize, y.floor() as usize);
+        let (tx, ty) = (x - ix as f64, y - iy as f64);
+        let row0 = iy * w + ix;
+        let row1 = row0 + w;
+        let r0 = &gray[row0..row0 + 2];
+        let r1 = &gray[row1..row1 + 2];
+        let top = r0[0] + (r0[1] - r0[0]) * tx;
+        let bottom = r1[0] + (r1[1] - r1[0]) * tx;
+        top + (bottom - top) * ty
+    };
     let mut descriptor = [0.; 128];
-    for row in 0..16 {
-        for col in 0..16 {
+    for row in 0..16_usize {
+        for col in 0..16_usize {
             if cancel() {
                 return Err(LocalError::Cancelled);
             }
-            let (u, v) = (f64::from(col) - 7.5, f64::from(row) - 7.5);
+            let (u, v) = (f64::from(col as u32) - 7.5, f64::from(row as u32) - 7.5);
             let x = position[0] + scale * (u * cos - v * sin);
             let y = position[1] + scale * (u * sin + v * cos);
-            let gx = sample(x + scale * cos, y + scale * sin)? - sample(x - scale * cos, y - scale * sin)?;
-            let gy = sample(x - scale * sin, y + scale * cos)? - sample(x + scale * sin, y - scale * cos)?;
-            let magnitude = gx.hypot(gy) * weights[row as usize][col as usize];
+            let (gx, gy) = if all_in_bounds {
+                (
+                    sample_unchecked(x + step_cos, y + step_sin)
+                        - sample_unchecked(x - step_cos, y - step_sin),
+                    sample_unchecked(x - step_sin, y + step_cos)
+                        - sample_unchecked(x + step_sin, y - step_cos),
+                )
+            } else {
+                (
+                    sample(x + step_cos, y + step_sin)? - sample(x - step_cos, y - step_sin)?,
+                    sample(x - step_sin, y + step_cos)? - sample(x + step_sin, y - step_cos)?,
+                )
+            };
+            let magnitude = fast_hypot(gx, gy) * weights[row][col];
             let direction = gy.atan2(gx).rem_euclid(std::f64::consts::TAU) * 8. / std::f64::consts::TAU;
             let bin = direction.floor() as usize;
             let fraction = direction - bin as f64;
-            if interpolate {
-                let cx = (f64::from(col) + 0.5) / 4. - 0.5;
-                let cy = (f64::from(row) + 0.5) / 4. - 0.5;
-                let ix = cx.floor() as i32;
-                let iy = cy.floor() as i32;
-                let fx = cx - f64::from(ix);
-                let fy = cy - f64::from(iy);
-                for dy in 0..2 {
-                    for dx in 0..2 {
-                        let xcell = ix + dx;
-                        let ycell = iy + dy;
-                        if !(0..4).contains(&xcell) || !(0..4).contains(&ycell) {
-                            continue;
-                        }
-                        let weight = magnitude
-                            * if dx == 0 { 1. - fx } else { fx }
-                            * if dy == 0 { 1. - fy } else { fy };
-                        let cell = (ycell * 4 + xcell) as usize * 8;
-                        descriptor[cell + bin % 8] += weight * (1. - fraction);
-                        descriptor[cell + (bin + 1) % 8] += weight * fraction;
-                    }
+            let b0 = bin % 8;
+            let b1 = (bin + 1) % 8;
+            if let Some(table) = interp_cells {
+                let ic = &table[row][col];
+                for &(cell, wx, wy) in &ic.entries[..ic.count as usize] {
+                    let weight = magnitude * wx * wy;
+                    descriptor[cell + b0] += weight * (1. - fraction);
+                    descriptor[cell + b1] += weight * fraction;
                 }
             } else {
-                let cell = ((row / 4) * 4 + col / 4) as usize * 8;
-                descriptor[cell + bin % 8] += magnitude * (1. - fraction);
-                descriptor[cell + (bin + 1) % 8] += magnitude * fraction;
+                let cell = ((row / 4) * 4 + col / 4) * 8;
+                descriptor[cell + b0] += magnitude * (1. - fraction);
+                descriptor[cell + b1] += magnitude * fraction;
             }
         }
     }
@@ -1863,4 +2106,84 @@ fn describe_gradient_cells_from_gray(
         return Err(LocalError::Cancelled);
     }
     Ok(Some(GradientDescriptor(descriptor)))
+}
+
+#[cfg(test)]
+mod validated_tests {
+    use super::*;
+
+    fn unit_feature(x: f64, y: f64, seed: usize) -> GradientFeature {
+        let mut bins = [0.0_f64; 128];
+        for (i, slot) in bins.iter_mut().enumerate() {
+            *slot = ((i + seed * 7) % 13 + 1) as f64;
+        }
+        let norm = bins.iter().map(|v| v * v).sum::<f64>().sqrt();
+        for slot in &mut bins {
+            *slot /= norm;
+        }
+        GradientFeature {
+            position: [x, y],
+            descriptor: GradientDescriptor(bins),
+        }
+    }
+
+    #[test]
+    fn distances_eight_matches_distances_four_bit_identically() {
+        let query = unit_feature(10.0, 20.0, 1);
+        let right: Vec<_> = (0..8)
+            .map(|i| unit_feature(i as f64 * 5.0, i as f64 * 3.0, i + 2))
+            .collect();
+        let d8 = distances_eight(&query.descriptor, &right);
+        let d4_lo = distances_four(&query.descriptor, &right[..4]);
+        let d4_hi = distances_four(&query.descriptor, &right[4..]);
+        for i in 0..4 {
+            assert_eq!(d8[i].to_bits(), d4_lo[i].to_bits());
+            assert_eq!(d8[4 + i].to_bits(), d4_hi[i].to_bits());
+        }
+    }
+
+    #[test]
+    fn validated_gradient_matching_is_identical_and_rejects_bad_features() {
+        let left: Vec<_> = (0..12)
+            .map(|i| unit_feature(i as f64 * 10.0, i as f64 * 11.0, i))
+            .collect();
+        let right: Vec<_> = (0..12)
+            .map(|i| unit_feature(i as f64 * 10.0 + 1.0, i as f64 * 11.0 - 1.0, i))
+            .collect();
+        let policy = GradientMatchPolicy {
+            max_comparisons: 1024,
+            max_squared_distance: 0.5,
+            squared_ratio: 0.7,
+        };
+        let expected = match_gradients(&left, &right, policy, || false).unwrap();
+        let v_left = ValidatedGradientFeatures::new(&left, || false).unwrap();
+        let v_right = ValidatedGradientFeatures::new(&right, || false).unwrap();
+        let actual = match_validated_gradients(v_left, v_right, policy, || false).unwrap();
+        let coords = |v: &[crate::geometry::Correspondence]| -> Vec<([f64; 2], [f64; 2])> {
+            v.iter().map(|c| (c.source, c.target)).collect()
+        };
+        assert_eq!(coords(&actual), coords(&expected));
+        assert!(!actual.is_empty());
+
+        let mut bad_pos = left[0];
+        bad_pos.position[0] = f64::NAN;
+        assert_eq!(
+            ValidatedGradientFeatures::new(&[bad_pos], || false).unwrap_err(),
+            LocalError::Invalid
+        );
+
+        let mut bad_neg = left[0];
+        bad_neg.descriptor.0[0] = -0.1;
+        assert_eq!(
+            ValidatedGradientFeatures::new(&[bad_neg], || false).unwrap_err(),
+            LocalError::Invalid
+        );
+
+        let mut bad_norm = left[0];
+        bad_norm.descriptor.0[0] = 2.0;
+        assert_eq!(
+            ValidatedGradientFeatures::new(&[bad_norm], || false).unwrap_err(),
+            LocalError::Invalid
+        );
+    }
 }

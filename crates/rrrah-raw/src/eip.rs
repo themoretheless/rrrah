@@ -399,7 +399,25 @@ pub fn inspect_eip(bytes: &[u8]) -> Result<EipManifest, EipError> {
     if directory_bytes > MAX_DIRECTORY_BYTES || directory_start.checked_add(directory_bytes) != Some(footer) {
         return Err(invalid("unsupported directory extent or ZIP64"));
     }
+    if bytes[footer + 22..]
+        .windows(4)
+        .any(|window| window == b"PK\x05\x06")
+    {
+        return Err(invalid("trailing ZIP end-of-central-directory signature"));
+    }
+    if footer
+        .checked_sub(20)
+        .is_some_and(|at| &bytes[at..at + 4] == b"PK\x06\x07")
+    {
+        return Err(invalid("unsupported ZIP64 locator"));
+    }
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes))?;
+    if archive.central_directory_start() != directory_start as u64
+        || archive.offset() != 0
+        || archive.raw_zip64_extensible_data_sector().is_some()
+    {
+        return Err(invalid("unsupported directory offset or ZIP64"));
+    }
     if archive.len() != count {
         return Err(invalid("directory count mismatch"));
     }

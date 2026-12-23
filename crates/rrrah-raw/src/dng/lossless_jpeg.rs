@@ -598,8 +598,18 @@ pub(crate) struct ExternalHuffmanTable<'a> {
     pub(crate) symbols: &'a [u8],
 }
 
-/// Reads SOF3 sample precision without allocating or decoding the mosaic.
-pub(crate) fn probe_precision(bytes: &[u8]) -> Result<u8, LosslessJpegError> {
+/// SOF3 frame header metadata returned without allocating output samples.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Sof3Info {
+    pub(crate) width: u16,
+    pub(crate) height: u16,
+    pub(crate) precision: u8,
+    pub(crate) components: usize,
+    pub(crate) sample_count: usize,
+}
+
+/// Reads SOF3 frame metadata without allocating or decoding the mosaic.
+pub(crate) fn probe_sof3(bytes: &[u8]) -> Result<Sof3Info, LosslessJpegError> {
     let mut reader = MarkerReader::new(bytes, 0);
     if reader.next_marker()?.code != SOI {
         return Err(LosslessJpegError::MissingSoi);
@@ -607,13 +617,26 @@ pub(crate) fn probe_precision(bytes: &[u8]) -> Result<u8, LosslessJpegError> {
     loop {
         let marker = reader.next_marker()?;
         if marker.code == SOF3 {
-            return Ok(parse_frame(reader.segment(marker)?)?.precision);
+            let parsed = parse_frame(reader.segment(marker)?)?;
+            let sample_count = parsed.sample_count()?;
+            return Ok(Sof3Info {
+                width: parsed.width,
+                height: parsed.height,
+                precision: parsed.precision,
+                components: parsed.components.len(),
+                sample_count,
+            });
         }
         if marker.code == SOS || marker.code == EOI {
             return Err(LosslessJpegError::MissingFrame);
         }
         reader.segment(marker)?;
     }
+}
+
+/// Reads SOF3 sample precision without allocating or decoding the mosaic.
+pub(crate) fn probe_precision(bytes: &[u8]) -> Result<u8, LosslessJpegError> {
+    Ok(probe_sof3(bytes)?.precision)
 }
 
 /// Decodes a complete lossless Huffman JPEG payload.

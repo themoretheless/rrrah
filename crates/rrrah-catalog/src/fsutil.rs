@@ -14,34 +14,57 @@ use std::{
     fs,
     io::{Read, Write},
     path::Path,
+    sync::atomic::{AtomicU64, Ordering},
 };
 
 use crate::error::{CatalogError, io_error};
 
+static TEMP_SEQ: AtomicU64 = AtomicU64::new(0);
+
 /// Atomically replaces `path` with `bytes`. `tag` only names the temporary
 /// file so concurrent writers to different files never collide.
 pub(crate) fn write_atomic(path: &Path, bytes: &[u8], tag: &str) -> Result<(), CatalogError> {
+    write_atomic_inner(path, bytes, tag, false)
+}
+
+/// Atomically and durably replaces `path` with `bytes`, calling `sync_all` on
+/// both the temporary file and (on Unix) its parent directory.
+pub(crate) fn write_atomic_durable(path: &Path, bytes: &[u8], tag: &str) -> Result<(), CatalogError> {
+    write_atomic_inner(path, bytes, tag, true)
+}
+
+fn write_atomic_inner(path: &Path, bytes: &[u8], tag: &str, durable: bool) -> Result<(), CatalogError> {
     let directory = path.parent().unwrap_or_else(|| Path::new("."));
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |duration| duration.as_nanos());
+    let seq = TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let mut temporary_name = path
         .file_name()
         .map(|name| name.to_os_string())
         .unwrap_or_default();
-    temporary_name.push(format!(".rrrah-{tag}-{}-{stamp}", std::process::id()));
+    temporary_name.push(format!(".rrrah-{tag}-{}-{stamp}-{seq}", std::process::id()));
     let temporary = directory.join(temporary_name);
+    let mut created = false;
     let result = (|| -> std::io::Result<()> {
         let mut file = fs::File::create_new(&temporary)?;
+        created = true;
         file.write_all(bytes)?;
+        if durable {
+            file.sync_all()?;
+        }
         drop(file);
         if let Ok(metadata) = fs::metadata(path) {
             fs::set_permissions(&temporary, metadata.permissions())?;
         }
         fs::rename(&temporary, path)?;
+        #[cfg(unix)]
+        if durable && let Ok(dir_handle) = fs::File::open(directory) {
+            let _ = dir_handle.sync_all();
+        }
         Ok(())
     })();
-    if result.is_err() {
+    if result.is_err() && created {
         let _ = fs::remove_file(&temporary);
     }
     result.map_err(|error| io_error("write metadata file", path, error))

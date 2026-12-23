@@ -388,7 +388,7 @@ impl DecodedRaster {
             }
         }
         if table.is_empty() {
-            table = Vec::new();
+            table.clear();
             scratch = None;
         }
         for index in 0..count / 4 {

@@ -7,11 +7,16 @@
 //! from their embedded JPEG.
 
 use std::{
+    collections::{HashSet, VecDeque},
     path::PathBuf,
+    sync::{
+        Arc, Condvar, Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
     thread::{JoinHandle, spawn},
 };
 
-use crossbeam_channel::{Receiver, Sender, unbounded};
+use crossbeam_channel::{Receiver, unbounded};
 use rrrah_core::RasterPixels;
 use rrrah_decode::{DecodeRequest, DecodedImage};
 
@@ -59,8 +64,22 @@ pub fn load(job: &ThumbJob, edge: u32) -> Option<Thumbnail> {
 }
 
 pub fn load_with_source_size(job: &ThumbJob, edge: u32) -> Option<(u32, u32, Thumbnail)> {
+    load_with_source_size_cancel(job, edge, &|| false)
+}
+
+fn load_with_source_size_cancel(
+    job: &ThumbJob,
+    edge: u32,
+    cancelled: &dyn Fn() -> bool,
+) -> Option<(u32, u32, Thumbnail)> {
+    if cancelled() {
+        return None;
+    }
     let request = DecodeRequest::new(&job.path);
     let decoded = rrrah_decode::decode_image(&request).ok()?;
+    if cancelled() {
+        return None;
+    }
     let (src_w, src_h, width, height, rgba) = match decoded {
         DecodedImage::Raster(raster) => {
             let sw = raster.width();
@@ -71,7 +90,7 @@ pub fn load_with_source_size(job: &ThumbJob, edge: u32) -> Option<(u32, u32, Thu
         DecodedImage::Sensor(output) => {
             let (sw, sh) = output.mosaic.metadata.display_dimensions();
             let (width, height) = output.mosaic.metadata.thumbnail_dimensions(edge);
-            let rgba = output.mosaic.thumbnail_rgba8_with_cancel(edge, &|| false);
+            let rgba = output.mosaic.thumbnail_rgba8_with_cancel(edge, cancelled);
             let expected = width as usize * height as usize * 4;
             if rgba.len() != expected {
                 return None;
@@ -99,6 +118,15 @@ pub fn load_with_source_size(job: &ThumbJob, edge: u32) -> Option<(u32, u32, Thu
 /// way) and touches only the thumbnail's worth of pixels.
 fn raster_thumbnail(raster: &rrrah_core::DecodedRaster, edge: u32) -> Option<(u32, u32, Vec<u8>)> {
     let (width, height) = target_size(raster.width(), raster.height(), edge);
+    if matches!(
+        raster.color_space(),
+        rrrah_core::RasterColorSpace::Srgb | rrrah_core::RasterColorSpace::AssumedSrgb
+    ) && let RasterPixels::Rgba8(source) = raster.pixels()
+        && raster.width() > 0
+        && raster.height() > 0
+    {
+        return raster_thumbnail_srgb_rgba8(source, raster.width(), raster.height(), width, height);
+    }
     if width < raster.width() || height < raster.height() {
         let reduced = reduce_raster(raster, width, height)?;
         let prepared = rrrah_decode::prepare_raster_for_display(&reduced).ok()?;
@@ -106,6 +134,82 @@ fn raster_thumbnail(raster: &rrrah_core::DecodedRaster, edge: u32) -> Option<(u3
     }
     let prepared = rrrah_decode::prepare_raster_for_display(raster).ok()?;
     raster_rgba(&prepared, edge)
+}
+
+fn srgb8_to_linear_lut() -> &'static [f32; 256] {
+    static LUT: std::sync::OnceLock<[f32; 256]> = std::sync::OnceLock::new();
+    LUT.get_or_init(|| {
+        std::array::from_fn(|i| {
+            let v = f32::from(i as u8) / 255.0;
+            if v <= 0.04045 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        })
+    })
+}
+
+#[inline]
+fn composite_srgb8_pixel(dst: &mut [u8; 4], src: &[u8], lut: &[f32; 256]) {
+    let a = src[3];
+    if a == 255 {
+        dst[0] = src[0];
+        dst[1] = src[1];
+        dst[2] = src[2];
+    } else {
+        let alpha = f32::from(a) / 255.0;
+        let bg = 0.018 * (1.0 - alpha);
+        dst[0] = linear_to_srgb_u8(lut[src[0] as usize] * alpha + bg);
+        dst[1] = linear_to_srgb_u8(lut[src[1] as usize] * alpha + bg);
+        dst[2] = linear_to_srgb_u8(lut[src[2] as usize] * alpha + bg);
+    }
+}
+
+fn raster_thumbnail_srgb_rgba8(
+    source: &[u8],
+    sw: u32,
+    sh: u32,
+    width: u32,
+    height: u32,
+) -> Option<(u32, u32, Vec<u8>)> {
+    let pixel_count = usize::try_from(width)
+        .ok()?
+        .checked_mul(usize::try_from(height).ok()?)?;
+    let byte_len = pixel_count.checked_mul(4)?;
+    if byte_len as u64 > 256 * 1024 * 1024 / 4 {
+        return None;
+    }
+    let mut rgba = Vec::new();
+    rgba.try_reserve_exact(byte_len).ok()?;
+    rgba.resize(byte_len, 255);
+    let lut = srgb8_to_linear_lut();
+
+    if width == sw && height == sh {
+        for (dst, src) in rgba
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .zip(source.as_chunks::<4>().0)
+        {
+            composite_srgb8_pixel(dst, src, lut);
+        }
+        return Some((width, height, rgba));
+    }
+
+    let sw_usize = sw as usize;
+    let row_stride_out = width as usize * 4;
+    let sx_map: Vec<usize> = (0..width)
+        .map(|x| (u64::from(x) * u64::from(sw) / u64::from(width)) as usize * 4)
+        .collect();
+    for (y, out_row) in rgba.chunks_exact_mut(row_stride_out).enumerate() {
+        let sy = (u64::from(y as u32) * u64::from(sh) / u64::from(height)) as usize;
+        let row = &source[sy * sw_usize * 4..];
+        for (dst, &sx_off) in out_row.as_chunks_mut::<4>().0.iter_mut().zip(&sx_map) {
+            composite_srgb8_pixel(dst, &row[sx_off..sx_off + 4], lut);
+        }
+    }
+    Some((width, height, rgba))
 }
 
 fn reduce_raster(
@@ -292,13 +396,38 @@ fn raster_rgba(raster: &rrrah_core::DecodedRaster, edge: u32) -> Option<(u32, u3
     Some((width, height, rgba))
 }
 
-/// A bounded worker pool: jobs are submitted per visible tile and results are
-/// drained by the UI thread.
+const MAX_PENDING_THUMB_JOBS: usize = 256;
+
+#[derive(Debug, Default)]
+struct ThumbQueue {
+    pending: VecDeque<ThumbJob>,
+    queued_uuids: HashSet<String>,
+    desired: Option<HashSet<String>>,
+    shutdown: bool,
+}
+
+impl ThumbQueue {
+    fn is_desired(&self, uuid: &str) -> bool {
+        self.desired.as_ref().is_none_or(|desired| desired.contains(uuid))
+    }
+
+    fn prune_stale(&mut self) {
+        let Some(desired) = &self.desired else {
+            return;
+        };
+        self.pending.retain(|job| desired.contains(&job.uuid));
+        self.queued_uuids.retain(|uuid| desired.contains(uuid));
+    }
+}
+
+/// A bounded LIFO worker pool: newest visible tiles and active previews are
+/// decoded first, and jobs that scroll out of view are dropped before decode.
 #[derive(Debug)]
 pub struct ThumbService {
-    jobs: Option<Sender<ThumbJob>>,
+    queue: Arc<(Mutex<ThumbQueue>, Condvar)>,
     results: Receiver<Thumbnail>,
     failures: Receiver<String>,
+    cancel: Arc<AtomicBool>,
     workers: Vec<JoinHandle<()>>,
 }
 
@@ -311,23 +440,62 @@ impl ThumbService {
 
     #[must_use]
     pub fn spawn_with_wakeup(workers: usize, edge: u32, wakeup: crate::jobs::Wakeup) -> Self {
-        let (job_tx, job_rx) = unbounded::<ThumbJob>();
+        let queue = Arc::new((Mutex::new(ThumbQueue::default()), Condvar::new()));
         let (result_tx, result_rx) = unbounded::<Thumbnail>();
         let (failure_tx, failure_rx) = unbounded::<String>();
+        let cancel = Arc::new(AtomicBool::new(false));
         let mut handles = Vec::new();
         for worker in 0..workers.max(1) {
-            let job_rx = job_rx.clone();
+            let queue = Arc::clone(&queue);
             let result_tx = result_tx.clone();
             let failure_tx = failure_tx.clone();
             let wakeup = wakeup.clone();
+            let cancel = Arc::clone(&cancel);
             let handle = spawn(move || {
-                while let Ok(job) = job_rx.recv() {
-                    if let Some(thumbnail) = load(&job, edge) {
+                loop {
+                    let job = {
+                        let (lock, condvar) = &*queue;
+                        let mut state = lock.lock().expect("thumbnail queue poisoned");
+                        loop {
+                            if state.shutdown || cancel.load(Ordering::Relaxed) {
+                                return;
+                            }
+                            if let Some(job) = state.pending.pop_back() {
+                                state.queued_uuids.remove(&job.uuid);
+                                if state.is_desired(&job.uuid) {
+                                    break job;
+                                }
+                                continue;
+                            }
+                            state = condvar.wait(state).expect("thumbnail queue poisoned");
+                        }
+                    };
+                    let still_desired = |uuid: &str| {
+                        queue
+                            .0
+                            .lock()
+                            .map(|state| state.is_desired(uuid))
+                            .unwrap_or(false)
+                    };
+                    let cancelled = || cancel.load(Ordering::Relaxed) || !still_desired(&job.uuid);
+                    if let Some((_, _, thumbnail)) = load_with_source_size_cancel(&job, edge, &cancelled) {
+                        if cancel.load(Ordering::Relaxed) {
+                            break;
+                        }
+                        if !still_desired(&job.uuid) {
+                            continue;
+                        }
                         if result_tx.send(thumbnail).is_err() {
                             break;
                         }
                         wakeup.notify();
                     } else {
+                        if cancel.load(Ordering::Relaxed) {
+                            break;
+                        }
+                        if !still_desired(&job.uuid) {
+                            continue;
+                        }
                         if failure_tx.send(job.uuid).is_err() {
                             break;
                         }
@@ -339,17 +507,37 @@ impl ThumbService {
             handles.push(handle);
         }
         Self {
-            jobs: Some(job_tx),
+            queue,
             results: result_rx,
             failures: failure_rx,
+            cancel,
             workers: handles,
         }
     }
 
+    /// Declares the exact set of currently visible/wanted UUIDs. Queued jobs
+    /// outside this set are discarded immediately without producing failures.
+    pub fn set_desired(&self, uuids: HashSet<String>) {
+        let (lock, _) = &*self.queue;
+        let mut state = lock.lock().expect("thumbnail queue poisoned");
+        state.desired = Some(uuids);
+        state.prune_stale();
+    }
+
     pub fn submit(&self, job: ThumbJob) {
-        if let Some(jobs) = &self.jobs {
-            let _ = jobs.send(job);
+        let (lock, condvar) = &*self.queue;
+        let mut state = lock.lock().expect("thumbnail queue poisoned");
+        if state.shutdown || !state.is_desired(&job.uuid) || state.queued_uuids.contains(&job.uuid) {
+            return;
         }
+        while state.pending.len() >= MAX_PENDING_THUMB_JOBS {
+            if let Some(evicted) = state.pending.pop_front() {
+                state.queued_uuids.remove(&evicted.uuid);
+            }
+        }
+        state.queued_uuids.insert(job.uuid.clone());
+        state.pending.push_back(job);
+        condvar.notify_one();
     }
 
     pub fn try_recv(&self) -> Option<Thumbnail> {
@@ -366,7 +554,15 @@ impl ThumbService {
 
 impl Drop for ThumbService {
     fn drop(&mut self) {
-        self.jobs.take();
+        self.cancel.store(true, Ordering::Relaxed);
+        {
+            let (lock, condvar) = &*self.queue;
+            let mut state = lock.lock().expect("thumbnail queue poisoned");
+            state.shutdown = true;
+            state.pending.clear();
+            state.queued_uuids.clear();
+            condvar.notify_all();
+        }
         for worker in self.workers.drain(..) {
             let _ = worker.join();
         }
@@ -479,6 +675,42 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
         assert!(service.try_recv().is_none(), "a failed job is not a thumbnail");
+    }
+
+    #[test]
+    fn worker_pool_skips_superseded_jobs_when_desired_changes() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("wanted.png");
+        let image: ImageBuffer<Rgba<u8>, Vec<u8>> = ImageBuffer::from_fn(8, 8, |_, _| Rgba([4, 5, 6, 255]));
+        image.save(&path).unwrap();
+
+        let service = ThumbService::spawn(1, 32);
+        service.set_desired(HashSet::from(["wanted".to_owned()]));
+        service.submit(ThumbJob {
+            uuid: "stale".to_owned(),
+            path: PathBuf::from("/nonexistent/stale.png"),
+        });
+        service.submit(ThumbJob {
+            uuid: "wanted".to_owned(),
+            path,
+        });
+
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        loop {
+            if let Some(thumbnail) = service.try_recv() {
+                assert_eq!(thumbnail.uuid, "wanted");
+                break;
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "wanted job produced nothing"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(
+            service.try_recv_failure().is_none(),
+            "superseded job must not emit a failure"
+        );
     }
 
     #[test]

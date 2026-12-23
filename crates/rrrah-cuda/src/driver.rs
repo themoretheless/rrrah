@@ -208,25 +208,32 @@ struct Context {
 }
 impl Context {
     fn close(&mut self) -> Result<(), CudaError> {
+        let handle = std::mem::replace(&mut self.handle, std::ptr::null_mut());
+        if handle.is_null() {
+            return Ok(());
+        }
         // SAFETY: owned context on its creating thread; successful destruction
         // releases all modules/device allocations, including unfinished work.
-        check("cuCtxDestroy_v2", unsafe {
-            (self.driver.context_destroy)(self.handle)
-        })?;
-        self.handle = std::ptr::null_mut();
-        self.reservation.take();
-        Ok(())
-    }
-}
-impl Drop for Context {
-    fn drop(&mut self) {
-        if !self.handle.is_null() && self.close().is_err() {
+        let result = check("cuCtxDestroy_v2", unsafe {
+            (self.driver.context_destroy)(handle)
+        });
+        if let Err(err) = result {
             // Device cleanup is unproven after a driver failure. Conservatively
             // retain accounting and the library rather than freeing live credit.
             if let Some(reservation) = self.reservation.take() {
                 std::mem::forget(reservation);
             }
             std::mem::forget(self.driver.clone());
+            return Err(err);
+        }
+        self.reservation.take();
+        Ok(())
+    }
+}
+impl Drop for Context {
+    fn drop(&mut self) {
+        if !self.handle.is_null() {
+            let _ = self.close();
         }
     }
 }

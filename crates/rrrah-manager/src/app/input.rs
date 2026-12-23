@@ -192,7 +192,13 @@ impl ManagerApp {
             return;
         }
         if let Some(index) = self.grid_tile_at(point) {
-            self.state.selected = index;
+            if self.modifiers.super_key() || self.modifiers.control_key() {
+                self.state.toggle_select(index);
+            } else if self.modifiers.shift_key() {
+                self.state.select_range(index);
+            } else {
+                self.state.select_single(index);
+            }
             self.sync_lane_review_to_selection();
             self.request_redraw();
         }
@@ -533,6 +539,7 @@ impl ManagerApp {
 
     pub(crate) fn handle_browse_key(&mut self, code: KeyCode) {
         if self.state.is_lane_view()
+            && self.active_inline_review_rect().is_some()
             && self
                 .lane_review
                 .as_ref()
@@ -559,6 +566,16 @@ impl ManagerApp {
             }
         }
         if self.handle_rating_or_favorite_key(code) {
+            self.request_redraw();
+            return;
+        }
+        if (self.modifiers.super_key() || self.modifiers.control_key())
+            && code == KeyCode::KeyA
+            && !self.state.is_lane_view()
+        {
+            self.state.select_all();
+            let count = self.state.selected_ids.len();
+            self.state.message = format!("{count} PHOTOS SELECTED");
             self.request_redraw();
             return;
         }
@@ -661,13 +678,26 @@ impl ManagerApp {
         };
         let max_scroll = self.grid_max_scroll();
         match code {
-            KeyCode::ArrowLeft => self.state.move_selection_in_lanes(-1, 0, columns),
-            KeyCode::ArrowRight => self.state.move_selection_in_lanes(1, 0, columns),
-            KeyCode::ArrowUp => self.state.move_selection_in_lanes(0, -1, columns),
-            KeyCode::ArrowDown => self.state.move_selection_in_lanes(0, 1, columns),
-            KeyCode::Home => self.state.selected = 0,
+            KeyCode::ArrowLeft => {
+                self.state.clear_multi_select();
+                self.state.move_selection_in_lanes(-1, 0, columns);
+            }
+            KeyCode::ArrowRight => {
+                self.state.clear_multi_select();
+                self.state.move_selection_in_lanes(1, 0, columns);
+            }
+            KeyCode::ArrowUp => {
+                self.state.clear_multi_select();
+                self.state.move_selection_in_lanes(0, -1, columns);
+            }
+            KeyCode::ArrowDown => {
+                self.state.clear_multi_select();
+                self.state.move_selection_in_lanes(0, 1, columns);
+            }
+            KeyCode::Home => self.state.select_single(0),
             KeyCode::End => {
-                self.state.selected = self.state.assets.len().saturating_sub(1);
+                self.state
+                    .select_single(self.state.assets.len().saturating_sub(1));
             }
             KeyCode::PageUp => {
                 self.state.scroll_by(self.metrics.grid.height, max_scroll);
@@ -676,6 +706,12 @@ impl ManagerApp {
                 self.state.scroll_by(-self.metrics.grid.height, max_scroll);
             }
             KeyCode::Escape => {
+                if !self.state.selected_ids.is_empty() {
+                    self.state.clear_multi_select();
+                    self.state.message.clear();
+                    self.request_redraw();
+                    return;
+                }
                 self.pending_review_dup_seq = None;
                 self.pending_review_sim_seq = None;
                 if let Err(error) = self.state.set_filter(state::Filter::All, &self.catalog) {

@@ -499,7 +499,7 @@ fn storage_segments(container: &CameraFile<'_>, raw: &CameraDirectory<'_>) -> Re
             return Err(camera_error(FORMAT, format!("invalid RawDataOffset {fallback}")));
         }
         offsets = vec![fallback];
-        counts = Vec::new();
+        counts.clear();
     }
     for &offset in &offsets {
         if offset >= file_len {

@@ -53,16 +53,18 @@ pub fn calibrate_rank_exposure_into<'a>(
     }
     let mut exposure = measure_rank_exposure(image, pixels, &cancel)?;
     let samples = image.samples_rgba();
-    for (offset_idx, raw) in samples.iter().enumerate() {
+    let (chunks, _) = scratch.as_chunks_mut::<4>();
+    for (dst, raw) in chunks.iter_mut().zip(samples.iter()) {
         if cancel() {
             return Err(ExposureError::Cancelled);
         }
         let p = LinearRgbaView::canonical_rgba(raw);
-        let offset = offset_idx * 4;
-        for channel in 0..3 {
-            scratch[offset + channel] = (f64::from(p[channel]) * exposure.gain) as f32;
-        }
-        scratch[offset + 3] = 1.0;
+        *dst = [
+            (f64::from(p[0]) * exposure.gain) as f32,
+            (f64::from(p[1]) * exposure.gain) as f32,
+            (f64::from(p[2]) * exposure.gain) as f32,
+            1.0,
+        ];
     }
     let view = LinearRgbaView::new(width, height, scratch, pixels, &cancel).map_err(|e| match e {
         crate::pixels::PixelError::Cancelled => ExposureError::Cancelled,

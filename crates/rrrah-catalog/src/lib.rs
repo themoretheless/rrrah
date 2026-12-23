@@ -30,7 +30,7 @@ pub mod tags;
 pub mod visual;
 pub mod xmp;
 
-pub use catalog::{Catalog, Counts, RootInfo, RootKind};
+pub use catalog::{AssetTagEdit, Catalog, Counts, OrphanPruneStats, RootInfo, RootKind, TagEditOutcome};
 pub use error::CatalogError;
 pub use ingest::{FileSource, ImportReport, ImportRequest, LinkPolicy};
 pub use query::{AssetFilter, AssetRecord, DuplicateGroup, FacetValue, Facets, MediaFilter, SortOrder};

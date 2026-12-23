@@ -128,7 +128,18 @@ impl FingerprintCache {
         if cancel() {
             return Err(CacheError::Cancelled);
         }
-        Self::read(std::fs::File::open(path)?, max_entries, cancel)
+        let mut options = std::fs::OpenOptions::new();
+        options.read(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.custom_flags(libc::O_NONBLOCK | libc::O_NOFOLLOW);
+        }
+        let file = options.open(path)?;
+        if !file.metadata()?.is_file() {
+            return Err(CacheError::Invalid);
+        }
+        Self::read(file, max_entries, cancel)
     }
 
     pub fn get(&self, key: &CacheKey) -> Option<&Fingerprint> {

@@ -1262,9 +1262,9 @@ mod render_info_tests {
                 [0x80000001, 0x80000002, 0x80000003, 0x80000004]
             );
             assert_eq!(info.render_times, [0x80000007u32 as i32, 0x80000008u32 as i32]);
-            for m in 0..4 {
-                for i in 0..13 {
-                    assert_eq!(info.matrix_words[m][i], 0x80000000 | (9 + m * 13 + i) as u32);
+            for (m, matrix) in info.matrix_words.iter().enumerate() {
+                for (i, &word) in matrix.iter().enumerate() {
+                    assert_eq!(word, 0x80000000 | (9 + m * 13 + i) as u32);
                 }
             }
             assert_eq!(

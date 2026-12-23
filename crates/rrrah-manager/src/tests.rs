@@ -1459,3 +1459,139 @@ fn settings_modal_renders_offscreen_at_min_and_default_viewports() {
         );
     }
 }
+
+#[test]
+fn read_only_backup_catalog_blocks_ui_mutations() {
+    let directory = tempfile::tempdir().unwrap();
+    let (catalog, _state) = prepared_duplicate_library(directory.path());
+    let backup_path = directory.path().join("backup.lin");
+    catalog.export_backup(&backup_path).unwrap();
+    let before = std::fs::read(&backup_path).unwrap();
+
+    let readonly = Catalog::open(&backup_path).unwrap();
+    assert!(readonly.is_read_only());
+    let state = LibraryState::new(&readonly).unwrap();
+    let cli = cli_for(directory.path(), directory.path().join("unused.png"), 1280, 720);
+    let mut app = ManagerApp::new(cli, readonly, state);
+    assert!(
+        app.state.message.contains("READ-ONLY BACKUP"),
+        "{}",
+        app.state.message
+    );
+
+    app.open_editor();
+    assert!(matches!(app.mode, Mode::Browse));
+    assert!(app.state.message.contains("READ-ONLY BACKUP"));
+
+    app.set_selected_rating(Some(5));
+    assert_eq!(app.state.selected_asset().unwrap().rating, None);
+    assert!(app.state.message.contains("READ-ONLY BACKUP"));
+
+    app.toggle_selected_favorite();
+    assert!(!app.state.selected_asset().unwrap().favorite);
+    assert!(app.state.message.contains("READ-ONLY BACKUP"));
+
+    app.add_folder_from_path(directory.path().to_path_buf());
+    assert!(app.busy_folder.is_none());
+    assert!(app.state.message.contains("READ-ONLY BACKUP"));
+
+    app.pick_and_add_folder();
+    assert!(app.state.message.contains("READ-ONLY BACKUP"));
+
+    let review = DuplicateReview::load(&app.catalog).unwrap();
+    assert!(review.group_count() > 0);
+    app.mode = Mode::Duplicates(Box::new(review));
+    app.delete_duplicate_side(crate::duplicates::Side::Left);
+    assert!(app.state.message.contains("READ-ONLY BACKUP"));
+    app.delete_smaller_duplicate();
+    assert!(app.state.message.contains("READ-ONLY BACKUP"));
+
+    assert_eq!(std::fs::read(&backup_path).unwrap(), before);
+}
+
+#[test]
+fn multi_select_toggle_range_select_all_and_batch_rating_favorite() {
+    let directory = tempfile::tempdir().unwrap();
+    let (mut catalog, _) = prepared_library(directory.path());
+    let root_id = catalog.roots().unwrap()[0].id;
+    for (uuid, name) in [
+        ("B", "IMG_0002.png"),
+        ("C", "IMG_0003.png"),
+        ("D", "IMG_0004.png"),
+    ] {
+        let rel = PathBuf::from("2021").join(format!("{uuid}_{name}"));
+        write_photo(&directory.path().join("library").join(&rel), 64, 48);
+        let mut d = draft(uuid, name);
+        d.rel_path = rel;
+        catalog.apply(root_id, &[d]).unwrap();
+    }
+    let state = LibraryState::new_fast(&catalog).unwrap();
+    assert_eq!(state.assets.len(), 4);
+    let cli = cli_for(directory.path(), directory.path().join("unused.png"), 1280, 720);
+    let mut app = ManagerApp::new(cli, catalog, state);
+
+    // Start from clean rating/favorite state (draft() defaults to rating 4 / favorite true).
+    let all_ids: Vec<i64> = app.state.assets.iter().map(|a| a.id).collect();
+    app.catalog.set_rating_batch(&all_ids, None).unwrap();
+    app.catalog.set_favorite_batch(&all_ids, false).unwrap();
+    app.state.reload_cached_only(&app.catalog).unwrap();
+
+    // Focus 0, toggle 2 -> {0, 2}
+    app.state.select_single(0);
+    assert_eq!(app.state.effective_selected_ids(), vec![app.state.assets[0].id]);
+    app.state.toggle_select(2);
+    assert_eq!(app.state.selected_ids.len(), 2);
+    assert!(app.state.is_selected_asset(app.state.assets[0].id));
+    assert!(app.state.is_selected_asset(app.state.assets[2].id));
+    assert!(!app.state.is_selected_asset(app.state.assets[1].id));
+
+    // Batch rating on {0, 2}
+    app.set_selected_rating(Some(5));
+    assert_eq!(app.state.assets[0].rating, Some(5));
+    assert_eq!(app.state.assets[1].rating, None);
+    assert_eq!(app.state.assets[2].rating, Some(5));
+    assert_eq!(app.state.assets[3].rating, None);
+    assert!(app.state.message.contains("2 PHOTOS"), "{}", app.state.message);
+
+    // Verify persisted in catalog
+    let id0 = app.state.assets[0].id;
+    let id1 = app.state.assets[1].id;
+    let id2 = app.state.assets[2].id;
+    assert_eq!(app.catalog.tag_snapshot(id0).unwrap().rating, Some(5));
+    assert_eq!(app.catalog.tag_snapshot(id1).unwrap().rating, None);
+    assert_eq!(app.catalog.tag_snapshot(id2).unwrap().rating, Some(5));
+
+    // Shift-range from anchor 2 to 0 -> {0, 1, 2}
+    app.state.select_range(0);
+    assert_eq!(app.state.selected_ids.len(), 3);
+    app.toggle_selected_favorite();
+    assert!(app.state.assets[0].favorite);
+    assert!(app.state.assets[1].favorite);
+    assert!(app.state.assets[2].favorite);
+    assert!(!app.state.assets[3].favorite);
+    assert!(app.state.message.contains("3 PHOTOS"), "{}", app.state.message);
+
+    // Escape clears multi-select without switching filter
+    app.handle_browse_key(KeyCode::Escape);
+    assert!(app.state.selected_ids.is_empty());
+
+    // Ctrl/Cmd+A selects all
+    app.state.select_all();
+    assert_eq!(app.state.selected_ids.len(), 4);
+    app.set_selected_rating(Some(2));
+    for asset in &app.state.assets {
+        assert_eq!(asset.rating, Some(2));
+        assert_eq!(app.catalog.tag_snapshot(asset.id).unwrap().rating, Some(2));
+    }
+
+    // Batch rating rejects out-of-range rating without mutating any asset
+    let err = app.catalog.set_rating_batch(&[id0, id1], Some(6));
+    assert!(err.is_err());
+    assert_eq!(app.catalog.tag_snapshot(id0).unwrap().rating, Some(2));
+    assert_eq!(app.catalog.tag_snapshot(id1).unwrap().rating, Some(2));
+
+    // Batch rating rejects missing asset without mutating valid ones
+    let err = app.catalog.set_rating_batch(&[id0, 999_999_999], Some(5));
+    assert!(err.is_err());
+    assert_eq!(app.catalog.tag_snapshot(id0).unwrap().rating, Some(2));
+}

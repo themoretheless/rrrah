@@ -94,6 +94,65 @@ class BenchmarkReportTests(unittest.TestCase):
         self.assertIn("embedded JPEG is not used", sample["stdout"])
         self.assertFalse(sample["embedded_jpeg_used"])
 
+    def test_report_stats_strict_and_expected_samples(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "mixed.jsonl"
+            path.write_text(
+                '{"sample": {"fixture": {"path": "a"}, "mode": "m", "workers": 1, "backend": "cpu", "status": 0, "wall_ms": 5}}\n'
+                '{"sample":\n'
+                '123\n'
+                '{"sample": {"fixture": {"path": "a"}, "mode": "m", "workers": 1, "backend": "cpu", "status": 1, "wall_ms": 5}}\n',
+                encoding="utf-8",
+            )
+            rows, stats = REPORT.read_rows_with_stats(path)
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(stats["malformed_lines"], 1)
+            self.assertEqual(stats["non_object_lines"], 1)
+            strict_proc = HARNESS.subprocess.run(
+                [sys.executable, str(SCRIPT), str(path), "--strict", "--bootstrap", "0"],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(strict_proc.returncode, 1)
+            count_ok = HARNESS.subprocess.run(
+                [sys.executable, str(SCRIPT), str(path), "--expected-samples", "1", "--bootstrap", "0"],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(count_ok.returncode, 0)
+            count_bad = HARNESS.subprocess.run(
+                [sys.executable, str(SCRIPT), str(path), "--expected-samples", "2", "--bootstrap", "0"],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(count_bad.returncode, 1)
+
+    def test_harness_fails_on_seed_error_unless_allowed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            fake_bin = Path(directory) / "fake_rrrah.sh"
+            fake_bin.write_text("#!/bin/sh\nexit 2\n", encoding="utf-8")
+            fake_bin.chmod(0o755)
+            fixture = Path(directory) / "img.dng"
+            fixture.write_bytes(b"dng")
+            out = Path(directory) / "runs.jsonl"
+            fail_proc = HARNESS.subprocess.run(
+                [sys.executable, str(HARNESS_SCRIPT), str(fixture), "--binary", str(fake_bin), "--repetitions", "1", "--output", str(out)],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(fail_proc.returncode, 1)
+            allow_proc = HARNESS.subprocess.run(
+                [sys.executable, str(HARNESS_SCRIPT), str(fixture), "--binary", str(fake_bin), "--repetitions", "1", "--allow-failures", "--output", str(out)],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(allow_proc.returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

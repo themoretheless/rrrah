@@ -2,9 +2,9 @@
 //!
 //! Editing tags in the catalog is not enough: the metadata next to the file has
 //! to reflect the new year, place, albums and keywords as well. This module
-//! reads the asset back from SQLite — so what is written is exactly what the
-//! catalog now says — and embeds it in JPEG/PNG or writes a sidecar for
-//! containers without a safe metadata slot.
+//! reads the asset back from the `lin` catalog — so what is written is exactly
+//! what the catalog now says — and embeds it in JPEG/PNG/WebP/TIFF/DNG or
+//! writes a sidecar for containers without a safe metadata slot.
 
 use std::path::PathBuf;
 
@@ -30,17 +30,32 @@ pub fn sidecar_path(catalog: &Catalog, asset_id: i64) -> Result<PathBuf, Catalog
 }
 
 /// Rewrites the asset's metadata from its current catalog tags: embedded in
-/// JPEG/PNG, sidecar for everything else.
+/// JPEG/PNG/WebP/TIFF/DNG, sidecar for everything else.
 pub fn write_tags(
     catalog: &Catalog,
     asset_id: i64,
     policy: &TagPolicy,
     clear: ClearScope,
 ) -> Result<MetadataOutcome, CatalogError> {
+    write_tags_with_removals(catalog, asset_id, policy, clear, &[], &[])
+}
+
+/// Like [`write_tags`], while explicitly stripping removed flat and
+/// hierarchical tags from an existing embedded or sidecar XMP packet.
+pub fn write_tags_with_removals(
+    catalog: &Catalog,
+    asset_id: i64,
+    policy: &TagPolicy,
+    clear: ClearScope,
+    removed_flat: &[String],
+    removed_hierarchical: &[String],
+) -> Result<MetadataOutcome, CatalogError> {
     let (root, rel_path) = catalog.asset_location(asset_id)?;
     let asset = root.join(rel_path);
     let mut tags = catalog.tag_snapshot(asset_id)?.tag_set(policy);
     tags.clear = clear;
+    tags.removed_flat_keywords = removed_flat.to_vec();
+    tags.removed_hierarchical = removed_hierarchical.to_vec();
     match embed::embed(&asset, &tags)? {
         EmbedOutcome::Unsupported => {
             let path = xmp::sidecar_for(&asset);
@@ -176,6 +191,41 @@ mod tests {
         assert!(text.contains("user-keyword"));
         assert!(text.contains("<xmp:Rating>4</xmp:Rating>"));
         assert!(text.contains("2022-03-05T10:00:00+04:00"));
+    }
+
+    #[test]
+    fn removing_album_and_keyword_updates_catalog_and_sidecar() {
+        let directory = tempfile::tempdir().unwrap();
+        let (mut catalog, id) = prepared(directory.path(), b"jpeg");
+        catalog.add_album(id, "Trip", "Travel").unwrap();
+        catalog.add_keyword(id, "user-keyword").unwrap();
+        write_tags(&catalog, id, &TagPolicy::default(), ClearScope::none()).unwrap();
+
+        assert!(catalog.remove_album(id, "Trip", "Travel").unwrap());
+        assert!(!catalog.remove_album(id, "Trip", "Travel").unwrap());
+        assert!(catalog.remove_keyword(id, "user-keyword").unwrap());
+        assert!(!catalog.remove_keyword(id, "user-keyword").unwrap());
+
+        write_tags_with_removals(
+            &catalog,
+            id,
+            &TagPolicy::default(),
+            ClearScope::none(),
+            &["Trip".to_owned(), "user-keyword".to_owned()],
+            &[
+                "Albums/Travel/Trip".to_owned(),
+                "Keywords/user-keyword".to_owned(),
+            ],
+        )
+        .unwrap();
+        let text = fs::read_to_string(sidecar(&catalog, id)).unwrap();
+        assert!(!text.contains("Trip"), "{text}");
+        assert!(!text.contains("user-keyword"), "{text}");
+        assert!(text.contains("Old album"), "unrelated album survives: {text}");
+        assert!(
+            text.contains("apple-keyword"),
+            "unrelated keyword survives: {text}"
+        );
     }
 
     #[test]

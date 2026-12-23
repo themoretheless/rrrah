@@ -1,10 +1,7 @@
 //! Geometric verification, MIH candidate retrieval, piecewise mesh warping,
 //! parallel pair workers, and visual/filename comparison helpers.
 
-use std::{
-    collections::HashSet,
-    sync::atomic::{AtomicUsize, Ordering},
-};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use rrrah_core::MemoryBudget;
 use rrrah_dedup::{
@@ -20,7 +17,7 @@ use rrrah_dedup::{
 
 use super::{
     MatchEvidence, StoredVisualHash,
-    codec::{FastBuildHasher, FastHashMap},
+    codec::{FastBuildHasher, FastHashMap, FastHashSet},
 };
 use crate::AssetRecord;
 
@@ -187,8 +184,9 @@ pub(super) fn gradient_features_domain(features: &[GradientFeature]) -> (u32, u3
 }
 
 pub(super) fn dedup_corrs(corrs: Vec<Correspondence>, max_points: usize) -> Vec<Correspondence> {
-    let mut seen_src = HashSet::new();
-    let mut seen_dst = HashSet::new();
+    let cap = corrs.len().min(max_points);
+    let mut seen_src = FastHashSet::with_capacity_and_hasher(cap, FastBuildHasher);
+    let mut seen_dst = FastHashSet::with_capacity_and_hasher(cap, FastBuildHasher);
     corrs
         .into_iter()
         .filter(|c| {
@@ -206,7 +204,7 @@ pub(super) fn verify_corrs_geometry(
     domains: Option<((u32, u32), (u32, u32))>,
     cancel: &impl Fn() -> bool,
 ) -> Option<(usize, bool, bool)> {
-    if cancel() {
+    if cancel() || corrs.len() < geom_policy.min_inliers {
         return None;
     }
     let deduped = dedup_corrs(corrs, geom_policy.max_points);
@@ -383,21 +381,141 @@ pub(super) fn mih_brief_candidate_pairs(
         ((word >> ((band % 4) * 16)) & 0xFFFF) as u16
     }
 
-    #[inline]
-    fn push_doc(buckets: &mut [Vec<u32>], used_buckets: &mut Vec<u16>, code: u16, d: u32) {
-        let bucket = &mut buckets[usize::from(code)];
-        if bucket.is_empty() {
-            used_buckets.push(code);
-            bucket.push(d);
-        } else if bucket.len() <= MIH_MAX_BUCKET_DOCS && bucket[bucket.len() - 1] != d {
-            bucket.push(d);
+    const NO_DOC: u32 = 0x00FF_FFFF;
+
+    struct BandCsr {
+        state: Vec<u32>,
+        offsets: Vec<u32>,
+        used_codes: Vec<u16>,
+        compact_entries: Vec<u32>,
+        wide_entries: Vec<(u16, u32)>,
+        flat_docs: Vec<u32>,
+        compact: bool,
+    }
+
+    impl BandCsr {
+        fn new(doc_count: usize, allow_transforms: bool) -> Self {
+            assert!(
+                doc_count < NO_DOC as usize,
+                "doc_count exceeds 24-bit BandCsr limit"
+            );
+            let cap = doc_count
+                .saturating_mul(if allow_transforms { 32 } else { 12 })
+                .min(262_144);
+            let compact = doc_count <= usize::from(u16::MAX);
+            Self {
+                state: vec![NO_DOC; 65_536],
+                offsets: vec![u32::MAX; 65_536],
+                used_codes: Vec::with_capacity(16_384),
+                compact_entries: if compact {
+                    Vec::with_capacity(cap)
+                } else {
+                    Vec::new()
+                },
+                wide_entries: if compact {
+                    Vec::new()
+                } else {
+                    Vec::with_capacity(cap)
+                },
+                flat_docs: Vec::new(),
+                compact,
+            }
+        }
+
+        fn process_band(
+            &mut self,
+            band: usize,
+            feature_docs: &[(u64, &[Feature])],
+            allow_transforms: bool,
+            mut emit_bucket: impl FnMut(&[u32]),
+        ) {
+            for (doc_idx, (_doc_id, feats)) in feature_docs.iter().enumerate() {
+                let d = doc_idx as u32;
+                let mut push_code = |code: u16| {
+                    let c = usize::from(code);
+                    let st = self.state[c];
+                    if (st & NO_DOC) == d {
+                        return;
+                    }
+                    let cnt = st >> 24;
+                    if cnt == 0 {
+                        self.used_codes.push(code);
+                    }
+                    if cnt <= MIH_MAX_BUCKET_DOCS as u32 {
+                        self.state[c] = ((cnt + 1) << 24) | d;
+                        if cnt < MIH_MAX_BUCKET_DOCS as u32 {
+                            if self.compact {
+                                self.compact_entries.push((u32::from(code) << 16) | d);
+                            } else {
+                                self.wide_entries.push((code, d));
+                            }
+                        }
+                    } else {
+                        self.state[c] = (cnt << 24) | d;
+                    }
+                };
+                for feat in feats.iter().take(MIH_FEATURES_PER_DOC) {
+                    push_code(band_16(&feat.descriptor, band));
+                    if allow_transforms {
+                        for qt in &feat.quarter_turns {
+                            push_code(band_16(qt, band));
+                        }
+                    }
+                }
+            }
+
+            let mut total_valid = 0_u32;
+            for &code in &self.used_codes {
+                let c = usize::from(code);
+                let cnt = self.state[c] >> 24;
+                if (2..=MIH_MAX_BUCKET_DOCS as u32).contains(&cnt) {
+                    self.offsets[c] = total_valid;
+                    total_valid += cnt;
+                } else {
+                    self.offsets[c] = u32::MAX;
+                }
+            }
+            if total_valid > 0 {
+                self.flat_docs.resize(total_valid as usize, 0);
+                if self.compact {
+                    for &packed in &self.compact_entries {
+                        let c = (packed >> 16) as usize;
+                        let pos = self.offsets[c];
+                        if pos != u32::MAX {
+                            self.flat_docs[pos as usize] = packed & 0xFFFF;
+                            self.offsets[c] = pos + 1;
+                        }
+                    }
+                } else {
+                    for &(code, d) in &self.wide_entries {
+                        let c = usize::from(code);
+                        let pos = self.offsets[c];
+                        if pos != u32::MAX {
+                            self.flat_docs[pos as usize] = d;
+                            self.offsets[c] = pos + 1;
+                        }
+                    }
+                }
+                for &code in &self.used_codes {
+                    let c = usize::from(code);
+                    let end = self.offsets[c];
+                    if end != u32::MAX {
+                        let cnt = (self.state[c] >> 24) as usize;
+                        let start = (end as usize) - cnt;
+                        emit_bucket(&self.flat_docs[start..end as usize]);
+                    }
+                }
+            }
+            for code in self.used_codes.drain(..) {
+                self.state[usize::from(code)] = NO_DOC;
+            }
+            self.compact_entries.clear();
+            self.wide_entries.clear();
         }
     }
 
     const MIH_DENSE_LIMIT: usize = 4_096;
 
-    let mut buckets: Vec<Vec<u32>> = vec![Vec::new(); 65_536];
-    let mut used_buckets: Vec<u16> = Vec::with_capacity(16_384);
     let n = feature_docs.len();
     let use_dense = n <= MIH_DENSE_LIMIT;
 
@@ -414,59 +532,88 @@ pub(super) fn mih_brief_candidate_pairs(
         Vec::new()
     };
     let total_dense_pairs = row_starts.last().copied().unwrap_or(0);
-    let mut dense_votes: Vec<u16> = if use_dense {
-        vec![0; total_dense_pairs]
-    } else {
-        Vec::new()
-    };
+    let mut dense_votes: Vec<u16> = Vec::new();
     let mut pair_votes: FastHashMap<u64, u16> = FastHashMap::with_capacity_and_hasher(0, FastBuildHasher);
 
-    for band in 0..16 {
-        if cancel() {
+    if use_dense && n >= 64 {
+        let workers = std::thread::available_parallelism().map_or(2, |c| (c.get() / 2).clamp(2, 4));
+        let bands: [usize; 16] = std::array::from_fn(|i| i);
+        let chunk_len = bands.len().div_ceil(workers).max(1);
+        let row_starts_ref = &row_starts;
+        let parts: Vec<Option<Vec<u16>>> = std::thread::scope(|scope| {
+            let handles: Vec<_> = bands
+                .chunks(chunk_len)
+                .map(|band_slice| {
+                    scope.spawn(move || {
+                        let mut csr = BandCsr::new(n, allow_transforms);
+                        let mut local_votes = vec![0_u16; total_dense_pairs];
+                        for &band in band_slice {
+                            if cancel() {
+                                return None;
+                            }
+                            csr.process_band(band, feature_docs, allow_transforms, |bucket| {
+                                for i in 0..bucket.len() {
+                                    let a = bucket[i] as usize;
+                                    let base = a + 1;
+                                    let row = &mut local_votes[row_starts_ref[a]..row_starts_ref[a + 1]];
+                                    for &b_u32 in &bucket[i + 1..] {
+                                        let idx = (b_u32 as usize) - base;
+                                        row[idx] = row[idx].saturating_add(1);
+                                    }
+                                }
+                            });
+                        }
+                        Some(local_votes)
+                    })
+                })
+                .collect();
+            handles.into_iter().map(|h| h.join().ok().flatten()).collect()
+        });
+        if cancel() || parts.iter().any(Option::is_none) {
             return Vec::new();
         }
-        for (doc_idx, (_doc_id, feats)) in feature_docs.iter().enumerate() {
-            let d = doc_idx as u32;
-            for feat in feats.iter().take(MIH_FEATURES_PER_DOC) {
-                let code = band_16(&feat.descriptor, band);
-                push_doc(&mut buckets, &mut used_buckets, code, d);
-                if allow_transforms {
-                    for qt in &feat.quarter_turns {
-                        let qt_code = band_16(qt, band);
-                        push_doc(&mut buckets, &mut used_buckets, qt_code, d);
-                    }
+        let mut iter = parts.into_iter().flatten();
+        if let Some(first) = iter.next() {
+            dense_votes = first;
+            for part in iter {
+                for (dst, &v) in dense_votes.iter_mut().zip(part.iter()) {
+                    *dst = dst.saturating_add(v);
                 }
             }
         }
-        if use_dense {
-            for code in used_buckets.drain(..) {
-                let bucket = &mut buckets[usize::from(code)];
-                if (2..=MIH_MAX_BUCKET_DOCS).contains(&bucket.len()) {
-                    for i in 0..bucket.len() {
-                        let a = bucket[i] as usize;
-                        let base = a + 1;
-                        let row = &mut dense_votes[row_starts[a]..row_starts[a + 1]];
-                        for &b_u32 in &bucket[i + 1..] {
-                            let idx = (b_u32 as usize) - base;
-                            row[idx] = row[idx].saturating_add(1);
-                        }
+    } else if use_dense {
+        dense_votes = vec![0; total_dense_pairs];
+        let mut csr = BandCsr::new(n, allow_transforms);
+        for band in 0..16 {
+            if cancel() {
+                return Vec::new();
+            }
+            csr.process_band(band, feature_docs, allow_transforms, |bucket| {
+                for i in 0..bucket.len() {
+                    let a = bucket[i] as usize;
+                    let base = a + 1;
+                    let row = &mut dense_votes[row_starts[a]..row_starts[a + 1]];
+                    for &b_u32 in &bucket[i + 1..] {
+                        let idx = (b_u32 as usize) - base;
+                        row[idx] = row[idx].saturating_add(1);
                     }
                 }
-                bucket.clear();
+            });
+        }
+    } else {
+        let mut csr = BandCsr::new(n, allow_transforms);
+        for band in 0..16 {
+            if cancel() {
+                return Vec::new();
             }
-        } else {
-            for code in used_buckets.drain(..) {
-                let bucket = &mut buckets[usize::from(code)];
-                if (2..=MIH_MAX_BUCKET_DOCS).contains(&bucket.len()) {
-                    for i in 0..bucket.len() {
-                        let a_hi = u64::from(bucket[i]) << 32;
-                        for &b in &bucket[i + 1..] {
-                            *pair_votes.entry(a_hi | u64::from(b)).or_insert(0) += 1;
-                        }
+            csr.process_band(band, feature_docs, allow_transforms, |bucket| {
+                for i in 0..bucket.len() {
+                    let a_hi = u64::from(bucket[i]) << 32;
+                    for &b in &bucket[i + 1..] {
+                        *pair_votes.entry(a_hi | u64::from(b)).or_insert(0) += 1;
                     }
                 }
-                bucket.clear();
-            }
+            });
         }
     }
     let _ = &mut row_starts;

@@ -139,12 +139,16 @@ impl GalleryModel {
                 edge: THUMB_EDGE,
             });
         }
-        for index in
-            center.saturating_add(1)..(center.saturating_add(PREFETCH_AHEAD + 1)).min(self.items.len())
+        for (index, item) in self
+            .items
+            .iter()
+            .enumerate()
+            .take((center.saturating_add(PREFETCH_AHEAD + 1)).min(self.items.len()))
+            .skip(center.saturating_add(1))
         {
             out.push(ThumbnailJob {
                 index,
-                source: self.items[index].path.clone(),
+                source: item.path.clone(),
                 edge: THUMB_EDGE,
             });
         }

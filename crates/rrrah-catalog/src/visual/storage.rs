@@ -187,6 +187,7 @@ impl Catalog {
 
     /// Persists new perceptual fingerprints and backfills missing asset dimensions.
     pub fn upsert_visual_hashes(&mut self, rows: &[StoredVisualHash]) -> Result<usize, CatalogError> {
+        self.ensure_writable()?;
         if rows.is_empty() {
             return Ok(0);
         }
@@ -217,8 +218,16 @@ impl Catalog {
         let mut seen_in_call = HashSet::new();
 
         for row in rows {
-            if existing.contains_key(&row.asset_id) || !seen_in_call.insert(row.asset_id) {
+            if existing.get(&row.asset_id) == Some(&i64::from(row.recipe))
+                || !seen_in_call.insert(row.asset_id)
+            {
                 continue;
+            }
+            if existing.contains_key(&row.asset_id) {
+                db.execute(&format!(
+                    "delete visual_hashes[asset_id == {}] cas each",
+                    row.asset_id
+                ))?;
             }
             let primary = row.variants[0];
             batch.push_cells([
@@ -297,6 +306,7 @@ impl Catalog {
     }
 
     pub fn upsert_local_features(&mut self, rows: &[StoredLocalFeatures]) -> Result<usize, CatalogError> {
+        self.ensure_writable()?;
         if rows.is_empty() {
             return Ok(0);
         }
@@ -341,9 +351,10 @@ impl Catalog {
     }
 
     pub fn load_local_features(&self) -> Result<Vec<StoredLocalFeatures>, CatalogError> {
+        let target_recipe = LOCAL_FEATURE_RECIPE_VERSION;
         self.with_collection_rows("local_features", |rows| {
             decode_rows_parallel(rows, |row| {
-                let recipe = valid_recipe(row)?;
+                let recipe = valid_recipe(row).filter(|&r| r == target_recipe)?;
                 let asset_id = row.get("asset_id").and_then(Cell::as_int)?;
                 let pixel_digest = row
                     .get("pixel_digest")
@@ -370,10 +381,11 @@ impl Catalog {
     /// Reads only `(asset_id, width, height, pixel_digest)` from `local_features`
     /// without hex-decoding the `features` descriptor blob.
     pub fn load_pixel_digests(&self) -> Result<Vec<(i64, u32, u32, String)>, CatalogError> {
+        let target_recipe = LOCAL_FEATURE_RECIPE_VERSION;
         self.with_collection_rows("local_features", |rows| {
             let mut out = Vec::with_capacity(rows.len());
             for row in rows {
-                if valid_recipe(row).is_none() {
+                if valid_recipe(row).filter(|&r| r == target_recipe).is_none() {
                     continue;
                 }
                 let Some(asset_id) = row.get("asset_id").and_then(Cell::as_int) else {
@@ -398,6 +410,7 @@ impl Catalog {
         &mut self,
         rows: &[StoredGradientFeatures],
     ) -> Result<usize, CatalogError> {
+        self.ensure_writable()?;
         if rows.is_empty() {
             return Ok(0);
         }
@@ -433,9 +446,10 @@ impl Catalog {
     }
 
     pub fn load_gradient_features(&self) -> Result<Vec<StoredGradientFeatures>, CatalogError> {
+        let target_recipe = GRADIENT_FEATURE_RECIPE_VERSION;
         self.with_collection_rows("gradient_features", |rows| {
             decode_rows_parallel(rows, |row| {
-                let recipe = valid_recipe(row)?;
+                let recipe = valid_recipe(row).filter(|&r| r == target_recipe)?;
                 let asset_id = row.get("asset_id").and_then(Cell::as_int)?;
                 let features = row
                     .get("features")
@@ -454,6 +468,7 @@ impl Catalog {
     }
 
     pub fn upsert_rank_features(&mut self, rows: &[StoredRankFeatures]) -> Result<usize, CatalogError> {
+        self.ensure_writable()?;
         if rows.is_empty() {
             return Ok(0);
         }
@@ -498,9 +513,10 @@ impl Catalog {
     }
 
     pub fn load_rank_features(&self) -> Result<Vec<StoredRankFeatures>, CatalogError> {
+        let target_recipe = RANK_FEATURE_RECIPE_VERSION;
         self.with_collection_rows("rank_features", |rows| {
             decode_rows_parallel(rows, |row| {
-                let recipe = valid_recipe(row)?;
+                let recipe = valid_recipe(row).filter(|&r| r == target_recipe)?;
                 let asset_id = row.get("asset_id").and_then(Cell::as_int)?;
                 let container_digest = row
                     .get("container_digest")
@@ -541,6 +557,7 @@ impl Catalog {
     }
 
     pub fn upsert_phash_features(&mut self, rows: &[StoredPhashFeatures]) -> Result<usize, CatalogError> {
+        self.ensure_writable()?;
         if rows.is_empty() {
             return Ok(0);
         }
@@ -550,8 +567,14 @@ impl Catalog {
         let mut batch = RecordBatch::with_capacity(cols, rows.len());
         let mut seen = HashSet::new();
         for row in rows {
-            if existing.contains_key(&row.asset_id) || !seen.insert(row.asset_id) {
+            if existing.get(&row.asset_id) == Some(&i64::from(row.recipe)) || !seen.insert(row.asset_id) {
                 continue;
+            }
+            if existing.contains_key(&row.asset_id) {
+                db.execute(&format!(
+                    "delete phash_features[asset_id == {}] cas each",
+                    row.asset_id
+                ))?;
             }
             batch.push_cells([
                 Cell::from_text(format!("pf-{}", row.asset_id)),

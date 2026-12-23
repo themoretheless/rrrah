@@ -8,7 +8,9 @@
 use std::{
     collections::{HashMap, HashSet},
     fs,
-    path::{Path, PathBuf},
+    io::Write,
+    path::{Component, Path, PathBuf},
+    sync::atomic::{AtomicU64, Ordering},
 };
 
 use serde::Serialize;
@@ -208,6 +210,7 @@ fn stage_one(
     export_index: &Option<HashMap<String, PathBuf>>,
     report: &mut ImportReport,
 ) -> Result<Option<AssetDraft>, CatalogError> {
+    validate_uuid(&photo.uuid)?;
     let capture = photo.capture_time(&request.manifest)?;
     let source = match export_index {
         Some(index) => index.get(&photo.uuid).cloned(),
@@ -240,6 +243,7 @@ fn stage_one(
         ),
         None => {
             let rel_path = layout_path(&photo.uuid, capture.as_ref(), &original_filename);
+            ensure_normal_relative_path(&rel_path)?;
             let destination = request.library_root.join(&rel_path);
             let placed = !destination.exists();
             if placed && !request.dry_run {
@@ -315,9 +319,14 @@ fn stage_one(
             }
         }
     }
-    // Hash after metadata work: embedded XMP changes the bytes the catalog
-    // identifies.
+    // Hash and measure after metadata work: embedded XMP changes the bytes the
+    // catalog identifies and stores.
     if !request.dry_run {
+        draft.bytes = Some(
+            fs::metadata(&destination)
+                .map_err(|error| io_error("measure asset", &destination, error))?
+                .len(),
+        );
         draft.content_hash = Some(crate::fsutil::hash_file(&destination)?);
     }
     Ok(Some(draft))
@@ -365,7 +374,36 @@ impl Catalog {
     }
 }
 
-fn layout_path(uuid: &str, capture: Option<&CaptureTime>, filename: &str) -> PathBuf {
+pub(crate) fn validate_uuid(uuid: &str) -> Result<(), CatalogError> {
+    if uuid.is_empty()
+        || uuid.starts_with('.')
+        || uuid.contains("..")
+        || uuid
+            .chars()
+            .any(|ch| ch == '/' || ch == '\\' || ch == ':' || ch.is_ascii_control())
+    {
+        return Err(CatalogError::Invalid(format!(
+            "invalid asset uuid {uuid:?}: contains disallowed path characters"
+        )));
+    }
+    Ok(())
+}
+
+pub(crate) fn ensure_normal_relative_path(path: &Path) -> Result<(), CatalogError> {
+    if path.as_os_str().is_empty()
+        || !path
+            .components()
+            .all(|component| matches!(component, Component::Normal(_)))
+    {
+        return Err(CatalogError::Invalid(format!(
+            "refusing non-normal relative asset path {}",
+            path.display()
+        )));
+    }
+    Ok(())
+}
+
+pub(crate) fn layout_path(uuid: &str, capture: Option<&CaptureTime>, filename: &str) -> PathBuf {
     let name = format!("{uuid}_{}", sanitize_filename(filename));
     match capture {
         Some(capture) => PathBuf::from(format!("{:04}", capture.local.year))
@@ -403,9 +441,30 @@ fn place_file(source: &Path, destination: &Path, link: LinkPolicy) -> Result<(),
 }
 
 fn copy_file(source: &Path, destination: &Path) -> Result<(), CatalogError> {
-    fs::copy(source, destination)
-        .map(|_| ())
-        .map_err(|error| io_error("copy asset", source, error))
+    static COPY_SEQ: AtomicU64 = AtomicU64::new(0);
+    let directory = destination.parent().unwrap_or_else(|| Path::new("."));
+    let mut temp_name = destination
+        .file_name()
+        .map(|name| name.to_os_string())
+        .unwrap_or_default();
+    let seq = COPY_SEQ.fetch_add(1, Ordering::Relaxed);
+    temp_name.push(format!(".rrrah-tmp-{}-{seq}", std::process::id()));
+    let temporary = directory.join(temp_name);
+    let mut created = false;
+    let result = (|| -> std::io::Result<()> {
+        let mut input = fs::File::open(source)?;
+        let mut output = fs::File::create_new(&temporary)?;
+        created = true;
+        std::io::copy(&mut input, &mut output)?;
+        output.flush()?;
+        drop(output);
+        fs::rename(&temporary, destination)?;
+        Ok(())
+    })();
+    if result.is_err() && created {
+        let _ = fs::remove_file(&temporary);
+    }
+    result.map_err(|error| io_error("copy asset", source, error))
 }
 
 fn scan_export_dir(root: &Path) -> Result<HashMap<String, PathBuf>, CatalogError> {
@@ -761,5 +820,41 @@ mod tests {
         assert!(draft.sidecar_path.is_some());
         let sidecar = asset.with_file_name(format!("{}.xmp", asset.file_name().unwrap().to_string_lossy()));
         assert!(sidecar.exists());
+    }
+
+    #[test]
+    fn rejects_path_traversal_in_manifest_uuid() {
+        let directory = tempfile::tempdir().unwrap();
+        let source = directory.path().join("IMG_0101.JPG");
+        fs::write(&source, real_jpeg()).unwrap();
+        let manifest = write_manifest(
+            directory.path(),
+            &format!(
+                r#"[{{"uuid": "../../escape", "original_filename": "IMG_0101.JPG",
+                     "date": "2021-07-01T12:00:00Z", "path": "{}"}}]"#,
+                source.display()
+            ),
+        );
+        let request = ImportRequest {
+            manifest,
+            library_root: library(directory.path()),
+            file_source: FileSource::ManifestPaths,
+            link: LinkPolicy::Copy,
+            write_metadata: false,
+            embed: false,
+            tags: TagPolicy::default(),
+            limit: None,
+            dry_run: false,
+        };
+        let staged = stage(&request).unwrap();
+        assert!(staged.drafts.is_empty());
+        assert_eq!(staged.report.failure_count, 1);
+        assert!(
+            staged
+                .report
+                .failures
+                .iter()
+                .any(|m| m.contains("invalid asset uuid"))
+        );
     }
 }

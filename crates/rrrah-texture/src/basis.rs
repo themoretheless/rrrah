@@ -18,6 +18,10 @@ pub fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, Ra
     if header_size.checked_add(data_size) != Some(bytes.len()) {
         return Err(bad("declared file length"));
     }
+    let total_slices = u32::from_le_bytes([bytes[14], bytes[15], bytes[16], 0]);
+    if total_slices == 0 || total_slices > 1024 * 32 {
+        return Err(bad("slice count"));
+    }
     // The wrapper converts codec enums with transmute: guard untrusted numeric values first.
     if bytes[20] > 1 || bytes[23] > 2 {
         return Err(bad("unsupported format/texture type (HDR, video or volume)"));
@@ -64,6 +68,24 @@ pub fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, Ra
         || output_bytes > crate::raster::MAX_RASTER_BYTES
     {
         return Err(RasterDecodeError::OutputTooLarge);
+    }
+    // Guard C++ basisu_transcoder against signed `(int)orig - block*4` underflow
+    // and UASTC `uint32_t` block-count wrap when slice block counts disagree with orig dims.
+    let level_info = transcoder
+        .image_level_info(bytes, image_index, level_index)
+        .ok_or_else(|| bad("image level info"))?;
+    let expected_bx = width.div_ceil(4);
+    let expected_by = height.div_ceil(4);
+    if level_info.m_orig_width != width
+        || level_info.m_orig_height != height
+        || level_info.m_num_blocks_x != expected_bx
+        || level_info.m_num_blocks_y != expected_by
+        || level_info.m_width != expected_bx.checked_mul(4).ok_or_else(|| bad("block width"))?
+        || level_info.m_height != expected_by.checked_mul(4).ok_or_else(|| bad("block height"))?
+        || u64::from(level_info.m_num_blocks_x).checked_mul(u64::from(level_info.m_num_blocks_y))
+            != Some(u64::from(dimensions.block_count))
+    {
+        return Err(bad("slice block dimensions mismatch"));
     }
     let budget = request
         .memory_budget
@@ -322,5 +344,42 @@ mod tests {
         let mut trailing = bytes;
         trailing.push(0);
         assert!(decode(&trailing, &request).is_err());
+    }
+
+    fn basis_crc16(data: &[u8]) -> u16 {
+        let mut crc: u16 = !0;
+        for &byte in data {
+            let q = u16::from(byte) ^ (crc >> 8);
+            let k = (q >> 4) ^ q;
+            crc = (((crc << 8) ^ k) ^ (k << 5)) ^ (k << 12);
+        }
+        !crc
+    }
+
+    #[test]
+    fn rejects_mismatched_slice_block_dimensions_before_transcoding() {
+        for format in [
+            basis_universal::BasisTextureFormat::ETC1S,
+            basis_universal::BasisTextureFormat::UASTC4x4,
+        ] {
+            let mut bytes = encoded(format, false);
+            let header_size = u16::from_le_bytes([bytes[4], bytes[5]]) as usize;
+            let data_size = u32::from_le_bytes(bytes[8..12].try_into().unwrap()) as usize;
+            let slice_ofs = u32::from_le_bytes(bytes[65..69].try_into().unwrap()) as usize;
+            // Mutate slice 0 `m_orig_width` from 8 to 3 while `m_num_blocks_x` stays 2.
+            // Without `image_level_info` validation, C++ computes `(int)3 - 4 = -1` -> 0xFFFF_FFFF.
+            bytes[slice_ofs + 5..slice_ofs + 7].copy_from_slice(&3_u16.to_le_bytes());
+            let data_crc = basis_crc16(&bytes[header_size..header_size + data_size]);
+            bytes[12..14].copy_from_slice(&data_crc.to_le_bytes());
+            let header_crc = basis_crc16(&bytes[8..header_size]);
+            bytes[6..8].copy_from_slice(&header_crc.to_le_bytes());
+
+            let request = DecodeRequest::new("crafted.basis");
+            let err = decode(&bytes, &request).unwrap_err();
+            assert!(
+                matches!(err, RasterDecodeError::InvalidBasis(_)),
+                "expected InvalidBasis for crafted {format:?}, got {err:?}"
+            );
+        }
     }
 }

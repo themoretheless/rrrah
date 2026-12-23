@@ -89,6 +89,8 @@ pub enum JobResult {
         error: Option<String>,
     },
     EditorSaved {
+        save_seq: u64,
+        asset_id: i64,
         filename: String,
         result: Result<(), String>,
     },
@@ -115,6 +117,7 @@ enum IoJob {
         trigger_similar: Option<(SimilarSearchOptions, bool)>,
     },
     SaveEditor {
+        save_seq: u64,
         editor: Editor,
     },
 }
@@ -192,6 +195,14 @@ impl BackgroundJobs {
         }
     }
 
+    pub fn latest_dup_seq(&self) -> u64 {
+        self.dup_seq.load(Ordering::Relaxed)
+    }
+
+    pub fn latest_cluster_seq(&self) -> u64 {
+        self.cluster_seq.load(Ordering::Relaxed)
+    }
+
     pub fn submit_similar(&self, options: SimilarSearchOptions, target: SimilarTarget) -> u64 {
         enqueue_similar(&self.cluster_state, &self.cluster_seq, options, false, target)
     }
@@ -250,8 +261,8 @@ impl BackgroundJobs {
         });
     }
 
-    pub fn save_editor(&self, editor: Editor) {
-        self.send_io(IoJob::SaveEditor { editor });
+    pub fn save_editor(&self, save_seq: u64, editor: Editor) {
+        self.send_io(IoJob::SaveEditor { save_seq, editor });
     }
 
     pub fn pick_folder(&self) -> bool {
@@ -328,6 +339,14 @@ impl Drop for BackgroundJobs {
     }
 }
 
+fn similar_target_rank(target: SimilarTarget) -> u8 {
+    match target {
+        SimilarTarget::CacheOnly => 0,
+        SimilarTarget::FilterGrid => 1,
+        SimilarTarget::OpenReview { .. } => 2,
+    }
+}
+
 fn enqueue_similar(
     cluster_state: &(Mutex<ClusterState>, Condvar),
     cluster_seq: &AtomicU64,
@@ -335,9 +354,25 @@ fn enqueue_similar(
     fast_only: bool,
     target: SimilarTarget,
 ) -> u64 {
-    let seq = cluster_seq.fetch_add(1, Ordering::Relaxed) + 1;
     let (lock, cvar) = cluster_state;
     let mut state = lock.lock().expect("cluster state mutex poisoned");
+    if let Some(existing) = state.pending.as_mut()
+        && existing.options == options
+        && similar_target_rank(existing.target) > similar_target_rank(target)
+    {
+        // Keep the stronger user-initiated target (e.g., OpenReview) rather than
+        // cancelling it with a background CacheOnly refresh.
+        existing.fast_only = existing.fast_only && fast_only;
+        return existing.seq;
+    }
+    if target == SimilarTarget::CacheOnly
+        && let Some(existing) = state.pending.as_ref()
+        && similar_target_rank(existing.target)
+            >= similar_target_rank(SimilarTarget::OpenReview { jump_to_group: None })
+    {
+        return existing.seq;
+    }
+    let seq = cluster_seq.fetch_add(1, Ordering::Relaxed) + 1;
     state.pending = Some(SimilarJob {
         seq,
         options,
@@ -402,6 +437,7 @@ fn spawn_cluster_worker(
                             })
                             .map_err(|error| error.to_string());
                         if cluster_seq.load(Ordering::Relaxed) == job.seq {
+                            let roots = load_roots_map(&catalog);
                             let _ = result_tx.send(JobResult::SimilarReady {
                                 seq: job.seq,
                                 options: job.options,
@@ -550,11 +586,17 @@ fn spawn_io_worker(
                         }
                         let _ = result_tx.send(JobResult::VisualBatchFlushed { error });
                     }
-                    IoJob::SaveEditor { editor } => {
+                    IoJob::SaveEditor { save_seq, editor } => {
+                        let asset_id = editor.asset_id;
                         let filename = editor.filename.clone();
                         let result =
                             crate::apply_editor(&mut catalog, &editor).map_err(|error| error.to_string());
-                        let _ = result_tx.send(JobResult::EditorSaved { filename, result });
+                        let _ = result_tx.send(JobResult::EditorSaved {
+                            save_seq,
+                            asset_id,
+                            filename,
+                            result,
+                        });
                     }
                 }
                 io_in_flight.fetch_sub(1, Ordering::AcqRel);

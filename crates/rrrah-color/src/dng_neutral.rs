@@ -30,7 +30,7 @@ fn temperature(x: f64, y: f64) -> Option<f64> {
                 previous / (previous - distance.min(0.0))
             };
             let reciprocal = ROBERTSON[i - 1][0] * (1.0 - fraction) + r * fraction;
-            return (reciprocal > 0.0).then(|| 1_000_000.0 / reciprocal);
+            return (reciprocal > 0.0).then_some(1_000_000.0 / reciprocal);
         }
         previous = distance;
     }

@@ -115,7 +115,7 @@ fn migrates_v1_catalog_and_persists_visual_hashes() {
     let dir = tempfile::tempdir().unwrap();
     let db_path = dir.path().join("catalog.lin");
     let mut catalog = Catalog::open(&db_path).unwrap();
-    assert_eq!(catalog.schema_version(), 6);
+    assert_eq!(catalog.schema_version(), crate::schema::SCHEMA_VERSION);
 
     let root = catalog.root(Path::new("/lib"), RootKind::Folder).unwrap();
     catalog

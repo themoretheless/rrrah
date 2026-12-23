@@ -2,6 +2,8 @@
 
 > Update 2026-12-09: блокер 1 закрыт. `Cargo.lock` резолвит `quick-xml 0.41.0`, `ttf-parser` из графа ушёл, и снимок RustSec от 2026-12-08 не содержит применимых advisories для этого lockfile (`advisories.ignore = []`, `serde_json` поднят до 1.0.157). Вердикт RED ниже сохраняется для блокеров 2–3: изоляции декодера в отдельном процессе с лимитами RSS/wall-time нет (в дереве только `rrrah-loftr-worker`), metadata-only probe/независимый DNG TilePlan/GPU residency не реализованы — единственный GPU-путь остаётся eager atlas (`MAX_EAGER_ATLAS_BYTES`).
 
+> Update 2026-12-22: пункты YELLOW по бенчмарк-харнесу закрыты: `scripts/bench-harness.py` завершается ненулевым кодом при ошибках warm-cache seed или sample (если не задан `--allow-failures`) и явно маркирует `--workers`/`--backend` через переменные окружения; `scripts/bench-report.py` считает `input_stats` (включая битые/ненулевые строки) и поддерживает `--strict` и `--expected-samples`.
+
 Дата: 2026-07-21  
 Область: dependency update, RustSec/cargo-deny, decoder boundary, cache stress,
 Naga/WGSL validation, benchmark harness, CI и lint. Это критический аудит

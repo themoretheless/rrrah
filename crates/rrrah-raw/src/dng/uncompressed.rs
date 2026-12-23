@@ -141,6 +141,15 @@ fn decode_tiles(
             .checked_mul(tile_columns)
             .ok_or(DngError::ArithmeticOverflow("tile band"))?;
         let last_tile = first_tile.saturating_add(tile_columns).min(segments.len());
+        for (offset, segment) in segments[first_tile..last_tile].iter().enumerate() {
+            if segment.bytes.len() != expected {
+                return Err(DngError::SegmentLength {
+                    index: first_tile + offset,
+                    expected,
+                    actual: segment.bytes.len(),
+                });
+            }
+        }
         let mut decoded_row = Vec::new();
         decoded_row
             .try_reserve_exact(tile_width)
@@ -150,13 +159,6 @@ fn decode_tiles(
             let index = first_tile + offset;
             if cancelled() {
                 return Err(DngError::Cancelled { row: first_y });
-            }
-            if segment.bytes.len() != expected {
-                return Err(DngError::SegmentLength {
-                    index,
-                    expected,
-                    actual: segment.bytes.len(),
-                });
             }
             let tile_x = index % tile_columns;
             let first_x = tile_x * tile_width;

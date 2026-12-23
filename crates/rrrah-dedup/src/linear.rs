@@ -20,12 +20,13 @@ impl<'a> LinearRgbaView<'a> {
     /// # Errors
     /// Returns cancellation without a partial fingerprint.
     pub fn fingerprint(&self, cancel: impl Fn() -> bool) -> Result<crate::pixels::Fingerprint, PixelError> {
+        let pixels = self.samples_rgba();
         crate::pixels::fingerprint_from_linear(
             self.width,
             self.height,
-            |x, y| {
-                self.pixel(x, y)
-                    .map(|rgba| rgba.map(|bits| f64::from(f32::from_bits(bits))))
+            |idx| {
+                let p = pixels[idx];
+                [f64::from(p[0]), f64::from(p[1]), f64::from(p[2]), f64::from(p[3])]
             },
             cancel,
         )

@@ -71,7 +71,7 @@ H(source fingerprint, frame, tile, mip, edit subgraph,
 открытые пункты `[ ]` перечислены с пробелом.
 
 ```text
-[ ] metadata-only open does not allocate full mosaic        open: отдельного probe нет (пакет A)
+[ ] metadata-only open does not allocate full mosaic        partial: DNG metadata-only probe (`probe_dng_bytes` / `probe_dng_file` / `NativeDngDecoder::probe`) без аллокации мозаики реализован (2026-12-22); seek-based ридер без чтения файла и камерные форматы открыты
 [ ] DNG visible tile independent; CR2 serial dependency documented/enforced
     partial: независимая сборка strips/tiles и serial CR2 задокументированы, viewport-first reader не реализован (A)
 [x] bounded priority queues and byte credits

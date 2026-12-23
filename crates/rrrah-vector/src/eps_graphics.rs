@@ -338,9 +338,19 @@ impl EpsGraphics {
         if cancelled() {
             return Err(EpsGraphicsError::Cancelled);
         }
-        let context = NEXT_CONTEXT
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1))
-            .map_err(|_| EpsGraphicsError::CheckpointContext)?;
+        let context = {
+            let mut current = NEXT_CONTEXT.load(Ordering::Relaxed);
+            loop {
+                let next = current
+                    .checked_add(1)
+                    .ok_or(EpsGraphicsError::CheckpointContext)?;
+                match NEXT_CONTEXT.compare_exchange_weak(current, next, Ordering::Relaxed, Ordering::Relaxed)
+                {
+                    Ok(_) => break current,
+                    Err(observed) => current = observed,
+                }
+            }
+        };
         Ok(Self {
             context,
             import_boundary: false,

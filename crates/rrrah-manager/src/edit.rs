@@ -31,8 +31,8 @@ impl EditField {
         match self {
             Self::Year => "2023",
             Self::City => "Tbilisi",
-            Self::Album => "album title",
-            Self::Keyword => "keyword",
+            Self::Album => "album (or -remove)",
+            Self::Keyword => "keyword (or -remove)",
         }
     }
 
@@ -112,7 +112,7 @@ impl Editor {
     /// Appends one printable character to the focused field. The year field
     /// accepts digits only, so a stray letter cannot make the field invalid.
     pub fn push_char(&mut self, character: char) {
-        if character.is_control() || character.is_whitespace() {
+        if character.is_control() || (character.is_whitespace() && character != ' ') {
             return;
         }
         let focused = self.focus_field();
@@ -168,13 +168,27 @@ impl Editor {
     #[must_use]
     pub fn album_value(&self) -> Option<&str> {
         let text = self.fields[EditField::Album.index()].trim();
-        (!text.is_empty()).then_some(text)
+        (!text.is_empty() && !text.starts_with('-')).then_some(text)
+    }
+
+    #[must_use]
+    pub fn album_remove_value(&self) -> Option<&str> {
+        let text = self.fields[EditField::Album.index()].trim();
+        let rest = text.strip_prefix('-')?.trim();
+        (!rest.is_empty()).then_some(rest)
     }
 
     #[must_use]
     pub fn keyword_value(&self) -> Option<&str> {
         let text = self.fields[EditField::Keyword.index()].trim();
-        (!text.is_empty()).then_some(text)
+        (!text.is_empty() && !text.starts_with('-')).then_some(text)
+    }
+
+    #[must_use]
+    pub fn keyword_remove_value(&self) -> Option<&str> {
+        let text = self.fields[EditField::Keyword.index()].trim();
+        let rest = text.strip_prefix('-')?.trim();
+        (!rest.is_empty()).then_some(rest)
     }
 
     /// Which cleared fields must be removed from the sidecar, as opposed to
@@ -201,7 +215,9 @@ impl Editor {
             || city_changed
             || self.rating != self.original_rating
             || self.album_value().is_some()
+            || self.album_remove_value().is_some()
             || self.keyword_value().is_some()
+            || self.keyword_remove_value().is_some()
     }
 }
 
@@ -335,5 +351,41 @@ mod tests {
         let mut empty = Editor::new(&EditorSeed { city: None, ..seed() });
         empty.focus_field_at(EditField::City);
         assert!(!empty.clear_scope(Some(2020)).city, "nothing to clear");
+    }
+
+    #[test]
+    fn text_fields_accept_spaces_while_year_stays_digits_only() {
+        let mut editor = Editor::new(&EditorSeed { city: None, ..seed() });
+        editor.focus_field_at(EditField::City);
+        for character in "New York".chars() {
+            editor.push_char(character);
+        }
+        assert_eq!(editor.city_value(), Some("New York"));
+        editor.focus_field_at(EditField::Album);
+        for character in "Summer Trip".chars() {
+            editor.push_char(character);
+        }
+        assert_eq!(editor.album_value(), Some("Summer Trip"));
+        editor.focus_field_at(EditField::Year);
+        editor.push_char(' ');
+        assert_eq!(editor.year_value().unwrap(), Some(2020));
+    }
+
+    #[test]
+    fn minus_prefix_parses_album_and_keyword_removals() {
+        let mut editor = Editor::new(&seed());
+        editor.focus_field_at(EditField::Album);
+        for ch in "-Old Album".chars() {
+            editor.push_char(ch);
+        }
+        assert_eq!(editor.album_value(), None);
+        assert_eq!(editor.album_remove_value(), Some("Old Album"));
+        assert!(editor.has_changes());
+        editor.focus_field_at(EditField::Keyword);
+        for ch in "-blur".chars() {
+            editor.push_char(ch);
+        }
+        assert_eq!(editor.keyword_value(), None);
+        assert_eq!(editor.keyword_remove_value(), Some("blur"));
     }
 }

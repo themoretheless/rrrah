@@ -87,7 +87,14 @@ fn decode_strips(
         let expected = width
             .checked_mul(rows)
             .ok_or(DngError::ArithmeticOverflow("JPEG strip sample count"))?;
-        let decoded = decode_segment(segments[index].bytes, cancelled, first_row)?;
+        let decoded = decode_segment(
+            segments[index].bytes,
+            index,
+            precision,
+            expected,
+            cancelled,
+            first_row,
+        )?;
         validate_segment(index, precision, expected, &decoded)?;
         unit.copy_from_slice(&decoded.samples);
         Ok(())
@@ -141,7 +148,7 @@ fn decode_tiles(
             if cancelled() {
                 return Err(DngError::Cancelled { row: first_y });
             }
-            let decoded = decode_segment(segment.bytes, cancelled, first_y)?;
+            let decoded = decode_segment(segment.bytes, index, precision, expected, cancelled, first_y)?;
             validate_segment(index, precision, expected, &decoded)?;
 
             let copy_width = tile_width.min(width.saturating_sub(first_x));
@@ -168,9 +175,35 @@ fn decode_tiles(
 
 fn decode_segment(
     bytes: &[u8],
+    index: usize,
+    expected_precision: u8,
+    expected_samples: usize,
     cancelled: &dyn Fn() -> bool,
     first_row: usize,
 ) -> Result<lossless_jpeg::LosslessJpegImage, DngError> {
+    let info = lossless_jpeg::probe_sof3(bytes).map_err(|error| match error {
+        lossless_jpeg::LosslessJpegError::Cancelled { row } => DngError::Cancelled {
+            row: first_row.saturating_add(row),
+        },
+        other => other.into(),
+    })?;
+    if info.precision != expected_precision {
+        return Err(DngError::LosslessJpegPrecision {
+            index,
+            expected: expected_precision,
+            actual: info.precision,
+        });
+    }
+    if info.sample_count != expected_samples {
+        return Err(DngError::LosslessJpegSampleCount {
+            index,
+            expected: expected_samples,
+            actual: info.sample_count,
+            jpeg_width: info.width,
+            jpeg_height: info.height,
+            components: info.components,
+        });
+    }
     match lossless_jpeg::decode(bytes, cancelled) {
         Ok(decoded) => Ok(decoded),
         Err(lossless_jpeg::LosslessJpegError::Cancelled { row }) => Err(DngError::Cancelled {

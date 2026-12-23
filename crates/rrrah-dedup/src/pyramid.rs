@@ -292,33 +292,52 @@ fn reduce(
         .ok_or(LocalError::Budget)?;
     let mut output = Vec::new();
     output.try_reserve_exact(count).map_err(|_| LocalError::Budget)?;
-    for y in 0..height {
-        for x in 0..width {
+    output.resize(count, 0.0_f32);
+    let src_w = image.dimensions().0 as usize;
+    let samples = image.samples_rgba();
+    let w_usize = width as usize;
+    for (y, dst_row) in output
+        .as_chunks_mut::<4>()
+        .0
+        .chunks_exact_mut(w_usize)
+        .enumerate()
+    {
+        let row0 = (y * 2) * src_w;
+        let row1 = row0 + src_w;
+        for (x, dst) in dst_row.iter_mut().enumerate() {
             if cancel() {
                 return Err(LocalError::Cancelled);
             }
-            let mut premultiplied = [0.0; 4];
-            for dy in 0..2 {
-                for dx in 0..2 {
-                    let p = image
-                        .pixel(x * 2 + dx, y * 2 + dy)
-                        .ok_or(LocalError::Invalid)?
-                        .map(|v| f64::from(f32::from_bits(v)));
+            let sx = x * 2;
+            let p00 = LinearRgbaView::canonical_rgba(&samples[row0 + sx]).map(f64::from);
+            let p10 = LinearRgbaView::canonical_rgba(&samples[row0 + sx + 1]).map(f64::from);
+            let p01 = LinearRgbaView::canonical_rgba(&samples[row1 + sx]).map(f64::from);
+            let p11 = LinearRgbaView::canonical_rgba(&samples[row1 + sx + 1]).map(f64::from);
+            if p00[3] == 1.0 && p10[3] == 1.0 && p01[3] == 1.0 && p11[3] == 1.0 {
+                let c0 = (((p00[0] * 0.25) + p10[0] * 0.25) + p01[0] * 0.25) + p11[0] * 0.25;
+                let c1 = (((p00[1] * 0.25) + p10[1] * 0.25) + p01[1] * 0.25) + p11[1] * 0.25;
+                let c2 = (((p00[2] * 0.25) + p10[2] * 0.25) + p01[2] * 0.25) + p11[2] * 0.25;
+                *dst = [c0 as f32, c1 as f32, c2 as f32, 1.0_f32];
+            } else {
+                let mut premultiplied = [0.0_f64; 4];
+                for p in [p00, p10, p01, p11] {
                     for c in 0..3 {
-                        premultiplied[c] += p[c] * p[3] / 4.0;
+                        premultiplied[c] += p[c] * p[3] * 0.25;
                     }
-                    premultiplied[3] += p[3] / 4.0;
+                    premultiplied[3] += p[3] * 0.25;
+                }
+                let alpha = premultiplied[3];
+                if alpha == 0.0 {
+                    *dst = [0.0, 0.0, 0.0, 0.0];
+                } else {
+                    *dst = [
+                        (premultiplied[0] / alpha) as f32,
+                        (premultiplied[1] / alpha) as f32,
+                        (premultiplied[2] / alpha) as f32,
+                        alpha as f32,
+                    ];
                 }
             }
-            let alpha = premultiplied[3];
-            for &channel in &premultiplied[..3] {
-                output.push(if alpha == 0.0 {
-                    0.0
-                } else {
-                    (channel / alpha) as f32
-                });
-            }
-            output.push(alpha as f32);
         }
     }
     Ok(output)

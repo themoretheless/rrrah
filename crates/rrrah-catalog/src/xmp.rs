@@ -81,11 +81,18 @@ struct Values {
 impl Values {
     fn from_tags(tags: &TagSet) -> Self {
         let (gps_latitude, gps_longitude) = match tags.gps {
-            Some((latitude, longitude)) => (
-                Some(gps_text(latitude, 'N', 'S')),
-                Some(gps_text(longitude, 'E', 'W')),
-            ),
-            None => (None, None),
+            Some((latitude, longitude))
+                if latitude.is_finite()
+                    && (-90.0..=90.0).contains(&latitude)
+                    && longitude.is_finite()
+                    && (-180.0..=180.0).contains(&longitude) =>
+            {
+                (
+                    Some(gps_text(latitude, 'N', 'S')),
+                    Some(gps_text(longitude, 'E', 'W')),
+                )
+            }
+            _ => (None, None),
         };
         Self {
             date_original: tags.date_original.clone(),
@@ -108,7 +115,29 @@ impl Values {
     /// Merge policy: the catalog wins where it has a value, a value only the
     /// file has is preserved, and an explicitly cleared field (`clear`) is
     /// dropped instead of resurrected from the existing packet.
-    fn merge(tags: &Self, existing: &Self, clear: ClearScope) -> Self {
+    fn merge(
+        tags: &Self,
+        existing: &Self,
+        clear: ClearScope,
+        removed_flat: &[String],
+        removed_hierarchical: &[String],
+    ) -> Self {
+        let kept_subject: Vec<String> = existing
+            .subject
+            .iter()
+            .filter(|value| !removed_flat.iter().any(|r| r.eq_ignore_ascii_case(value)))
+            .cloned()
+            .collect();
+        let kept_hierarchical: Vec<String> = existing
+            .hierarchical
+            .iter()
+            .filter(|value| {
+                !removed_hierarchical
+                    .iter()
+                    .any(|r| r.replace('|', "/").eq_ignore_ascii_case(value))
+            })
+            .cloned()
+            .collect();
         Self {
             date_original: if clear.dates {
                 None
@@ -153,8 +182,8 @@ impl Values {
             } else {
                 tags.rating.clone().or_else(|| existing.rating.clone())
             },
-            subject: union(&tags.subject, &existing.subject),
-            hierarchical: union(&tags.hierarchical, &existing.hierarchical),
+            subject: union(&tags.subject, &kept_subject),
+            hierarchical: union(&tags.hierarchical, &kept_hierarchical),
         }
     }
 
@@ -211,7 +240,13 @@ pub fn write_sidecar(path: &Path, tags: &TagSet) -> Result<SidecarOutcome, Catal
         }
         None => (Values::default(), Vec::new()),
     };
-    let desired = Values::merge(&Values::from_tags(tags), &existing_values, tags.clear);
+    let desired = Values::merge(
+        &Values::from_tags(tags),
+        &existing_values,
+        tags.clear,
+        &tags.removed_flat_keywords,
+        &tags.removed_hierarchical,
+    );
     if existing_text.is_some() && existing_values.same_content(&desired) {
         return Ok(SidecarOutcome::Unchanged);
     }
@@ -317,6 +352,34 @@ fn parse_owned(text: &str) -> Result<(Values, Vec<Range<usize>>), String> {
             (NS_IPTC_CORE, "Location") => values.location = node_text(node),
             (NS_XMP, "Rating") => values.rating = node_text(node),
             _ => {}
+        }
+    }
+    // Garbage-collect `<rdf:Description>` shells that become empty after
+    // stripping owned properties so repeated rewrites do not accumulate husks.
+    for description in rdf
+        .children()
+        .filter(|node| node.has_tag_name((NS_RDF, "Description")))
+    {
+        let has_foreign_attr = description
+            .attributes()
+            .any(|attr| !(attr.namespace() == Some(NS_RDF) && attr.name() == "about"));
+        let has_foreign_child = description.children().any(|child| {
+            if child.is_element() {
+                !child.tag_name().namespace().is_some_and(|ns| {
+                    OWNED.iter().any(|(owned_ns, owned_name)| {
+                        *owned_ns == ns && *owned_name == child.tag_name().name()
+                    })
+                })
+            } else if child.is_text() {
+                child.text().is_some_and(|t| !t.trim().is_empty())
+            } else {
+                false
+            }
+        });
+        if !has_foreign_attr && !has_foreign_child {
+            let desc_range = description.range();
+            ranges.retain(|r| r.start < desc_range.start || r.end > desc_range.end);
+            ranges.push(desc_range);
         }
     }
     Ok((values, ranges))
@@ -477,6 +540,7 @@ fn escape_text(value: &str) -> String {
             '&' => out.push_str("&amp;"),
             '<' => out.push_str("&lt;"),
             '>' => out.push_str("&gt;"),
+            c if (c as u32) < 0x20 && !matches!(c, '\t' | '\n' | '\r') => {}
             other => out.push(other),
         }
     }
@@ -511,7 +575,13 @@ pub fn render(tags: &TagSet, existing: Option<&str>) -> Result<String, String> {
         Some(text) => parse_owned(text)?,
         None => (Values::default(), Vec::new()),
     };
-    let desired = Values::merge(&Values::from_tags(tags), &existing_values, tags.clear);
+    let desired = Values::merge(
+        &Values::from_tags(tags),
+        &existing_values,
+        tags.clear,
+        &tags.removed_flat_keywords,
+        &tags.removed_hierarchical,
+    );
     if desired.is_empty() && existing.is_none() {
         return Ok(template(&desired));
     }
@@ -526,7 +596,13 @@ pub fn render(tags: &TagSet, existing: Option<&str>) -> Result<String, String> {
 /// can move whitespace, while the values stay identical.
 pub fn packet_is_current(existing: &str, tags: &TagSet) -> Result<bool, String> {
     let (existing_values, _) = parse_owned(existing)?;
-    let desired = Values::merge(&Values::from_tags(tags), &existing_values, tags.clear);
+    let desired = Values::merge(
+        &Values::from_tags(tags),
+        &existing_values,
+        tags.clear,
+        &tags.removed_flat_keywords,
+        &tags.removed_hierarchical,
+    );
     Ok(existing_values.same_content(&desired))
 }
 
@@ -546,6 +622,8 @@ mod tests {
             country_code: Some("GE".into()),
             flat_keywords: vec!["2023".into(), "Trip".into()],
             hierarchical: vec!["Year/2023".into(), "Albums/Travel/Trip".into()],
+            removed_flat_keywords: Vec::new(),
+            removed_hierarchical: Vec::new(),
             rating: Some(4),
             clear: ClearScope::none(),
         }

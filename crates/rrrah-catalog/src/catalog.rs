@@ -54,6 +54,32 @@ pub struct Counts {
     pub roots: u64,
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct AssetTagEdit {
+    pub year: Option<Option<i32>>,
+    pub city: Option<Option<String>>,
+    pub add_album: Option<String>,
+    pub remove_album: Option<String>,
+    pub add_keyword: Option<String>,
+    pub remove_keyword: Option<String>,
+    pub favorite: Option<bool>,
+    pub rating: Option<Option<u8>>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TagEditOutcome {
+    pub year_changed: bool,
+    pub removed_flat: Vec<String>,
+    pub removed_hierarchical: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct OrphanPruneStats {
+    pub albums: usize,
+    pub keywords: usize,
+    pub persons: usize,
+}
+
 /// One registered library root: a directory the catalog paths are relative to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RootInfo {
@@ -74,34 +100,36 @@ struct IdCounters {
     albums: AtomicI64,
     keywords: AtomicI64,
     persons: AtomicI64,
-    links: AtomicI64,
 }
 
 impl IdCounters {
-    fn from_db(db: &mut Db) -> Self {
-        let max_id = |db: &mut Db, col: &str| -> i64 {
+    fn from_db(db: &mut Db) -> Result<Self, CatalogError> {
+        let max_id = |db: &mut Db, col: &str| -> Result<i64, CatalogError> {
             if db.store.is_disk_backed(col) {
+                if db.store.get_col_count(col) == 0 {
+                    return Ok(0);
+                }
                 if let Ok(batch) = db.run_batch(&format!("{col} | {{ row_id }} | take all"))
                     && let Some((vals, valid)) = batch.cols.first().and_then(|c| c.as_i64())
                 {
-                    return vals
+                    return Ok(vals
                         .iter()
                         .enumerate()
                         .filter(|(i, _)| valid.is_valid(*i))
                         .map(|(_, &v)| v)
                         .max()
-                        .unwrap_or(0);
+                        .unwrap_or(0));
                 }
-                return db.store.get_col_count(col) as i64;
+                db.store.try_promote_disk_col(col)?;
             }
             let rows = db.store.collection(col);
             let Some(first) = rows.first() else {
-                return 0;
+                return Ok(0);
             };
             if let Some(shape) = first.shape_arc().cloned()
                 && let Some(slot) = shape.position("row_id")
             {
-                return rows
+                return Ok(rows
                     .iter()
                     .filter_map(|r| {
                         if r.shape_arc().is_some_and(|s| Arc::ptr_eq(s, &shape)) {
@@ -111,30 +139,26 @@ impl IdCounters {
                         }
                     })
                     .max()
-                    .unwrap_or(0);
+                    .unwrap_or(0));
             }
-            rows.iter()
+            Ok(rows
+                .iter()
                 .filter_map(|r| r.get("row_id").and_then(Cell::as_int))
                 .max()
-                .unwrap_or(0)
+                .unwrap_or(0))
         };
-        let roots = max_id(db, "roots");
-        let assets = max_id(db, "assets");
-        let albums = max_id(db, "albums");
-        let keywords = max_id(db, "keywords");
-        let persons = max_id(db, "persons");
-        let max_link = ["album_assets", "asset_keywords", "asset_persons", "sidecars"]
-            .into_iter()
-            .map(|col| db.store.get_col_count(col) as i64)
-            .sum::<i64>();
-        Self {
+        let roots = max_id(db, "roots")?;
+        let assets = max_id(db, "assets")?;
+        let albums = max_id(db, "albums")?;
+        let keywords = max_id(db, "keywords")?;
+        let persons = max_id(db, "persons")?;
+        Ok(Self {
             roots: AtomicI64::new(roots),
             assets: AtomicI64::new(assets),
             albums: AtomicI64::new(albums),
             keywords: AtomicI64::new(keywords),
             persons: AtomicI64::new(persons),
-            links: AtomicI64::new(max_link),
-        }
+        })
     }
 
     fn next_root(&self) -> i64 {
@@ -156,10 +180,6 @@ impl IdCounters {
     fn next_person(&self) -> i64 {
         self.persons.fetch_add(1, Ordering::Relaxed) + 1
     }
-
-    fn next_link(&self) -> i64 {
-        self.links.fetch_add(1, Ordering::Relaxed) + 1
-    }
 }
 
 #[derive(Clone)]
@@ -167,6 +187,7 @@ pub struct Catalog {
     pub(crate) db: Arc<Mutex<Db>>,
     path: PathBuf,
     counters: Arc<IdCounters>,
+    read_only: bool,
 }
 
 impl std::fmt::Debug for Catalog {
@@ -174,6 +195,7 @@ impl std::fmt::Debug for Catalog {
         f.debug_struct("Catalog")
             .field("path", &self.path)
             .field("counters", &self.counters)
+            .field("read_only", &self.read_only)
             .finish_non_exhaustive()
     }
 }
@@ -187,7 +209,8 @@ impl Catalog {
             fs::create_dir_all(parent)
                 .map_err(|error| io_error("create catalog directory", parent, error))?;
         }
-        let mut db = if path.is_file() {
+        let read_only = path.is_file();
+        let mut db = if read_only {
             Db::import_backup(&path)?
         } else {
             Db::open_with(
@@ -199,23 +222,40 @@ impl Catalog {
             )?
         };
         Self::migrate(&mut db)?;
-        let counters = Arc::new(IdCounters::from_db(&mut db));
+        let counters = Arc::new(IdCounters::from_db(&mut db)?);
         Ok(Self {
             db: Arc::new(Mutex::new(db)),
             path,
             counters,
+            read_only,
         })
     }
 
     pub fn open_in_memory() -> Result<Self, CatalogError> {
         let mut db = Db::empty();
         Self::migrate(&mut db)?;
-        let counters = Arc::new(IdCounters::from_db(&mut db));
+        let counters = Arc::new(IdCounters::from_db(&mut db)?);
         Ok(Self {
             db: Arc::new(Mutex::new(db)),
             path: PathBuf::from(":memory:"),
             counters,
+            read_only: false,
         })
+    }
+
+    #[must_use]
+    pub fn is_read_only(&self) -> bool {
+        self.read_only
+    }
+
+    pub(crate) fn ensure_writable(&self) -> Result<(), CatalogError> {
+        if self.read_only {
+            return Err(CatalogError::Invalid(format!(
+                "catalog {} was opened from a read-only backup file; restore it to a directory before editing",
+                self.path.display()
+            )));
+        }
+        Ok(())
     }
 
     #[must_use]
@@ -274,7 +314,9 @@ impl Catalog {
             ))?;
             return Ok(());
         }
-        let found = get_row_by_id(db, "meta", "schema_version")
+        let version_row = get_row_by_id(db, "meta", "schema_version");
+        let has_version_row = version_row.is_some();
+        let found = version_row
             .and_then(|row| row.get("val").and_then(Cell::text).map(str::to_owned))
             .and_then(|s| s.parse::<u32>().ok())
             .unwrap_or(0);
@@ -309,10 +351,37 @@ impl Catalog {
                 db.execute_batch(DDL_V6_RANK_DEDUP)?;
             }
         }
+        if found < 7 {
+            let needs_source = db
+                .catalog
+                .collection("album_assets")
+                .is_some_and(|col| col.field("source").is_none());
+            if needs_source {
+                if db.store.is_disk_backed("album_assets") {
+                    db.store.try_promote_disk_col("album_assets")?;
+                }
+                lin::migration::apply_migration(
+                    db,
+                    &[lin::migration::MigrationPlan::AddFieldWithDefault {
+                        collection: "album_assets".to_owned(),
+                        field: "source".to_owned(),
+                        ty: lin::catalog::Type::Uri,
+                        default: Cell::from_text("apple"),
+                    }],
+                    &mut |_, _| {},
+                )?;
+            }
+        }
         if found < SCHEMA_VERSION {
-            db.execute(&format!(
-                "update meta[id == \"schema_version\"] cas each {{ val: \"{SCHEMA_VERSION}\" }}"
-            ))?;
+            if has_version_row {
+                db.execute(&format!(
+                    "update meta[id == \"schema_version\"] cas each {{ val: \"{SCHEMA_VERSION}\" }}"
+                ))?;
+            } else {
+                db.execute(&format!(
+                    "insert meta {{ id: \"schema_version\", val: \"{SCHEMA_VERSION}\" }}"
+                ))?;
+            }
         }
         Ok(())
     }
@@ -327,6 +396,7 @@ impl Catalog {
     }
 
     pub fn root(&self, path: &Path, kind: RootKind) -> Result<i64, CatalogError> {
+        self.ensure_writable()?;
         let display = path.to_string_lossy().into_owned();
         let mut db = self.lock_db();
         if db.store.is_disk_backed("roots") {
@@ -541,6 +611,7 @@ impl Catalog {
     /// Sets the capture year while keeping month/day/time/offset; `None`
     /// clears the capture date entirely.
     pub fn set_year(&mut self, asset_id: i64, year: Option<i32>) -> Result<(), CatalogError> {
+        self.ensure_writable()?;
         let snapshot = self.tag_snapshot(asset_id)?;
         let capture =
             match year {
@@ -591,7 +662,124 @@ impl Catalog {
         update_asset_fields(&mut db, asset_id, &id_str, fields)
     }
 
+    /// Relocates an `apple_export` asset (and its sidecar, if present) into the
+    /// `YYYY/YYYY-MM-DD/` or `undated/` directory matching its current capture
+    /// date. User-managed [`RootKind::Folder`] roots are left untouched.
+    pub fn relocate_for_capture_year(&mut self, asset_id: i64) -> Result<Option<PathBuf>, CatalogError> {
+        self.ensure_writable()?;
+        let id_str = asset_id.to_string();
+        let (root_path, root_kind, old_rel, uuid, original_filename, capture) = {
+            let mut db = self.lock_db();
+            let asset = get_row_by_id(&mut db, "assets", &id_str)
+                .ok_or_else(|| CatalogError::Invalid(format!("asset {asset_id} not found")))?;
+            let root_id = asset
+                .get("root_id")
+                .and_then(Cell::as_int)
+                .ok_or_else(|| CatalogError::Invalid(format!("asset {asset_id} missing root_id")))?;
+            let root_row = get_row_by_id(&mut db, "roots", &root_id.to_string())
+                .ok_or_else(|| CatalogError::Invalid(format!("root {root_id} not found")))?;
+            let root_path = root_row
+                .get("path")
+                .and_then(Cell::text)
+                .map(PathBuf::from)
+                .ok_or_else(|| CatalogError::Invalid(format!("root {root_id} missing path")))?;
+            let root_kind = root_row.get("kind").and_then(Cell::text).unwrap_or("").to_owned();
+            let old_rel = asset
+                .get("rel_path")
+                .and_then(Cell::text)
+                .map(PathBuf::from)
+                .ok_or_else(|| CatalogError::Invalid(format!("asset {asset_id} missing rel_path")))?;
+            let uuid = asset
+                .get("uuid")
+                .and_then(Cell::text)
+                .map(str::to_owned)
+                .ok_or_else(|| CatalogError::Invalid(format!("asset {asset_id} missing uuid")))?;
+            let original_filename = asset
+                .get("original_filename")
+                .and_then(Cell::text)
+                .map(str::to_owned)
+                .unwrap_or_else(|| format!("{uuid}.bin"));
+            let captured_local = cell_opt_str(asset.get("captured_local"));
+            let tz_offset = asset.get("tz_offset").and_then(Cell::as_int);
+            let capture = captured_local
+                .as_deref()
+                .and_then(|text| CaptureTime::parse(text, tz_offset));
+            (root_path, root_kind, old_rel, uuid, original_filename, capture)
+        };
+        if root_kind != RootKind::AppleExport.as_str() {
+            return Ok(None);
+        }
+        crate::ingest::validate_uuid(&uuid)?;
+        let new_rel = crate::ingest::layout_path(&uuid, capture.as_ref(), &original_filename);
+        crate::ingest::ensure_normal_relative_path(&new_rel)?;
+        if new_rel == old_rel {
+            return Ok(None);
+        }
+        let src = root_path.join(&old_rel);
+        let dst = root_path.join(&new_rel);
+        if !src.is_file() || dst.exists() {
+            return Ok(None);
+        }
+        if let Some(parent) = dst.parent() {
+            fs::create_dir_all(parent)
+                .map_err(|error| io_error("create relocated directory", parent, error))?;
+        }
+        fs::rename(&src, &dst).map_err(|error| io_error("relocate asset", &src, error))?;
+        let old_sidecar = crate::xmp::sidecar_for(&src);
+        let new_sidecar = crate::xmp::sidecar_for(&dst);
+        let mut moved_sidecar = false;
+        if old_sidecar.exists() {
+            if new_sidecar.exists() {
+                let _ = fs::rename(&dst, &src);
+                return Ok(None);
+            }
+            if let Err(error) = fs::rename(&old_sidecar, &new_sidecar) {
+                let _ = fs::rename(&dst, &src);
+                return Err(io_error("relocate sidecar", &old_sidecar, error));
+            }
+            moved_sidecar = true;
+        }
+        let new_rel_str = new_rel.to_string_lossy().into_owned();
+        let now = utc_now_iso();
+        let db_result: Result<(), CatalogError> = (|| {
+            let mut db = self.lock_db();
+            if db.store.is_disk_backed("sidecars") {
+                db.store.try_promote_disk_col("sidecars")?;
+            }
+            let has_sidecar_row = db
+                .store
+                .collection("sidecars")
+                .iter()
+                .any(|r| r.get("asset_id").and_then(Cell::as_int) == Some(asset_id));
+            let mut tx = db.transaction()?;
+            tx.execute(&format!(
+                "update assets[id == {}] cas each {{ rel_path: {}, updated_at: {} }}",
+                lin_str(&id_str),
+                lin_str(&new_rel_str),
+                lin_str(&now),
+            ))?;
+            if has_sidecar_row && moved_sidecar {
+                let new_sidecar_str = new_sidecar.display().to_string();
+                tx.execute(&format!(
+                    "update sidecars[asset_id == {asset_id}] cas each {{ path: {} }}",
+                    lin_str(&new_sidecar_str),
+                ))?;
+            }
+            tx.commit()?;
+            Ok(())
+        })();
+        if let Err(err) = db_result {
+            if moved_sidecar {
+                let _ = fs::rename(&new_sidecar, &old_sidecar);
+            }
+            let _ = fs::rename(&dst, &src);
+            return Err(err);
+        }
+        Ok(Some(new_rel))
+    }
+
     pub fn set_city(&mut self, asset_id: i64, city: Option<&str>) -> Result<(), CatalogError> {
+        self.ensure_writable()?;
         let value = city.map(str::trim).filter(|v| !v.is_empty());
         let id_str = asset_id.to_string();
         let now = utc_now_iso();
@@ -604,6 +792,7 @@ impl Catalog {
     }
 
     pub fn add_album(&mut self, asset_id: i64, title: &str, folder_path: &str) -> Result<i64, CatalogError> {
+        self.ensure_writable()?;
         let title = title.trim();
         if title.is_empty() {
             return Err(CatalogError::Invalid("album title is empty".to_owned()));
@@ -665,43 +854,242 @@ impl Catalog {
                 return Ok(album_id);
             }
         }
-        update_asset_fields(
-            &mut db,
-            asset_id,
-            &id_str,
-            vec![("updated_at".to_owned(), val_str(&utc_now_iso()))],
-        )?;
+        let now = utc_now_iso();
+        let mut tx = db.transaction()?;
+        match tx.execute(&format!(
+            "update assets[id == {}] cas each {{ updated_at: {} }}",
+            lin_str(&id_str),
+            lin_str(&now)
+        )) {
+            Ok(done) if done.n > 0 => {}
+            Ok(_) => return Err(CatalogError::Invalid(format!("asset {asset_id} not found"))),
+            Err(err) if err.to_string().contains("no matching row") => {
+                return Err(CatalogError::Invalid(format!("asset {asset_id} not found")));
+            }
+            Err(err) => return Err(CatalogError::Lin(err)),
+        }
         let album_id = match existing_album_id {
             Some(id) => id,
             None => {
                 let new_id = self.counters.next_album();
-                insert_record(
-                    &mut db,
-                    "albums",
-                    vec![
-                        ("id".to_owned(), val_str(&new_id.to_string())),
-                        ("row_id".to_owned(), Value::Int(new_id)),
-                        ("title".to_owned(), val_str(title)),
-                        ("folder_path".to_owned(), val_str(folder_path)),
-                    ],
-                )?;
+                tx.execute(&format!(
+                    "insert albums {{ id: {}, row_id: {new_id}, title: {}, folder_path: {} }}",
+                    lin_str(&new_id.to_string()),
+                    lin_str(title),
+                    lin_str(folder_path),
+                ))?;
                 new_id
             }
         };
-        let link_id = self.counters.next_link();
-        insert_record(
-            &mut db,
-            "album_assets",
-            vec![
-                ("id".to_owned(), val_str(&format!("aa-{link_id}"))),
-                ("album_id".to_owned(), Value::Int(album_id)),
-                ("asset_id".to_owned(), Value::Int(asset_id)),
-            ],
-        )?;
+        tx.execute(&format!(
+            "insert album_assets {{ id: {}, album_id: {album_id}, asset_id: {asset_id}, source: \"user\" }}",
+            lin_str(&format!("aa-{album_id}-{asset_id}")),
+        ))?;
+        tx.commit()?;
         Ok(album_id)
     }
 
+    /// Removes the link between `asset_id` and matching album(s). When
+    /// `folder_path` is empty, removes any album linked to `asset_id` whose
+    /// `title` matches (so `-AlbumTitle` works for nested Apple albums too).
+    pub fn remove_album(
+        &mut self,
+        asset_id: i64,
+        title: &str,
+        folder_path: &str,
+    ) -> Result<bool, CatalogError> {
+        self.ensure_writable()?;
+        let title = title.trim();
+        if title.is_empty() {
+            return Err(CatalogError::Invalid("album title is empty".to_owned()));
+        }
+        let folder_path = folder_path.trim().trim_matches('/');
+        let id_str = asset_id.to_string();
+        let mut db = self.lock_db();
+        if db.store.is_disk_backed("albums") {
+            db.store.try_promote_disk_col("albums")?;
+        }
+        if db.store.is_disk_backed("album_assets") {
+            db.store.try_promote_disk_col("album_assets")?;
+        }
+        let linked_album_ids: HashSet<i64> = if let Some(idx) = db.store.indexes.get("album_assets[asset_id]")
+        {
+            let mut ids = HashSet::new();
+            if let Some(postings) = idx.forward.get(&LiveIndex::single_cell_key(&Cell::Int(asset_id))) {
+                let links = db.store.collection("album_assets");
+                postings.for_each_ordered(false, |i| {
+                    if let Some(album_id) = links
+                        .get(i)
+                        .and_then(|r| r.get("album_id"))
+                        .and_then(Cell::as_int)
+                    {
+                        ids.insert(album_id);
+                    }
+                    true
+                });
+            }
+            ids
+        } else {
+            db.store
+                .collection("album_assets")
+                .iter()
+                .filter(|r| r.get("asset_id").and_then(Cell::as_int) == Some(asset_id))
+                .filter_map(|r| r.get("album_id").and_then(Cell::as_int))
+                .collect()
+        };
+        if linked_album_ids.is_empty() {
+            return Ok(false);
+        }
+        let to_remove: Vec<i64> = if let Some(idx) = db.store.indexes.get("albums[title]") {
+            let mut ids = Vec::new();
+            if let Some(postings) = idx
+                .forward
+                .get(&LiveIndex::single_cell_key(&Cell::from_text(title)))
+            {
+                let albums = db.store.collection("albums");
+                postings.for_each_ordered(false, |i| {
+                    if let Some(r) = albums.get(i)
+                        && let Some(row_id) = r.get("row_id").and_then(Cell::as_int)
+                        && linked_album_ids.contains(&row_id)
+                    {
+                        let row_folder = r.get("folder_path").and_then(Cell::text).unwrap_or("");
+                        if folder_path.is_empty() || row_folder == folder_path {
+                            ids.push(row_id);
+                        }
+                    }
+                    true
+                });
+            }
+            ids
+        } else {
+            db.store
+                .collection("albums")
+                .iter()
+                .filter_map(|r| {
+                    let row_id = r.get("row_id").and_then(Cell::as_int)?;
+                    if !linked_album_ids.contains(&row_id) {
+                        return None;
+                    }
+                    let row_title = r.get("title").and_then(Cell::text)?;
+                    let row_folder = r.get("folder_path").and_then(Cell::text).unwrap_or("");
+                    (row_title == title && (folder_path.is_empty() || row_folder == folder_path))
+                        .then_some(row_id)
+                })
+                .collect()
+        };
+        if to_remove.is_empty() {
+            return Ok(false);
+        }
+        let now = utc_now_iso();
+        let mut tx = db.transaction()?;
+        match tx.execute(&format!(
+            "update assets[id == {}] cas each {{ updated_at: {} }}",
+            lin_str(&id_str),
+            lin_str(&now)
+        )) {
+            Ok(done) if done.n > 0 => {}
+            Ok(_) => return Err(CatalogError::Invalid(format!("asset {asset_id} not found"))),
+            Err(err) if err.to_string().contains("no matching row") => {
+                return Err(CatalogError::Invalid(format!("asset {asset_id} not found")));
+            }
+            Err(err) => return Err(CatalogError::Lin(err)),
+        }
+        for album_id in to_remove {
+            tx.execute(&format!(
+                "delete album_assets[asset_id == {asset_id} and album_id == {album_id}] cas each"
+            ))?;
+        }
+        tx.commit()?;
+        Ok(true)
+    }
+
+    pub fn remove_keyword(&mut self, asset_id: i64, keyword: &str) -> Result<bool, CatalogError> {
+        self.ensure_writable()?;
+        let keyword = keyword.trim();
+        if keyword.is_empty() {
+            return Err(CatalogError::Invalid("keyword is empty".to_owned()));
+        }
+        let id_str = asset_id.to_string();
+        let mut db = self.lock_db();
+        if db.store.is_disk_backed("keywords") {
+            db.store.try_promote_disk_col("keywords")?;
+        }
+        if db.store.is_disk_backed("asset_keywords") {
+            db.store.try_promote_disk_col("asset_keywords")?;
+        }
+        let Some(keyword_id) = db
+            .store
+            .indexes
+            .get("keywords[path]")
+            .and_then(|idx| {
+                idx.forward
+                    .get(&LiveIndex::single_cell_key(&Cell::from_text(keyword)))
+            })
+            .and_then(|postings| {
+                let keywords = db.store.collection("keywords");
+                let mut found = None;
+                postings.for_each_ordered(false, |i| {
+                    found = keywords
+                        .get(i)
+                        .and_then(|r| r.get("row_id"))
+                        .and_then(Cell::as_int);
+                    false
+                });
+                found
+            })
+        else {
+            return Ok(false);
+        };
+        let is_linked = if let Some(idx) = db.store.indexes.get("asset_keywords[asset_id]") {
+            let mut found = false;
+            if let Some(postings) = idx.forward.get(&LiveIndex::single_cell_key(&Cell::Int(asset_id))) {
+                let links = db.store.collection("asset_keywords");
+                postings.for_each_ordered(false, |i| {
+                    if links
+                        .get(i)
+                        .and_then(|r| r.get("keyword_id"))
+                        .and_then(Cell::as_int)
+                        == Some(keyword_id)
+                    {
+                        found = true;
+                        return false;
+                    }
+                    true
+                });
+            }
+            found
+        } else {
+            db.store.collection("asset_keywords").iter().any(|r| {
+                r.get("asset_id").and_then(Cell::as_int) == Some(asset_id)
+                    && r.get("keyword_id").and_then(Cell::as_int) == Some(keyword_id)
+            })
+        };
+        if !is_linked {
+            return Ok(false);
+        }
+        let now = utc_now_iso();
+        let mut tx = db.transaction()?;
+        match tx.execute(&format!(
+            "update assets[id == {}] cas each {{ updated_at: {} }}",
+            lin_str(&id_str),
+            lin_str(&now)
+        )) {
+            Ok(done) if done.n > 0 => {}
+            Ok(_) => return Err(CatalogError::Invalid(format!("asset {asset_id} not found"))),
+            Err(err) if err.to_string().contains("no matching row") => {
+                return Err(CatalogError::Invalid(format!("asset {asset_id} not found")));
+            }
+            Err(err) => return Err(CatalogError::Lin(err)),
+        }
+        tx.execute(&format!(
+            "delete asset_keywords[asset_id == {asset_id} and keyword_id == {keyword_id}] cas each"
+        ))?;
+        tx.commit()?;
+        Ok(true)
+    }
+
     pub fn add_keyword(&mut self, asset_id: i64, keyword: &str) -> Result<(), CatalogError> {
+        self.ensure_writable()?;
         let keyword = keyword.trim();
         if keyword.is_empty() {
             return Err(CatalogError::Invalid("keyword is empty".to_owned()));
@@ -760,43 +1148,42 @@ impl Catalog {
                 return Ok(());
             }
         }
-        update_asset_fields(
-            &mut db,
-            asset_id,
-            &id_str,
-            vec![("updated_at".to_owned(), val_str(&utc_now_iso()))],
-        )?;
+        let now = utc_now_iso();
+        let mut tx = db.transaction()?;
+        match tx.execute(&format!(
+            "update assets[id == {}] cas each {{ updated_at: {} }}",
+            lin_str(&id_str),
+            lin_str(&now)
+        )) {
+            Ok(done) if done.n > 0 => {}
+            Ok(_) => return Err(CatalogError::Invalid(format!("asset {asset_id} not found"))),
+            Err(err) if err.to_string().contains("no matching row") => {
+                return Err(CatalogError::Invalid(format!("asset {asset_id} not found")));
+            }
+            Err(err) => return Err(CatalogError::Lin(err)),
+        }
         let keyword_id = match existing_kw_id {
             Some(id) => id,
             None => {
                 let new_id = self.counters.next_keyword();
-                insert_record(
-                    &mut db,
-                    "keywords",
-                    vec![
-                        ("id".to_owned(), val_str(&new_id.to_string())),
-                        ("row_id".to_owned(), Value::Int(new_id)),
-                        ("path".to_owned(), val_str(keyword)),
-                    ],
-                )?;
+                tx.execute(&format!(
+                    "insert keywords {{ id: {}, row_id: {new_id}, path: {} }}",
+                    lin_str(&new_id.to_string()),
+                    lin_str(keyword),
+                ))?;
                 new_id
             }
         };
-        let link_id = self.counters.next_link();
-        insert_record(
-            &mut db,
-            "asset_keywords",
-            vec![
-                ("id".to_owned(), val_str(&format!("ak-{link_id}"))),
-                ("asset_id".to_owned(), Value::Int(asset_id)),
-                ("keyword_id".to_owned(), Value::Int(keyword_id)),
-                ("source".to_owned(), val_str("user")),
-            ],
-        )?;
+        tx.execute(&format!(
+            "insert asset_keywords {{ id: {}, asset_id: {asset_id}, keyword_id: {keyword_id}, source: \"user\" }}",
+            lin_str(&format!("ak-{asset_id}-{keyword_id}-user")),
+        ))?;
+        tx.commit()?;
         Ok(())
     }
 
     pub fn set_favorite(&mut self, asset_id: i64, favorite: bool) -> Result<(), CatalogError> {
+        self.ensure_writable()?;
         let id_str = asset_id.to_string();
         let mut db = self.lock_db();
         update_asset_fields(
@@ -810,11 +1197,47 @@ impl Catalog {
         )
     }
 
+    /// Sets `favorite` on multiple assets in one atomic `lin` transaction.
+    pub fn set_favorite_batch(&mut self, asset_ids: &[i64], favorite: bool) -> Result<usize, CatalogError> {
+        self.ensure_writable()?;
+        let unique_ids = unique_asset_ids(asset_ids);
+        if unique_ids.is_empty() {
+            return Ok(0);
+        }
+        let now = lin_str(&utc_now_iso());
+        let mut db = self.lock_db();
+        if db.store.is_disk_backed("assets") {
+            db.store.try_promote_disk_col("assets")?;
+        }
+        for &asset_id in &unique_ids {
+            let id_str = asset_id.to_string();
+            if db.store.get_by_id("assets", &id_str).is_none() {
+                return Err(CatalogError::Invalid(format!("asset {asset_id} not found")));
+            }
+        }
+        let mut tx = db.transaction()?;
+        for &asset_id in &unique_ids {
+            let id_str = asset_id.to_string();
+            tx.execute(&format!(
+                "update assets[id == {}] cas each {{ favorite: {favorite}, updated_at: {now} }}",
+                lin_str(&id_str)
+            ))?;
+        }
+        tx.commit()?;
+        Ok(unique_ids.len())
+    }
+
     /// Re-hashes the asset after its bytes changed (embedded metadata edits),
     /// so the catalog identity keeps matching the file on disk.
     pub fn refresh_content_hash(&mut self, asset_id: i64) -> Result<String, CatalogError> {
+        self.ensure_writable()?;
         let (root, rel_path) = self.asset_location(asset_id)?;
-        let hash = hash_path(&root.join(rel_path))?;
+        let path = root.join(rel_path);
+        let hash = hash_path(&path)?;
+        let bytes = fs::metadata(&path)
+            .map_err(|error| io_error("measure asset", &path, error))?
+            .len();
+        let bytes_cell = i64::try_from(bytes).unwrap_or(i64::MAX);
         let id_str = asset_id.to_string();
         let mut db = self.lock_db();
         update_asset_fields(
@@ -823,6 +1246,7 @@ impl Catalog {
             &id_str,
             vec![
                 ("content_hash".to_owned(), val_str(&hash)),
+                ("bytes".to_owned(), Value::Int(bytes_cell)),
                 ("updated_at".to_owned(), val_str(&utc_now_iso())),
             ],
         )?;
@@ -830,6 +1254,7 @@ impl Catalog {
     }
 
     pub fn set_content_hashes(&mut self, updates: &[(i64, String)]) -> Result<usize, CatalogError> {
+        self.ensure_writable()?;
         if updates.is_empty() {
             return Ok(0);
         }
@@ -851,6 +1276,7 @@ impl Catalog {
     }
 
     pub fn set_rating(&mut self, asset_id: i64, rating: Option<u8>) -> Result<(), CatalogError> {
+        self.ensure_writable()?;
         if let Some(rating) = rating
             && !(1..=5).contains(&rating)
         {
@@ -873,6 +1299,336 @@ impl Catalog {
         )
     }
 
+    /// Sets `rating` on multiple assets in one atomic `lin` transaction.
+    pub fn set_rating_batch(&mut self, asset_ids: &[i64], rating: Option<u8>) -> Result<usize, CatalogError> {
+        self.ensure_writable()?;
+        if let Some(rating) = rating
+            && !(1..=5).contains(&rating)
+        {
+            return Err(CatalogError::Invalid(format!("rating {rating} is outside 1..=5")));
+        }
+        let unique_ids = unique_asset_ids(asset_ids);
+        if unique_ids.is_empty() {
+            return Ok(0);
+        }
+        let rating_expr = match rating {
+            Some(r) => i64::from(r).to_string(),
+            None => "null".to_owned(),
+        };
+        let now = lin_str(&utc_now_iso());
+        let mut db = self.lock_db();
+        if db.store.is_disk_backed("assets") {
+            db.store.try_promote_disk_col("assets")?;
+        }
+        for &asset_id in &unique_ids {
+            let id_str = asset_id.to_string();
+            if db.store.get_by_id("assets", &id_str).is_none() {
+                return Err(CatalogError::Invalid(format!("asset {asset_id} not found")));
+            }
+        }
+        let mut tx = db.transaction()?;
+        for &asset_id in &unique_ids {
+            let id_str = asset_id.to_string();
+            tx.execute(&format!(
+                "update assets[id == {}] cas each {{ rating: {rating_expr}, updated_at: {now} }}",
+                lin_str(&id_str)
+            ))?;
+        }
+        tx.commit()?;
+        Ok(unique_ids.len())
+    }
+
+    /// Applies an editor's tag, rating, favorite, album and keyword changes in
+    /// one atomic `lin` transaction. All inputs are validated before any
+    /// mutation begins.
+    pub fn apply_tag_edit(
+        &mut self,
+        asset_id: i64,
+        edit: &AssetTagEdit,
+    ) -> Result<TagEditOutcome, CatalogError> {
+        self.ensure_writable()?;
+        if let Some(Some(year)) = edit.year
+            && !(1..=9999).contains(&year)
+        {
+            return Err(CatalogError::Invalid(format!("year {year} is outside 1..=9999")));
+        }
+        if let Some(Some(rating)) = edit.rating
+            && !(1..=5).contains(&rating)
+        {
+            return Err(CatalogError::Invalid(format!("rating {rating} is outside 1..=5")));
+        }
+        let add_album = match &edit.add_album {
+            Some(title) => {
+                let trimmed = title.trim();
+                if trimmed.is_empty() {
+                    return Err(CatalogError::Invalid("album title is empty".to_owned()));
+                }
+                Some(trimmed)
+            }
+            None => None,
+        };
+        let remove_album = match &edit.remove_album {
+            Some(title) => {
+                let trimmed = title.trim();
+                if trimmed.is_empty() {
+                    return Err(CatalogError::Invalid("album title is empty".to_owned()));
+                }
+                Some(trimmed)
+            }
+            None => None,
+        };
+        let add_keyword = match &edit.add_keyword {
+            Some(keyword) => {
+                let trimmed = keyword.trim();
+                if trimmed.is_empty() {
+                    return Err(CatalogError::Invalid("keyword is empty".to_owned()));
+                }
+                Some(trimmed)
+            }
+            None => None,
+        };
+        let remove_keyword = match &edit.remove_keyword {
+            Some(keyword) => {
+                let trimmed = keyword.trim();
+                if trimmed.is_empty() {
+                    return Err(CatalogError::Invalid("keyword is empty".to_owned()));
+                }
+                Some(trimmed)
+            }
+            None => None,
+        };
+
+        let id_str = asset_id.to_string();
+        let now = utc_now_iso();
+        let mut db = self.lock_db();
+        for col in ["assets", "albums", "album_assets", "keywords", "asset_keywords"] {
+            if db.store.is_disk_backed(col) {
+                db.store.try_promote_disk_col(col)?;
+            }
+        }
+        let asset = db
+            .store
+            .get_by_id("assets", &id_str)
+            .ok_or_else(|| CatalogError::Invalid(format!("asset {asset_id} not found")))?
+            .clone();
+        let previous_capture = cell_opt_str(asset.get("captured_local"))
+            .as_deref()
+            .and_then(|text| CaptureTime::parse(text, asset.get("tz_offset").and_then(Cell::as_int)));
+        let previous_year = previous_capture.as_ref().map(|c| c.local.year);
+
+        let mut field_assignments = vec![format!("updated_at: {}", lin_str(&now))];
+        let mut year_changed = false;
+        if let Some(year_opt) = edit.year {
+            let capture =
+                match year_opt {
+                    None => None,
+                    Some(year) => match previous_capture {
+                        Some(existing) => Some(existing.with_year(year).ok_or_else(|| {
+                            CatalogError::Invalid(format!("year {year} cannot be applied"))
+                        })?),
+                        None => Some(
+                            CaptureTime::parse(&format!("{year:04}-01-01"), Some(0))
+                                .ok_or_else(|| CatalogError::Invalid(format!("year {year} is not a date")))?,
+                        ),
+                    },
+                };
+            year_changed = year_opt != previous_year;
+            match capture {
+                Some(capture) => {
+                    field_assignments.push(format!("captured_at: {}", lin_str(&capture.utc_iso())));
+                    field_assignments.push(format!("captured_local: {}", lin_str(&capture.local_iso())));
+                    field_assignments.push(format!("tz_offset: {}", i64::from(capture.offset_seconds)));
+                    field_assignments.push(format!("local_date: {}", lin_str(&capture.local_date_iso())));
+                    field_assignments.push(format!("year: {}", i64::from(capture.local.year)));
+                    field_assignments.push(format!("month: {}", i64::from(capture.local.month)));
+                    field_assignments.push(format!("day: {}", i64::from(capture.local.day)));
+                }
+                None => {
+                    for col in [
+                        "captured_at",
+                        "captured_local",
+                        "tz_offset",
+                        "local_date",
+                        "year",
+                        "month",
+                        "day",
+                    ] {
+                        field_assignments.push(format!("{col}: null"));
+                    }
+                }
+            }
+        }
+        if let Some(city_opt) = &edit.city {
+            let trimmed = city_opt
+                .as_deref()
+                .map(str::trim)
+                .filter(|value| !value.is_empty());
+            match trimmed {
+                Some(city) => field_assignments.push(format!("city: {}", lin_str(city))),
+                None => field_assignments.push("city: null".to_owned()),
+            }
+        }
+        if let Some(favorite) = edit.favorite {
+            field_assignments.push(format!("favorite: {favorite}"));
+        }
+        if let Some(rating_opt) = edit.rating {
+            match rating_opt {
+                Some(rating) => field_assignments.push(format!("rating: {}", i64::from(rating))),
+                None => field_assignments.push("rating: null".to_owned()),
+            }
+        }
+
+        let mut add_album_plan: Option<(Option<i64>, &str)> = None;
+        if let Some(title) = add_album {
+            let existing_album_id = db.store.collection("albums").iter().find_map(|r| {
+                let row_title = r.get("title").and_then(Cell::text)?;
+                let row_folder = r.get("folder_path").and_then(Cell::text).unwrap_or("");
+                (row_title == title && row_folder.is_empty())
+                    .then(|| r.get("row_id").and_then(Cell::as_int))
+                    .flatten()
+            });
+            let already_linked = existing_album_id.is_some_and(|album_id| {
+                db.store.collection("album_assets").iter().any(|r| {
+                    r.get("asset_id").and_then(Cell::as_int) == Some(asset_id)
+                        && r.get("album_id").and_then(Cell::as_int) == Some(album_id)
+                })
+            });
+            if !already_linked {
+                add_album_plan = Some((existing_album_id, title));
+            }
+        }
+
+        let mut remove_album_ids = Vec::new();
+        let mut removed_flat = Vec::new();
+        let mut removed_hierarchical = Vec::new();
+        if let Some(title) = remove_album {
+            let linked_album_ids: HashSet<i64> = db
+                .store
+                .collection("album_assets")
+                .iter()
+                .filter(|r| r.get("asset_id").and_then(Cell::as_int) == Some(asset_id))
+                .filter_map(|r| r.get("album_id").and_then(Cell::as_int))
+                .collect();
+            for r in db.store.collection("albums") {
+                let Some(row_id) = r.get("row_id").and_then(Cell::as_int) else {
+                    continue;
+                };
+                if !linked_album_ids.contains(&row_id) {
+                    continue;
+                }
+                let Some(row_title) = r.get("title").and_then(Cell::text) else {
+                    continue;
+                };
+                if row_title == title {
+                    let folder_path = r.get("folder_path").and_then(Cell::text).unwrap_or("");
+                    remove_album_ids.push(row_id);
+                    removed_flat.push(row_title.to_owned());
+                    let path = if folder_path.is_empty() {
+                        format!("Albums/{row_title}")
+                    } else {
+                        format!("Albums/{folder_path}/{row_title}")
+                    };
+                    removed_hierarchical.push(path);
+                }
+            }
+        }
+
+        let mut add_keyword_plan: Option<(Option<i64>, &str)> = None;
+        if let Some(keyword) = add_keyword {
+            let existing_kw_id = db.store.collection("keywords").iter().find_map(|r| {
+                (r.get("path").and_then(Cell::text) == Some(keyword))
+                    .then(|| r.get("row_id").and_then(Cell::as_int))
+                    .flatten()
+            });
+            let already_linked = existing_kw_id.is_some_and(|kw_id| {
+                db.store.collection("asset_keywords").iter().any(|r| {
+                    r.get("asset_id").and_then(Cell::as_int) == Some(asset_id)
+                        && r.get("keyword_id").and_then(Cell::as_int) == Some(kw_id)
+                })
+            });
+            if !already_linked {
+                add_keyword_plan = Some((existing_kw_id, keyword));
+            }
+        }
+
+        let mut remove_keyword_id = None;
+        if let Some(keyword) = remove_keyword
+            && let Some(kw_id) = db.store.collection("keywords").iter().find_map(|r| {
+                (r.get("path").and_then(Cell::text) == Some(keyword))
+                    .then(|| r.get("row_id").and_then(Cell::as_int))
+                    .flatten()
+            })
+            && db.store.collection("asset_keywords").iter().any(|r| {
+                r.get("asset_id").and_then(Cell::as_int) == Some(asset_id)
+                    && r.get("keyword_id").and_then(Cell::as_int) == Some(kw_id)
+            })
+        {
+            remove_keyword_id = Some(kw_id);
+            removed_flat.push(keyword.to_owned());
+            removed_hierarchical.push(format!("Keywords/{keyword}"));
+        }
+
+        let mut tx = db.transaction()?;
+        tx.execute(&format!(
+            "update assets[id == {}] cas each {{ {} }}",
+            lin_str(&id_str),
+            field_assignments.join(", ")
+        ))?;
+        if let Some((existing_album_id, title)) = add_album_plan {
+            let album_id = match existing_album_id {
+                Some(id) => id,
+                None => {
+                    let new_id = self.counters.next_album();
+                    tx.execute(&format!(
+                        "insert albums {{ id: {}, row_id: {new_id}, title: {}, folder_path: \"\" }}",
+                        lin_str(&new_id.to_string()),
+                        lin_str(title),
+                    ))?;
+                    new_id
+                }
+            };
+            tx.execute(&format!(
+                "insert album_assets {{ id: {}, album_id: {album_id}, asset_id: {asset_id}, source: \"user\" }}",
+                lin_str(&format!("aa-{album_id}-{asset_id}")),
+            ))?;
+        }
+        for album_id in remove_album_ids {
+            tx.execute(&format!(
+                "delete album_assets[asset_id == {asset_id} and album_id == {album_id}] cas each"
+            ))?;
+        }
+        if let Some((existing_kw_id, keyword)) = add_keyword_plan {
+            let kw_id = match existing_kw_id {
+                Some(id) => id,
+                None => {
+                    let new_id = self.counters.next_keyword();
+                    tx.execute(&format!(
+                        "insert keywords {{ id: {}, row_id: {new_id}, path: {} }}",
+                        lin_str(&new_id.to_string()),
+                        lin_str(keyword),
+                    ))?;
+                    new_id
+                }
+            };
+            tx.execute(&format!(
+                "insert asset_keywords {{ id: {}, asset_id: {asset_id}, keyword_id: {kw_id}, source: \"user\" }}",
+                lin_str(&format!("ak-{asset_id}-{kw_id}-user")),
+            ))?;
+        }
+        if let Some(kw_id) = remove_keyword_id {
+            tx.execute(&format!(
+                "delete asset_keywords[asset_id == {asset_id} and keyword_id == {kw_id}] cas each"
+            ))?;
+        }
+        tx.commit()?;
+
+        Ok(TagEditOutcome {
+            year_changed,
+            removed_flat,
+            removed_hierarchical,
+        })
+    }
+
     /// Removes one asset and every relation that points at it.
     ///
     /// Deletes the `assets` row plus all rows for that asset in `album_assets`,
@@ -882,6 +1638,7 @@ impl Catalog {
     ///
     /// Returns `Ok(false)` when no asset with `asset_id` exists.
     pub fn remove_asset(&mut self, asset_id: i64) -> Result<bool, CatalogError> {
+        self.ensure_writable()?;
         let mut db = self.lock_db();
         for col in [
             "assets",
@@ -903,8 +1660,7 @@ impl Catalog {
         if db.store.get_by_id("assets", &id_str).is_none() {
             return Ok(false);
         }
-        db.execute(&format!("delete assets[id == {}] cas each", lin_str(&id_str)))?;
-        for table in [
+        let tables_to_delete: Vec<&str> = [
             "album_assets",
             "asset_keywords",
             "asset_persons",
@@ -914,17 +1670,83 @@ impl Catalog {
             "gradient_features",
             "phash_features",
             "rank_features",
-        ] {
-            let has_links = db
-                .store
+        ]
+        .into_iter()
+        .filter(|table| {
+            db.store
                 .collection(table)
                 .iter()
-                .any(|row| row.get("asset_id").and_then(Cell::as_int) == Some(asset_id));
-            if has_links {
-                db.execute(&format!("delete {table}[asset_id == {asset_id}] cas each"))?;
+                .any(|row| row.get("asset_id").and_then(Cell::as_int) == Some(asset_id))
+        })
+        .collect();
+        let mut tx = db.transaction()?;
+        tx.execute(&format!("delete assets[id == {}] cas each", lin_str(&id_str)))?;
+        for table in tables_to_delete {
+            tx.execute(&format!("delete {table}[asset_id == {asset_id}] cas each"))?;
+        }
+        tx.commit()?;
+        Ok(true)
+    }
+
+    /// Removes albums, keywords and persons that are no longer referenced by any
+    /// asset link table, in one atomic `lin` transaction.
+    pub fn prune_orphans(&mut self) -> Result<OrphanPruneStats, CatalogError> {
+        self.ensure_writable()?;
+        let mut db = self.lock_db();
+        for col in [
+            "albums",
+            "album_assets",
+            "keywords",
+            "asset_keywords",
+            "persons",
+            "asset_persons",
+        ] {
+            if db.store.is_disk_backed(col) {
+                db.store.try_promote_disk_col(col)?;
             }
         }
-        Ok(true)
+        let collect_orphans = |table: &str, link_table: &str, fk: &str| -> Vec<String> {
+            let referenced: HashSet<i64> = db
+                .store
+                .collection(link_table)
+                .iter()
+                .filter_map(|row| row.get(fk).and_then(Cell::as_int))
+                .collect();
+            db.store
+                .collection(table)
+                .iter()
+                .filter_map(|row| {
+                    let row_id = row.get("row_id").and_then(Cell::as_int)?;
+                    if referenced.contains(&row_id) {
+                        return None;
+                    }
+                    row.get("id").and_then(Cell::text).map(str::to_owned)
+                })
+                .collect()
+        };
+        let orphan_albums = collect_orphans("albums", "album_assets", "album_id");
+        let orphan_keywords = collect_orphans("keywords", "asset_keywords", "keyword_id");
+        let orphan_persons = collect_orphans("persons", "asset_persons", "person_id");
+        let stats = OrphanPruneStats {
+            albums: orphan_albums.len(),
+            keywords: orphan_keywords.len(),
+            persons: orphan_persons.len(),
+        };
+        if stats.albums == 0 && stats.keywords == 0 && stats.persons == 0 {
+            return Ok(stats);
+        }
+        let mut tx = db.transaction()?;
+        for id in &orphan_albums {
+            tx.execute(&format!("delete albums[id == {}] cas each", lin_str(id)))?;
+        }
+        for id in &orphan_keywords {
+            tx.execute(&format!("delete keywords[id == {}] cas each", lin_str(id)))?;
+        }
+        for id in &orphan_persons {
+            tx.execute(&format!("delete persons[id == {}] cas each", lin_str(id)))?;
+        }
+        tx.commit()?;
+        Ok(stats)
     }
 
     /// Exports a portable snapshot backup file to `target`.
@@ -939,6 +1761,7 @@ impl Catalog {
     /// removed albums, keywords and people disappear, while `source = 'user'`
     /// rows survive.
     pub fn apply(&mut self, root_id: i64, drafts: &[AssetDraft]) -> Result<ApplyStats, CatalogError> {
+        self.ensure_writable()?;
         if drafts.is_empty() {
             return Ok(ApplyStats::default());
         }
@@ -1012,9 +1835,22 @@ impl Catalog {
         let mut existing_kw_links: HashSet<(i64, i64)> = HashSet::new();
         let mut existing_person_links: HashSet<(i64, i64)> = HashSet::new();
 
+        // Deduplicate by uuid within one batch (last write wins) so a single apply()
+        // cannot emit duplicate asset, link, or sidecar IDs.
+        let mut last_by_uuid: HashMap<&str, usize> = HashMap::with_capacity(drafts.len());
+        for (idx, draft) in drafts.iter().enumerate() {
+            last_by_uuid.insert(draft.uuid.as_str(), idx);
+        }
+        let drafts: Vec<&AssetDraft> = drafts
+            .iter()
+            .enumerate()
+            .filter(|(idx, draft)| last_by_uuid.get(draft.uuid.as_str()) == Some(idx))
+            .map(|(_, draft)| draft)
+            .collect();
+
         // Check if any draft updates an existing asset; if so, remove old apple links/rows.
         let mut update_ids: HashSet<i64> = HashSet::new();
-        for draft in drafts {
+        for draft in &drafts {
             if let Some(&id) = existing_assets.get(&draft.uuid) {
                 update_ids.insert(id);
             }
@@ -1024,6 +1860,7 @@ impl Catalog {
                 .store
                 .collection("album_assets")
                 .iter()
+                .filter(|r| r.get("source").and_then(Cell::text) != Some("user"))
                 .filter_map(|r| r.get("asset_id").and_then(Cell::as_int))
                 .collect();
             let has_ak: HashSet<i64> = db
@@ -1051,7 +1888,9 @@ impl Catalog {
                 let id_str = id.to_string();
                 db.execute(&format!("delete assets[id == {}] cas each", lin_str(&id_str)))?;
                 if has_aa.contains(&id) {
-                    db.execute(&format!("delete album_assets[asset_id == {id}] cas each"))?;
+                    db.execute(&format!(
+                        "delete album_assets[asset_id == {id} and source != \"user\"] cas each"
+                    ))?;
                 }
                 if has_ak.contains(&id) {
                     db.execute(&format!(
@@ -1065,6 +1904,15 @@ impl Catalog {
                 }
                 if has_sc.contains(&id) {
                     db.execute(&format!("delete sidecars[asset_id == {id}] cas each"))?;
+                }
+            }
+            for row in db.store.collection("album_assets") {
+                if let (Some(alb), Some(a)) = (
+                    row.get("album_id").and_then(Cell::as_int),
+                    row.get("asset_id").and_then(Cell::as_int),
+                ) && update_ids.contains(&a)
+                {
+                    existing_album_links.insert((alb, a));
                 }
             }
             for row in db.store.collection("asset_keywords") {
@@ -1136,7 +1984,7 @@ impl Catalog {
             .map(str::to_owned)
             .collect::<Vec<_>>()
             .into();
-        let album_asset_cols: Arc<[String]> = ["id", "album_id", "asset_id"]
+        let album_asset_cols: Arc<[String]> = ["id", "album_id", "asset_id", "source"]
             .into_iter()
             .map(str::to_owned)
             .collect::<Vec<_>>()
@@ -1284,11 +2132,11 @@ impl Catalog {
                     id
                 };
                 if existing_album_links.insert((album_id, asset_id)) {
-                    let link_id = self.counters.next_link();
                     album_assets_batch.push_cells([
-                        Cell::from_text(format!("aa-{link_id}")),
+                        Cell::from_text(format!("aa-{album_id}-{asset_id}")),
                         Cell::Int(album_id),
                         Cell::Int(asset_id),
+                        apple_cell.clone(),
                     ]);
                 }
             }
@@ -1307,9 +2155,8 @@ impl Catalog {
                     id
                 };
                 if existing_kw_links.insert((asset_id, kw_id)) {
-                    let link_id = self.counters.next_link();
                     asset_kw_batch.push_cells([
-                        Cell::from_text(format!("ak-{link_id}")),
+                        Cell::from_text(format!("ak-{asset_id}-{kw_id}-apple")),
                         Cell::Int(asset_id),
                         Cell::Int(kw_id),
                         apple_cell.clone(),
@@ -1339,9 +2186,8 @@ impl Catalog {
                     id
                 };
                 if existing_person_links.insert((asset_id, person_id)) {
-                    let link_id = self.counters.next_link();
                     asset_person_batch.push_cells([
-                        Cell::from_text(format!("ap-{link_id}")),
+                        Cell::from_text(format!("ap-{asset_id}-{person_id}-apple")),
                         Cell::Int(asset_id),
                         Cell::Int(person_id),
                         apple_cell.clone(),
@@ -1408,13 +2254,15 @@ fn val_null() -> Value {
     Value::Name("null".to_owned())
 }
 
-fn insert_record(db: &mut Db, collection: &str, fields: Vec<(String, Value)>) -> Result<(), CatalogError> {
-    db.run_stmt(Stmt::Insert {
-        collection: collection.to_owned(),
-        records: vec![Record { fields }],
-        edges: Vec::new(),
-    })?;
-    Ok(())
+fn unique_asset_ids(asset_ids: &[i64]) -> Vec<i64> {
+    let mut seen = HashSet::with_capacity(asset_ids.len());
+    let mut out = Vec::with_capacity(asset_ids.len());
+    for &id in asset_ids {
+        if seen.insert(id) {
+            out.push(id);
+        }
+    }
+    out
 }
 
 pub(crate) fn update_asset_fields(

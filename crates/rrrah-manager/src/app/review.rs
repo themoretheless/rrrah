@@ -327,21 +327,17 @@ impl ManagerApp {
     }
 
     pub(crate) fn delete_smaller_duplicate(&mut self) {
-        let target_id = if let Some(pair) = self.active_review().and_then(DuplicateReview::current_pair) {
-            let quality = |a: &rrrah_catalog::AssetRecord| {
-                (
-                    u64::from(a.width.unwrap_or(0)) * u64::from(a.height.unwrap_or(0)),
-                    a.bytes.unwrap_or(0),
-                )
-            };
-            Some(if quality(&pair.left) < quality(&pair.right) {
-                pair.left.id
-            } else {
-                pair.right.id
+        if !self.ensure_writable_ui() {
+            return;
+        }
+        let target_id = self.active_review().and_then(|review| {
+            let side = review.smaller_side()?;
+            let pair = review.current_pair()?;
+            Some(match side {
+                Side::Left => pair.left.id,
+                Side::Right => pair.right.id,
             })
-        } else {
-            None
-        };
+        });
         let trash = self.trash.as_ref();
         let changed = match &mut self.mode {
             Mode::Duplicates(review) => review.delete_smaller(&mut self.catalog, trash),
@@ -358,6 +354,9 @@ impl ManagerApp {
     }
 
     pub(crate) fn delete_duplicate_side(&mut self, side: Side) {
+        if !self.ensure_writable_ui() {
+            return;
+        }
         let target_id = self
             .active_review()
             .and_then(DuplicateReview::current_pair)
@@ -394,7 +393,7 @@ impl ManagerApp {
                 }
             }
         }
-        if let Err(error) = self.state.reload(&self.catalog) {
+        if let Err(error) = self.state.reload_cached_only(&self.catalog) {
             log::warn!("catalog reload after duplicate deletion failed: {error:#}");
         }
         if matches!(self.mode, Mode::Browse) && self.state.is_lane_view() {
@@ -416,6 +415,14 @@ impl ManagerApp {
         &mut self,
         trigger_similar: Option<(SimilarSearchOptions, bool)>,
     ) {
+        if self.catalog.is_read_only() {
+            self.pending_visual_hashes.clear();
+            self.pending_local_features.clear();
+            self.pending_gradient_features.clear();
+            self.pending_phash_features.clear();
+            self.pending_rank_features.clear();
+            return;
+        }
         let visual = std::mem::take(&mut self.pending_visual_hashes);
         let local = std::mem::take(&mut self.pending_local_features);
         let gradients = std::mem::take(&mut self.pending_gradient_features);
@@ -433,6 +440,14 @@ impl ManagerApp {
     }
 
     pub(crate) fn flush_visual_hashes_sync_on_exit(&mut self) {
+        if self.catalog.is_read_only() {
+            self.pending_visual_hashes.clear();
+            self.pending_local_features.clear();
+            self.pending_gradient_features.clear();
+            self.pending_phash_features.clear();
+            self.pending_rank_features.clear();
+            return;
+        }
         if !self.pending_visual_hashes.is_empty() {
             let batch = std::mem::take(&mut self.pending_visual_hashes);
             if let Err(error) = self.catalog.upsert_visual_hashes(&batch) {
@@ -541,6 +556,9 @@ impl ManagerApp {
                 groups,
                 roots,
             } => {
+                if seq < self.jobs.latest_dup_seq() {
+                    return;
+                }
                 let is_pending = self.pending_review_dup_seq == Some(seq);
                 if is_pending {
                     self.pending_review_dup_seq = None;
@@ -586,6 +604,9 @@ impl ManagerApp {
                 groups,
                 roots,
             } => {
+                if seq < self.jobs.latest_cluster_seq() {
+                    return;
+                }
                 let is_pending = self.pending_review_sim_seq == Some(seq);
                 if is_final {
                     if is_pending {
@@ -600,7 +621,9 @@ impl ManagerApp {
                 }
                 match groups {
                     Ok(groups) => {
-                        self.state.apply_similar_groups(options, groups.clone());
+                        if options == self.similar_options() {
+                            self.state.apply_similar_groups(options, groups.clone());
+                        }
                         if let SimilarTarget::OpenReview { jump_to_group } = target
                             && is_pending
                             && (is_final || !groups.is_empty())
@@ -655,7 +678,7 @@ impl ManagerApp {
                         if switch_filter && matches!(self.mode, Mode::Browse) {
                             let filter = state::Filter::Root(outcome.report.root_id);
                             let reload_res = if self.state.filter == filter {
-                                self.state.reload(&self.catalog)
+                                self.state.reload_cached_only(&self.catalog)
                             } else {
                                 self.lane_review = None;
                                 self.state.set_filter(filter, &self.catalog)
@@ -665,9 +688,10 @@ impl ManagerApp {
                                 self.refresh_busy_status();
                                 return;
                             }
-                        } else if let Err(error) = self.state.reload(&self.catalog) {
+                        } else if let Err(error) = self.state.reload_cached_only(&self.catalog) {
                             log::warn!("catalog reload after folder scan failed: {error:#}");
                         }
+                        self.thumb_failed.clear();
                         if matches!(self.mode, Mode::Browse) && self.state.is_lane_view() {
                             self.rebuild_lane_review();
                         }
@@ -704,26 +728,46 @@ impl ManagerApp {
                     log::warn!("visual batch upsert failed: {error}");
                 }
             }
-            JobResult::EditorSaved { filename, result } => {
-                self.editor_saving = false;
+            JobResult::EditorSaved {
+                save_seq,
+                asset_id,
+                filename,
+                result,
+            } => {
+                let matches_current_save = self.saving_editor == Some((save_seq, asset_id));
+                if matches_current_save {
+                    self.editor_saving = false;
+                    self.saving_editor = None;
+                }
                 match result {
                     Ok(()) => {
-                        if let Err(error) = self.state.reload(&self.catalog) {
+                        if let Err(error) = self.state.reload_cached_only(&self.catalog) {
                             log::warn!("catalog reload after edit failed: {error:#}");
                         }
                         self.state.message = format!(
                             "SAVED TAGS FOR {}",
                             self.state
                                 .selected_asset()
+                                .filter(|asset| asset.id == asset_id)
                                 .and_then(|asset| asset.original_filename.clone())
                                 .unwrap_or(filename)
                         );
-                        self.mode = Mode::Browse;
+                        if matches_current_save
+                            && matches!(&self.mode, Mode::Edit(editor) if editor.asset_id == asset_id)
+                        {
+                            self.mode = Mode::Browse;
+                        }
                         let _ = self.jobs.submit_duplicates(false, DuplicateTarget::CacheOnly);
                     }
                     Err(error) => {
-                        if let Mode::Edit(editor) = &mut self.mode {
-                            editor.error = Some(format!("SAVE FAILED: {error}"));
+                        let msg = format!("SAVE FAILED: {error}");
+                        if matches_current_save
+                            && let Mode::Edit(editor) = &mut self.mode
+                            && editor.asset_id == asset_id
+                        {
+                            editor.error = Some(msg);
+                        } else {
+                            self.state.message = msg;
                         }
                     }
                 }
