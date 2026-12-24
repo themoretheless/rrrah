@@ -96,7 +96,10 @@ fn inflate_zip_with_progress(
     request: &DecodeRequest,
     mut progress: impl FnMut(u64, u64),
 ) -> Result<(), RasterDecodeError> {
-    let _decoder_credit = reserve(request, rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES as usize)?;
+    let _decoder_credit = reserve(
+        request,
+        rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES as usize,
+    )?;
     let mut decoder = flate2::Decompress::new(true);
     let mut chunk = [0u8; 65536];
     loop {
@@ -675,7 +678,7 @@ mod tests {
                 1 => planes + output,
                 2 | 3 => {
                     planes
-                        + rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES.max(output).max(
+                        + rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES.max(output).max(
                             if compression == 3 && depth == 32 {
                                 width * 4
                             } else {
@@ -948,7 +951,7 @@ mod tests {
     #[test]
     fn zip_decoder_state_is_admitted_before_inflate_and_released_before_output() {
         let bytes = include_bytes!("../../../tests/fixtures/raster/composite-1-2.psd");
-        let decoder_bytes = rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES;
+        let decoder_bytes = rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES;
         let baseline = decode(bytes, &DecodeRequest::new("zip.psd")).unwrap();
         let depth = u64::from(u16::from_be_bytes([bytes[22], bytes[23]]) / 8);
         let channels = u64::from(u16::from_be_bytes([bytes[12], bytes[13]]));
@@ -1012,7 +1015,7 @@ mod tests {
             panic!()
         };
         assert_eq!(values.as_slice(), [7, 13, 19, 255, 11, 17, 23, 255]);
-        let decoder_bytes = rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES;
+        let decoder_bytes = rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES;
         let budget = rrrah_core::MemoryBudget::new(6 + decoder_bytes);
         let generation = Arc::new(std::sync::atomic::AtomicU64::new(0));
         request.memory_budget = Some(budget.clone());

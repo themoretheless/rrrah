@@ -9,7 +9,7 @@ use std::{fs::File, io::Read};
 use crate::{DecodeError, DecodeRequest};
 
 /// Retry interrupted reads while observing cancellation between every I/O call.
-pub(crate) fn read_checked(
+pub fn read_checked(
     reader: &mut impl Read,
     request: &DecodeRequest,
     output: &mut [u8],
@@ -17,7 +17,7 @@ pub(crate) fn read_checked(
     loop {
         request.check_cancelled()?;
         match reader.read(output) {
-            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
             result => {
                 request.check_cancelled()?;
                 return result.map_err(|source| DecodeError::Io {
@@ -29,7 +29,7 @@ pub(crate) fn read_checked(
     }
 }
 
-pub(crate) fn read_exact_checked(
+pub fn read_exact_checked(
     reader: &mut impl Read,
     request: &DecodeRequest,
     mut output: &mut [u8],
@@ -91,6 +91,7 @@ fn read_legacy_stream(
     let mut data = Vec::new();
     data.try_reserve_exact(capacity)
         .map_err(|_| DecodeError::InputAllocation { bytes: capacity })?;
+    #[allow(clippy::large_stack_arrays)]
     let mut scratch = [0u8; 64 * 1024];
     loop {
         let probe =

@@ -7,7 +7,6 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use directories::ProjectDirs;
 use rrrah_catalog::{
     AssetFilter, Catalog, FileSource, ImportRequest, LinkPolicy, SortOrder, TagPolicy,
     snapshot::{self, LinkStrategy, SnapshotRequest},
@@ -42,12 +41,12 @@ pub struct BackupCommand {
     pub copy: bool,
 }
 
-/// `~/Library/Application Support/org.rrrah.rrrah/catalog.sqlite` (or the
+/// `~/Library/Application Support/org.rrrah.rrrah/catalog.lin` (or the
 /// platform equivalent). Kept out of the cache directory on purpose: losing a
 /// cache is harmless, losing the catalog is not.
 #[must_use]
 pub fn default_catalog_path() -> Option<PathBuf> {
-    ProjectDirs::from("org", "rrrah", "rrrah").map(|dirs| dirs.data_dir().join("catalog.sqlite"))
+    rrrah_manager::default_catalog_path()
 }
 
 pub fn resolve_catalog_path(explicit: Option<PathBuf>) -> Result<PathBuf> {
@@ -228,40 +227,6 @@ fn facet_json(values: &[rrrah_catalog::FacetValue]) -> Vec<serde_json::Value> {
         .collect()
 }
 
-/// Path of the catalog browser binary that ships next to this executable.
-#[must_use]
-pub fn manager_binary_path(current_exe: &Path) -> PathBuf {
-    current_exe.with_file_name(if cfg!(windows) {
-        "rrrah-manager.exe"
-    } else {
-        "rrrah-manager"
-    })
-}
-
-/// Starts the catalog browser window. The manager is a separate binary in the
-/// same workspace so the viewer's event loop and GPU state stay untouched.
-pub fn launch_manager(catalog: Option<PathBuf>) -> Result<()> {
-    let executable = std::env::current_exe().context("locate the running rrrah binary")?;
-    let manager = manager_binary_path(&executable);
-    if !manager.is_file() {
-        bail!(
-            "{} is missing; build it with `cargo build -p rrrah-manager`",
-            manager.display()
-        );
-    }
-    let mut command = std::process::Command::new(&manager);
-    if let Some(catalog) = catalog {
-        command.arg("--catalog").arg(catalog);
-    }
-    let status = command
-        .status()
-        .with_context(|| format!("launch {}", manager.display()))?;
-    if !status.success() {
-        bail!("{} exited with {status}", manager.display());
-    }
-    Ok(())
-}
-
 pub fn ensure_library(path: &Path) -> Result<()> {
     if path.exists() && !path.is_dir() {
         bail!("library root is not a directory: {}", path.display());
@@ -352,16 +317,12 @@ mod tests {
     }
 
     #[test]
-    fn manager_binary_sits_next_to_the_viewer() {
-        let path = manager_binary_path(Path::new("/opt/rrrah/bin/rrrah"));
-        assert_eq!(
-            path,
-            PathBuf::from(if cfg!(windows) {
-                "/opt/rrrah/bin/rrrah-manager.exe"
-            } else {
-                "/opt/rrrah/bin/rrrah-manager"
-            })
-        );
+    fn default_catalog_path_matches_manager_lin_path() {
+        let path = default_catalog_path();
+        assert_eq!(path, rrrah_manager::default_catalog_path());
+        if let Some(path) = path {
+            assert_eq!(path.file_name().and_then(|n| n.to_str()), Some("catalog.lin"));
+        }
     }
 
     #[test]
@@ -427,14 +388,6 @@ mod tests {
         .unwrap_err()
         .to_string();
         assert!(error.contains("at least 1"), "{error}");
-    }
-
-    #[test]
-    fn launch_reports_a_missing_manager_binary() {
-        let error = launch_manager(Some(PathBuf::from("/nonexistent/catalog.sqlite")))
-            .unwrap_err()
-            .to_string();
-        assert!(error.contains("cargo build -p rrrah-manager"), "{error}");
     }
 
     #[test]

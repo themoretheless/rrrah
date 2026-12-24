@@ -12,6 +12,7 @@ fn codec_error(error: StlSwapError) -> SwapPayloadError {
 #[derive(Clone)]
 pub(crate) struct ModelPayload(pub(crate) DecodedModel);
 impl ModelPayload {
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn from_model(model: DecodedModel) -> Option<Self> {
         Some(Self(model))
     }

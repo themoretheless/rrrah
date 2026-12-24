@@ -385,7 +385,7 @@ pub fn decode(b: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, Raster
             let at = pixel_at(index);
             for c in 0..f.channels {
                 let bits = u16::from_le_bytes(primary[at + c * 2..at + c * 2 + 2].try_into().unwrap());
-                out[index * 4 + c] = rrrah_scientific::sample::half_to_f32(bits);
+                out[index * 4 + c] = rrrah_decode_common::sample::half_to_f32(bits);
             }
             if f.channels < 4 {
                 out[index * 4 + 3] = 1.0;

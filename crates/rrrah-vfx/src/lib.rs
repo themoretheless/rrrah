@@ -10,7 +10,7 @@
     clippy::too_many_arguments
 )]
 
-pub use rrrah_raw::{
+pub use rrrah_decode_common::{
     DecodeError, DecodeRequest, GenerationToken, RlaAlphaMode, RlaColorSpace, RlaFloatByteOrder,
     RpfRasterInterpretation, bounded_io,
 };

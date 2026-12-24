@@ -111,6 +111,38 @@ impl ApplicationHandler for ManagerApp {
                 self.request_redraw();
             }
             WindowEvent::RedrawRequested => self.render(),
+            other => self.handle_input_event(&other),
+        }
+    }
+
+    fn user_event(&mut self, _event_loop: &ActiveEventLoop, _event: ()) {
+        let visual_changed = self.drain_visual_hashes();
+        let jobs_changed = self.drain_background_jobs();
+        if visual_changed || jobs_changed {
+            self.request_redraw();
+        }
+    }
+
+    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        if self.cli.frames > 0 && self.frames >= self.cli.frames {
+            event_loop.exit();
+            return;
+        }
+        let visual_changed = self.drain_visual_hashes();
+        let jobs_changed = self.drain_background_jobs();
+        event_loop.set_control_flow(ControlFlow::Wait);
+        // Thumbnails, split-screen previews, and background catalog jobs push
+        // wakeup events directly through `EventLoopProxy`; only redraw when
+        // new state arrived or explicit `--frames` capture requires more frames.
+        if visual_changed || jobs_changed || (self.cli.frames > 0 && self.frames < self.cli.frames) {
+            self.request_redraw();
+        }
+    }
+}
+
+impl ManagerApp {
+    pub(crate) fn handle_input_event(&mut self, event: &WindowEvent) {
+        match event {
             WindowEvent::CursorMoved { position, .. } => {
                 let scale = self.scale_factor.max(1.0);
                 self.cursor = [position.x as f32 / scale, position.y as f32 / scale];
@@ -186,7 +218,7 @@ impl ApplicationHandler for ManagerApp {
             WindowEvent::MouseWheel { delta, .. } => {
                 let scale = self.scale_factor.max(1.0);
                 let (delta_y, vertical) = match delta {
-                    MouseScrollDelta::LineDelta(_, y) => (y * 90.0, y != 0.0),
+                    MouseScrollDelta::LineDelta(_, y) => (y * 90.0, *y != 0.0),
                     MouseScrollDelta::PixelDelta(position) => (position.y as f32 / scale, position.y != 0.0),
                 };
                 self.handle_wheel(delta_y, vertical);
@@ -208,7 +240,7 @@ impl ApplicationHandler for ManagerApp {
                 self.request_redraw();
             }
             WindowEvent::DroppedFile(path) => {
-                self.add_folder_from_path(path);
+                self.add_folder_from_path(path.clone());
                 self.request_redraw();
             }
             WindowEvent::KeyboardInput { event, .. } => {
@@ -222,28 +254,26 @@ impl ApplicationHandler for ManagerApp {
         }
     }
 
-    fn user_event(&mut self, _event_loop: &ActiveEventLoop, _event: ()) {
-        let visual_changed = self.drain_visual_hashes();
-        let jobs_changed = self.drain_background_jobs();
-        if visual_changed || jobs_changed {
-            self.request_redraw();
+    pub(crate) fn start_background_tasks(&mut self, startup_folders: Vec<PathBuf>) {
+        let read_only = self.catalog.is_read_only();
+        if !startup_folders.is_empty() && !read_only {
+            self.busy_folder = Some("SCANNING STARTUP FOLDERS...".to_owned());
+            for folder in startup_folders {
+                self.jobs.scan_folder(folder, true);
+            }
         }
-    }
-
-    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
-        if self.cli.frames > 0 && self.frames >= self.cli.frames {
-            event_loop.exit();
-            return;
+        let sim_opts = self.similar_options();
+        self.busy_duplicates = true;
+        self.busy_similar = Some("COMPUTING SIMILAR...".to_owned());
+        self.busy_similar_options = Some(sim_opts);
+        self.refresh_busy_status();
+        let _ = self
+            .jobs
+            .submit_duplicates(!read_only, DuplicateTarget::CacheOnly);
+        if !read_only {
+            self.jobs.discover_missing_visual();
         }
-        let visual_changed = self.drain_visual_hashes();
-        let jobs_changed = self.drain_background_jobs();
-        event_loop.set_control_flow(ControlFlow::Wait);
-        // Thumbnails, split-screen previews, and background catalog jobs push
-        // wakeup events directly through `EventLoopProxy`; only redraw when
-        // new state arrived or explicit `--frames` capture requires more frames.
-        if visual_changed || jobs_changed || (self.cli.frames > 0 && self.frames < self.cli.frames) {
-            self.request_redraw();
-        }
+        let _ = self.jobs.submit_similar(sim_opts, SimilarTarget::CacheOnly);
     }
 }
 
@@ -269,22 +299,7 @@ pub(crate) fn run_window(
         .unwrap_or_default();
     app.apply_persisted_settings(loaded_settings, settings_path, catalog_path);
     let read_only = app.catalog.is_read_only();
-    if !startup_folders.is_empty() && !read_only {
-        app.busy_folder = Some("SCANNING STARTUP FOLDERS...".to_owned());
-        for folder in startup_folders {
-            app.jobs.scan_folder(folder, true);
-        }
-    }
-    let sim_opts = app.similar_options();
-    app.busy_duplicates = true;
-    app.busy_similar = Some("COMPUTING SIMILAR...".to_owned());
-    app.busy_similar_options = Some(sim_opts);
-    app.refresh_busy_status();
-    let _ = app.jobs.submit_duplicates(!read_only, DuplicateTarget::CacheOnly);
-    if !read_only {
-        app.jobs.discover_missing_visual();
-    }
-    let _ = app.jobs.submit_similar(sim_opts, SimilarTarget::CacheOnly);
+    app.start_background_tasks(startup_folders);
     let res = event_loop.run_app(&mut app).context("run library window");
     if !read_only {
         app.flush_visual_hashes_sync_on_exit();

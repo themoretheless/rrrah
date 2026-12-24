@@ -6,7 +6,7 @@ fn next_raster(
 ) -> (
     u64,
     DecodedRaster,
-    Option<rrrah_cache::CacheLease<DecodedRaster>>,
+    Option<rrrah_cache::CacheLease<asset_cache::UnifiedAsset>>,
     Option<rrrah_swap::SwapStore>,
 ) {
     let deadline = Instant::now() + Duration::from_secs(10);
@@ -87,19 +87,15 @@ fn real_worker_app_with_resources(
     let loader = ForegroundLoader::new(
         Some(cache_root),
         false,
-        rrrah_cache::CacheLimits::bytes(0),
+        raster_limits,
         sender,
         wake,
         Arc::clone(&app.foreground_loader.decode_gate),
         Arc::clone(&app.foreground_loader.telemetry),
-        None,
         Some(swap),
-        None,
         rrrah_cache::CacheLimits::bytes(0),
         0,
         Some(root.clone()),
-        raster_limits,
-        rrrah_cache::CacheLimits::bytes(0),
         window,
         UntaggedColor::Srgb.into(),
     )

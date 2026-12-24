@@ -1089,7 +1089,7 @@ mod tests {
             Err(RasterDecodeError::Source(crate::DecodeError::Memory(_)))
         ));
         assert_eq!(denied.used(), 0);
-        let budget = rrrah_core::MemoryBudget::new(32768 + rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES);
+        let budget = rrrah_core::MemoryBudget::new(32768 + rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES);
         request.memory_budget = Some(budget.clone());
         let output = decode(&bytes, &request).unwrap();
         assert!(matches!(

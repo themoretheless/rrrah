@@ -21,13 +21,26 @@ use winit::event_loop::EventLoopProxy;
 use crate::edit::Editor;
 
 /// Event-loop wakeup handle shared with worker threads. No-op in headless tests.
-#[derive(Debug, Clone, Default)]
-pub struct Wakeup(Option<EventLoopProxy<()>>);
+#[derive(Clone, Default)]
+pub struct Wakeup(Option<Arc<dyn Fn() + Send + Sync>>);
+
+impl std::fmt::Debug for Wakeup {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("Wakeup").field(&self.0.is_some()).finish()
+    }
+}
 
 impl Wakeup {
     #[must_use]
     pub fn new(proxy: EventLoopProxy<()>) -> Self {
-        Self(Some(proxy))
+        Self::from_fn(move || {
+            let _ = proxy.send_event(());
+        })
+    }
+
+    #[must_use]
+    pub fn from_fn(notify: impl Fn() + Send + Sync + 'static) -> Self {
+        Self(Some(Arc::new(notify)))
     }
 
     #[must_use]
@@ -36,8 +49,8 @@ impl Wakeup {
     }
 
     pub fn notify(&self) {
-        if let Some(proxy) = &self.0 {
-            let _ = proxy.send_event(());
+        if let Some(callback) = &self.0 {
+            callback();
         }
     }
 }

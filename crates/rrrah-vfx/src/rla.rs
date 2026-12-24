@@ -33,7 +33,7 @@ fn plane(encoded: &[u8], width: usize) -> Result<(Vec<u8>, usize), RasterDecodeE
     }
     Ok((out, at))
 }
-pub use rrrah_raw::{RlaAlphaMode, RlaColorSpace, RlaFloatByteOrder};
+pub use rrrah_decode_common::{RlaAlphaMode, RlaColorSpace, RlaFloatByteOrder};
 /// Decode float32 gray/RGB RLA with explicit producer byte order, alpha and color.
 pub fn decode_rla_float_with_interpretation(
     request: &DecodeRequest,

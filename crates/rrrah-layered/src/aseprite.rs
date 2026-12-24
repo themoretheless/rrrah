@@ -545,7 +545,10 @@ fn inflate_with_progress(
     request: &DecodeRequest,
     mut progress: impl FnMut(u64, u64),
 ) -> Result<(), RasterDecodeError> {
-    let _decoder_credit = reserve_pixels(request, rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES as usize)?;
+    let _decoder_credit = reserve_pixels(
+        request,
+        rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES as usize,
+    )?;
     let mut decoder = flate2::Decompress::new(true);
     let mut extra = [0u8; 1];
     loop {
@@ -1299,7 +1302,7 @@ mod tests {
         let mut encoder = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
         encoder.write_all(&pixel).unwrap();
         let compressed = encoder.finish().unwrap();
-        let bytes = rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES;
+        let bytes = rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES;
         let mut request = DecodeRequest::new("cel.aseprite");
         let short = rrrah_core::MemoryBudget::new(bytes - 1);
         request.memory_budget = Some(short.clone());
@@ -1354,7 +1357,7 @@ mod tests {
         assert_eq!(previous_in, stream.len() as u64);
         assert!(chunks >= 8);
         let generation = Arc::new(std::sync::atomic::AtomicU64::new(0));
-        let decoder_bytes = rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES;
+        let decoder_bytes = rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES;
         let decoder_budget = rrrah_core::MemoryBudget::new(decoder_bytes);
         request.memory_budget = Some(decoder_budget.clone());
         request.cancellation = Some(crate::GenerationToken::new(generation.clone(), 0));

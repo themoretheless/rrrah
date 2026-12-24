@@ -1,102 +1,93 @@
 //! Format-independent cache of decoded/prepared rasters.
 //! Callers must include source identity, subimage and display transforms in K.
+use crate::TieredCache;
 use rrrah_core::DecodedRaster;
-use rrrah_memory::{CacheLease, CacheLimits, LeaseCache};
+use rrrah_memory::{CacheLease, CacheLimits};
 use std::hash::Hash;
+
 #[derive(Debug)]
 pub struct RasterRamCache<K> {
-    entries: LeaseCache<K, DecodedRaster>,
-    visible: Option<K>,
-    swap: Option<crate::RasterSwapCache<K>>,
+    inner: TieredCache<K, DecodedRaster>,
 }
+
 impl<K: Clone + Eq + Hash + Send + 'static> RasterRamCache<K> {
     pub fn new(limits: CacheLimits) -> Self {
         Self {
-            entries: LeaseCache::new(limits),
-            visible: None,
-            swap: None,
+            inner: TieredCache::new(limits),
         }
     }
+
     /// Transfers expired, unleased and unpinned entries to the bounded swap queue.
     /// Returns removed membership count; queued writes may still be refused or pending.
     pub fn spill_expired(&mut self) -> usize {
-        let victims = self.entries.drain_expired();
-        let count = victims.len();
-        if let Some(swap) = &self.swap {
-            for (key, frame) in victims {
-                swap.enqueue(key, frame);
-            }
-        }
-        count
+        self.inner.spill_expired()
     }
 
     pub fn get(&mut self, key: &K) -> Option<DecodedRaster> {
-        self.get_with_cancel(key, || false)
+        self.inner.get(key)
     }
+
     /// Resident-only lease; protects the complete raster, including its ICC profile.
     pub fn get_lease(&mut self, key: &K) -> Option<CacheLease<DecodedRaster>> {
-        self.spill_expired();
-        self.entries.get(key)
+        self.inner.get_lease(key)
     }
+
     /// Acquires the visible resident only when it shares the supplied frame's
     /// pixel allocation. Failed foreground admission must not lease the old frame.
     pub fn get_visible_lease_for(&mut self, raster: &DecodedRaster) -> Option<CacheLease<DecodedRaster>> {
-        let key = self.visible.clone()?;
-        let lease = self.get_lease(&key)?;
-        let shared = match (lease.pixels(), raster.pixels()) {
-            (rrrah_core::RasterPixels::Rgba8(a), rrrah_core::RasterPixels::Rgba8(b)) => a.ptr_eq(b),
-            (rrrah_core::RasterPixels::Rgba16(a), rrrah_core::RasterPixels::Rgba16(b)) => a.ptr_eq(b),
-            (rrrah_core::RasterPixels::Rgba32Float(a), rrrah_core::RasterPixels::Rgba32Float(b)) => {
-                a.ptr_eq(b)
-            }
-            _ => false,
-        };
-        (shared
-            && lease.width() == raster.width()
-            && lease.height() == raster.height()
-            && lease.pixel_aspect() == raster.pixel_aspect()
-            && lease.color_space() == raster.color_space()
-            && lease.alpha_association() == raster.alpha_association())
-        .then_some(lease)
+        self.inner.visible_lease_matching(|lease| {
+            let shared = match (lease.pixels(), raster.pixels()) {
+                (rrrah_core::RasterPixels::Rgba8(a), rrrah_core::RasterPixels::Rgba8(b)) => a.ptr_eq(b),
+                (rrrah_core::RasterPixels::Rgba16(a), rrrah_core::RasterPixels::Rgba16(b)) => a.ptr_eq(b),
+                (rrrah_core::RasterPixels::Rgba32Float(a), rrrah_core::RasterPixels::Rgba32Float(b)) => {
+                    a.ptr_eq(b)
+                }
+                _ => false,
+            };
+            shared
+                && lease.width() == raster.width()
+                && lease.height() == raster.height()
+                && lease.pixel_aspect() == raster.pixel_aspect()
+                && lease.color_space() == raster.color_space()
+                && lease.alpha_association() == raster.alpha_association()
+        })
     }
+
     /// Updates limits atomically while retaining visible-frame protection.
     /// Returned victims retain their memory credit until their last owner drops.
     pub fn set_limits(&mut self, limits: CacheLimits) -> Option<Vec<(K, DecodedRaster)>> {
-        self.entries.set_limits(limits)
+        self.inner.set_limits(limits)
     }
+
     /// Applies limits and offers victims to the bounded swap queue.
     /// Success means policy acceptance, not persistence; refused writes drop.
-    pub fn set_limits_and_spill(&mut self, limits: rrrah_memory::CacheLimits) -> bool {
-        let Some(victims) = self.set_limits(limits) else {
-            return false;
-        };
-        if let Some(swap) = &self.swap {
-            for (key, frame) in victims {
-                swap.enqueue(key, frame);
-            }
-        }
-        true
+    pub fn set_limits_and_spill(&mut self, limits: CacheLimits) -> bool {
+        self.inner.set_limits_and_spill(limits)
     }
 
     pub fn enable_swap(&mut self, swap: crate::RasterSwapCache<K>) {
-        self.swap = Some(swap);
+        self.inner.enable_swap(swap);
     }
+
     pub fn swap(&self) -> Option<&crate::RasterSwapCache<K>> {
-        self.swap.as_ref()
+        self.inner.swap()
     }
+
     /// Loader-thread lookup; memory pressure releases only unpinned RAM entries.
     /// Pressure victims are not queued for spill, so they can release memory.
     pub fn get_with_cancel(&mut self, key: &K, cancelled: impl FnMut() -> bool) -> Option<DecodedRaster> {
-        self.get_mode(key, true, cancelled)
+        self.inner.get_with_cancel(key, cancelled)
     }
+
     /// Speculative restores do not transfer the visible pin to a neighbour.
     pub fn get_background_with_cancel(
         &mut self,
         key: &K,
         cancelled: impl FnMut() -> bool,
     ) -> Option<DecodedRaster> {
-        self.get_mode(key, false, cancelled)
+        self.inner.get_background_with_cancel(key, cancelled)
     }
+
     /// Background lookup preserving memory-admission errors for speculative callers.
     /// Ready RAM hits still precede swap admission; cancellation returns no frame.
     pub fn try_get_background_with_cancel(
@@ -104,132 +95,53 @@ impl<K: Clone + Eq + Hash + Send + 'static> RasterRamCache<K> {
         key: &K,
         cancelled: impl FnMut() -> bool,
     ) -> Result<Option<DecodedRaster>, rrrah_memory::BufferError> {
-        self.try_get_mode(key, false, cancelled)
+        self.inner.try_get_background_with_cancel(key, cancelled)
     }
-    fn get_mode(&mut self, key: &K, visible: bool, cancelled: impl FnMut() -> bool) -> Option<DecodedRaster> {
-        self.try_get_mode(key, visible, cancelled).ok().flatten()
-    }
-    fn try_get_mode(
-        &mut self,
-        key: &K,
-        visible: bool,
-        mut cancelled: impl FnMut() -> bool,
-    ) -> Result<Option<DecodedRaster>, rrrah_memory::BufferError> {
-        if cancelled() {
-            return Ok(None);
-        }
-        self.spill_expired();
-        if let Some(frame) = self.entries.get_cloned(key) {
-            return Ok((!cancelled()).then_some(frame));
-        }
-        loop {
-            let Some(swap) = self.swap.as_ref() else {
-                return Ok(None);
-            };
-            match swap.try_get(key, &mut cancelled) {
-                Ok(Some(frame)) => {
-                    if cancelled() {
-                        return Ok(None);
-                    }
-                    if visible {
-                        self.insert_visible(key.clone(), frame.clone());
-                    } else {
-                        self.insert(key.clone(), frame.clone());
-                    }
-                    return Ok(Some(frame));
-                }
-                Err(error @ rrrah_memory::BufferError::Capacity { requested, limit, .. })
-                    if visible && requested <= limit =>
-                {
-                    if cancelled() {
-                        return Ok(None);
-                    }
-                    if !self.release_lru_unpinned() {
-                        return Err(error);
-                    }
-                }
-                Err(error) => return if cancelled() { Ok(None) } else { Err(error) },
-                Ok(None) => return Ok(None),
-            }
-        }
-    }
+
     /// Releases one unpinned LRU frame; external owners may retain its memory.
     pub fn release_lru_unpinned(&mut self) -> bool {
-        if let Some(swap) = &self.swap {
-            swap.discard_pending_writes();
-        }
-        self.entries.take_lru().is_some()
+        self.inner.release_lru_unpinned()
     }
+
     /// Count-only preflight for a cache miss; does not reserve bytes or evict frames.
     pub fn can_admit_key_by_count(&mut self, key: &K) -> bool {
-        self.entries.can_admit_key_by_count(key)
+        self.inner.can_admit_key_by_count(key)
     }
+
     /// Non-evicting count/byte preflight for a lower bound on the raster weight.
     pub fn can_admit_key_by_minimum_weight(&mut self, key: &K, minimum: u64) -> bool {
-        self.entries.can_admit_key_by_minimum_weight(key, minimum)
+        self.inner.can_admit_key_by_minimum_weight(key, minimum)
     }
+
     pub fn resident_bytes(&self) -> u64 {
-        self.entries.resident_weight()
+        self.inner.resident_weight()
     }
+
     pub fn len(&self) -> usize {
-        self.entries.len()
+        self.inner.len()
     }
+
     pub fn is_empty(&self) -> bool {
-        self.entries.is_empty()
+        self.inner.is_empty()
     }
+
     /// Background admission preserves the current visible frame.
     pub fn insert(&mut self, key: K, raster: DecodedRaster) -> bool {
-        self.spill_expired();
-        let weight = raster.capacity_bytes();
-        let visible = self.visible.as_ref() == Some(&key);
-        let (admitted, evicted) = match self.entries.insert(key.clone(), raster, weight) {
-            Ok(victims) => (true, victims),
-            Err(_) => (false, Vec::new()),
-        };
-        if let Some(swap) = &self.swap {
-            for (key, frame) in evicted {
-                swap.enqueue(key, frame);
-            }
-        }
-        if !admitted {
-            return false;
-        }
-        if visible {
-            self.entries.pin(&key);
-        }
-        true
+        self.inner.insert(key, raster)
     }
+
     pub fn mark_visible(&mut self, key: K) {
-        if let Some(previous) = self.visible.take() {
-            self.entries.unpin(&previous);
-        }
-        self.entries.pin(&key);
-        self.visible = Some(key);
+        self.inner.mark_visible(&key);
     }
+
     /// Releases the active visible pin when transitioning to a RAW or Model view.
     pub fn clear_visible(&mut self) {
-        if let Some(previous) = self.visible.take() {
-            self.entries.unpin(&previous);
-            self.spill_expired();
-        }
+        self.inner.clear_visible();
     }
+
     /// Allows transition at count one; failed admission restores the old pin.
     pub fn insert_visible(&mut self, key: K, raster: DecodedRaster) -> bool {
-        let previous = self.visible.take();
-        if let Some(old) = &previous {
-            self.entries.unpin(old);
-        }
-        if self.insert(key.clone(), raster) {
-            self.entries.pin(&key);
-            self.visible = Some(key);
-            true
-        } else {
-            if let Some(old) = &previous {
-                self.entries.pin(old);
-            }
-            self.visible = previous;
-            false
-        }
+        self.inner.insert_visible(key, raster)
     }
 }
 #[cfg(test)]
@@ -255,12 +167,12 @@ mod tests {
     ) -> bool {
         cache.spill_expired();
         let weight = raster.capacity_bytes();
-        let visible = cache.visible.as_ref() == Some(&key);
-        let (admitted, evicted) = match cache.entries.insert(key.clone(), raster, weight) {
+        let visible = cache.inner.visible.as_ref() == Some(&key);
+        let (admitted, evicted) = match cache.inner.entries.insert(key.clone(), raster, weight) {
             Ok(victims) => (true, victims),
             Err(_) => (false, Vec::new()),
         };
-        if let Some(swap) = &cache.swap {
+        if let Some(swap) = &cache.inner.swap {
             for (key, frame) in evicted {
                 swap.enqueue(key, frame);
             }
@@ -269,7 +181,7 @@ mod tests {
             return false;
         }
         if visible {
-            cache.entries.pin(&key);
+            cache.inner.entries.pin(&key);
         }
         true
     }
@@ -281,12 +193,12 @@ mod tests {
     ) -> bool {
         cache.spill_expired();
         let weight = raster.capacity_bytes();
-        let visible = cache.visible.as_ref() == Some(&key);
-        let (admitted, evicted) = match cache.entries.insert(key, raster, weight) {
+        let visible = cache.inner.visible.as_ref() == Some(&key);
+        let (admitted, evicted) = match cache.inner.entries.insert(key, raster, weight) {
             Ok(victims) => (true, victims),
             Err(_) => (false, Vec::new()),
         };
-        if let Some(swap) = &cache.swap {
+        if let Some(swap) = &cache.inner.swap {
             for (key, frame) in evicted {
                 swap.enqueue(key, frame);
             }
@@ -294,8 +206,8 @@ mod tests {
         if !admitted {
             return false;
         }
-        if visible && let Some(key) = cache.visible.as_ref() {
-            cache.entries.pin(key);
+        if visible && let Some(key) = cache.inner.visible.as_ref() {
+            cache.inner.entries.pin(key);
         }
         true
     }
@@ -504,7 +416,7 @@ mod tests {
                 .is_none()
         );
         assert_eq!(polls, 2);
-        assert_eq!(cache.visible, Some(2));
+        assert_eq!(cache.inner.visible, Some(2));
         assert_eq!(cache.len(), 1);
         assert_eq!(root.used(), 16);
         drop(cache);
@@ -563,12 +475,12 @@ mod tests {
                 .is_none()
         );
         assert_eq!(polls, target);
-        assert_eq!(cache.visible, Some(2));
+        assert_eq!(cache.inner.visible, Some(2));
         assert_eq!(cache.len(), 1);
         assert_eq!(root.used(), 16);
         assert_eq!(cache.swap().unwrap().stats().errors, 0);
         let restored = cache.get_with_cancel(&1, || false).unwrap();
-        assert_eq!(cache.visible, Some(1));
+        assert_eq!(cache.inner.visible, Some(1));
         let RasterPixels::Rgba32Float(values) = restored.pixels() else {
             panic!()
         };

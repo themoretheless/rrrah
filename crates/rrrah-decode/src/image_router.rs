@@ -398,7 +398,7 @@ mod tests {
                 1 => planes + output,
                 2 | 3 => {
                     planes
-                        + rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES.max(output).max(
+                        + rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES.max(output).max(
                             if compression == 3 && depth == 32 {
                                 width * 4
                             } else {

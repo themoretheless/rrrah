@@ -31,6 +31,8 @@ pub use swap::{
     ImageSwapCache, ImageSwapConfig, ImageSwapStats, MAX_SWAP_QUEUE_COUNT, MosaicSwapCache, MosaicSwapConfig,
     MosaicSwapStats, RasterSwapCache, SpillAdmission, SwapPayload, SwapPayloadError,
 };
+mod tiered;
+pub use tiered::TieredCache;
 mod weighted_lru;
 
 #[cfg(feature = "bench-internals")]

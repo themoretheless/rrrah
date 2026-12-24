@@ -20,7 +20,9 @@
 )]
 
 pub use resvg::usvg::roxmltree;
-pub use rrrah_raw::{DecodeError, DecodeRequest, GenerationToken, bounded_io};
+pub use rrrah_decode_common::{
+    DecodeError, DecodeRequest, GenerationToken, PngColorError, bounded_io, icc_colorimetry, png_color,
+};
 
 pub mod emf;
 pub mod eps;
@@ -41,7 +43,6 @@ pub mod eps_stroke;
 pub mod eps_stroke_prepare;
 pub mod eps_tokens;
 pub mod eps_vm;
-pub mod icc_colorimetry;
 pub mod pdf;
 #[cfg(test)]
 mod pdf_device_default_tests;
@@ -52,7 +53,6 @@ mod pdf_patch_bridge_tests;
 #[cfg(test)]
 mod pdf_patch_tests;
 pub mod pict;
-pub mod png_color;
 pub mod svg;
 pub mod wmf;
 
@@ -114,6 +114,15 @@ pub enum VectorDecodeError {
     InvalidPngColor(&'static str),
     #[error("invalid PNG physical pixel dimensions")]
     InvalidPngPhysicalDimensions,
+}
+
+impl From<PngColorError> for VectorDecodeError {
+    fn from(error: PngColorError) -> Self {
+        match error {
+            PngColorError::InvalidColor(message) => Self::InvalidPngColor(message),
+            PngColorError::InvalidPhysicalDimensions => Self::InvalidPngPhysicalDimensions,
+        }
+    }
 }
 
 pub type RasterDecodeError = VectorDecodeError;

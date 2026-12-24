@@ -244,9 +244,9 @@ impl App {
                         }
                         if probe.require_model_swap {
                             probe.model_gpu_baseline = Some(
-                                self.model_gpu_budget
-                                    .as_ref()
-                                    .ok_or("model swap qualification requires model GPU budget")?
+                                self.gpu_budgets
+                                    .shared()
+                                    .ok_or("model swap qualification requires GPU memory budget")?
                                     .used(),
                             );
                         }
@@ -435,7 +435,7 @@ impl App {
                             return Err("guarded model return did not read native swap".into());
                         }
                         if probe.require_model_swap {
-                            let used = self.model_gpu_budget.as_ref().unwrap().used();
+                            let used = self.gpu_budgets.shared().unwrap().used();
                             if Some(used) != probe.model_gpu_baseline {
                                 return Err(format!(
                                     "model GPU credits changed across roundtrip: baseline={:?} current={used}",

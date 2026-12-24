@@ -65,7 +65,11 @@ fn production_collection_prefetch_count_ttl_and_native_restore() {
     let mut loader = ForegroundLoader::new(
         Some(directory.path().join("cache")),
         false,
-        zero,
+        rrrah_cache::CacheLimits {
+            max_bytes: 1024 * 1024,
+            max_entries: Some(3),
+            ttl: Some(Duration::from_secs(1)),
+        },
         tx,
         LoaderWake::ObserveCollection {
             prefetch: prefetch_tx,
@@ -73,8 +77,6 @@ fn production_collection_prefetch_count_ttl_and_native_restore() {
         },
         Arc::new(DecodeGate::new()),
         Arc::new(CacheTelemetry::new(false, 0)),
-        None,
-        None,
         Some(rrrah_cache::ImageSwapConfig {
             limits: rrrah_cache::CacheLimits {
                 max_bytes: 256 * 1024 * 1024,
@@ -88,12 +90,6 @@ fn production_collection_prefetch_count_ttl_and_native_restore() {
         zero,
         0,
         Some(root.clone()),
-        zero,
-        rrrah_cache::CacheLimits {
-            max_bytes: 1024 * 1024,
-            max_entries: Some(3),
-            ttl: Some(Duration::from_secs(1)),
-        },
         gallery::PrefetchWindow { ahead: 1, behind: 1 },
         UntaggedColor::Strict.into(),
     )

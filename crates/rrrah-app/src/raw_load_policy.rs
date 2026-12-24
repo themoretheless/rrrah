@@ -101,6 +101,7 @@ impl RawLoadCosts {
     }
 }
 /// The same recovery path used by the foreground loader after decode admission fails.
+#[cfg(test)]
 pub(super) fn restore_after_pressure(
     cache: &rrrah_cache::DiskMosaicCache,
     mut ram: Option<&mut rrrah_cache::MosaicRamCache>,
@@ -119,6 +120,27 @@ pub(super) fn restore_after_pressure(
         .and_then(|ram| ram.swap())
         .map(|swap| swap.restore_budget())
         .or(budget);
+    cache
+        .load_with_cancel(key, budget, cancelled)
+        .ok()
+        .flatten()
+        .map(|hit| hit.mosaic)
+}
+
+pub(super) fn restore_after_pressure_unified(
+    cache: &rrrah_cache::DiskMosaicCache,
+    unified: &mut crate::asset_cache::UnifiedAssetCache,
+    key: CacheKey,
+    budget: Option<&rrrah_cache::MemoryBudget>,
+    cancelled: &dyn Fn() -> bool,
+) -> Option<rrrah_core::DecodedMosaic> {
+    if cancelled() {
+        return None;
+    }
+    if let Some(mosaic) = unified.get_mosaic_with_cancel(&key, cancelled) {
+        return (!cancelled()).then_some(mosaic);
+    }
+    let budget = unified.swap_restore_budget().or(budget);
     cache
         .load_with_cancel(key, budget, cancelled)
         .ok()

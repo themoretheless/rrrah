@@ -584,7 +584,35 @@ impl ManagerApp {
             self.request_redraw();
             return;
         }
+        if code == KeyCode::Space && !self.state.is_lane_view() {
+            if self.state.selected_asset().is_some() {
+                self.mode = Mode::Lightbox;
+                self.request_redraw();
+            }
+            return;
+        }
         if code == KeyCode::Enter {
+            if self.host_viewer {
+                if let Some(path) = self.state.asset_path(self.state.selected)
+                    && path.exists()
+                {
+                    let mut gallery = Vec::new();
+                    let mut gallery_index = 0usize;
+                    for idx in 0..self.state.assets.len() {
+                        if let Some(candidate) = self.state.asset_path(idx) {
+                            if idx == self.state.selected {
+                                gallery_index = gallery.len();
+                            }
+                            gallery.push(candidate);
+                        }
+                    }
+                    if gallery.is_empty() {
+                        gallery.push(path.clone());
+                    }
+                    self.pending_open_in_viewer = Some((path, gallery, gallery_index));
+                    return;
+                }
+            }
             if self.state.selected_asset().is_some() {
                 self.mode = Mode::Lightbox;
                 self.request_redraw();

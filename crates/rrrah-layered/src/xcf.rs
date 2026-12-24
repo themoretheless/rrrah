@@ -856,7 +856,7 @@ pub fn decode_xcf_level(
         let end = usize::try_from(end).map_err(|_| XcfHeaderError("tile offset"))?;
         let input = bytes.get(offset..end).ok_or(XcfHeaderError("tile offset"))?;
         let decoder_credit = if compression == 2 {
-            Some(budget.try_reserve(rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES)?)
+            Some(budget.try_reserve(rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES)?)
         } else {
             None
         };
@@ -1849,7 +1849,7 @@ mod tests {
         }
         bytes.extend_from_slice(&compressed);
         let level = parse_xcf_hierarchy(&bytes, hierarchy, 2, 1, 4).unwrap();
-        let peak = 16 + rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES;
+        let peak = 16 + rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES;
         let short = rrrah_core::MemoryBudget::new(peak - 1);
         assert!(matches!(
             decode_xcf_level(&bytes, &level, 2, &short, || false),
@@ -1926,7 +1926,7 @@ mod tests {
         }
         bytes.extend_from_slice(&stream);
         let level = parse_xcf_hierarchy(&bytes, hierarchy, 1, 1, 4).unwrap();
-        let peak = 8 + rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES;
+        let peak = 8 + rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES;
         let root = rrrah_core::MemoryBudget::new(peak);
         let mut checks = 0;
         assert!(matches!(
@@ -1963,7 +1963,7 @@ mod tests {
             bytes.extend_from_slice(&compressed);
             (bytes, hierarchy)
         }
-        let peak = 8 + rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES;
+        let peak = 8 + rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES;
         let root = rrrah_core::MemoryBudget::new(peak);
         for length in [0usize, 3, 5, 65540] {
             let (bytes, hierarchy) = source(&vec![7u8; length]);

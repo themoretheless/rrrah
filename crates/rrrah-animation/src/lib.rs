@@ -10,8 +10,9 @@
     clippy::too_many_arguments
 )]
 
-pub use rrrah_raw::{DecodeError, DecodeRequest, GenerationToken, bounded_io};
-pub use rrrah_vector::png_color;
+pub use rrrah_decode_common::{
+    DecodeError, DecodeRequest, GenerationToken, PngColorError, bounded_io, png_color,
+};
 
 pub mod animation;
 pub mod apng;
@@ -59,18 +60,11 @@ pub enum AnimationDecodeError {
     InvalidPngPhysicalDimensions,
 }
 
-impl From<rrrah_vector::VectorDecodeError> for AnimationDecodeError {
-    fn from(error: rrrah_vector::VectorDecodeError) -> Self {
+impl From<PngColorError> for AnimationDecodeError {
+    fn from(error: PngColorError) -> Self {
         match error {
-            rrrah_vector::VectorDecodeError::Source(e) => Self::Source(e),
-            rrrah_vector::VectorDecodeError::Codec(e) => Self::Codec(e),
-            rrrah_vector::VectorDecodeError::Frame(e) => Self::Frame(e),
-            rrrah_vector::VectorDecodeError::OutputTooLarge => Self::OutputTooLarge,
-            rrrah_vector::VectorDecodeError::InvalidPngColor(e) => Self::InvalidPngColor(e),
-            rrrah_vector::VectorDecodeError::InvalidPngPhysicalDimensions => {
-                Self::InvalidPngPhysicalDimensions
-            }
-            _ => Self::InvalidPngColor("unexpected vector error in PNG color metadata"),
+            PngColorError::InvalidColor(message) => Self::InvalidPngColor(message),
+            PngColorError::InvalidPhysicalDimensions => Self::InvalidPngPhysicalDimensions,
         }
     }
 }

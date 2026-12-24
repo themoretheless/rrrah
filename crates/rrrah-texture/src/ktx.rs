@@ -392,7 +392,7 @@ pub fn decode(bytes: &[u8], request: &DecodeRequest) -> Result<DecodedRaster, Ra
                 f32,
                 |i| {
                     let b = data[i..i + 2].try_into().unwrap();
-                    rrrah_scientific::sample::half_to_f32(if be {
+                    rrrah_decode_common::sample::half_to_f32(if be {
                         u16::from_be_bytes(b)
                     } else {
                         u16::from_le_bytes(b)

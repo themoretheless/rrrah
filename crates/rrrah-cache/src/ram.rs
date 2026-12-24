@@ -8,8 +8,8 @@
 
 use rrrah_core::DecodedMosaic;
 
-use crate::CacheKey;
-use rrrah_memory::{CacheLease, LeaseCache};
+use crate::{CacheKey, TieredCache};
+use rrrah_memory::CacheLease;
 
 /// Default in-RAM budget: ~2 GiB of decoded mosaic pixels.
 pub const DEFAULT_RAM_CACHE_BYTES: u64 = 2 * 1024 * 1024 * 1024;
@@ -18,10 +18,7 @@ pub const DEFAULT_RAM_CACHE_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 /// the disk cache.
 #[derive(Debug)]
 pub struct MosaicRamCache {
-    inner: LeaseCache<CacheKey, DecodedMosaic>,
-    /// Key of the frame currently on screen, pinned against eviction.
-    visible: Option<CacheKey>,
-    swap: Option<crate::MosaicSwapCache>,
+    inner: TieredCache<CacheKey, DecodedMosaic>,
 }
 
 impl MosaicRamCache {
@@ -31,23 +28,14 @@ impl MosaicRamCache {
 
     pub fn with_limits(limits: rrrah_memory::CacheLimits) -> Self {
         Self {
-            inner: LeaseCache::new(limits),
-            visible: None,
-            swap: None,
+            inner: TieredCache::new(limits),
         }
     }
 
     /// Transfers expired, unleased and unpinned entries to the bounded swap queue.
     /// Returns removed membership count; queued writes may still be refused or pending.
     pub fn spill_expired(&mut self) -> usize {
-        let victims = self.inner.drain_expired();
-        let count = victims.len();
-        if let Some(swap) = &self.swap {
-            for (key, frame) in victims {
-                swap.enqueue(key, frame);
-            }
-        }
-        count
+        self.inner.spill_expired()
     }
 
     pub fn capacity(&self) -> u64 {
@@ -66,15 +54,7 @@ impl MosaicRamCache {
     /// Applies limits and offers victims to the bounded swap queue.
     /// Success means policy acceptance, not persistence; refused writes drop.
     pub fn set_limits_and_spill(&mut self, limits: rrrah_memory::CacheLimits) -> bool {
-        let Some(victims) = self.set_limits(limits) else {
-            return false;
-        };
-        if let Some(swap) = &self.swap {
-            for (key, frame) in victims {
-                swap.enqueue(key, frame);
-            }
-        }
-        true
+        self.inner.set_limits_and_spill(limits)
     }
 
     /// Count-only admission without restoring or evicting mosaics.
@@ -103,24 +83,22 @@ impl MosaicRamCache {
     /// Look up a mosaic, promoting it in recency. Returns a cheap `Arc` clone
     /// of the resident entry.
     pub fn get(&mut self, key: &CacheKey) -> Option<DecodedMosaic> {
-        self.get_with_cancel(key, || false)
+        self.inner.get(key)
     }
 
     /// RAM-only lookup for callers selecting native decode instead of disk I/O.
     pub fn get_resident(&mut self, key: &CacheKey) -> Option<DecodedMosaic> {
-        self.spill_expired();
-        self.inner.get_cloned(key)
+        self.inner.get_resident(key)
     }
 
     /// Resident-only consumer lease; protects replacement and background eviction
     /// until the last lease drops, independently of the visible-frame pin.
     pub fn get_lease(&mut self, key: &CacheKey) -> Option<CacheLease<DecodedMosaic>> {
-        self.spill_expired();
-        self.inner.get(key)
+        self.inner.get_lease(key)
     }
 
     pub fn enable_swap(&mut self, swap: crate::MosaicSwapCache) {
-        self.swap = Some(swap);
+        self.inner.enable_swap(swap);
     }
 
     pub fn get_with_cancel(
@@ -128,8 +106,9 @@ impl MosaicRamCache {
         key: &CacheKey,
         cancelled: impl FnMut() -> bool,
     ) -> Option<DecodedMosaic> {
-        self.get_mode(key, true, cancelled)
+        self.inner.get_with_cancel(key, cancelled)
     }
+
     /// Speculative restore preserves the visible pin and does not evict RAM
     /// entries to satisfy temporary allocation pressure.
     pub fn get_background_with_cancel(
@@ -137,197 +116,67 @@ impl MosaicRamCache {
         key: &CacheKey,
         cancelled: impl FnMut() -> bool,
     ) -> Option<DecodedMosaic> {
-        self.get_mode(key, false, cancelled)
+        self.inner.get_background_with_cancel(key, cancelled)
     }
+
     /// Background lookup preserving allocation-admission failure separately from a miss.
     pub fn try_get_background_with_cancel(
         &mut self,
         key: &CacheKey,
         cancelled: impl FnMut() -> bool,
     ) -> Result<Option<DecodedMosaic>, rrrah_memory::BufferError> {
-        self.try_get_mode(key, false, cancelled)
+        self.inner.try_get_background_with_cancel(key, cancelled)
     }
+
     /// Retained speculative restore may reclaim unpinned neighbors after admission
     /// preflight, and returns its first lease without a second TTL-sensitive lookup.
     pub fn try_get_retained_with_cancel(
         &mut self,
         key: &CacheKey,
-        mut cancelled: impl FnMut() -> bool,
-    ) -> Result<Option<CacheLease<DecodedMosaic>>, rrrah_memory::BufferError> {
-        if cancelled() {
-            return Ok(None);
-        }
-        if let Some(lease) = self.get_lease(key) {
-            return Ok((!cancelled()).then_some(lease));
-        }
-        let minimum = self
-            .swap
-            .as_ref()
-            .and_then(|swap| swap.minimum_restore_weight(key))
-            .unwrap_or(2);
-        if !self.can_admit_key_by_minimum_weight(key, minimum) {
-            return Ok(None);
-        }
-        let mut fenced = false;
-        loop {
-            match self.try_get_background_with_cancel(key, &mut cancelled) {
-                Ok(Some(_)) => return Ok(self.inner.get(key)),
-                Err(error @ rrrah_memory::BufferError::Capacity { requested, limit, .. })
-                    if requested <= limit =>
-                {
-                    if cancelled() {
-                        return Ok(None);
-                    }
-                    if self.release_lru_unpinned() {
-                        continue;
-                    }
-                    if !fenced {
-                        fenced = true;
-                        if let Some(swap) = &self.swap {
-                            if swap.wait_idle_with_cancel(&mut cancelled).unwrap_or(false) {
-                                continue;
-                            }
-                        }
-                    }
-                    return Err(error);
-                }
-                Err(error) => return Err(error),
-                Ok(None) => return Ok(None),
-            }
-        }
-    }
-    fn get_mode(
-        &mut self,
-        key: &CacheKey,
-        visible: bool,
         cancelled: impl FnMut() -> bool,
-    ) -> Option<DecodedMosaic> {
-        self.try_get_mode(key, visible, cancelled).ok().flatten()
-    }
-    fn try_get_mode(
-        &mut self,
-        key: &CacheKey,
-        visible: bool,
-        mut cancelled: impl FnMut() -> bool,
-    ) -> Result<Option<DecodedMosaic>, rrrah_memory::BufferError> {
-        if cancelled() {
-            return Ok(None);
-        }
-        self.spill_expired();
-        if let Some(mosaic) = self.inner.get_cloned(key) {
-            return Ok((!cancelled()).then_some(mosaic));
-        }
-        loop {
-            let Some(swap) = self.swap.as_ref() else {
-                return Ok(None);
-            };
-            match swap.try_get(key, &mut cancelled) {
-                Ok(Some(mosaic)) => {
-                    if cancelled() {
-                        return Ok(None);
-                    }
-                    if visible {
-                        self.insert_visible(*key, mosaic.clone());
-                    } else {
-                        self.insert(*key, mosaic.clone());
-                    }
-                    return Ok(Some(mosaic));
-                }
-                Err(error @ rrrah_memory::BufferError::Capacity { requested, limit, .. })
-                    if visible && requested <= limit =>
-                {
-                    if cancelled() {
-                        return Ok(None);
-                    }
-                    if !self.release_lru_unpinned() {
-                        return Err(error);
-                    }
-                }
-                Err(error) => return if cancelled() { Ok(None) } else { Err(error) },
-                Ok(None) => return Ok(None),
-            }
-        }
+    ) -> Result<Option<CacheLease<DecodedMosaic>>, rrrah_memory::BufferError> {
+        self.inner.try_get_retained_with_cancel(key, 2, cancelled)
     }
 
     pub fn swap(&self) -> Option<&crate::MosaicSwapCache> {
-        self.swap.as_ref()
+        self.inner.swap()
     }
 
     /// Admit a mosaic. Eviction never displaces the pinned visible frame; if
     /// every resident byte is pinned the new entry is rejected instead.
     /// Returns whether the entry was admitted.
     pub fn insert(&mut self, key: CacheKey, mosaic: DecodedMosaic) -> bool {
-        self.spill_expired();
-        let weight = mosaic.pixels.capacity_bytes();
-        // Lease-aware admission preserves explicit visible pins and consumer leases.
-        let (admitted, evicted) = match self.inner.insert(key, mosaic, weight) {
-            Ok(victims) => (true, victims),
-            Err(_) => (false, Vec::new()),
-        };
-        if let Some(swap) = &self.swap {
-            for (key, mosaic) in evicted {
-                swap.enqueue(key, mosaic);
-            }
-        }
-        if admitted && self.visible == Some(key) {
-            self.inner.pin(&key);
-        }
-        admitted
+        self.inner.insert(key, mosaic)
     }
 
     /// Foreground replacement may release the previous visible pin. Failed
     /// admission restores its pin and preserves the existing cache contents.
     pub fn insert_visible(&mut self, key: CacheKey, mosaic: DecodedMosaic) -> bool {
-        let previous = self.visible;
-        self.mark_visible(&key);
-        if self.insert(key, mosaic) {
-            true
-        } else {
-            self.inner.unpin(&key);
-            self.visible = None;
-            if let Some(previous) = previous {
-                self.mark_visible(&previous);
-            }
-            false
-        }
+        self.inner.insert_visible(key, mosaic)
     }
 
     /// Pin `key` as the currently displayed frame and unpin the previous one.
     /// A key that is not (or no longer) resident simply records the intent; a
     /// later successful `insert` of the same key pins it.
     pub fn mark_visible(&mut self, key: &CacheKey) {
-        if self.visible == Some(*key) {
-            self.inner.pin(key);
-            return;
-        }
-        if let Some(previous) = self.visible.take() {
-            self.inner.unpin(&previous);
-        }
-        self.visible = Some(*key);
-        self.inner.pin(key);
+        self.inner.mark_visible(key);
     }
 
     /// Releases the active visible pin when the viewer transitions to another
     /// asset family (e.g. Raster or Model) so the old RAW frame can evict or expire.
     pub fn clear_visible(&mut self) {
-        if let Some(previous) = self.visible.take() {
-            self.inner.unpin(&previous);
-            self.spill_expired();
-        }
+        self.inner.clear_visible();
     }
 
     /// Drops one unpinned LRU entry for allocation admission pressure.
     /// Does not enqueue a spill, which would retain the very pixels being released.
     /// External owners may keep its allocation alive after this returns true.
     pub fn release_lru_unpinned(&mut self) -> bool {
-        if let Some(swap) = &self.swap {
-            swap.discard_pending_writes();
-        }
-        self.inner.take_lru().is_some()
+        self.inner.release_lru_unpinned()
     }
 
     pub fn visible(&self) -> Option<CacheKey> {
-        self.visible
+        self.inner.visible_key().copied()
     }
 }
 
@@ -443,7 +292,12 @@ mod tests {
     fn cancellation_after_raw_swap_read_preserves_visible_pin_and_retry() {
         let (_parent, mut cache) = swap_cache(64, 2);
         let root = rrrah_memory::MemoryBudget::new(64);
-        cache.swap.as_mut().unwrap().set_restore_budget(root.clone());
+        cache
+            .inner
+            .swap
+            .as_mut()
+            .unwrap()
+            .set_restore_budget(root.clone());
         assert!(cache.insert_visible(key(2), mosaic(2).try_manage_pixels(&root).unwrap()));
         cache.swap().unwrap().enqueue(key(1), mosaic(2));
         cache.swap().unwrap().wait_idle().unwrap();
@@ -742,11 +596,12 @@ mod tests {
         let restored = cache.get_background_with_cancel(&key(1), || false).unwrap();
         assert_eq!(restored.pixels, original.pixels);
         assert_eq!(cache.visible(), Some(key(2)));
-        assert!(cache.inner.get(&key(2)).is_some());
-        assert!(cache.inner.get(&key(1)).is_none()); // count-one visible pin refuses speculative admission
+        assert!(cache.inner.entries.get(&key(2)).is_some());
+        assert!(cache.inner.entries.get(&key(1)).is_none()); // count-one visible pin refuses speculative admission
         assert!(!cache.release_lru_unpinned());
         drop(restored);
         cache
+            .inner
             .swap
             .as_mut()
             .unwrap()
@@ -763,7 +618,7 @@ mod tests {
         assert!(cache.insert_visible(key(1), original.clone()));
         assert!(cache.insert_visible(key(2), mosaic(2)));
         cache.swap().unwrap().wait_idle().unwrap();
-        assert!(cache.inner.get(&key(1)).is_none());
+        assert!(cache.inner.entries.get(&key(1)).is_none());
         assert_eq!(cache.swap().unwrap().stats().writes, 1);
         assert!(cache.get_resident(&key(1)).is_none());
         assert_eq!(
@@ -776,7 +631,7 @@ mod tests {
         let restored = cache.get_with_cancel(&key(1), || false).unwrap();
         assert_eq!(restored.metadata, original.metadata);
         assert_eq!(restored.pixels, original.pixels);
-        assert!(cache.inner.get(&key(1)).is_some());
+        assert!(cache.inner.entries.get(&key(1)).is_some());
         cache.swap().unwrap().wait_idle().unwrap();
         let stats = cache.swap().unwrap().stats();
         assert_eq!(stats.reads, 1);
@@ -806,7 +661,12 @@ mod tests {
     fn typed_raw_background_lookup_keeps_pressure_distinct_from_miss_and_ready_ram() {
         let (_parent, mut cache) = swap_cache(64, 2);
         let budget = rrrah_memory::MemoryBudget::new(4);
-        cache.swap.as_mut().unwrap().set_restore_budget(budget.clone());
+        cache
+            .inner
+            .swap
+            .as_mut()
+            .unwrap()
+            .set_restore_budget(budget.clone());
         cache.swap().unwrap().enqueue(key(1), mosaic(2));
         cache.swap().unwrap().wait_idle().unwrap();
         assert!(
@@ -852,7 +712,7 @@ mod tests {
     fn restored_external_owner_holds_budget_and_pressure_preserves_swap_for_retry() {
         let (_parent, mut cache) = swap_cache(64, 2);
         let budget = rrrah_memory::MemoryBudget::new(4);
-        let swap = cache.swap.as_mut().unwrap();
+        let swap = cache.inner.swap.as_mut().unwrap();
         swap.set_restore_budget(budget.clone());
         swap.enqueue(key(1), mosaic(2));
         swap.wait_idle().unwrap();
@@ -920,7 +780,7 @@ mod tests {
     #[test]
     fn retained_raw_restore_reclaims_only_unleased_neighbor() {
         let (parent, mut cache) = swap_cache(64, 4);
-        cache.swap = None;
+        cache.inner.swap = None;
         cache.enable_swap(
             crate::MosaicSwapCache::new(
                 parent.path(),
@@ -933,13 +793,18 @@ mod tests {
             )
             .unwrap(),
         );
-        cache.inner = LeaseCache::new(crate::CacheLimits {
+        cache.inner.entries = rrrah_memory::LeaseCache::new(crate::CacheLimits {
             max_bytes: 24,
             max_entries: Some(3),
             ttl: None,
         });
         let budget = rrrah_memory::MemoryBudget::new(16);
-        cache.swap.as_mut().unwrap().set_restore_budget(budget.clone());
+        cache
+            .inner
+            .swap
+            .as_mut()
+            .unwrap()
+            .set_restore_budget(budget.clone());
         for n in 1..=3 {
             cache.swap().unwrap().enqueue(key(n), mosaic(4));
         }
@@ -981,19 +846,25 @@ mod tests {
     fn swap_restore_pressure_releases_unpinned_ram_and_preserves_impossible_admission() {
         let (_parent, mut cache) = swap_cache(64, 2);
         let budget = rrrah_memory::MemoryBudget::new(8);
-        cache.swap.as_mut().unwrap().set_restore_budget(budget.clone());
+        cache
+            .inner
+            .swap
+            .as_mut()
+            .unwrap()
+            .set_restore_budget(budget.clone());
         cache.swap().unwrap().enqueue(key(1), mosaic(4));
         cache.swap().unwrap().wait_idle().unwrap();
-        cache.inner = LeaseCache::new(crate::CacheLimits::bytes(16));
+        cache.inner.entries = rrrah_memory::LeaseCache::new(crate::CacheLimits::bytes(16));
         assert!(cache.insert(key(2), mosaic(4).try_manage_pixels(&budget).unwrap()));
         assert_eq!(budget.used(), 8);
         let restored = cache.get(&key(1)).unwrap();
-        assert!(cache.inner.get(&key(2)).is_none());
+        assert!(cache.inner.entries.get(&key(2)).is_none());
         assert_eq!(cache.swap().unwrap().stats().errors, 0);
         assert_eq!(budget.used(), 8);
         drop(restored);
         // A zero local limit cannot be helped by eviction: keep the visible RAM entry.
         cache
+            .inner
             .swap
             .as_mut()
             .unwrap()
@@ -1005,16 +876,17 @@ mod tests {
         assert_eq!(cache.resident_weight(), resident);
         assert_eq!(cache.swap().unwrap().stats().errors, 0);
         cache
+            .inner
             .swap
             .as_mut()
             .unwrap()
             .set_restore_budget(rrrah_memory::MemoryBudget::new(8));
         // Aggregate pressure permits evicting the unpinned old-generation frame.
         assert!(cache.get(&key(3)).is_none()); // visible frame remains protected
-        let visible = cache.visible.take().unwrap();
-        cache.inner.unpin(&visible);
+        let visible = cache.inner.visible.take().unwrap();
+        cache.inner.entries.unpin(&visible);
         assert!(cache.get(&key(3)).is_some());
-        assert!(cache.inner.get(&key(1)).is_none());
+        assert!(cache.inner.entries.get(&key(1)).is_none());
         assert_eq!(budget.used(), 0);
     }
 }

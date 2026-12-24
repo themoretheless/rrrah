@@ -150,7 +150,7 @@ pub fn prepare_raster_for_display_with_budget_and_cancel(
         }
     }
     let mut destination = ColorProfile::new_srgb();
-    rrrah_vector::icc_colorimetry::set_rgb_colorimetry(
+    rrrah_decode_common::icc_colorimetry::set_rgb_colorimetry(
         &mut destination,
         [0.64, 0.33, 0.30, 0.60, 0.15, 0.06, 0.3127, 0.3290],
     )

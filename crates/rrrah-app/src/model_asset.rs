@@ -10,7 +10,7 @@ pub(crate) enum ModelAsset {
     Geometry(DecodedModel),
     Glb(GlbAsset),
 }
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Key {
     Geometry(crate::ModelDisplayKey),
     Glb(crate::glb_cache::Key),

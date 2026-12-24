@@ -210,6 +210,17 @@ pub enum RasterDecodeError {
     InvalidText(String),
 }
 
+impl From<rrrah_decode_common::PngColorError> for RasterDecodeError {
+    fn from(error: rrrah_decode_common::PngColorError) -> Self {
+        match error {
+            rrrah_decode_common::PngColorError::InvalidColor(e) => Self::InvalidPngColor(e),
+            rrrah_decode_common::PngColorError::InvalidPhysicalDimensions => {
+                Self::InvalidPngPhysicalDimensions
+            }
+        }
+    }
+}
+
 impl From<rrrah_vector::VectorDecodeError> for RasterDecodeError {
     fn from(error: rrrah_vector::VectorDecodeError) -> Self {
         match error {
@@ -3151,7 +3162,7 @@ mod output_budget_tests {
         let bytes = include_bytes!("../../../tests/fixtures/raster/pattern.profiled.png");
         let output = 16 * 16 * 4;
         let profile_bytes = 588;
-        let peak = rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES + profile_bytes;
+        let peak = rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES + profile_bytes;
         let root = rrrah_core::MemoryBudget::new(peak);
         let mut request = DecodeRequest::new("managed-profile.png");
         request.memory_budget = Some(root.clone());

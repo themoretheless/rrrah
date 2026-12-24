@@ -11,8 +11,7 @@
     clippy::needless_range_loop
 )]
 
-pub use rrrah_raw::{DecodeError, DecodeRequest, GenerationToken, bounded_io};
-pub use rrrah_scientific::sample;
+pub use rrrah_decode_common::{DecodeError, DecodeRequest, GenerationToken, bounded_io, sample};
 
 pub mod astc;
 pub mod basis;

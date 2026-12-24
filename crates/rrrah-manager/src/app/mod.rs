@@ -147,6 +147,9 @@ pub(crate) struct ManagerApp {
     pub(crate) frames: u32,
     pub(crate) mode: Mode,
     pub(crate) modifiers: ModifiersState,
+    pub(crate) host_viewer: bool,
+    pub(crate) pending_open_in_viewer: Option<(PathBuf, Vec<PathBuf>, usize)>,
+    pub(crate) redraw_requested: bool,
 }
 
 #[derive(Debug)]
@@ -240,6 +243,9 @@ impl ManagerApp {
             frames: 0,
             mode,
             modifiers: ModifiersState::default(),
+            host_viewer: false,
+            pending_open_in_viewer: None,
+            redraw_requested: false,
         };
         if matches!(app.mode, Mode::Browse) && app.state.is_lane_view() {
             app.rebuild_lane_review();
@@ -271,7 +277,8 @@ impl ManagerApp {
         self.metrics = Metrics::compute_with_tile_min(viewport, self.settings.tile_size.min_width());
     }
 
-    pub(crate) fn request_redraw(&self) {
+    pub(crate) fn request_redraw(&mut self) {
+        self.redraw_requested = true;
         if let Some(window) = &self.window {
             window.request_redraw();
         }

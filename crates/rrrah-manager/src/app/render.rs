@@ -109,16 +109,15 @@ impl ManagerApp {
         }
     }
 
-    pub(crate) fn drain_thumbnails(&mut self, gpu: &GpuContext, renderer: &mut GridRenderer) -> bool {
+    pub(crate) fn drain_thumbnails_on(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        renderer: &mut GridRenderer,
+    ) -> bool {
         let mut changed = false;
         while let Some(thumbnail) = self.thumbs.try_recv() {
-            let id = renderer.upload(
-                &gpu.device,
-                &gpu.queue,
-                thumbnail.width,
-                thumbnail.height,
-                &thumbnail.rgba,
-            );
+            let id = renderer.upload(device, queue, thumbnail.width, thumbnail.height, &thumbnail.rgba);
             self.textures.insert(thumbnail.uuid.clone(), id);
             self.order.push_back(thumbnail.uuid.clone());
             self.requested.remove(&thumbnail.uuid);
@@ -222,7 +221,12 @@ impl ManagerApp {
 
     /// Uploads finished split-screen previews and records failures. Results
     /// for a pair that is no longer shown are discarded.
-    pub(crate) fn drain_previews(&mut self, gpu: &GpuContext, renderer: &mut GridRenderer) -> bool {
+    pub(crate) fn drain_previews_on(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        renderer: &mut GridRenderer,
+    ) -> bool {
         let desired: HashSet<String> = self
             .current_preview_sources()
             .into_iter()
@@ -237,13 +241,7 @@ impl ManagerApp {
             if let Some(old) = self.preview_textures.remove(&thumbnail.uuid) {
                 renderer.remove(old);
             }
-            let id = renderer.upload(
-                &gpu.device,
-                &gpu.queue,
-                thumbnail.width,
-                thumbnail.height,
-                &thumbnail.rgba,
-            );
+            let id = renderer.upload(device, queue, thumbnail.width, thumbnail.height, &thumbnail.rgba);
             self.preview_textures.insert(thumbnail.uuid.clone(), id);
             self.preview_failed.remove(&thumbnail.uuid);
             changed = true;
@@ -292,16 +290,59 @@ impl ManagerApp {
             }
         };
         let view = frame.texture.create_view(&wgpu::TextureViewDescriptor::default());
-        let viewport = self.logical_viewport(gpu.config.width, gpu.config.height);
+        let mut encoder = gpu
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("Library frame"),
+            });
+        self.renderer = Some(renderer);
+        self.render_into(
+            &gpu.device,
+            &gpu.queue,
+            &mut encoder,
+            &view,
+            (gpu.config.width, gpu.config.height),
+        );
+        renderer = match self.renderer.take() {
+            Some(renderer) => renderer,
+            None => {
+                self.gpu = Some(gpu);
+                return;
+            }
+        };
+        gpu.queue.submit([encoder.finish()]);
+        frame.present();
+        self.gpu = Some(gpu);
+        self.renderer = Some(renderer);
+        self.frames += 1;
+        if self.cli.frames > 0 && self.frames >= self.cli.frames {
+            if let Some(window) = &self.window {
+                window.request_redraw();
+            }
+        }
+    }
+
+    pub(crate) fn render_into(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &wgpu::TextureView,
+        size_px: (u32, u32),
+    ) {
+        let Some(mut renderer) = self.renderer.take() else {
+            return;
+        };
+        let viewport = self.logical_viewport(size_px.0, size_px.1);
         self.metrics = Metrics::compute_with_tile_min(viewport, self.settings.tile_size.min_width());
         let duplicate_active = matches!(self.mode, Mode::Duplicates(_));
         let lightbox_active = matches!(self.mode, Mode::Lightbox);
         if !duplicate_active && !lightbox_active {
             self.schedule_thumbnails();
         }
-        self.drain_thumbnails(&gpu, &mut renderer);
+        self.drain_thumbnails_on(device, queue, &mut renderer);
         self.sync_duplicate_previews(&mut renderer);
-        self.drain_previews(&gpu, &mut renderer);
+        self.drain_previews_on(device, queue, &mut renderer);
         let (editor, duplicates, textures) = match &self.mode {
             Mode::Edit(editor) => (Some(editor.as_ref()), None, &self.textures),
             Mode::Duplicates(review) => (None, Some(review.as_ref()), &self.preview_textures),
@@ -361,21 +402,7 @@ impl ManagerApp {
                 settings_path_label: &self.settings_path_label,
             },
         );
-        let mut encoder = gpu
-            .device
-            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                label: Some("Library frame"),
-            });
-        renderer.encode(&gpu.device, &gpu.queue, &mut encoder, &view);
-        gpu.queue.submit([encoder.finish()]);
-        frame.present();
-        self.gpu = Some(gpu);
+        renderer.encode(device, queue, encoder, view);
         self.renderer = Some(renderer);
-        self.frames += 1;
-        if self.cli.frames > 0 && self.frames >= self.cli.frames {
-            if let Some(window) = &self.window {
-                window.request_redraw();
-            }
-        }
     }
 }

@@ -10,8 +10,7 @@
     clippy::too_many_arguments
 )]
 
-pub use rrrah_raw::{DecodeError, DecodeRequest, GenerationToken, bounded_io};
-pub use rrrah_scientific::sample;
+pub use rrrah_decode_common::{DecodeError, DecodeRequest, GenerationToken, bounded_io, sample};
 
 pub mod aseprite;
 pub mod psd;

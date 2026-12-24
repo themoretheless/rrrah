@@ -1,0 +1,22 @@
+[package]
+name = "rrrah-decode-common"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Shared decoder request, cancellation, bounded I/O, sample conversion, and PNG color helpers"
+
+[features]
+png-color = ["dep:moxcms"]
+
+[dependencies]
+moxcms = { version = "=0.8.1", default-features = false, features = ["extended_range"], optional = true }
+rrrah-core = { path = "../rrrah-core", version = "0.1.0" }
+thiserror.workspace = true
+
+[dev-dependencies]
+moxcms = { version = "=0.8.1", default-features = false, features = ["options", "extended_range"] }
+
+[lints]
+workspace = true

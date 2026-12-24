@@ -1355,7 +1355,7 @@ fn settings_modal_opens_edits_persists_and_updates_display_and_similar() {
             rrrah_catalog::StoredVisualHash {
                 asset_id: id_b,
                 recipe: rrrah_dedup::pixels::PIXEL_RECIPE_VERSION,
-                variants: [[0b1111_1111_1111_1111_1111_1111_11, 0, 0, 0]; 8],
+                variants: [[0b11_1111_1111_1111_1111_1111_1111, 0, 0, 0]; 8],
                 mean_linear_rgb: [0.5, 0.5, 0.5],
                 luminance_stddev: 0.2,
                 width: 96,

@@ -10,18 +10,15 @@
     clippy::too_many_arguments
 )]
 
-pub use rrrah_raw::{DecodeError, DecodeRequest, GenerationToken, bounded_io};
-
-/// Conservative state/history heap credit for the pinned zlib-rs 0.6.8 backend.
-/// The texture crate allocator probe verifies the bound on each tested target.
-pub const DEFLATE_DECODER_CREDIT_BYTES: u64 = 65536;
+pub use rrrah_decode_common::{
+    DEFLATE_DECODER_CREDIT_BYTES, DecodeError, DecodeRequest, GenerationToken, bounded_io, sample,
+};
 
 pub mod dicom;
 pub mod dicom_rle;
 pub mod fits;
 pub mod mrc;
 pub mod nrrd;
-pub mod sample;
 pub mod scientific;
 
 pub use fits::{FitsImage, FitsSamples, decode_fits};

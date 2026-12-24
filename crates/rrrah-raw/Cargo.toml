@@ -9,6 +9,7 @@ repository.workspace = true
 [dependencies]
 blake3.workspace = true
 rrrah-core = { path = "../rrrah-core", version = "0.1.0" }
+rrrah-decode-common = { path = "../rrrah-decode-common", version = "0.1.0" }
 thiserror.workspace = true
 zip = { version = "=9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 

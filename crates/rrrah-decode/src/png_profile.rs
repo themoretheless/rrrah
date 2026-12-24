@@ -56,7 +56,7 @@ fn inflate(
 ) -> Result<OwnedProfile, RasterDecodeError> {
     check()?;
     let state = budget
-        .map(|b| b.try_reserve(rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES))
+        .map(|b| b.try_reserve(rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES))
         .transpose()
         .map_err(DecodeError::Memory)?;
     let mut inflater = Decompress::new(true);
@@ -134,7 +134,7 @@ mod tests {
         let mut encoder = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
         encoder.write_all(&data).unwrap();
         let encoded = encoder.finish().unwrap();
-        let peak = rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES + data.len() as u64;
+        let peak = rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES + data.len() as u64;
         let root = MemoryBudget::new(peak);
         let (output, credit) = inflate(&encoded, Some(&root), &|| Ok(())).unwrap();
         assert_eq!(output, data);
@@ -171,7 +171,7 @@ mod tests {
             second += first;
         }
         encoded.extend_from_slice(&((second << 16) | first).to_be_bytes());
-        let root = MemoryBudget::new(rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES + 4);
+        let root = MemoryBudget::new(rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES + 4);
         let checks = std::cell::Cell::new(0);
         let result = inflate(&encoded, Some(&root), &|| {
             checks.set(checks.get() + 1);
@@ -187,7 +187,7 @@ mod tests {
         ));
         assert_eq!(
             (root.used(), root.peak()),
-            (0, rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES)
+            (0, rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES)
         );
         let (output, credit) = inflate(&encoded, Some(&root), &|| Ok(())).unwrap();
         assert_eq!(output, b"ICCP");
@@ -201,12 +201,15 @@ mod tests {
         let mut encoder = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
         encoder.write_all(&data).unwrap();
         let encoded = encoder.finish().unwrap();
-        let root = MemoryBudget::new(rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES + data.len() as u64);
+        let root = MemoryBudget::new(rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES + data.len() as u64);
         let checks = std::cell::Cell::new(0);
         let result = inflate(&encoded, Some(&root), &|| {
             checks.set(checks.get() + 1);
             if checks.get() == 4 {
-                assert_eq!(root.used(), rrrah_scientific::DEFLATE_DECODER_CREDIT_BYTES + 4096);
+                assert_eq!(
+                    root.used(),
+                    rrrah_decode_common::DEFLATE_DECODER_CREDIT_BYTES + 4096
+                );
                 Err(DecodeError::Cancelled.into())
             } else {
                 Ok(())

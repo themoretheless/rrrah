@@ -1,7 +1,14 @@
 //! PNG declared colors: cICP has precedence over ICC and sRGB.
 //! <https://www.w3.org/TR/png-3/#11cICP>
-use crate::RasterDecodeError;
 use rrrah_core::RasterColorSpace;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum PngColorError {
+    #[error("invalid PNG color metadata: {0}")]
+    InvalidColor(&'static str),
+    #[error("invalid PNG physical pixel dimensions")]
+    InvalidPhysicalDimensions,
+}
 
 #[derive(Debug, Default)]
 pub struct Declaration {
@@ -13,29 +20,29 @@ pub struct Declaration {
     pub assumed_rgb_primaries: Option<[f64; 8]>,
 }
 
-fn invalid(message: &'static str) -> RasterDecodeError {
-    RasterDecodeError::InvalidPngColor(message)
+fn invalid(message: &'static str) -> PngColorError {
+    PngColorError::InvalidColor(message)
 }
 
 fn gamma_chroma_color(
     gamma: Option<u32>,
     xy: Option<[f64; 8]>,
-) -> Result<Option<RasterColorSpace>, RasterDecodeError> {
+) -> Result<Option<RasterColorSpace>, PngColorError> {
+    use moxcms::{ColorProfile, ToneReprCurve};
     let (Some(gamma), Some(xy)) = (gamma, xy) else {
         return Ok(None);
     };
     let chroma = rrrah_core::RgbChromaticities::new(xy)
         .ok_or_else(|| invalid("invalid or singular cHRM coordinates"))?;
-    if gamma == 100000 {
+    if gamma == 100_000 {
         return Ok(Some(RasterColorSpace::LinearRgb(chroma)));
     }
-    let exponent = 100000. / f64::from(gamma);
+    let exponent = 100_000. / f64::from(gamma);
     // ICC parametric curves store signed 16.16 coefficients. Do not silently
     // clamp a valid PNG declaration outside that representation.
     if !(1. / 65536. ..=32767.).contains(&exponent) {
         return Err(invalid("gAMA exponent outside supported ICC representation"));
     }
-    use moxcms::{ColorProfile, ToneReprCurve};
     let mut profile = ColorProfile::new_srgb();
     profile.description = None;
     profile.copyright = None;
@@ -52,8 +59,8 @@ fn gamma_chroma_color(
 }
 
 // Gray samples need a transfer curve but no RGB primary coordinates.
-fn gray_gamma_color(gamma: u32) -> Result<Option<RasterColorSpace>, RasterDecodeError> {
-    let exponent = 100000. / f64::from(gamma);
+fn gray_gamma_color(gamma: u32) -> Result<Option<RasterColorSpace>, PngColorError> {
+    let exponent = 100_000. / f64::from(gamma);
     if !(1. / 65536. ..=32767.).contains(&exponent) {
         return Err(invalid("gAMA exponent outside supported ICC representation"));
     }
@@ -76,7 +83,7 @@ pub fn crc32(bytes: &[u8]) -> u32 {
     !crc
 }
 
-pub fn declaration(bytes: &[u8]) -> Result<Declaration, RasterDecodeError> {
+pub fn declaration(bytes: &[u8]) -> Result<Declaration, PngColorError> {
     declaration_inner(bytes, None)
 }
 
@@ -86,7 +93,7 @@ pub fn declaration(bytes: &[u8]) -> Result<Declaration, RasterDecodeError> {
 pub fn declaration_with_assumed_rgb_primaries(
     bytes: &[u8],
     xy: [f64; 8],
-) -> Result<Declaration, RasterDecodeError> {
+) -> Result<Declaration, PngColorError> {
     rrrah_core::RgbChromaticities::new(xy)
         .ok_or_else(|| invalid("invalid assumed RGB primary coordinates"))?;
     declaration_inner(bytes, Some(xy))
@@ -95,15 +102,16 @@ pub fn declaration_with_assumed_rgb_primaries(
 /// Apply the explicit request policy through the same declaration precedence.
 pub fn declaration_for_request(
     bytes: &[u8],
-    request: &rrrah_raw::DecodeRequest,
-) -> Result<Declaration, RasterDecodeError> {
+    request: &crate::DecodeRequest,
+) -> Result<Declaration, PngColorError> {
     match request.png_assumed_rgb_primaries {
         Some(xy) => declaration_with_assumed_rgb_primaries(bytes, xy),
         None => declaration(bytes),
     }
 }
 
-fn declaration_inner(bytes: &[u8], assumed: Option<[f64; 8]>) -> Result<Declaration, RasterDecodeError> {
+#[allow(clippy::too_many_lines)]
+fn declaration_inner(bytes: &[u8], assumed: Option<[f64; 8]>) -> Result<Declaration, PngColorError> {
     if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
         return Ok(Declaration::default());
     }
@@ -180,11 +188,11 @@ fn declaration_inner(bytes: &[u8], assumed: Option<[f64; 8]>) -> Result<Declarat
         if kind == b"pHYs" {
             let crc = u32::from_be_bytes(chunk[8 + len..12 + len].try_into().unwrap());
             if phys_seen || len != 9 || crc32(&chunk[4..8 + len]) != crc {
-                return Err(RasterDecodeError::InvalidPngPhysicalDimensions);
+                return Err(PngColorError::InvalidPhysicalDimensions);
             }
             phys_seen = true;
             if data[8] > 1 {
-                return Err(RasterDecodeError::InvalidPngPhysicalDimensions);
+                return Err(PngColorError::InvalidPhysicalDimensions);
             }
             let x = u32::from_be_bytes(data[..4].try_into().unwrap());
             let y = u32::from_be_bytes(data[4..8].try_into().unwrap());
@@ -216,12 +224,13 @@ fn declaration_inner(bytes: &[u8], assumed: Option<[f64; 8]>) -> Result<Declarat
                     return Err(invalid("invalid or duplicate cHRM"));
                 }
                 let mut coordinates = [0.; 8];
-                for (i, value) in data.chunks_exact(4).enumerate() {
-                    coordinates[(i + 6) % 8] =
-                        f64::from(u32::from_be_bytes(value.try_into().unwrap())) / 100000.;
+                for (i, value) in data.as_chunks::<4>().0.iter().enumerate() {
+                    coordinates[(i + 6) % 8] = f64::from(u32::from_be_bytes(*value)) / 100_000.;
                 }
                 if coordinates
-                    .chunks_exact(2)
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
                     .any(|v| v[0] > 1. || v[1] > 1. || v[0] + v[1] > 1.)
                 {
                     return Err(invalid("cHRM coordinate outside chromaticity diagram"));
@@ -274,7 +283,9 @@ fn declaration_inner(bytes: &[u8], assumed: Option<[f64; 8]>) -> Result<Declarat
 
 #[doc(hidden)]
 pub mod tests {
-    use super::*;
+    use super::crc32;
+    #[cfg(test)]
+    use super::{RasterColorSpace, declaration, declaration_with_assumed_rgb_primaries};
     pub fn chunk(kind: &[u8; 4], data: &[u8]) -> Vec<u8> {
         let mut out = (data.len() as u32).to_be_bytes().to_vec();
         out.extend_from_slice(kind);
@@ -308,12 +319,12 @@ pub mod tests {
         let mut rgb = [0u8; 13];
         rgb[9] = 2;
         let header = chunk(b"IHDR", &rgb);
-        for gamma in [50000u32, 100000] {
+        for gamma in [50_000_u32, 100_000] {
             let bytes = png(&[header.clone(), chunk(b"gAMA", &gamma.to_be_bytes())]);
             assert!(declaration(&bytes).unwrap().color.is_none());
             let assumed = declaration_with_assumed_rgb_primaries(&bytes, xy).unwrap();
             assert_eq!(assumed.assumed_rgb_primaries, Some(xy));
-            if gamma == 100000 {
+            if gamma == 100_000 {
                 assert_eq!(
                     assumed.color,
                     Some(RasterColorSpace::LinearRgb(
@@ -380,7 +391,7 @@ pub mod tests {
             Some(RasterColorSpace::Icc(_))
         ));
         assert!(matches!(
-            declaration(&png(&[chunk(b"gAMA", &100000u32.to_be_bytes()), chrm(true)]))
+            declaration(&png(&[chunk(b"gAMA", &100_000_u32.to_be_bytes()), chrm(true)]))
                 .unwrap()
                 .color,
             Some(RasterColorSpace::LinearRgb(_))
@@ -397,7 +408,12 @@ pub mod tests {
                 .color,
             Some(RasterColorSpace::LinearSrgb)
         );
-        assert!(declaration(&png(&[gamma.clone()])).unwrap().color.is_none());
+        assert!(
+            declaration(&png(std::slice::from_ref(&gamma)))
+                .unwrap()
+                .color
+                .is_none()
+        );
         assert!(declaration(&png(&[chrm(false)])).unwrap().color.is_none());
         let mut corrupt = gamma.clone();
         *corrupt.last_mut().unwrap() ^= 1;

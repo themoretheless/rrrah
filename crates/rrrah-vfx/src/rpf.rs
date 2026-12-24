@@ -2793,7 +2793,7 @@ mod file_input_tests {
     }
 }
 
-pub use rrrah_raw::RpfRasterInterpretation;
+pub use rrrah_decode_common::RpfRasterInterpretation;
 
 #[derive(Debug)]
 pub enum RpfRasterReadError {

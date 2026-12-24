@@ -381,13 +381,13 @@ fn qualify_source(
         "rrrah",
         "--untagged-color",
         "linear-srgb",
-        "--raster-swap-mb",
+        "--swap-mb",
         "1",
-        "--raster-swap-count",
+        "--swap-count",
         "1",
-        "--raster-swap-queue-mb",
+        "--swap-queue-mb",
         "1",
-        "--raster-swap-restore-mb",
+        "--swap-restore-mb",
         "1",
     ])
     .unwrap();
@@ -402,7 +402,7 @@ fn qualify_source(
             max_entries: Some(1),
             ttl: Some(Duration::ZERO),
         },
-        cli.raster_swap_config(),
+        cli.swap_config(),
         Some(&root),
     );
     let mut request = DecodeRequest::new(source);

@@ -11,7 +11,7 @@
     clippy::useless_conversion
 )]
 
-pub use rrrah_raw::{DecodeError, DecodeRequest, GenerationToken, bounded_io};
+pub use rrrah_decode_common::{DecodeError, DecodeRequest, GenerationToken, bounded_io};
 
 pub mod glb;
 mod glb_accessor;
