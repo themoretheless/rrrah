@@ -1,5 +1,7 @@
 # Fuzz и hardening audit
 
+> Update 2026-12-24: реализован byte-slice валидатор `rrrah_cache::validate_cache_blob_bytes` (без аллокации payload) и исключённый из workspace пакет `fuzz/` с 4 таргетами: `cache_header`, `metadata_json`, `generation_token`, `dng_tile_plan` (`probe_dng_bytes`). `cargo +nightly fuzz check` и smoke-прогоны по 2000 итераций на каждый таргет завершились с exit 0 и 0 крашей. Внешняя process-isolation песочница для полного RAW-декодирования (`cr2_entropy`) по-прежнему остаётся открытой задачей.
+
 Дата: 2026-07-21  
 Владелец: ingest/security  
 Статус: bounded unit/invariant tests добавлены; полноценный RAW fuzzing

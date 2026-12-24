@@ -184,6 +184,27 @@ fn eip_error(error: crate::EipError) -> DecodeError {
     }
 }
 
+impl NativeRawDecoder {
+    /// Extracts validated [`rrrah_core::RawMetadata`] without decoding or
+    /// allocating the sensor mosaic buffer.
+    ///
+    /// DNG/GPR/TIFF files use seek-based metadata reads (`MemoryBudget::new(0)`
+    /// stays at peak 0). Other camera formats read the bounded source container
+    /// and drop it before returning without reserving or decoding pixel planes.
+    pub fn probe(&self, request: &DecodeRequest) -> Result<crate::RawMetadataProbe, DecodeError> {
+        request.check_cancelled()?;
+        if request.image_index != 0 {
+            return Err(DecodeError::UnsupportedImageIndex {
+                index: request.image_index,
+            });
+        }
+        if let Some(request) = eip_request(request) {
+            return crate::probe_eip_file_sensor(&request).map_err(eip_error);
+        }
+        dispatch!(NativeFormat::resolve(&request.path)?, probe, request)
+    }
+}
+
 impl RawDecoder for NativeRawDecoder {
     fn mosaic_recipe(&self, request: &DecodeRequest) -> Result<MosaicRecipeManifest, DecodeError> {
         request.check_cancelled()?;
@@ -428,6 +449,155 @@ mod tests {
         assert!(
             matches!(result, Err(DecodeError::NativeCamera { format: "RW2", .. })),
             "RW2 routing must produce a typed camera error, got {result:?}"
+        );
+    }
+
+    #[test]
+    fn probe_checks_cancellation_image_index_and_mef_before_io() {
+        for extension in ["eip", "cr3", "dng", "cr2", "nef", "mrw", "crw", "unknown"] {
+            let mut request = DecodeRequest::new(format!("/rrrah-absent-probe-source.{extension}"));
+            let budget = rrrah_core::MemoryBudget::new(0);
+            request.memory_budget = Some(budget.clone());
+            request.image_index = 1;
+            assert!(matches!(
+                NativeRawDecoder.probe(&request),
+                Err(DecodeError::UnsupportedImageIndex { index: 1 })
+            ));
+            request.image_index = 0;
+            request.cancellation = Some(crate::GenerationToken::new(
+                std::sync::Arc::new(std::sync::atomic::AtomicU64::new(2)),
+                1,
+            ));
+            assert!(matches!(
+                NativeRawDecoder.probe(&request),
+                Err(DecodeError::Cancelled)
+            ));
+            assert_eq!(budget.peak(), 0);
+        }
+
+        let mut mef_request = DecodeRequest::new("/rrrah-absent-probe-source.MEF");
+        let budget = rrrah_core::MemoryBudget::new(0);
+        mef_request.memory_budget = Some(budget.clone());
+        let err = NativeRawDecoder.probe(&mef_request).unwrap_err();
+        assert!(matches!(err, DecodeError::NativeCamera { format: "MEF", .. }));
+        assert_eq!(budget.peak(), 0);
+    }
+
+    #[test]
+    fn probe_routes_dng_mrw_and_cr2_without_pixel_decode() {
+        struct TempFile(std::path::PathBuf);
+        impl Drop for TempFile {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_file(&self.0);
+            }
+        }
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+
+        // 1. Valid synthetic DNG via NativeRawDecoder::probe with zero MemoryBudget.
+        let dng_path = TempFile(
+            std::env::temp_dir().join(format!("rrrah-router-probe-{}-{stamp}.dng", std::process::id())),
+        );
+        let mut dng = vec![0_u8; 520];
+        dng[..8].copy_from_slice(b"II*\0\x08\0\0\0");
+        let mut entries = vec![
+            (254_u16, 4_u16, 1_u32, 0_u32.to_le_bytes()),
+            (256, 4, 1, 2_u32.to_le_bytes()),
+            (257, 4, 1, 2_u32.to_le_bytes()),
+            (258, 3, 1, 16_u32.to_le_bytes()),
+            (259, 3, 1, 1_u32.to_le_bytes()),
+            (262, 3, 1, 32_803_u32.to_le_bytes()),
+            (273, 4, 1, 512_u32.to_le_bytes()),
+            (274, 3, 1, 1_u32.to_le_bytes()),
+            (277, 3, 1, 1_u32.to_le_bytes()),
+            (278, 4, 1, 2_u32.to_le_bytes()),
+            (279, 4, 1, 8_u32.to_le_bytes()),
+            (33_421, 3, 2, 0x0002_0002_u32.to_le_bytes()),
+            (33_422, 1, 4, [0, 1, 1, 2]),
+            (50_706, 1, 4, [1, 4, 0, 0]),
+            (50_708, 2, 5, 300_u32.to_le_bytes()),
+            (50_721, 10, 9, 320_u32.to_le_bytes()),
+            (50_728, 5, 3, 400_u32.to_le_bytes()),
+        ];
+        entries.sort_unstable_by_key(|e| e.0);
+        dng[8..10].copy_from_slice(&(entries.len() as u16).to_le_bytes());
+        for (i, (tag, ty, count, raw)) in entries.iter().enumerate() {
+            let at = 10 + i * 12;
+            dng[at..at + 2].copy_from_slice(&tag.to_le_bytes());
+            dng[at + 2..at + 4].copy_from_slice(&ty.to_le_bytes());
+            dng[at + 4..at + 8].copy_from_slice(&count.to_le_bytes());
+            dng[at + 8..at + 12].copy_from_slice(raw);
+        }
+        dng[300..305].copy_from_slice(b"TEST\0");
+        for (i, value) in [6000_i32, -1000, -1000, -5000, 15000, 1000, -1000, 2000, 6000]
+            .iter()
+            .enumerate()
+        {
+            dng[320 + i * 8..324 + i * 8].copy_from_slice(&value.to_le_bytes());
+            dng[324 + i * 8..328 + i * 8].copy_from_slice(&10000_i32.to_le_bytes());
+        }
+        for (i, (n, d)) in [(1_u32, 2_u32), (1, 1), (1, 4)].iter().enumerate() {
+            dng[400 + i * 8..404 + i * 8].copy_from_slice(&n.to_le_bytes());
+            dng[404 + i * 8..408 + i * 8].copy_from_slice(&d.to_le_bytes());
+        }
+        std::fs::write(&dng_path.0, &dng).unwrap();
+        let zero_budget = rrrah_core::MemoryBudget::new(0);
+        let mut req = DecodeRequest::new(&dng_path.0);
+        req.memory_budget = Some(zero_budget.clone());
+        let probed = NativeRawDecoder.probe(&req).unwrap();
+        let decoded = NativeRawDecoder.decode(&DecodeRequest::new(&dng_path.0)).unwrap();
+        assert_eq!(zero_budget.peak(), 0);
+        assert_eq!(probed.sample_count, 4);
+        assert_eq!(probed.metadata, decoded.mosaic.metadata);
+
+        // 2. Synthetic MRW header routes to NativeMrwDecoder::probe.
+        let mrw_path = TempFile(
+            std::env::temp_dir().join(format!("rrrah-router-probe-{}-{stamp}.mrw", std::process::id())),
+        );
+        let mut prd = [0_u8; 24];
+        prd[8..10].copy_from_slice(&1_u16.to_be_bytes());
+        prd[10..12].copy_from_slice(&4_u16.to_be_bytes());
+        prd[16..19].copy_from_slice(&[12, 12, 0x59]);
+        prd[23] = 1;
+        let mut mrw = b"\0MRM\0\0\0\0".to_vec();
+        for (tag, payload) in [
+            (b"\0PRD", &prd[..]),
+            (b"\0WBG", &[2, 2, 2, 2, 1, 179, 1, 0, 1, 0, 1, 179][..]),
+            (b"\0TTW", &[][..]),
+        ] {
+            mrw.extend_from_slice(tag);
+            mrw.extend_from_slice(&(payload.len() as u32).to_be_bytes());
+            mrw.extend_from_slice(payload);
+        }
+        let meta_end = mrw.len();
+        mrw[4..8].copy_from_slice(&((meta_end - 8) as u32).to_be_bytes());
+        mrw.extend_from_slice(&[0, 0x1f, 0xff, 0x12, 0x34, 0x56]);
+        std::fs::write(&mrw_path.0, &mrw).unwrap();
+        let mrw_err = NativeRawDecoder
+            .probe(&DecodeRequest::new(&mrw_path.0))
+            .unwrap_err();
+        assert!(
+            matches!(mrw_err, DecodeError::NativeCamera { format: "MRW", .. }),
+            "expected typed MRW probe error, got {mrw_err:?}"
+        );
+
+        // 3. Synthetic CR2 header routes to NativeCameraDecoder(CR2)::probe.
+        let cr2_path = TempFile(
+            std::env::temp_dir().join(format!("rrrah-router-probe-{}-{stamp}.cr2", std::process::id())),
+        );
+        let mut cr2 = b"II*\0".to_vec();
+        cr2.extend_from_slice(&16_u32.to_le_bytes());
+        cr2.extend_from_slice(b"CR\x02\0");
+        cr2.extend_from_slice(&0_u32.to_le_bytes());
+        std::fs::write(&cr2_path.0, &cr2).unwrap();
+        let cr2_err = NativeRawDecoder
+            .probe(&DecodeRequest::new(&cr2_path.0))
+            .unwrap_err();
+        assert!(
+            matches!(cr2_err, DecodeError::NativeCamera { format: "CR2", .. }),
+            "expected typed CR2 probe error, got {cr2_err:?}"
         );
     }
 }

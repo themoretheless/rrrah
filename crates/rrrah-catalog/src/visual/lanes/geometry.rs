@@ -1,5 +1,6 @@
 //! Geometric matching lanes: BRIEF/ordinal local features, gradient descriptors,
 //! and joint projective/piecewise verification.
+#![allow(clippy::too_many_lines, clippy::type_complexity)]
 
 use rrrah_core::MemoryBudget;
 use rrrah_dedup::{

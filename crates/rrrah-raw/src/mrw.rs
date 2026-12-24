@@ -225,7 +225,116 @@ mod tests {
 /// Native packed MRW backend. Qualified for Dynax 7D and DiMAGE A2 packed sensor profiles.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct NativeMrwDecoder;
+
+fn parse_mrw_layout_and_metadata<'a>(
+    data: &'a [u8],
+) -> Result<(MrwLayout<'a>, rrrah_core::RawMetadata, usize), DecodeError> {
+    use rrrah_core::{CfaColor, CfaPattern, LevelGrid, Orientation, Photometric, RawMetadata, WhiteLevel};
+    let layout = MrwLayout::parse(data)?;
+    let tiff = crate::camtiff::CameraFile::parse_tiff("MRW", layout.tiff_metadata)?;
+    let ascii = |tag| -> Result<String, DecodeError> {
+        for directory in tiff.directories() {
+            if let Some(value) = crate::camtiff::optional_ascii("MRW", directory, tag)? {
+                return Ok(value);
+            }
+        }
+        Err(error("missing camera identity"))
+    };
+    let make = ascii(271)?;
+    let model = ascii(272)?;
+    let white = match (make.as_str(), model.as_str(), layout.width, layout.height) {
+        ("KONICA MINOLTA", "DYNAX 7D", 3016, 2008) => 4091.0,
+        ("Konica Minolta Camera, Inc.", "DiMAGE A2", 3272, 2456) => 3983.0,
+        _ => return Err(error("MRW camera color/level profile not yet qualified")),
+    };
+    let xyz_to_camera = crate::camtiff::color::profile(&make, &model)
+        .ok_or_else(|| error("missing calibrated camera matrix"))?;
+    let mut orientation = Orientation::Normal;
+    for directory in tiff.directories() {
+        if let Some(value) = crate::camtiff::optional_scalar("MRW", directory, 274)? {
+            orientation = crate::camtiff::orientation_from_tag("MRW", value)?;
+            break;
+        }
+    }
+    let wb = layout.white_balance;
+    let white_balance = [
+        wb[0] as f32 / wb[1] as f32,
+        1.0,
+        wb[3] as f32 / wb[1] as f32,
+        wb[2] as f32 / wb[1] as f32,
+    ];
+    let sample_count = usize::try_from(u64::from(layout.width) * u64::from(layout.height))
+        .map_err(|_| DecodeError::DimensionOverflow)?;
+    let metadata = RawMetadata {
+        make,
+        model,
+        width: layout.width,
+        height: layout.height,
+        components_per_pixel: 1,
+        bits_per_sample: 12,
+        photometric: Photometric::Cfa,
+        cfa: Some(CfaPattern {
+            width: 2,
+            height: 2,
+            cells: vec![CfaColor::Red, CfaColor::Green, CfaColor::Green, CfaColor::Blue],
+        }),
+        black_level: LevelGrid {
+            width: 1,
+            height: 1,
+            components: 1,
+            values: vec![0.],
+        },
+        white_level: WhiteLevel(vec![white]),
+        white_balance,
+        xyz_to_camera,
+        active_area: None,
+        crop_area: None,
+        orientation,
+    };
+    metadata.validate()?;
+    Ok((layout, metadata, sample_count))
+}
+
 impl NativeMrwDecoder {
+    /// Extracts MRW metadata without allocating or decoding the sensor mosaic.
+    pub fn probe(&self, request: &crate::DecodeRequest) -> Result<crate::RawMetadataProbe, DecodeError> {
+        request.check_cancelled()?;
+        if request.image_index != 0 {
+            return Err(DecodeError::UnsupportedImageIndex {
+                index: request.image_index,
+            });
+        }
+        let data = crate::bounded_io::read_managed(request)?;
+        request.check_cancelled()?;
+        self.probe_source(request, data)
+    }
+
+    /// Probes MRW metadata from an owned or borrowed source without decoding pixels.
+    pub(crate) fn probe_source<S: std::ops::Deref<Target = [u8]>>(
+        &self,
+        request: &crate::DecodeRequest,
+        data: S,
+    ) -> Result<crate::RawMetadataProbe, DecodeError> {
+        use std::time::Instant;
+        request.check_cancelled()?;
+        if request.image_index != 0 {
+            return Err(DecodeError::UnsupportedImageIndex {
+                index: request.image_index,
+            });
+        }
+        let parse_started = Instant::now();
+        let (_, metadata, sample_count) = parse_mrw_layout_and_metadata(&data)?;
+        drop(data);
+        let parse_elapsed = parse_started.elapsed();
+        request.check_cancelled()?;
+        Ok(crate::RawMetadataProbe {
+            metadata,
+            sample_count,
+            parse_elapsed,
+            adapt_elapsed: std::time::Duration::ZERO,
+        })
+    }
+
     /// Same validated MRW pipeline for filesystem and in-memory source owners.
     pub(crate) fn decode_source<S: std::ops::Deref<Target = [u8]>>(
         &self,
@@ -234,9 +343,7 @@ impl NativeMrwDecoder {
         source_open: std::time::Duration,
         total: std::time::Instant,
     ) -> Result<crate::DecodeOutput, DecodeError> {
-        use rrrah_core::{
-            CfaColor, CfaPattern, DecodedMosaic, LevelGrid, Orientation, Photometric, RawMetadata, WhiteLevel,
-        };
+        use rrrah_core::DecodedMosaic;
         use std::time::Instant;
         request.check_cancelled()?;
         if request.image_index != 0 {
@@ -245,65 +352,7 @@ impl NativeMrwDecoder {
             });
         }
         let selected = Instant::now();
-        let layout = MrwLayout::parse(&data)?;
-        let tiff = crate::camtiff::CameraFile::parse_tiff("MRW", layout.tiff_metadata)?;
-        let ascii = |tag| -> Result<String, DecodeError> {
-            for directory in tiff.directories() {
-                if let Some(value) = crate::camtiff::optional_ascii("MRW", directory, tag)? {
-                    return Ok(value);
-                }
-            }
-            Err(error("missing camera identity"))
-        };
-        let make = ascii(271)?;
-        let model = ascii(272)?;
-        let white = match (make.as_str(), model.as_str(), layout.width, layout.height) {
-            ("KONICA MINOLTA", "DYNAX 7D", 3016, 2008) => 4091.0,
-            ("Konica Minolta Camera, Inc.", "DiMAGE A2", 3272, 2456) => 3983.0,
-            _ => return Err(error("MRW camera color/level profile not yet qualified")),
-        };
-        let xyz_to_camera = crate::camtiff::color::profile(&make, &model)
-            .ok_or_else(|| error("missing calibrated camera matrix"))?;
-        let mut orientation = Orientation::Normal;
-        for directory in tiff.directories() {
-            if let Some(value) = crate::camtiff::optional_scalar("MRW", directory, 274)? {
-                orientation = crate::camtiff::orientation_from_tag("MRW", value)?;
-                break;
-            }
-        }
-        let wb = layout.white_balance;
-        let white_balance = [
-            wb[0] as f32 / wb[1] as f32,
-            1.0,
-            wb[3] as f32 / wb[1] as f32,
-            wb[2] as f32 / wb[1] as f32,
-        ];
-        let metadata = RawMetadata {
-            make,
-            model,
-            width: layout.width,
-            height: layout.height,
-            components_per_pixel: 1,
-            bits_per_sample: 12,
-            photometric: Photometric::Cfa,
-            cfa: Some(CfaPattern {
-                width: 2,
-                height: 2,
-                cells: vec![CfaColor::Red, CfaColor::Green, CfaColor::Green, CfaColor::Blue],
-            }),
-            black_level: LevelGrid {
-                width: 1,
-                height: 1,
-                components: 1,
-                values: vec![0.],
-            },
-            white_level: WhiteLevel(vec![white]),
-            white_balance,
-            xyz_to_camera,
-            active_area: None,
-            crop_area: None,
-            orientation,
-        };
+        let (layout, metadata, _) = parse_mrw_layout_and_metadata(&data)?;
         let decoder_select = selected.elapsed();
         request.check_cancelled()?;
         let raw_started = Instant::now();

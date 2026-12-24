@@ -101,6 +101,12 @@ serial entropy stream.
 > остаётся GPU page table/residency и его ABA-тест: см. `P0_QUALITY_AUDIT.md`
 > и `FINAL_AUDIT_CRITIC.md`, блокер 3.
 
+> Update 2026-12-24: GPU page table / residency pool и ABA-тест fence-before-reuse
+> закрыты: `crates/rrrah-gpu/src/residency.rs` (`TileResidencyTable`, `StagingRing`,
+> `residency::tests::residency_table_evicts_probation_protects_pinned_and_enforces_fence_before_reuse`),
+> `crates/rrrah-gpu/shaders/raw_view.wgsl` (`page_table` binding 3) и headless GPU
+> readback oracle `crates/rrrah-gpu/tests/residency_readback.rs`.
+
 Current cache fallback has bounded byte admission and atomic disk persistence,
 and now has a deterministic stress oracle. The scheduler/residency layer is not
 implemented yet; generation gate, RAII reservations, pinning, duplicate-work

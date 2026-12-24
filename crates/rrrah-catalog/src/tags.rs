@@ -9,6 +9,7 @@
 //!   `Places/Georgia/Tbilisi`, `People/Ana` — the structure Lightroom and
 //!   darktable rebuild on import;
 //! * scalar XMP fields: capture date, GPS, city/state/country, rating.
+#![allow(clippy::struct_excessive_bools)]
 
 use crate::{
     date::CaptureTime,

@@ -4,6 +4,12 @@
 //! Run with:
 //! `cargo build --manifest-path main/Cargo.toml --release -p rrrah-catalog --example bench_extract`
 //! `./main/target/release/examples/bench_extract`
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::too_many_lines
+)]
 
 use std::{
     hint::black_box,
@@ -56,10 +62,10 @@ fn build_images() -> Vec<ImageSample> {
         for y in 0..HEIGHT {
             for x in 0..WIDTH {
                 // Asymmetric corners + rotated checker + smooth envelope for rich Harris/gradient/pHash signal.
-                let nx = x as f64 / WIDTH as f64;
-                let ny = y as f64 / HEIGHT as f64;
+                let nx = f64::from(x) / f64::from(WIDTH);
+                let ny = f64::from(y) / f64::from(HEIGHT);
                 let idx_u32 = idx as u32;
-                let checker = if ((x / 7 + y / 5 + idx_u32) % 2) == 0 {
+                let checker = if (x / 7 + y / 5 + idx_u32).is_multiple_of(2) {
                     0.35
                 } else {
                     0.0

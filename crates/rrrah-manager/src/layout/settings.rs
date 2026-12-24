@@ -1,4 +1,5 @@
 //! Modal settings dialog geometry and hit-testing.
+#![allow(clippy::cast_precision_loss, clippy::similar_names, clippy::too_many_lines)]
 
 use super::Rect;
 

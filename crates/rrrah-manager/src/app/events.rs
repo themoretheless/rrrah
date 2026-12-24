@@ -1,3 +1,8 @@
+#![allow(
+    clippy::assigning_clones,
+    clippy::cast_possible_truncation,
+    clippy::too_many_lines
+)]
 use std::{
     path::{Path, PathBuf},
     sync::Arc,

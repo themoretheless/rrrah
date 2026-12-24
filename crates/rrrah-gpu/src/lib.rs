@@ -1,16 +1,4 @@
 //! GPU RAW-development and display backend.
-#![allow(
-    clippy::pedantic,
-    clippy::collapsible_if,
-    clippy::too_many_arguments,
-    clippy::drop_non_drop,
-    clippy::useless_conversion,
-    clippy::missing_errors_doc,
-    clippy::too_many_lines,
-    clippy::cast_possible_truncation,
-    clippy::cast_lossless,
-    clippy::cast_precision_loss
-)]
 
 use std::{
     borrow::Cow,
@@ -63,6 +51,12 @@ use gpu_kit::{MAX_EAGER_ATLAS_BYTES, QueuedUploadReservation};
 
 mod raster;
 pub use raster::{RasterRenderer, RasterUploadError};
+mod residency;
+pub use residency::{
+    FenceProgress, INVALID_TILE_SLOT, MIN_STAGING_RING_SEGMENTS, PagedMosaicPlan, ResidencyError,
+    ResidencySnapshot, ResidencyStepStats, SlotState, StagingSegmentState, TileCoord, TileResidencyTable,
+    visible_tiles_for_view,
+};
 
 /// Hard upper bound for the eager atlas path. A 512 MiB cap prevents a
 /// malformed/huge frame from causing an avoidable device-loss while keeping
@@ -454,19 +448,28 @@ pub struct RawRenderer {
     atlas_reservation: Option<std::sync::Arc<rrrah_core::Reservation>>,
     upload_memory_budget: Option<rrrah_core::MemoryBudget>,
     upload_queue_budget: Option<rrrah_core::MemoryBudget>,
+    paged: Option<residency::GpuPagedState>,
     parameters: GpuParameters,
     resident_bytes: u64,
 }
 
 impl RawRenderer {
     pub fn resource_lease(&self) -> GpuResourceLease {
-        GpuResourceLease::new(self.atlas_reservation.iter().cloned())
+        let paged_reservations = self.paged.iter().flat_map(|paged| {
+            paged
+                .gpu_reservation
+                .iter()
+                .chain(paged.staging_reservation.iter())
+                .cloned()
+        });
+        GpuResourceLease::new(self.atlas_reservation.iter().cloned().chain(paged_reservations))
     }
 
     pub fn clear_image(&mut self) {
         self.bind_group = None;
         self.raw_texture = None;
         self.atlas_reservation = None;
+        self.paged = None;
         self.resident_bytes = 0;
     }
     pub fn new(device: &wgpu::Device, target_format: wgpu::TextureFormat) -> Self {
@@ -499,6 +502,16 @@ impl RawRenderer {
                 },
                 wgpu::BindGroupLayoutEntry {
                     binding: 2,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false,
+                        min_binding_size: None,
+                    },
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 3,
                     visibility: wgpu::ShaderStages::FRAGMENT,
                     ty: wgpu::BindingType::Buffer {
                         ty: wgpu::BufferBindingType::Storage { read_only: true },
@@ -556,6 +569,7 @@ impl RawRenderer {
             atlas_reservation: None,
             upload_memory_budget: None,
             upload_queue_budget: None,
+            paged: None,
             parameters,
             resident_bytes: 0,
         }
@@ -652,11 +666,6 @@ impl RawRenderer {
         let validate_started = Instant::now();
         let metadata = &mosaic.metadata;
         let max_dimension = device.limits().max_texture_dimension_2d;
-        if metadata.photometric != Photometric::Cfa || metadata.components_per_pixel != 1 {
-            return Err(GpuError::UnsupportedPhotometric);
-        }
-        let cfa_pattern = metadata.cfa.as_ref().ok_or(GpuError::MissingCfa)?;
-        metadata.validate()?;
         let expected_samples = (metadata.width as usize)
             .checked_mul(metadata.height as usize)
             .ok_or(rrrah_core::FrameError::DimensionOverflow)?;
@@ -667,107 +676,16 @@ impl RawRenderer {
             }
             .into());
         }
-        let rgbe = cfa_pattern.rgbe_quad().ok();
-        let cfa = match rgbe {
-            Some(quad) => quad,
-            None => cfa_pattern.bayer_quad()?,
-        };
-        if rgbe.is_some() {
-            rrrah_core::rgbe::Calibration::new(metadata).map_err(|_| GpuError::InvalidColorProfile)?;
-        }
+        let validated = validate_raw_metadata(metadata, Some(&mosaic.pixels), &cancelled)?;
+        let cfa = validated.cfa;
+        let rgbe_mode = validated.rgbe_mode;
+        let quad = validated.quad;
+        let black = validated.black;
+        let grid_bytes = validated.grid_bytes;
+        let white = validated.white;
+        let camera_to_rgb = validated.camera_to_rgb;
         let grid = &metadata.black_level;
-        if grid.components != 1 {
-            return Err(rrrah_core::FrameError::UnsupportedBlackLevelGrid.into());
-        }
-        let quad = grid.bayer_quad().ok();
-        let black = quad.unwrap_or([0.; 4]);
-        let grid_bytes = if quad.is_none() {
-            grid.values.len() as u64 * 4
-        } else {
-            0
-        };
-        let white = metadata.white_level.bayer_quad(cfa_pattern)?;
-        let gains = display_white_balance(metadata.white_balance);
-        let first_green = usize::from(cfa[0] != 1);
-        let phase_gain = std::array::from_fn::<_, 4, _>(|phase| {
-            if rgbe.is_none() && cfa[phase] == 1 && phase != first_green {
-                gains[3]
-            } else {
-                gains[cfa[phase] as usize]
-            }
-        });
-        let camera_to_rgb = if rgbe.is_some() {
-            rrrah_core::camera4_to_linear_srgb_precise(metadata.xyz_to_camera.map(|r| r.map(f64::from)))
-                .map_err(|_| GpuError::InvalidColorProfile)?
-                .map(|r| r.map(|v| v as f32))
-        } else {
-            camera_to_linear_srgb(metadata.xyz_to_camera)
-                .ok_or(GpuError::InvalidColorProfile)?
-                .map(|r| [r[0], r[1], r[2], 0.])
-        };
-        if camera_to_rgb.iter().flatten().any(|v| !v.is_finite()) {
-            return Err(GpuError::InvalidColorProfile);
-        }
-        // Bound unnormalized filter accumulation even for a full-sensor footprint.
-        let filter_sample_limit =
-            f64::from(f32::MAX) / (f64::from(metadata.width) * f64::from(metadata.height) * 4.0).max(16.0);
-        let matrix_norm = camera_to_rgb
-            .iter()
-            .map(|row| row.iter().map(|v| f64::from(*v).abs()).sum::<f64>())
-            .fold(1.0_f64, f64::max);
-        // Reserve exposure (+10 stops), gamut mapping and quadratic ACES headroom.
-        let color_sample_limit = f64::from(f32::MAX).sqrt() / (16.0 * 1024.0 * matrix_norm);
-        let filter_sample_limit = filter_sample_limit.min(color_sample_limit);
-        let mut inspect_samples = false;
-        // Validate every intersection of grid repetition and CFA phase, including
-        // parity flips at odd-width/height boundaries, before replacing resources.
-        for row in 0..u32::from(grid.height) * 2 {
-            for column in 0..u32::from(grid.width) * 2 {
-                let level = grid.at(row, column, 0).unwrap();
-                let phase = ((row % 2) * 2 + column % 2) as usize;
-                if white[phase] <= level || !(white[phase] - level).is_finite() {
-                    return Err(GpuError::InvalidLevels {
-                        black: level,
-                        white: white[phase],
-                    });
-                }
-                let range = white[phase] - level;
-                let largest = (65535.0 - level).max(0.0) / range * phase_gain[phase];
-                inspect_samples |=
-                    !largest.is_finite() || range.is_subnormal() || f64::from(largest) > filter_sample_limit;
-            }
-        }
-        if inspect_samples {
-            for (y, row) in mosaic.pixels.chunks(metadata.width as usize).enumerate() {
-                if cancelled() {
-                    return Err(GpuError::Cancelled);
-                }
-                for (x, encoded) in row.iter().enumerate() {
-                    let phase = (y % 2) * 2 + x % 2;
-                    let level = grid.at(y as u32, x as u32, 0).unwrap();
-                    let range = white[phase] - level;
-                    let normalized = (f32::from(*encoded) - level).max(0.0) / range;
-                    // Metal may flush subnormal divisors. Exact zero sites are
-                    // handled explicitly in the shader and remain admissible.
-                    if !normalized.is_finite()
-                        || !(normalized * phase_gain[phase]).is_finite()
-                        || (normalized != 0.0 && range.is_subnormal())
-                    {
-                        return Err(GpuError::NonFiniteSensorCorrection {
-                            x: x as u32,
-                            y: y as u32,
-                        });
-                    }
-                    if f64::from(normalized * phase_gain[phase]) > filter_sample_limit {
-                        return Err(GpuError::ShaderFilterRangeExceeded {
-                            x: x as u32,
-                            y: y as u32,
-                        });
-                    }
-                }
-            }
-        }
-        let crop = metadata.effective_crop();
+        let crop = validated.crop;
         let validate = validate_started.elapsed();
 
         let atlas_plan_started = Instant::now();
@@ -835,7 +753,7 @@ impl RawRenderer {
         parameters.crop_origin = [crop.x, crop.y];
         parameters.crop_size = [crop.width, crop.height];
         parameters.cfa = cfa;
-        parameters._padding[0] = u32::from(rgbe.is_some());
+        parameters._padding[0] = u32::from(rgbe_mode);
         parameters._padding[2] = if quad.is_none() { u32::from(grid.width) } else { 0 };
         parameters._padding[3] = u32::from(grid.height);
         parameters.black = black;
@@ -973,12 +891,18 @@ impl RawRenderer {
                             .unwrap_or(&self.uniform_buffer)
                             .as_entire_binding(),
                     },
+                    wgpu::BindGroupEntry {
+                        binding: 3,
+                        // Eager mode keeps bit 1 clear and aliases binding 3 to the uniform buffer.
+                        resource: self.uniform_buffer.as_entire_binding(),
+                    },
                 ],
             }),
         );
         self.parameters = parameters;
         self.raw_texture = Some(texture);
         self.atlas_reservation = reservation;
+        self.paged = None;
         self.resident_bytes = atlas_bytes;
         let bind = bind_started.elapsed();
         Ok(GpuUploadTimings {
@@ -992,6 +916,483 @@ impl RawRenderer {
             bind,
             total: total_started.elapsed(),
         })
+    }
+
+    /// Initializes paged GPU tile residency with a fixed physical slot pool,
+    /// GPU `page_table` indirection, and a persistent upload staging ring that
+    /// stay strictly within the configured memory budget.
+    pub fn begin_paged_mosaic(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        metadata: &rrrah_core::RawMetadata,
+        tiling: TilingOverrides,
+        max_slots: u32,
+        ring_segments: usize,
+    ) -> Result<PagedMosaicPlan, GpuError> {
+        let validated = validate_raw_metadata(metadata, None, &|| false)?;
+        let max_dimension = device.limits().max_texture_dimension_2d;
+        let max_layers = device.limits().max_texture_array_layers;
+        let tile_halo = tiling
+            .tile_halo
+            .unwrap_or_else(|| DEFAULT_TILE_HALO.max(self.demosaic_algorithm().min_tile_halo()));
+        let tile_size = tiling.tile_size.unwrap_or(256);
+        if tile_size == 0 {
+            return Err(GpuError::InvalidTilingOverride {
+                tile_size,
+                tile_halo,
+                max: max_dimension,
+            });
+        }
+        let texture_extent = tile_size
+            .checked_add(tile_halo.saturating_mul(2))
+            .filter(|&extent| extent <= max_dimension)
+            .ok_or(GpuError::InvalidTilingOverride {
+                tile_size,
+                tile_halo,
+                max: max_dimension,
+            })?;
+        let grid_x = metadata.width.div_ceil(tile_size);
+        let grid_y = metadata.height.div_ceil(tile_size);
+        let logical_tile_count = grid_x
+            .checked_mul(grid_y)
+            .filter(|&count| count > 0)
+            .ok_or(ResidencyError::InvalidGrid)?;
+        let staging =
+            residency::StagingRing::new(ring_segments.max(MIN_STAGING_RING_SEGMENTS), texture_extent)?;
+        let slot_bytes = u64::from(texture_extent)
+            .checked_mul(u64::from(texture_extent))
+            .and_then(|v| v.checked_mul(2))
+            .ok_or(ResidencyError::InvalidGrid)?;
+        let page_table_bytes = u64::from(logical_tile_count)
+            .checked_mul(4)
+            .ok_or(ResidencyError::InvalidGrid)?;
+        let full_frame_atlas_bytes = slot_bytes
+            .checked_mul(u64::from(logical_tile_count))
+            .and_then(|v| v.checked_add(validated.grid_bytes))
+            .ok_or(ResidencyError::InvalidGrid)?;
+        let staging_ring_bytes = staging.total_bytes();
+        let share_budget_with_staging = self.upload_queue_budget.is_none();
+        let fixed_gpu_bytes = page_table_bytes
+            .checked_add(validated.grid_bytes)
+            .ok_or(ResidencyError::InvalidGrid)?;
+
+        let requested_slots = max_slots.min(logical_tile_count).min(max_layers);
+        if requested_slots == 0 {
+            return Err(ResidencyError::InvalidGrid.into());
+        }
+        let slot_capacity = if let Some(budget) = &self.memory_budget {
+            let available = budget.available_bytes();
+            let required_fixed = if share_budget_with_staging {
+                fixed_gpu_bytes.saturating_add(staging_ring_bytes)
+            } else {
+                fixed_gpu_bytes
+            };
+            let min_required = required_fixed.saturating_add(slot_bytes);
+            if available < min_required {
+                return Err(ResidencyError::BudgetTooSmall {
+                    required: min_required,
+                    available,
+                }
+                .into());
+            }
+            let max_fitting = ((available - required_fixed) / slot_bytes).min(u64::from(requested_slots));
+            u32::try_from(max_fitting).unwrap_or(requested_slots)
+        } else {
+            requested_slots
+        };
+        if slot_capacity == 0 {
+            return Err(ResidencyError::InvalidGrid.into());
+        }
+
+        let resident_pool_bytes = slot_bytes
+            .checked_mul(u64::from(slot_capacity))
+            .ok_or(ResidencyError::InvalidGrid)?;
+        let resident_bytes = resident_pool_bytes
+            .checked_add(fixed_gpu_bytes)
+            .ok_or(ResidencyError::InvalidGrid)?;
+
+        let gpu_reservation = self
+            .memory_budget
+            .as_ref()
+            .map(|budget| budget.try_reserve(resident_bytes))
+            .transpose()?
+            .map(std::sync::Arc::new);
+        let staging_reservation = match self.upload_queue_budget.as_ref() {
+            Some(budget) => Some(std::sync::Arc::new(budget.try_reserve(staging_ring_bytes)?)),
+            None => self
+                .memory_budget
+                .as_ref()
+                .map(|budget| budget.try_reserve(staging_ring_bytes))
+                .transpose()?
+                .map(std::sync::Arc::new),
+        };
+
+        let table = TileResidencyTable::new([grid_x, grid_y], slot_capacity)?;
+        let texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("Rrrah paged RAW residency pool"),
+            size: wgpu::Extent3d {
+                width: texture_extent,
+                height: texture_extent,
+                depth_or_array_layers: slot_capacity,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::R16Uint,
+            usage: wgpu::TextureUsages::COPY_DST | wgpu::TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+        });
+        let page_table_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("Rrrah paged RAW page table"),
+            contents: bytemuck::cast_slice(table.page_table()),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let staging_buffer = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("Rrrah paged RAW staging ring"),
+            size: staging_ring_bytes,
+            usage: wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let black_grid_buffer = validated.quad.is_none().then(|| {
+            device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("Rrrah exact black-level repeat grid"),
+                contents: bytemuck::cast_slice(&metadata.black_level.values),
+                usage: wgpu::BufferUsages::STORAGE,
+            })
+        });
+
+        let view = texture.create_view(&wgpu::TextureViewDescriptor {
+            dimension: Some(wgpu::TextureViewDimension::D2Array),
+            array_layer_count: Some(slot_capacity),
+            ..wgpu::TextureViewDescriptor::default()
+        });
+        let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("Rrrah paged RAW bind group"),
+            layout: &self.bind_group_layout,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: wgpu::BindingResource::TextureView(&view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: self.uniform_buffer.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: black_grid_buffer
+                        .as_ref()
+                        .unwrap_or(&self.uniform_buffer)
+                        .as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 3,
+                    resource: page_table_buffer.as_entire_binding(),
+                },
+            ],
+        });
+
+        let mut parameters = self.parameters;
+        parameters.raw_size = [metadata.width, metadata.height];
+        parameters.texture_size = [texture_extent, texture_extent];
+        parameters.sample_stride = tile_size;
+        parameters.tile_halo = tile_halo;
+        parameters.tile_grid = [grid_x, grid_y];
+        parameters.crop_origin = [validated.crop.x, validated.crop.y];
+        parameters.crop_size = [validated.crop.width, validated.crop.height];
+        parameters.cfa = validated.cfa;
+        parameters._padding[0] = u32::from(validated.rgbe_mode) | 2;
+        parameters._padding[2] = if validated.quad.is_none() {
+            u32::from(metadata.black_level.width)
+        } else {
+            0
+        };
+        parameters._padding[3] = u32::from(metadata.black_level.height);
+        parameters.black = validated.black;
+        parameters.white = validated.white;
+        parameters.white_balance = display_white_balance(metadata.white_balance);
+        parameters.camera_to_rgb_0 = validated.camera_to_rgb[0];
+        parameters.camera_to_rgb_1 = validated.camera_to_rgb[1];
+        parameters.camera_to_rgb_2 = validated.camera_to_rgb[2];
+        parameters.orientation = metadata.orientation.shader_code();
+        queue.write_buffer(&self.uniform_buffer, 0, bytemuck::bytes_of(&parameters));
+
+        let staging_segments = staging.segment_count();
+        self.parameters = parameters;
+        self.raw_texture = Some(texture);
+        self.bind_group = Some(bind_group);
+        self.atlas_reservation = None;
+        self.paged = Some(residency::GpuPagedState {
+            table,
+            staging,
+            staging_buffer,
+            page_table_buffer,
+            _black_grid_buffer: black_grid_buffer,
+            tile_size,
+            tile_halo,
+            texture_extent,
+            raw_size: [metadata.width, metadata.height],
+            crop: validated.crop,
+            orientation_code: metadata.orientation.shader_code(),
+            gpu_reservation,
+            staging_reservation,
+            resident_bytes,
+            staging_bytes: staging_ring_bytes,
+        });
+        self.resident_bytes = resident_bytes;
+
+        Ok(PagedMosaicPlan {
+            tile_size,
+            tile_halo,
+            texture_extent,
+            tile_grid: [grid_x, grid_y],
+            logical_tile_count,
+            slot_capacity,
+            full_frame_atlas_bytes,
+            resident_pool_bytes,
+            page_table_bytes,
+            staging_ring_bytes,
+            staging_segments,
+        })
+    }
+
+    /// Uploads a single `texture_extent × texture_extent` halo-padded tile into
+    /// the paged residency pool through the persistent staging ring.
+    pub fn upload_tile_with_halo(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        tile: TileCoord,
+        samples_with_halo: &[u16],
+        generation: u64,
+        viewport_center: TileCoord,
+    ) -> Result<(u32, bool), GpuError> {
+        use std::sync::atomic::Ordering;
+
+        let Some(paged) = self.paged.as_mut() else {
+            return Err(ResidencyError::NotPagedMode.into());
+        };
+        let Some(texture) = self.raw_texture.as_ref() else {
+            return Err(ResidencyError::DeviceLost.into());
+        };
+        let expected_samples = (paged.texture_extent as usize)
+            .checked_mul(paged.texture_extent as usize)
+            .ok_or(ResidencyError::InvalidGrid)?;
+        if samples_with_halo.len() != expected_samples {
+            return Err(ResidencyError::TileSampleCountMismatch {
+                expected: expected_samples,
+                actual: samples_with_halo.len(),
+            }
+            .into());
+        }
+
+        let _ = device.poll(wgpu::PollType::Poll);
+        paged.staging.retire_completed();
+        let completed_before = paged.staging.completed_submission();
+        paged.table.retire_completed(completed_before);
+
+        let (packed, row_pitch) =
+            mosaic_bytes_with_cancel(samples_with_halo, paged.texture_extent, &|| false)?;
+        debug_assert_eq!(row_pitch, paged.staging.row_pitch());
+        debug_assert!(
+            u64::from(row_pitch) * u64::from(paged.texture_extent) <= paged.staging.segment_bytes()
+        );
+        let (seg_idx, seg_offset) = match paged.staging.try_reserve() {
+            Ok(reserved) => reserved,
+            Err(ResidencyError::StagingRingBusy { .. }) => {
+                let _ = device.poll(wgpu::PollType::wait_indefinitely());
+                paged.staging.retire_completed();
+                paged.staging.try_reserve()?
+            }
+            Err(err) => return Err(err.into()),
+        };
+
+        let submission_id = paged.staging.next_submission_id();
+        let completed = paged.staging.completed_submission();
+        let (slot, evicted) =
+            match paged
+                .table
+                .acquire_slot(tile, generation, submission_id, completed, viewport_center)
+            {
+                Ok(res) => res,
+                Err(ResidencyError::AwaitingFence { .. }) => {
+                    let _ = device.poll(wgpu::PollType::wait_indefinitely());
+                    paged.staging.retire_completed();
+                    let after = paged.staging.completed_submission();
+                    paged.table.retire_completed(after);
+                    match paged
+                        .table
+                        .acquire_slot(tile, generation, submission_id, after, viewport_center)
+                    {
+                        Ok(res) => res,
+                        Err(err) => {
+                            paged.staging.release_reserved(seg_idx);
+                            return Err(err.into());
+                        }
+                    }
+                }
+                Err(err) => {
+                    paged.staging.release_reserved(seg_idx);
+                    return Err(err.into());
+                }
+            };
+
+        queue.write_buffer(&paged.staging_buffer, seg_offset, packed.as_ref());
+        queue.write_buffer(
+            &paged.page_table_buffer,
+            0,
+            bytemuck::cast_slice(paged.table.page_table()),
+        );
+
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("Rrrah paged RAW tile upload"),
+        });
+        encoder.copy_buffer_to_texture(
+            wgpu::TexelCopyBufferInfo {
+                buffer: &paged.staging_buffer,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: seg_offset,
+                    bytes_per_row: Some(row_pitch),
+                    rows_per_image: Some(paged.texture_extent),
+                },
+            },
+            wgpu::TexelCopyTextureInfo {
+                texture,
+                mip_level: 0,
+                origin: wgpu::Origin3d { x: 0, y: 0, z: slot },
+                aspect: wgpu::TextureAspect::All,
+            },
+            wgpu::Extent3d {
+                width: paged.texture_extent,
+                height: paged.texture_extent,
+                depth_or_array_layers: 1,
+            },
+        );
+        queue.submit([encoder.finish()]);
+        let completed_handle = paged.staging.completed_handle();
+        queue.on_submitted_work_done(move || {
+            completed_handle.fetch_max(submission_id, Ordering::Release);
+        });
+        paged.staging.mark_submitted(seg_idx, submission_id);
+        paged.table.mark_slot_submission(slot, submission_id);
+        Ok((slot, evicted))
+    }
+
+    /// Uploads only the tiles visible in `view` from `mosaic` into the paged
+    /// residency pool, keeping previously resident tiles when possible.
+    pub fn upload_visible_tiles_from_mosaic(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        mosaic: &DecodedMosaic,
+        view: ViewParameters,
+        generation: u64,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<ResidencyStepStats, GpuError> {
+        let (visible_tiles, center, tile_size, tile_halo, raw_size) = {
+            let Some(paged) = self.paged.as_mut() else {
+                return Err(ResidencyError::NotPagedMode.into());
+            };
+            paged.table.begin_generation(generation)?;
+            let (tiles, center) = visible_tiles_for_view(
+                paged.raw_size,
+                paged.crop,
+                paged.orientation_code,
+                paged.tile_size,
+                paged.table.grid(),
+                view,
+            );
+            paged.table.set_pinned(&tiles);
+            (tiles, center, paged.tile_size, paged.tile_halo, paged.raw_size)
+        };
+
+        let mut uploaded_tiles = 0_usize;
+        let mut cache_hits = 0_usize;
+        let mut evicted_tiles = 0_usize;
+        let mut tile_scratch = Vec::new();
+        for tile in visible_tiles {
+            if cancelled() {
+                return Err(GpuError::Cancelled);
+            }
+            let hit = self
+                .paged
+                .as_mut()
+                .is_some_and(|paged| paged.table.lookup_and_touch(tile).is_some());
+            if hit {
+                cache_hits += 1;
+                continue;
+            }
+            tile_with_halo_into(
+                &mut tile_scratch,
+                &mosaic.pixels,
+                raw_size[0],
+                raw_size[1],
+                tile.x,
+                tile.y,
+                tile_size,
+                tile_halo,
+                &cancelled,
+            )?;
+            let (_, evicted) =
+                self.upload_tile_with_halo(device, queue, tile, &tile_scratch, generation, center)?;
+            uploaded_tiles += 1;
+            if evicted {
+                evicted_tiles += 1;
+            }
+        }
+
+        self.update_view(queue, view);
+        let snap = self.residency_snapshot().expect("paged mode active");
+        Ok(ResidencyStepStats {
+            visible_tiles: uploaded_tiles + cache_hits,
+            uploaded_tiles,
+            cache_hits,
+            evicted_tiles,
+            resident_slots: snap.resident_slots,
+            slot_capacity: snap.slot_capacity,
+            resident_bytes: snap.resident_bytes,
+            staging_bytes: snap.staging_bytes,
+        })
+    }
+
+    /// Polls GPU submission fences non-blockingly and retires completed staging
+    /// segments and `EvictPending` residency slots.
+    pub fn poll_residency_fences(&mut self, device: &wgpu::Device) -> FenceProgress {
+        let Some(paged) = self.paged.as_mut() else {
+            return FenceProgress {
+                completed_submission: 0,
+                retired_staging_segments: 0,
+                retired_slots: 0,
+            };
+        };
+        let _ = device.poll(wgpu::PollType::Poll);
+        let retired_staging_segments = paged.staging.retire_completed();
+        let completed_submission = paged.staging.completed_submission();
+        let retired_slots = paged.table.retire_completed(completed_submission);
+        FenceProgress {
+            completed_submission,
+            retired_staging_segments,
+            retired_slots,
+        }
+    }
+
+    #[must_use]
+    pub fn residency_snapshot(&self) -> Option<ResidencySnapshot> {
+        self.paged.as_ref().map(residency::GpuPagedState::snapshot)
+    }
+
+    /// Invalidates paged residency state and drops GPU reservations after device loss.
+    pub fn mark_residency_device_lost(&mut self) {
+        if let Some(paged) = self.paged.as_mut() {
+            paged.table.mark_device_lost();
+            paged.staging.mark_device_lost();
+            paged.gpu_reservation = None;
+            paged.staging_reservation = None;
+        }
+        self.bind_group = None;
+        self.raw_texture = None;
+        self.resident_bytes = 0;
     }
 
     /// Select linear HDR output only on targets that retain signed HDR values.
@@ -1280,10 +1681,139 @@ fn mosaic_bytes_with_cancel<'a>(
     }
 }
 
+struct ValidatedRawMetadata {
+    cfa: [u32; 4],
+    rgbe_mode: bool,
+    quad: Option<[f32; 4]>,
+    black: [f32; 4],
+    grid_bytes: u64,
+    white: [f32; 4],
+    camera_to_rgb: [[f32; 4]; 3],
+    crop: rrrah_core::Rect,
+}
+
+fn validate_raw_metadata(
+    metadata: &rrrah_core::RawMetadata,
+    pixels: Option<&[u16]>,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<ValidatedRawMetadata, GpuError> {
+    if metadata.photometric != Photometric::Cfa || metadata.components_per_pixel != 1 {
+        return Err(GpuError::UnsupportedPhotometric);
+    }
+    let cfa_pattern = metadata.cfa.as_ref().ok_or(GpuError::MissingCfa)?;
+    metadata.validate()?;
+    let rgbe = cfa_pattern.rgbe_quad().ok();
+    let cfa = match rgbe {
+        Some(quad) => quad,
+        None => cfa_pattern.bayer_quad()?,
+    };
+    if rgbe.is_some() {
+        rrrah_core::rgbe::Calibration::new(metadata).map_err(|_| GpuError::InvalidColorProfile)?;
+    }
+    let grid = &metadata.black_level;
+    if grid.components != 1 {
+        return Err(rrrah_core::FrameError::UnsupportedBlackLevelGrid.into());
+    }
+    let quad = grid.bayer_quad().ok();
+    let black = quad.unwrap_or([0.; 4]);
+    let grid_bytes = if quad.is_none() {
+        grid.values.len() as u64 * 4
+    } else {
+        0
+    };
+    let white = metadata.white_level.bayer_quad(cfa_pattern)?;
+    let gains = display_white_balance(metadata.white_balance);
+    let first_green = usize::from(cfa[0] != 1);
+    let phase_gain = std::array::from_fn::<_, 4, _>(|phase| {
+        if rgbe.is_none() && cfa[phase] == 1 && phase != first_green {
+            gains[3]
+        } else {
+            gains[cfa[phase] as usize]
+        }
+    });
+    let camera_to_rgb = if rgbe.is_some() {
+        rrrah_core::camera4_to_linear_srgb_precise(metadata.xyz_to_camera.map(|r| r.map(f64::from)))
+            .map_err(|_| GpuError::InvalidColorProfile)?
+            .map(|r| r.map(|v| v as f32))
+    } else {
+        camera_to_linear_srgb(metadata.xyz_to_camera)
+            .ok_or(GpuError::InvalidColorProfile)?
+            .map(|r| [r[0], r[1], r[2], 0.])
+    };
+    if camera_to_rgb.iter().flatten().any(|v| !v.is_finite()) {
+        return Err(GpuError::InvalidColorProfile);
+    }
+    let filter_sample_limit =
+        f64::from(f32::MAX) / (f64::from(metadata.width) * f64::from(metadata.height) * 4.0).max(16.0);
+    let matrix_norm = camera_to_rgb
+        .iter()
+        .map(|row| row.iter().map(|v| f64::from(*v).abs()).sum::<f64>())
+        .fold(1.0_f64, f64::max);
+    let color_sample_limit = f64::from(f32::MAX).sqrt() / (16.0 * 1024.0 * matrix_norm);
+    let filter_sample_limit = filter_sample_limit.min(color_sample_limit);
+    let mut inspect_samples = false;
+    for row in 0..u32::from(grid.height) * 2 {
+        for column in 0..u32::from(grid.width) * 2 {
+            let level = grid.at(row, column, 0).unwrap();
+            let phase = ((row % 2) * 2 + column % 2) as usize;
+            if white[phase] <= level || !(white[phase] - level).is_finite() {
+                return Err(GpuError::InvalidLevels {
+                    black: level,
+                    white: white[phase],
+                });
+            }
+            let range = white[phase] - level;
+            let largest = (65535.0 - level).max(0.0) / range * phase_gain[phase];
+            inspect_samples |=
+                !largest.is_finite() || range.is_subnormal() || f64::from(largest) > filter_sample_limit;
+        }
+    }
+    if inspect_samples && let Some(pixels) = pixels {
+        for (y, row) in pixels.chunks(metadata.width as usize).enumerate() {
+            if cancelled() {
+                return Err(GpuError::Cancelled);
+            }
+            for (x, encoded) in row.iter().enumerate() {
+                let phase = (y % 2) * 2 + x % 2;
+                let level = grid.at(y as u32, x as u32, 0).unwrap();
+                let range = white[phase] - level;
+                let normalized = (f32::from(*encoded) - level).max(0.0) / range;
+                if !normalized.is_finite()
+                    || !(normalized * phase_gain[phase]).is_finite()
+                    || (normalized != 0.0 && range.is_subnormal())
+                {
+                    return Err(GpuError::NonFiniteSensorCorrection {
+                        x: x as u32,
+                        y: y as u32,
+                    });
+                }
+                if f64::from(normalized * phase_gain[phase]) > filter_sample_limit {
+                    return Err(GpuError::ShaderFilterRangeExceeded {
+                        x: x as u32,
+                        y: y as u32,
+                    });
+                }
+            }
+        }
+    }
+    Ok(ValidatedRawMetadata {
+        cfa,
+        rgbe_mode: rgbe.is_some(),
+        quad,
+        black,
+        grid_bytes,
+        white,
+        camera_to_rgb,
+        crop: metadata.effective_crop(),
+    })
+}
+
 #[derive(Debug, Error)]
 pub enum GpuError {
     #[error("RAW GPU upload cancelled")]
     Cancelled,
+    #[error(transparent)]
+    Residency(#[from] ResidencyError),
     #[error("scene-linear RAW output requires a signed float attachment, got {0:?}")]
     InvalidLinearTarget(wgpu::TextureFormat),
     #[error(transparent)]

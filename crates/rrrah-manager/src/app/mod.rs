@@ -1,3 +1,9 @@
+#![allow(
+    clippy::assigning_clones,
+    clippy::cast_precision_loss,
+    clippy::missing_errors_doc,
+    clippy::struct_excessive_bools
+)]
 mod events;
 mod input;
 mod render;

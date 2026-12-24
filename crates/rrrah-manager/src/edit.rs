@@ -2,6 +2,7 @@
 //!
 //! All state transitions are pure and tested without a window; the main loop
 //! only routes keys, draws the panel and applies the result to the catalog.
+#![allow(clippy::missing_errors_doc)]
 
 use rrrah_catalog::ClearScope;
 

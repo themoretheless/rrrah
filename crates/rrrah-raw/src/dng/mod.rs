@@ -11,13 +11,17 @@ mod fixture_regression;
 pub(crate) mod lossless_jpeg;
 mod lossless_storage;
 mod parallel;
+pub(crate) mod seek_plan;
 pub(crate) mod tiff;
 pub(crate) mod uncompressed;
+
+pub use seek_plan::{DecodedTileRegion, DngStoragePlan, DngTilePlan, SegmentRange};
 
 use std::{
     collections::{HashSet, VecDeque},
     error::Error,
     fmt,
+    io::{Read, Seek},
     time::{Duration, Instant},
 };
 
@@ -98,13 +102,101 @@ pub fn has_sensor_image(data: &[u8]) -> Result<bool, DngError> {
     Ok(false)
 }
 
+/// Parses a bounded [`DngTilePlan`] from a seekable reader without loading
+/// pixel payloads or large unknown blobs into memory.
+pub(crate) fn parse_tile_plan_reader<R: Read + Seek>(
+    reader: &mut R,
+    file_len: u64,
+) -> Result<DngTilePlan, DngError> {
+    let total_started = Instant::now();
+    let compacted = seek_plan::compact_tiff_metadata(reader, file_len)?;
+    let mut plan = parse_tile_plan_from_compacted(&compacted, file_len)?;
+    plan.parse_timings.total = total_started.elapsed();
+    Ok(plan)
+}
+
+/// Parses a [`DngTilePlan`] from an in-memory DNG buffer without allocating
+/// sensor pixels.
+#[allow(dead_code)]
+pub(crate) fn parse_tile_plan_bytes(data: &[u8]) -> Result<DngTilePlan, DngError> {
+    parse_tile_plan_from_compacted(data, data.len() as u64)
+}
+
 /// Parses the highest-resolution primary CFA image from a classic TIFF or
 /// `BigTIFF` DNG payload.
-#[allow(clippy::too_many_lines)]
 pub(crate) fn parse(data: &[u8]) -> Result<DngImage<'_>, DngError> {
+    let plan = parse_tile_plan_from_compacted(data, data.len() as u64)?;
+    let slice_segments = |ranges: Vec<SegmentRange>| -> Result<Vec<Segment<'_>>, DngError> {
+        let mut segments = Vec::new();
+        segments
+            .try_reserve_exact(ranges.len())
+            .map_err(|_| DngError::AllocationFailed {
+                elements: ranges.len(),
+            })?;
+        for range in ranges {
+            let start = usize::try_from(range.offset).map_err(|_| DngError::SegmentRange {
+                offset: range.offset,
+                count: range.length,
+            })?;
+            let length = usize::try_from(range.length).map_err(|_| DngError::SegmentRange {
+                offset: range.offset,
+                count: range.length,
+            })?;
+            let end = start.checked_add(length).ok_or(DngError::SegmentRange {
+                offset: range.offset,
+                count: range.length,
+            })?;
+            let bytes = data.get(start..end).ok_or(DngError::SegmentRange {
+                offset: range.offset,
+                count: range.length,
+            })?;
+            segments.push(Segment { bytes });
+        }
+        Ok(segments)
+    };
+    let storage = match plan.storage {
+        DngStoragePlan::Strips {
+            rows_per_strip,
+            segments,
+        } => Storage::Strips {
+            rows_per_strip,
+            segments: slice_segments(segments)?,
+        },
+        DngStoragePlan::Tiles {
+            tile_width,
+            tile_height,
+            segments,
+        } => Storage::Tiles {
+            tile_width,
+            tile_height,
+            segments: slice_segments(segments)?,
+        },
+    };
+    Ok(DngImage {
+        byte_order: plan.byte_order,
+        width: plan.width,
+        height: plan.height,
+        sample_count: plan.sample_count,
+        stored_bits_per_sample: plan.stored_bits_per_sample,
+        output_bits_per_sample: plan.output_bits_per_sample,
+        compression: plan.compression,
+        parse_timings: plan.parse_timings,
+        metadata: plan.metadata,
+        storage,
+    })
+}
+
+/// Shared single-source-of-truth DNG header/IFD/metadata/storage-range parser.
+///
+/// `tiff_bytes` may be either the full DNG file or a compacted metadata-only
+/// TIFF produced by [`seek_plan::compact_tiff_metadata`]; `file_len` is always
+/// the true byte length of the source file against which segment offsets are
+/// validated.
+#[allow(clippy::too_many_lines)]
+fn parse_tile_plan_from_compacted(tiff_bytes: &[u8], file_len: u64) -> Result<DngTilePlan, DngError> {
     let total_started = Instant::now();
     let tiff_header_started = Instant::now();
-    let tiff = Tiff::parse(data, TiffLimits::default())?;
+    let tiff = Tiff::parse(tiff_bytes, TiffLimits::default())?;
     let tiff_header = tiff_header_started.elapsed();
     let ifd_walk_started = Instant::now();
     let directories = collect_directories(&tiff)?;
@@ -273,10 +365,10 @@ pub(crate) fn parse(data: &[u8]) -> Result<DngImage<'_>, DngError> {
     let orientation = parse_orientation(raw, &root.ifd)?;
     let metadata_elapsed = metadata_started.elapsed();
     let storage_plan_started = Instant::now();
-    let storage = parse_storage(data, raw, width, height)?;
+    let storage = parse_storage_ranges(raw, width, height, file_len)?;
     let storage_plan = storage_plan_started.elapsed();
 
-    Ok(DngImage {
+    Ok(DngTilePlan {
         byte_order: tiff.byte_order(),
         width,
         height,
@@ -528,7 +620,6 @@ enum Storage<'a> {
 
 #[derive(Debug, Clone, Copy)]
 struct Segment<'a> {
-    offset: u64,
     bytes: &'a [u8],
 }
 
@@ -1126,12 +1217,12 @@ fn parse_orientation(raw: &Directory<'_>, root: &Ifd<'_>) -> Result<Orientation,
     }
 }
 
-fn parse_storage<'a>(
-    data: &'a [u8],
+fn parse_storage_ranges(
     raw: &Directory<'_>,
     width: u32,
     height: u32,
-) -> Result<Storage<'a>, DngError> {
+    file_len: u64,
+) -> Result<DngStoragePlan, DngError> {
     let strip_offsets = raw.entry(TAG_STRIP_OFFSETS)?;
     let strip_counts = raw.entry(TAG_STRIP_BYTE_COUNTS)?;
     let tile_offsets = raw.entry(TAG_TILE_OFFSETS)?;
@@ -1144,8 +1235,8 @@ fn parse_storage<'a>(
             }
             let expected = usize::try_from(div_ceil_u32(height, rows_per_strip))
                 .map_err(|_| DngError::ArithmeticOverflow("strip count"))?;
-            let segments = parse_segments(data, offsets, counts, expected)?;
-            Ok(Storage::Strips {
+            let segments = parse_segment_ranges(offsets, counts, expected, file_len)?;
+            Ok(DngStoragePlan::Strips {
                 rows_per_strip,
                 segments,
             })
@@ -1166,8 +1257,8 @@ fn parse_storage<'a>(
                 .ok_or(DngError::ArithmeticOverflow("tile count"))?;
             let expected =
                 usize::try_from(expected_u32).map_err(|_| DngError::ArithmeticOverflow("tile count"))?;
-            let segments = parse_segments(data, offsets, counts, expected)?;
-            Ok(Storage::Tiles {
+            let segments = parse_segment_ranges(offsets, counts, expected, file_len)?;
+            Ok(DngStoragePlan::Tiles {
                 tile_width,
                 tile_height,
                 segments,
@@ -1177,12 +1268,12 @@ fn parse_storage<'a>(
     }
 }
 
-fn parse_segments<'a>(
-    data: &'a [u8],
+fn parse_segment_ranges(
     offsets: &Entry<'_>,
     counts: &Entry<'_>,
     expected: usize,
-) -> Result<Vec<Segment<'a>>, DngError> {
+    file_len: u64,
+) -> Result<Vec<SegmentRange>, DngError> {
     if expected == 0 || expected > MAX_SEGMENTS {
         return Err(DngError::SegmentLimit {
             actual: expected,
@@ -1210,22 +1301,20 @@ fn parse_segments<'a>(
         .try_reserve_exact(expected)
         .map_err(|_| DngError::AllocationFailed { elements: expected })?;
     for (&offset, &count) in offsets.iter().zip(&counts) {
-        let start = usize::try_from(offset).map_err(|_| DngError::SegmentRange { offset, count })?;
-        let length = usize::try_from(count).map_err(|_| DngError::SegmentRange { offset, count })?;
-        let end = start
-            .checked_add(length)
+        let end = offset
+            .checked_add(count)
             .ok_or(DngError::SegmentRange { offset, count })?;
-        let bytes = data
-            .get(start..end)
-            .ok_or(DngError::SegmentRange { offset, count })?;
-        ranges.push(Segment { offset, bytes });
+        if end > file_len {
+            return Err(DngError::SegmentRange { offset, count });
+        }
+        ranges.push(SegmentRange {
+            offset,
+            length: count,
+        });
     }
     let mut ordered = ranges
         .iter()
-        .map(|segment| {
-            let length = u64::try_from(segment.bytes.len()).unwrap_or(u64::MAX);
-            (segment.offset, segment.offset.saturating_add(length))
-        })
+        .map(|segment| (segment.offset, segment.offset.saturating_add(segment.length)))
         .collect::<Vec<_>>();
     ordered.sort_unstable();
     if ordered.windows(2).any(|window| window[0].1 > window[1].0) {
@@ -1549,6 +1638,17 @@ pub enum DngError {
     AllocationFailed {
         elements: usize,
     },
+    MetadataLimit {
+        actual: usize,
+        limit: usize,
+    },
+    Io(std::io::Error),
+}
+
+impl From<std::io::Error> for DngError {
+    fn from(error: std::io::Error) -> Self {
+        Self::Io(error)
+    }
 }
 
 impl From<TiffError> for DngError {
@@ -1749,6 +1849,13 @@ impl fmt::Display for DngError {
             Self::AllocationFailed { elements } => {
                 write!(formatter, "could not allocate {elements} DNG elements")
             }
+            Self::MetadataLimit { actual, limit } => {
+                write!(
+                    formatter,
+                    "DNG metadata size {actual} bytes exceeds limit {limit}"
+                )
+            }
+            Self::Io(error) => write!(formatter, "DNG I/O failed: {error}"),
         }
     }
 }
@@ -1758,6 +1865,7 @@ impl Error for DngError {
         match self {
             Self::Tiff(error) => Some(error),
             Self::LosslessJpeg(error) => Some(error),
+            Self::Io(error) => Some(error),
             _ => None,
         }
     }

@@ -4,11 +4,18 @@
 //! touched: JPEG (APP1 segment carrying the XMP signature), PNG (`iTXt` chunk
 //! with the `XML:com.adobe.xmp` keyword), WebP (`VP8X` + `XMP ` chunk), and
 //! classic 32-bit TIFF/DNG (IFD0 tag `700` / `0x02BC`, rewritten append-only).
-//! Proprietary camera RAW (CR2/CR3/NEF/ARW/ORF/PEF/RW2/…), BigTIFF and
+//! Proprietary camera RAW (CR2/CR3/NEF/ARW/ORF/PEF/RW2/…), `BigTIFF` and
 //! HEIC/AVIF are deliberately refused — the caller keeps using a sidecar there.
 //!
 //! The file is rebuilt around the metadata slot only: every other segment,
 //! chunk and entropy-coded byte is copied verbatim.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::missing_errors_doc,
+    clippy::single_match_else,
+    clippy::trivially_copy_pass_by_ref
+)]
 
 use std::{fs, io::Read, ops::Range, path::Path};
 
@@ -127,7 +134,7 @@ fn sniff(path: &Path) -> Result<Option<Container>, CatalogError> {
             let ext = path
                 .extension()
                 .and_then(|value| value.to_str())
-                .map(|value| value.to_ascii_lowercase());
+                .map(str::to_ascii_lowercase);
             if let Some(ext) = ext.as_deref()
                 && matches!(ext, "tif" | "tiff" | "dng")
             {
@@ -282,20 +289,21 @@ fn render_jpeg(bytes: &[u8], tags: &TagSet) -> Result<RenderOutcome, EmbedError>
     let exif_range = jpeg_exif_range(bytes, &segments);
     let target_gps = tags.gps.and_then(|(lat, lon)| encode_exif_gps(lat, lon));
     let new_exif: Option<(Range<usize>, Vec<u8>)> = match target_gps {
-        Some(gps) => match &exif_range {
-            Some(range) => match update_exif_tiff_gps(&bytes[range.clone()], gps)? {
-                Some(updated_tiff) => {
-                    let seg_start = range.start - 4 - EXIF_SIGNATURE.len();
-                    Some((seg_start..range.end, jpeg_exif_segment(&updated_tiff)?))
+        Some(gps) => {
+            if let Some(range) = &exif_range {
+                match update_exif_tiff_gps(&bytes[range.clone()], gps)? {
+                    Some(updated_tiff) => {
+                        let seg_start = range.start - 4 - EXIF_SIGNATURE.len();
+                        Some((seg_start..range.end, jpeg_exif_segment(&updated_tiff)?))
+                    }
+                    None => None,
                 }
-                None => None,
-            },
-            None => {
+            } else {
                 let tiff = build_minimal_exif_tiff(gps)?;
                 let insert_at = 2.min(bytes.len());
                 Some((insert_at..insert_at, jpeg_exif_segment(&tiff)?))
             }
-        },
+        }
         None => None,
     };
 
@@ -468,21 +476,18 @@ fn render_png(bytes: &[u8], tags: &TagSet) -> Result<RenderOutcome, EmbedError> 
     };
     let chunk = png_itxt_chunk(&packet);
     let mut output = Vec::with_capacity(bytes.len() + chunk.len());
-    match &xmp_chunk {
-        Some(existing_chunk) => {
-            output.extend_from_slice(&bytes[..existing_chunk.start]);
-            output.extend_from_slice(&chunk);
-            output.extend_from_slice(&bytes[existing_chunk.end..]);
-        }
-        None => {
-            let insertion = chunks
-                .iter()
-                .find(|chunk| chunk.kind == *b"IDAT" || chunk.kind == *b"IEND")
-                .map_or(bytes.len(), |chunk| chunk.start);
-            output.extend_from_slice(&bytes[..insertion]);
-            output.extend_from_slice(&chunk);
-            output.extend_from_slice(&bytes[insertion..]);
-        }
+    if let Some(existing_chunk) = &xmp_chunk {
+        output.extend_from_slice(&bytes[..existing_chunk.start]);
+        output.extend_from_slice(&chunk);
+        output.extend_from_slice(&bytes[existing_chunk.end..]);
+    } else {
+        let insertion = chunks
+            .iter()
+            .find(|chunk| chunk.kind == *b"IDAT" || chunk.kind == *b"IEND")
+            .map_or(bytes.len(), |chunk| chunk.start);
+        output.extend_from_slice(&bytes[..insertion]);
+        output.extend_from_slice(&chunk);
+        output.extend_from_slice(&bytes[insertion..]);
     }
     Ok(RenderOutcome::Embedded(output))
 }

@@ -4,6 +4,11 @@
 //!
 //! Run with:
 //! `cargo run --manifest-path main/Cargo.toml --release -p rrrah-catalog --example bench_sqlite_vs_lin`
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::too_many_lines
+)]
 
 use std::{
     path::{Path, PathBuf},
@@ -257,16 +262,15 @@ impl SqliteCatalog {
                     )
                     .optional()
                     .unwrap();
-                let album_id = match existing {
-                    Some(id) => id,
-                    None => {
-                        tx.execute(
-                            "INSERT INTO albums(uuid, title, folder_path) VALUES (?1, ?2, ?3)",
-                            params![album.uuid, album.title, album.folder_path],
-                        )
-                        .unwrap();
-                        tx.last_insert_rowid()
-                    }
+                let album_id = if let Some(id) = existing {
+                    id
+                } else {
+                    tx.execute(
+                        "INSERT INTO albums(uuid, title, folder_path) VALUES (?1, ?2, ?3)",
+                        params![album.uuid, album.title, album.folder_path],
+                    )
+                    .unwrap();
+                    tx.last_insert_rowid()
                 };
                 tx.execute(
                     "INSERT OR IGNORE INTO album_assets(album_id, asset_id) VALUES (?1, ?2)",
@@ -297,16 +301,15 @@ impl SqliteCatalog {
                     )
                     .optional()
                     .unwrap();
-                let p_id = match existing {
-                    Some(id) => id,
-                    None => {
-                        tx.execute(
-                            "INSERT INTO persons(uuid, name) VALUES (?1, ?2)",
-                            params![person.uuid, person.name],
-                        )
-                        .unwrap();
-                        tx.last_insert_rowid()
-                    }
+                let p_id = if let Some(id) = existing {
+                    id
+                } else {
+                    tx.execute(
+                        "INSERT INTO persons(uuid, name) VALUES (?1, ?2)",
+                        params![person.uuid, person.name],
+                    )
+                    .unwrap();
+                    tx.last_insert_rowid()
                 };
                 tx.execute(
                     "INSERT OR IGNORE INTO asset_persons(asset_id, person_id, source) VALUES (?1, ?2, 'apple')",

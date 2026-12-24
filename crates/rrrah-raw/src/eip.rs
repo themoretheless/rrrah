@@ -148,6 +148,40 @@ pub fn read_eip_raw_with_budget(
     })
 }
 
+/// Probe the inner RAW metadata from an EIP package without decoding pixels.
+/// Capture One settings, masks, and ICC/LCC assets are not interpreted.
+pub fn probe_eip_file_sensor(request: &crate::DecodeRequest) -> Result<crate::RawMetadataProbe, EipError> {
+    use crate::camtiff::NativeCameraDecoder;
+    request.check_cancelled()?;
+    let budget = request
+        .memory_budget
+        .as_ref()
+        .ok_or(EipError::Invalid("sensor import requires a memory budget"))?;
+    let source = read_package_with_budget(request, budget)?;
+    let raw = extract_eip_sensor_raw(&source, request)?;
+    drop(source);
+    request.check_cancelled()?;
+    let name = &raw.manifest.entries[raw.manifest.raw_index].name;
+    let extension = name
+        .rsplit_once('.')
+        .map(|(_, e)| e.to_ascii_lowercase())
+        .unwrap_or_default();
+    if extension == "mrw" {
+        return Ok(crate::NativeMrwDecoder.probe_source(request, raw.bytes)?);
+    }
+    if extension == "crw" {
+        return Ok(crate::NativeCrwDecoder.probe_source(request, raw.bytes)?);
+    }
+    if extension == "cr3" {
+        return Ok(crate::NativeCr3Decoder.probe_source(request, raw.bytes)?);
+    }
+    if matches!(extension.as_str(), "dng" | "gpr") {
+        return Ok(crate::NativeDngDecoder.probe_source(request, raw.bytes)?);
+    }
+    let format = eip_camera_format(name, &raw.bytes)?;
+    Ok(NativeCameraDecoder::new(format).probe_source(request, raw.bytes)?)
+}
+
 /// File-based sensor import charging package, inflated RAW and decoded sensor
 /// to the request's required shared root. Does not apply Capture One edits.
 pub fn decode_eip_file_sensor(request: &crate::DecodeRequest) -> Result<EipSensor, EipError> {

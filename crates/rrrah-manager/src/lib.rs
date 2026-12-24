@@ -9,6 +9,7 @@
 //!
 //! Thumbnails are developed from the source files by the decode crate on a
 //! worker pool; this crate never rewrites a photo.
+#![allow(clippy::missing_errors_doc)]
 
 mod app;
 mod duplicates;
@@ -114,43 +115,40 @@ pub fn run_cli() -> Result<()> {
     let mut catalog =
         Catalog::open(&catalog_path).with_context(|| format!("open catalog {}", catalog_path.display()))?;
     let filter = parse_filter(&cli.filter)?;
-    match cli.screenshot.clone() {
-        Some(target) => {
-            let mut last_root_id = None;
-            for folder in &all_folders {
-                let report = rrrah_catalog::folder::scan_folder_with_filter(
-                    &mut catalog,
-                    folder,
-                    rrrah_decode::is_supported_image_path,
-                )
-                .with_context(|| format!("scan folder {}", folder.display()))?;
-                last_root_id = Some(report.root_id);
-            }
-            if let Err(error) = rrrah_catalog::folder::hash_size_duplicate_candidates(&mut catalog) {
-                log::warn!("startup duplicate hashing failed: {error:#}");
-            }
-            let mut state = LibraryState::new(&catalog)?;
-            if filter != state::Filter::All {
-                state.set_filter(filter, &catalog)?;
-            } else if let Some(root_id) = last_root_id {
-                state.set_filter(state::Filter::Root(root_id), &catalog)?;
-            }
-            let editor = cli.edit.then(|| editor_for_selected(&state)).flatten();
-            let duplicates = cli
-                .duplicates
-                .then(|| DuplicateReview::load(&catalog))
-                .transpose()
-                .context("load duplicate groups")?;
-            screenshot(&cli, state, editor, duplicates.as_ref(), &target)
+    if let Some(target) = cli.screenshot.clone() {
+        let mut last_root_id = None;
+        for folder in &all_folders {
+            let report = rrrah_catalog::folder::scan_folder_with_filter(
+                &mut catalog,
+                folder,
+                rrrah_decode::is_supported_image_path,
+            )
+            .with_context(|| format!("scan folder {}", folder.display()))?;
+            last_root_id = Some(report.root_id);
         }
-        None => {
-            let mut state = LibraryState::new_fast(&catalog)?;
-            if filter != state::Filter::All {
-                state.set_filter(filter, &catalog)?;
-            }
-            catalog.warm_in_background();
-            run_window(cli, catalog, state, all_folders, &catalog_path)
+        if let Err(error) = rrrah_catalog::folder::hash_size_duplicate_candidates(&mut catalog) {
+            log::warn!("startup duplicate hashing failed: {error:#}");
         }
+        let mut state = LibraryState::new(&catalog)?;
+        if filter != state::Filter::All {
+            state.set_filter(filter, &catalog)?;
+        } else if let Some(root_id) = last_root_id {
+            state.set_filter(state::Filter::Root(root_id), &catalog)?;
+        }
+        let editor = cli.edit.then(|| editor_for_selected(&state)).flatten();
+        let duplicates = cli
+            .duplicates
+            .then(|| DuplicateReview::load(&catalog))
+            .transpose()
+            .context("load duplicate groups")?;
+        screenshot(&cli, state, editor, duplicates.as_ref(), &target)
+    } else {
+        let mut state = LibraryState::new_fast(&catalog)?;
+        if filter != state::Filter::All {
+            state.set_filter(filter, &catalog)?;
+        }
+        catalog.warm_in_background();
+        run_window(cli, catalog, state, all_folders, &catalog_path)
     }
 }
 

@@ -1,3 +1,4 @@
+#![allow(clippy::cast_possible_truncation)]
 use std::{cell::RefCell, fs};
 
 use rrrah_catalog::{
@@ -1068,7 +1069,7 @@ fn similar_review_load_and_delete_smaller_keeps_larger_resolution() {
         let img: image::ImageBuffer<image::Rgba<u8>, Vec<u8>> = image::ImageBuffer::from_fn(w, h, |x, y| {
             let ux = ((x * 255) / w.max(1)) as u8;
             let uy = ((y * 255) / h.max(1)) as u8;
-            image::Rgba([ux, uy, ((ux as u16 + uy as u16) / 2) as u8, 255])
+            image::Rgba([ux, uy, u16::midpoint(u16::from(ux), u16::from(uy)) as u8, 255])
         });
         img.save(&path).unwrap();
     };

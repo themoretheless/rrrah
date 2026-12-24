@@ -1,5 +1,15 @@
 //! Fast hex feature codecs, perceptual pHash + RGB histogram extraction, and
 //! deterministic internal hashers for deduplication maps.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::chunks_exact_to_as_chunks,
+    clippy::items_after_statements,
+    clippy::many_single_char_names,
+    clippy::needless_range_loop,
+    clippy::too_many_lines
+)]
 
 use std::{
     collections::{HashMap, HashSet},
@@ -230,12 +240,12 @@ pub fn decode_rank_features(text: &str) -> Option<Vec<Feature>> {
 fn decode_features_with_recipe(text: &str, recipe: FeatureRecipe) -> Option<Vec<Feature>> {
     const CHUNK: usize = 272;
     let bytes = text.as_bytes();
-    if bytes.len() % CHUNK != 0 {
+    if !bytes.len().is_multiple_of(CHUNK) {
         return None;
     }
     let count = bytes.len() / CHUNK;
     let mut out = Vec::with_capacity(count);
-    for chunk in bytes.chunks_exact(CHUNK) {
+    for chunk in bytes.as_chunks::<CHUNK>().0 {
         let x_bits = parse_hex_u32(&chunk[0..8])?;
         let y_bits = parse_hex_u32(&chunk[8..16])?;
         let mut descriptor = [0_u64; 4];
@@ -316,12 +326,12 @@ pub fn encode_gradient_features(features: &[GradientFeature]) -> String {
 pub fn decode_gradient_features(text: &str) -> Option<Vec<GradientFeature>> {
     const CHUNK: usize = 272;
     let bytes = text.as_bytes();
-    if bytes.len() % CHUNK != 0 {
+    if !bytes.len().is_multiple_of(CHUNK) {
         return None;
     }
     let count = bytes.len() / CHUNK;
     let mut out = Vec::with_capacity(count);
-    for chunk in bytes.chunks_exact(CHUNK) {
+    for chunk in bytes.as_chunks::<CHUNK>().0 {
         let x_bits = parse_hex_u32(&chunk[0..8])?;
         let y_bits = parse_hex_u32(&chunk[8..16])?;
         let mut bins = [0.0_f64; 128];

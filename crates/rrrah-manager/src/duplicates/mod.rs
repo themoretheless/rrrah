@@ -10,6 +10,7 @@
 //! The state machine is pure data plus catalog calls, so it is tested without
 //! a window or a GPU. The production sink is [`SystemTrash`]; tests use
 //! `DirectoryTrash` (test-only) or their own [`TrashSink`] implementation.
+#![allow(clippy::assigning_clones, clippy::too_many_lines)]
 
 use std::{
     collections::HashMap,

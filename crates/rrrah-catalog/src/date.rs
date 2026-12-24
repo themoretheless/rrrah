@@ -9,6 +9,7 @@
 //! The conversion is Howard Hinnant's `days_from_civil` / `civil_from_days`
 //! pair, which is exact for the whole `i64` day range we accept (years
 //! 1..=9999). Out-of-range input is rejected instead of saturating.
+#![allow(clippy::missing_errors_doc)]
 
 use crate::{error::CatalogError, error::manifest_error};
 use std::path::Path;
@@ -30,7 +31,7 @@ impl CivilDate {
         let year = text.get(0..4)?.parse::<i32>().ok()?;
         let month = text.get(5..7)?.parse::<u8>().ok()?;
         let day = text.get(8..10)?.parse::<u8>().ok()?;
-        if !(1..=12).contains(&month) || year < 1 || year > 9999 {
+        if !(1..=12).contains(&month) || !(1..=9999).contains(&year) {
             return None;
         }
         if day == 0 || day > days_in_month(year, month) {

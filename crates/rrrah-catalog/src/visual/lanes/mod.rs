@@ -1,4 +1,5 @@
 //! Multi-lane similarity detectors and complete-link group clustering.
+#![allow(clippy::cast_sign_loss)]
 
 mod cluster;
 mod geometry;
@@ -253,25 +254,22 @@ pub(super) fn run_burst_lane(
                 continue;
             }
             let delta_secs = delta.max(0) as u64;
-            let pass = match (hash_by_id.get(&id_a), hash_by_id.get(&id_b)) {
-                (Some(ha), Some(hb)) => {
-                    let color_ok = phash_by_id
-                        .get(&id_a)
-                        .zip(phash_by_id.get(&id_b))
-                        .is_none_or(|(pa, pb)| color_sig_similarity(&pa.color_sig, &pb.color_sig) >= 76);
-                    min_dihedral_dhash_distance(ha, hb, opts.allow_transforms) <= 48
-                        && visual_rgb_dist(ha, hb) <= 0.065
-                        && (ha.luminance_stddev - hb.luminance_stddev).abs() <= 0.065
-                        && aspect_compatible(ha, hb, opts.allow_transforms)
-                        && color_ok
-                }
-                _ => {
-                    let conflicting_pixels = digest_by_id
-                        .get(&id_a)
-                        .zip(digest_by_id.get(&id_b))
-                        .is_some_and(|(da, db)| da != db);
-                    !conflicting_pixels && delta_secs <= 3 && asset_a.root_id == asset_b.root_id
-                }
+            let pass = if let (Some(ha), Some(hb)) = (hash_by_id.get(&id_a), hash_by_id.get(&id_b)) {
+                let color_ok = phash_by_id
+                    .get(&id_a)
+                    .zip(phash_by_id.get(&id_b))
+                    .is_none_or(|(pa, pb)| color_sig_similarity(&pa.color_sig, &pb.color_sig) >= 76);
+                min_dihedral_dhash_distance(ha, hb, opts.allow_transforms) <= 48
+                    && visual_rgb_dist(ha, hb) <= 0.065
+                    && (ha.luminance_stddev - hb.luminance_stddev).abs() <= 0.065
+                    && aspect_compatible(ha, hb, opts.allow_transforms)
+                    && color_ok
+            } else {
+                let conflicting_pixels = digest_by_id
+                    .get(&id_a)
+                    .zip(digest_by_id.get(&id_b))
+                    .is_some_and(|(da, db)| da != db);
+                !conflicting_pixels && delta_secs <= 3 && asset_a.root_id == asset_b.root_id
             };
             if pass {
                 let sort_dist = u32::try_from(100 + delta_secs.min(60) * 2).unwrap_or(220);

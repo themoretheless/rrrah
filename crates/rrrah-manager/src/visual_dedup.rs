@@ -1,6 +1,13 @@
 //! Non-blocking background worker pool that extracts all multi-lane `rrrah-dedup`
 //! evidence in one pass per image: normalized pixel digest, 256-bit global dHash,
 //! and spatial oriented-scale BRIEF features for crop/rotation matching.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::items_after_statements,
+    clippy::needless_pass_by_value,
+    clippy::option_option,
+    clippy::too_many_lines
+)]
 
 use std::{
     collections::HashSet,
@@ -63,7 +70,7 @@ impl VisualHashService {
     #[must_use]
     pub fn spawn_with_wakeup(wakeup: crate::jobs::Wakeup) -> Self {
         let worker_count = std::thread::available_parallelism()
-            .map_or(4, |n| n.get())
+            .map_or(4, std::num::NonZero::get)
             .clamp(2, 6);
         let (job_tx, job_rx) = unbounded::<(i64, PathBuf)>();
         let (result_tx, result_rx) = unbounded::<Option<DedupFeatures>>();

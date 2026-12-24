@@ -4,6 +4,12 @@
 //! The state is pure data plus catalog queries; it never touches a GPU or a
 //! window handle, so selection, filtering and sidebar construction are tested
 //! head-lessly.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    clippy::struct_excessive_bools
+)]
 
 mod lanes;
 mod sidebar;
@@ -646,8 +652,7 @@ impl LibraryState {
                 let name = self
                     .roots
                     .get(id)
-                    .map(|p| folder_display_name(p))
-                    .unwrap_or_else(|| format!("#{id}"));
+                    .map_or_else(|| format!("#{id}"), |p| folder_display_name(p));
                 format!("FOLDER {}", ascii_label(&name))
             }
             Filter::Year(year) => format!("YEAR {year}"),

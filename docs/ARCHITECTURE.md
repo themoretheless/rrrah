@@ -1,5 +1,14 @@
 # Rrrah: архитектура fast-open RAW viewer
 
+> Обновление 2026-12-24: граф зависимостей декодеров выпрямлен через листовой
+> крейт `rrrah-decode-common` (отвязаны 9 крейтов декодирования от `rrrah-raw`,
+> `rrrah-scientific` и `rrrah-vector`); три параллельных кеш/swap/GPU-стека
+> объединены в `TieredCache` (`rrrah-cache`), `UnifiedAssetCache` и
+> `GpuBudgetSet` (`rrrah-app`) с единым cross-pool LRU; `rrrah-app/src/main.rs`
+> разделён на `cli`, `loader`, `gpu_state`, `viewer_app`, `resource_telemetry` и
+> `tests` (263 строки в `main.rs`); `rrrah-manager` встроен как
+> `LibrarySession` в единый event loop и `wgpu::Device`.
+
 > Обновление 2026-07-23: текущий production path состоит из собственных
 > декодеров EOS R8 CR3 и TIFF/DNG в `rrrah-decode`; внешней RAW-библиотеки в
 > dependency graph нет. Упоминания CR2 ниже относятся к будущему расширению.

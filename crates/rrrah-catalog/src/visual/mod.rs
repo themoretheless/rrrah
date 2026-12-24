@@ -1,4 +1,9 @@
 //! Persistent perceptual fingerprints and multi-lane visually-similar grouping via `rrrah-dedup`.
+#![allow(
+    clippy::missing_errors_doc,
+    clippy::struct_excessive_bools,
+    clippy::too_many_lines
+)]
 
 mod codec;
 mod geometry;

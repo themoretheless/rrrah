@@ -1,5 +1,6 @@
 //! Lin-backed catalog: schema migration, root registration, batched upsert,
 //! hybrid cold/mmap persistence, and non-blocking background warming.
+#![allow(clippy::missing_errors_doc, clippy::similar_names, clippy::too_many_lines)]
 
 use std::{
     collections::{HashMap, HashSet},
@@ -326,30 +327,20 @@ impl Catalog {
                 supported: SCHEMA_VERSION,
             });
         }
-        if found < 2 {
-            if db.catalog.collection("visual_hashes").is_none() {
-                db.execute_batch(DDL_V2_VISUAL_HASHES)?;
-            }
+        if found < 2 && db.catalog.collection("visual_hashes").is_none() {
+            db.execute_batch(DDL_V2_VISUAL_HASHES)?;
         }
-        if found < 3 {
-            if db.catalog.collection("local_features").is_none() {
-                db.execute_batch(DDL_V3_LOCAL_DEDUP)?;
-            }
+        if found < 3 && db.catalog.collection("local_features").is_none() {
+            db.execute_batch(DDL_V3_LOCAL_DEDUP)?;
         }
-        if found < 4 {
-            if db.catalog.collection("gradient_features").is_none() {
-                db.execute_batch(DDL_V4_GRADIENT_DEDUP)?;
-            }
+        if found < 4 && db.catalog.collection("gradient_features").is_none() {
+            db.execute_batch(DDL_V4_GRADIENT_DEDUP)?;
         }
-        if found < 5 {
-            if db.catalog.collection("phash_features").is_none() {
-                db.execute_batch(DDL_V5_PHASH_DEDUP)?;
-            }
+        if found < 5 && db.catalog.collection("phash_features").is_none() {
+            db.execute_batch(DDL_V5_PHASH_DEDUP)?;
         }
-        if found < 6 {
-            if db.catalog.collection("rank_features").is_none() {
-                db.execute_batch(DDL_V6_RANK_DEDUP)?;
-            }
+        if found < 6 && db.catalog.collection("rank_features").is_none() {
+            db.execute_batch(DDL_V6_RANK_DEDUP)?;
         }
         if found < 7 {
             let needs_source = db
@@ -412,8 +403,7 @@ impl Catalog {
             let id = existing
                 .get("id")
                 .and_then(Cell::text)
-                .map(str::to_owned)
-                .unwrap_or_else(|| row_id.to_string());
+                .map_or_else(|| row_id.to_string(), str::to_owned);
             db.execute(&format!(
                 "update roots[id == {}] cas each {{ kind: {} }}",
                 lin_str(&id),
@@ -697,8 +687,7 @@ impl Catalog {
             let original_filename = asset
                 .get("original_filename")
                 .and_then(Cell::text)
-                .map(str::to_owned)
-                .unwrap_or_else(|| format!("{uuid}.bin"));
+                .map_or_else(|| format!("{uuid}.bin"), str::to_owned);
             let captured_local = cell_opt_str(asset.get("captured_local"));
             let tz_offset = asset.get("tz_offset").and_then(Cell::as_int);
             let capture = captured_local
@@ -868,18 +857,17 @@ impl Catalog {
             }
             Err(err) => return Err(CatalogError::Lin(err)),
         }
-        let album_id = match existing_album_id {
-            Some(id) => id,
-            None => {
-                let new_id = self.counters.next_album();
-                tx.execute(&format!(
-                    "insert albums {{ id: {}, row_id: {new_id}, title: {}, folder_path: {} }}",
-                    lin_str(&new_id.to_string()),
-                    lin_str(title),
-                    lin_str(folder_path),
-                ))?;
-                new_id
-            }
+        let album_id = if let Some(id) = existing_album_id {
+            id
+        } else {
+            let new_id = self.counters.next_album();
+            tx.execute(&format!(
+                "insert albums {{ id: {}, row_id: {new_id}, title: {}, folder_path: {} }}",
+                lin_str(&new_id.to_string()),
+                lin_str(title),
+                lin_str(folder_path),
+            ))?;
+            new_id
         };
         tx.execute(&format!(
             "insert album_assets {{ id: {}, album_id: {album_id}, asset_id: {asset_id}, source: \"user\" }}",
@@ -1162,17 +1150,16 @@ impl Catalog {
             }
             Err(err) => return Err(CatalogError::Lin(err)),
         }
-        let keyword_id = match existing_kw_id {
-            Some(id) => id,
-            None => {
-                let new_id = self.counters.next_keyword();
-                tx.execute(&format!(
-                    "insert keywords {{ id: {}, row_id: {new_id}, path: {} }}",
-                    lin_str(&new_id.to_string()),
-                    lin_str(keyword),
-                ))?;
-                new_id
-            }
+        let keyword_id = if let Some(id) = existing_kw_id {
+            id
+        } else {
+            let new_id = self.counters.next_keyword();
+            tx.execute(&format!(
+                "insert keywords {{ id: {}, row_id: {new_id}, path: {} }}",
+                lin_str(&new_id.to_string()),
+                lin_str(keyword),
+            ))?;
+            new_id
         };
         tx.execute(&format!(
             "insert asset_keywords {{ id: {}, asset_id: {asset_id}, keyword_id: {keyword_id}, source: \"user\" }}",
@@ -1575,17 +1562,16 @@ impl Catalog {
             field_assignments.join(", ")
         ))?;
         if let Some((existing_album_id, title)) = add_album_plan {
-            let album_id = match existing_album_id {
-                Some(id) => id,
-                None => {
-                    let new_id = self.counters.next_album();
-                    tx.execute(&format!(
-                        "insert albums {{ id: {}, row_id: {new_id}, title: {}, folder_path: \"\" }}",
-                        lin_str(&new_id.to_string()),
-                        lin_str(title),
-                    ))?;
-                    new_id
-                }
+            let album_id = if let Some(id) = existing_album_id {
+                id
+            } else {
+                let new_id = self.counters.next_album();
+                tx.execute(&format!(
+                    "insert albums {{ id: {}, row_id: {new_id}, title: {}, folder_path: \"\" }}",
+                    lin_str(&new_id.to_string()),
+                    lin_str(title),
+                ))?;
+                new_id
             };
             tx.execute(&format!(
                 "insert album_assets {{ id: {}, album_id: {album_id}, asset_id: {asset_id}, source: \"user\" }}",
@@ -1598,17 +1584,16 @@ impl Catalog {
             ))?;
         }
         if let Some((existing_kw_id, keyword)) = add_keyword_plan {
-            let kw_id = match existing_kw_id {
-                Some(id) => id,
-                None => {
-                    let new_id = self.counters.next_keyword();
-                    tx.execute(&format!(
-                        "insert keywords {{ id: {}, row_id: {new_id}, path: {} }}",
-                        lin_str(&new_id.to_string()),
-                        lin_str(keyword),
-                    ))?;
-                    new_id
-                }
+            let kw_id = if let Some(id) = existing_kw_id {
+                id
+            } else {
+                let new_id = self.counters.next_keyword();
+                tx.execute(&format!(
+                    "insert keywords {{ id: {}, row_id: {new_id}, path: {} }}",
+                    lin_str(&new_id.to_string()),
+                    lin_str(keyword),
+                ))?;
+                new_id
             };
             tx.execute(&format!(
                 "insert asset_keywords {{ id: {}, asset_id: {asset_id}, keyword_id: {kw_id}, source: \"user\" }}",
@@ -2029,13 +2014,12 @@ impl Catalog {
         let mut stats = ApplyStats::default();
 
         for draft in drafts {
-            let asset_id = match existing_assets.get(&draft.uuid) {
-                Some(&id) => id,
-                None => {
-                    let id = self.counters.next_asset();
-                    existing_assets.insert(draft.uuid.clone(), id);
-                    id
-                }
+            let asset_id = if let Some(&id) = existing_assets.get(&draft.uuid) {
+                id
+            } else {
+                let id = self.counters.next_asset();
+                existing_assets.insert(draft.uuid.clone(), id);
+                id
             };
             stats.assets += 1;
 

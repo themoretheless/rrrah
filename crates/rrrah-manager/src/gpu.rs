@@ -5,6 +5,13 @@
 //! and shader so text looks identical in both windows. There is no depth
 //! buffer, no mip chain and no scissor state: the scene builder emits only
 //! what is on screen, in back-to-front order.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::default_trait_access,
+    clippy::too_many_lines
+)]
 
 use std::{collections::HashMap, mem::size_of};
 

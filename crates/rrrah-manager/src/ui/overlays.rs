@@ -1,3 +1,8 @@
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::too_many_arguments,
+    clippy::too_many_lines
+)]
 use crate::{
     edit::Editor,
     gpu::GridRenderer,
@@ -9,7 +14,12 @@ use crate::{
     state::{LibraryState, ascii_label},
 };
 
-use super::*;
+use super::{
+    ACCENT, BODY_SCALE, CAPTION, DANGER_BG_HOVER, DANGER_BORDER, ERROR, FIELD_BACKGROUND, FIELD_BORDER,
+    HOVER, KEEP_BG, KEEP_BG_HOVER, MUTED, OVERLAY_DIM, OVERLAY_PANEL, PANEL, PANEL_ALT, QUALITY_GOOD_BG,
+    QUALITY_GOOD_BORDER, QUALITY_GOOD_TEXT, ROW_SELECTED, SMALL_SCALE, TEXT, TINY_SCALE, TITLE_SCALE,
+    centered_text,
+};
 
 pub(super) fn draw_editor(renderer: &mut GridRenderer, editor: &Editor, metrics: &Metrics) {
     renderer.quad(

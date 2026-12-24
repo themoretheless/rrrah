@@ -26,6 +26,7 @@ struct Parameters {
 @group(0) @binding(0) var raw_mosaic: texture_2d_array<u32>;
 @group(0) @binding(1) var<uniform> parameters: Parameters;
 @group(0) @binding(2) var<storage, read> black_grid: array<f32>;
+@group(0) @binding(3) var<storage, read> page_table: array<u32>;
 
 struct VertexOutput { @builtin(position) position: vec4<f32> };
 
@@ -55,7 +56,7 @@ fn reflected_sensor_axis(value: i32, size: i32) -> i32 {
     return select(reflected, period - reflected, reflected >= size);
 }
 fn sensor_coordinate(position: vec2<i32>) -> vec2<i32> {
-    if parameters._padding.x == 1u { return clamped_sensor_coordinate(position); }
+    if (parameters._padding.x & 1u) != 0u { return clamped_sensor_coordinate(position); }
     return vec2<i32>(reflected_sensor_axis(position.x, i32(parameters.raw_size.x)),
         reflected_sensor_axis(position.y, i32(parameters.raw_size.y)));
 }
@@ -78,11 +79,19 @@ fn sensor_sample(position: vec2<i32>) -> f32 {
     let tile = coordinate / stride;
     let local = (coordinate % stride) + halo;
     let grid = vec2<i32>(i32(parameters.tile_grid.x), i32(parameters.tile_grid.y));
-    let layer = tile.y * grid.x + tile.x;
+    let logical_index = u32(tile.y * grid.x + tile.x);
+    var layer = i32(logical_index);
+    if (parameters._padding.x & 2u) != 0u {
+        let mapped = page_table[logical_index];
+        if mapped == 0xFFFFFFFFu {
+            return 0.0;
+        }
+        layer = i32(mapped);
+    }
     let encoded = f32(textureLoad(
         raw_mosaic,
         vec2<i32>(local),
-        i32(layer),
+        layer,
         0,
     ).r);
     var black = parameters.black[phase];
@@ -514,7 +523,7 @@ fn rgbe_filtered(position:vec2<f32>,distance:f32)->vec4<f32> {
     return sum/max(total,0.00000001);
 }
 fn developed_rgb_at(raw_position: vec2<f32>, raw_pixel_footprint: f32, exposure: f32) -> vec3<f32> {
-    if parameters._padding.x == 1u {
+    if (parameters._padding.x & 1u) != 0u {
         let planes=rgbe_filtered(raw_position,raw_pixel_footprint);
         return vec3<f32>(dot(parameters.camera_to_rgb_0,planes),dot(parameters.camera_to_rgb_1,planes),dot(parameters.camera_to_rgb_2,planes))*exp2(exposure);
     }

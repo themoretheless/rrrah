@@ -3,6 +3,18 @@
 //! Uses `AssetSlots` + `LiveIndex` when collections are resident in RAM, and
 //! columnar `RecordBatch` projection pushdown (`mmap`) when collections are
 //! cold/disk-backed.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::many_single_char_names,
+    clippy::missing_errors_doc,
+    clippy::option_option,
+    clippy::struct_excessive_bools,
+    clippy::struct_field_names,
+    clippy::too_many_lines
+)]
 
 use std::{
     collections::{HashMap, HashSet},

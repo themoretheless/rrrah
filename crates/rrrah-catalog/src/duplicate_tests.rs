@@ -1,5 +1,6 @@
 //! Duplicate-review catalog API: asset dimensions, exact duplicate groups and
 //! asset removal, exercised on both in-memory and cold/disk-backed catalogs.
+#![allow(clippy::too_many_lines)]
 
 use std::{
     fs,

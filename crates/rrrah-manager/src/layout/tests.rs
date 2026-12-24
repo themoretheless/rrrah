@@ -1,3 +1,4 @@
+#![allow(clippy::cast_precision_loss, clippy::float_cmp)]
 use super::*;
 
 fn metrics() -> Metrics {

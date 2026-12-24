@@ -1,3 +1,10 @@
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::too_many_arguments,
+    clippy::too_many_lines
+)]
 use std::collections::{HashMap, HashSet};
 
 use rrrah_catalog::{AssetRecord, MatchEvidence};
@@ -9,7 +16,13 @@ use crate::{
     state::{ascii_label, asset_format_label, asset_quality_key, format_quality_rank},
 };
 
-use super::*;
+use super::{
+    ACCENT, ACCENT_WARM, BACKGROUND, BODY_SCALE, CAPTION, CHIP_TEXT, DANGER_BG, DANGER_BG_HOVER,
+    DANGER_BORDER, ERROR, FIELD_BORDER, KEEP_BG, KEEP_BG_HOVER, MUTED, PANEL, QUALITY_BAD_BG,
+    QUALITY_BAD_BORDER, QUALITY_BAD_TEXT, QUALITY_GOOD_BG, QUALITY_GOOD_BORDER, QUALITY_GOOD_TEXT,
+    SMALL_SCALE, TEXT, TILE_BACKGROUND, TILE_EMPTY, TINY_SCALE, TITLE_SCALE, centered_text,
+    centered_text_fit, format_bytes,
+};
 
 pub(super) fn draw_duplicates_in(
     renderer: &mut GridRenderer,
@@ -182,10 +195,10 @@ pub(super) fn build_quality_comparison_tokens(
         tokens.push((format!("RATING {r}"), tone));
     }
     if this.favorite {
-        let tone = if !other.favorite {
-            QualityTone::Better
-        } else {
+        let tone = if other.favorite {
             QualityTone::Neutral
+        } else {
+            QualityTone::Better
         };
         tokens.push(("FAV".to_owned(), tone));
     }

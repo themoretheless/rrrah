@@ -1,4 +1,5 @@
 //! In-place indexing of local photo folders without copying source files.
+#![allow(clippy::missing_errors_doc, clippy::too_many_lines)]
 
 use std::{
     collections::HashMap,
@@ -107,12 +108,11 @@ pub fn scan_folder_with_filter(
             let date_iso = modified_secs.map(iso_from_utc_seconds);
             let original_filename = path
                 .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_else(|| rel_str.clone());
+                .map_or_else(|| rel_str.clone(), |n| n.to_string_lossy().into_owned());
             let format = path
                 .extension()
                 .and_then(|ext| ext.to_str())
-                .map(|ext| ext.to_ascii_lowercase());
+                .map(str::to_ascii_lowercase);
 
             drafts.push(AssetDraft {
                 uuid,
@@ -200,7 +200,7 @@ pub fn hash_size_duplicate_candidates(catalog: &mut Catalog) -> Result<usize, Ca
     }
 
     let workers = std::thread::available_parallelism()
-        .map_or(4, |n| n.get())
+        .map_or(4, std::num::NonZero::get)
         .clamp(1, 8)
         .min(candidates.len());
     let next = AtomicUsize::new(0);

@@ -1,4 +1,10 @@
 //! Persistent application and dedup settings for `rrrah-manager`.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    clippy::struct_excessive_bools
+)]
 
 use std::path::Path;
 

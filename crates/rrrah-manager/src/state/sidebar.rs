@@ -1,4 +1,5 @@
 //! Sidebar facet row construction and ASCII label transliteration.
+#![allow(clippy::match_same_arms, clippy::too_many_arguments)]
 
 use std::collections::HashMap;
 

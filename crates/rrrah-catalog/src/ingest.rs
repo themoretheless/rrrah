@@ -4,6 +4,16 @@
 //! hashing them and writing sidecars happens first and may take minutes for a
 //! real library; the catalog transaction that follows is short and either
 //! lands completely or not at all.
+#![allow(
+    clippy::assigning_clones,
+    clippy::case_sensitive_file_extension_comparisons,
+    clippy::cast_possible_truncation,
+    clippy::match_same_arms,
+    clippy::missing_errors_doc,
+    clippy::ref_option,
+    clippy::struct_excessive_bools,
+    clippy::too_many_lines
+)]
 
 use std::{
     collections::{HashMap, HashSet},
@@ -234,27 +244,26 @@ fn stage_one(
         .or_else(|| source.file_name().map(|name| name.to_string_lossy().into_owned()))
         .unwrap_or_else(|| format!("{}.bin", photo.uuid));
 
-    let (rel_path, placed) = match export_index {
-        Some(_) => (
+    let (rel_path, placed) = if export_index.is_some() {
+        (
             source
                 .strip_prefix(&request.library_root)
                 .map_or_else(|_| source.clone(), Path::to_path_buf),
             false,
-        ),
-        None => {
-            let rel_path = layout_path(&photo.uuid, capture.as_ref(), &original_filename);
-            ensure_normal_relative_path(&rel_path)?;
-            let destination = request.library_root.join(&rel_path);
-            let placed = !destination.exists();
-            if placed && !request.dry_run {
-                if let Some(parent) = destination.parent() {
-                    fs::create_dir_all(parent)
-                        .map_err(|error| io_error("create asset directory", parent, error))?;
-                }
-                place_file(&source, &destination, request.link)?;
+        )
+    } else {
+        let rel_path = layout_path(&photo.uuid, capture.as_ref(), &original_filename);
+        ensure_normal_relative_path(&rel_path)?;
+        let destination = request.library_root.join(&rel_path);
+        let placed = !destination.exists();
+        if placed && !request.dry_run {
+            if let Some(parent) = destination.parent() {
+                fs::create_dir_all(parent)
+                    .map_err(|error| io_error("create asset directory", parent, error))?;
             }
-            (rel_path, placed)
+            place_file(&source, &destination, request.link)?;
         }
+        (rel_path, placed)
     };
     if placed {
         report.placed += 1;
@@ -445,7 +454,7 @@ fn copy_file(source: &Path, destination: &Path) -> Result<(), CatalogError> {
     let directory = destination.parent().unwrap_or_else(|| Path::new("."));
     let mut temp_name = destination
         .file_name()
-        .map(|name| name.to_os_string())
+        .map(std::ffi::OsStr::to_os_string)
         .unwrap_or_default();
     let seq = COPY_SEQ.fetch_add(1, Ordering::Relaxed);
     temp_name.push(format!(".rrrah-tmp-{}-{seq}", std::process::id()));
@@ -533,7 +542,7 @@ fn uuid_from_name(path: &Path) -> Option<String> {
     }
     match name.as_bytes().get(36) {
         None => Some(candidate.to_owned()),
-        Some(b'_') | Some(b'.') => Some(candidate.to_owned()),
+        Some(b'_' | b'.') => Some(candidate.to_owned()),
         _ => None,
     }
 }

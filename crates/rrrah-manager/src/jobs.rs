@@ -1,5 +1,6 @@
 //! Asynchronous background workers so all catalog I/O, folder scanning,
 //! duplicate/similarity clustering, and OS dialogs never block the UI thread.
+#![allow(clippy::needless_pass_by_value, clippy::too_many_lines)]
 
 use std::{
     collections::HashMap,

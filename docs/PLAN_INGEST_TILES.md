@@ -13,6 +13,13 @@ viewport-first decode: его публичный `Decoder::raw_image` матер
 > metadata-only probe и viewport-first reader не реализованы — это открытые
 > пункты в `IMPLEMENTATION_AGENT_PLAN.md` (Definition of done, пакет A).
 
+> Update 2026-12-24: seek-based metadata-only probe (`compact_tiff_metadata`,
+> `plan_dng_reader`/`probe_dng_reader`, `NativeRawDecoder::probe`/`probe_raw_file`),
+> независимый viewport-first ридер DNG (`DngTilePlan::segments_for_viewport` /
+> `decode_viewport`) и изолированный процесс `rrrah-raw-worker`
+> (`SandboxedRawDecoder`) реализованы и проверены в `rrrah-raw` (все пункты
+> P0.1 в `IMPLEMENTATION_AGENT_PLAN.md` отмечены `[x]`).
+
 ## 1. Граница ответственности
 
 Ingest отвечает только за безопасное превращение недоверенного файла в

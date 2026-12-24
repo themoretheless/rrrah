@@ -150,6 +150,49 @@ mod tests {
 }
 
 impl NativeCrwDecoder {
+    /// Extracts qualified EOS 10D CIFF metadata without Huffman decoding or
+    /// allocating the sensor mosaic buffer.
+    pub fn probe(&self, request: &DecodeRequest) -> Result<crate::RawMetadataProbe, DecodeError> {
+        request.check_cancelled()?;
+        if request.image_index != 0 {
+            return Err(DecodeError::UnsupportedImageIndex {
+                index: request.image_index,
+            });
+        }
+        let mut managed = request.clone();
+        if managed.memory_budget.is_none() {
+            managed.memory_budget = Some(rrrah_core::MemoryBudget::new(256 * 1024 * 1024));
+        }
+        let source = crate::bounded_io::read_managed(&managed)?;
+        request.check_cancelled()?;
+        self.probe_source(request, source)
+    }
+
+    /// Probes qualified EOS 10D CIFF metadata from an owned or borrowed source.
+    pub(crate) fn probe_source<S: std::ops::Deref<Target = [u8]>>(
+        &self,
+        request: &DecodeRequest,
+        source: S,
+    ) -> Result<crate::RawMetadataProbe, DecodeError> {
+        request.check_cancelled()?;
+        if request.image_index != 0 {
+            return Err(DecodeError::UnsupportedImageIndex {
+                index: request.image_index,
+            });
+        }
+        let parse_started = std::time::Instant::now();
+        let metadata = crate::ciff::eos_10d_probe_metadata(&source, &|| request.check_cancelled().is_err())?;
+        drop(source);
+        let sample_count = usize::try_from(u64::from(metadata.width) * u64::from(metadata.height))
+            .map_err(|_| DecodeError::DimensionOverflow)?;
+        Ok(crate::RawMetadataProbe {
+            metadata,
+            sample_count,
+            parse_elapsed: parse_started.elapsed(),
+            adapt_elapsed: std::time::Duration::ZERO,
+        })
+    }
+
     pub(crate) fn decode_source<S: std::ops::Deref<Target = [u8]>>(
         &self,
         request: &DecodeRequest,

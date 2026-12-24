@@ -74,6 +74,27 @@ impl ByteOrder {
             Self::Big => i64::from_be_bytes(bytes),
         }
     }
+
+    pub(crate) const fn to_u16_bytes(self, value: u16) -> [u8; 2] {
+        match self {
+            Self::Little => value.to_le_bytes(),
+            Self::Big => value.to_be_bytes(),
+        }
+    }
+
+    pub(crate) const fn to_u32_bytes(self, value: u32) -> [u8; 4] {
+        match self {
+            Self::Little => value.to_le_bytes(),
+            Self::Big => value.to_be_bytes(),
+        }
+    }
+
+    pub(crate) const fn to_u64_bytes(self, value: u64) -> [u8; 8] {
+        match self {
+            Self::Little => value.to_le_bytes(),
+            Self::Big => value.to_be_bytes(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -83,30 +104,82 @@ pub(crate) enum Variant {
 }
 
 impl Variant {
-    const fn entry_count_width(self) -> usize {
+    pub(crate) const fn header_width(self) -> usize {
+        match self {
+            Self::Classic => 8,
+            Self::BigTiff => 16,
+        }
+    }
+
+    pub(crate) const fn entry_count_width(self) -> usize {
         match self {
             Self::Classic => 2,
             Self::BigTiff => 8,
         }
     }
 
-    const fn entry_width(self) -> usize {
+    pub(crate) const fn entry_width(self) -> usize {
         match self {
             Self::Classic => 12,
             Self::BigTiff => 20,
         }
     }
 
-    const fn inline_width(self) -> usize {
+    pub(crate) const fn inline_width(self) -> usize {
         match self {
             Self::Classic => 4,
             Self::BigTiff => 8,
         }
     }
 
-    const fn next_ifd_width(self) -> usize {
+    pub(crate) const fn next_ifd_width(self) -> usize {
         self.inline_width()
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct TiffHeader {
+    pub(crate) byte_order: ByteOrder,
+    pub(crate) variant: Variant,
+    pub(crate) magic: u16,
+    pub(crate) first_ifd_offset: u64,
+}
+
+pub(crate) fn parse_header(data: &[u8]) -> Result<TiffHeader, TiffError> {
+    let byte_order = match data.get(0..2) {
+        Some(b"II") => ByteOrder::Little,
+        Some(b"MM") => ByteOrder::Big,
+        _ => return Err(TiffError::InvalidByteOrder),
+    };
+    let magic = read_slice(data, 2, 2, "TIFF magic").map(|bytes| byte_order.u16(bytes))?;
+    let (variant, first_ifd_offset) = match magic {
+        CLASSIC_MAGIC | ORF_CLASSIC_MAGIC_RO | ORF_CLASSIC_MAGIC_RS | RW2_CLASSIC_MAGIC => {
+            let bytes = read_slice(data, 4, 4, "classic TIFF first IFD")?;
+            (Variant::Classic, u64::from(byte_order.u32(bytes)))
+        }
+        BIG_TIFF_MAGIC => {
+            let offset_size = byte_order.u16(read_slice(data, 4, 2, "BigTIFF offset size")?);
+            let reserved = byte_order.u16(read_slice(data, 6, 2, "BigTIFF reserved word")?);
+            if offset_size != BIG_TIFF_OFFSET_SIZE || reserved != 0 {
+                return Err(TiffError::InvalidBigTiffHeader {
+                    offset_size,
+                    reserved,
+                });
+            }
+            let offset = byte_order.u64(read_slice(data, 8, 8, "BigTIFF first IFD")?);
+            (Variant::BigTiff, offset)
+        }
+        _ => return Err(TiffError::InvalidMagic { actual: magic }),
+    };
+    if first_ifd_offset == 0 {
+        return Err(TiffError::MissingFirstIfd);
+    }
+    Ok(TiffHeader {
+        byte_order,
+        variant,
+        magic,
+        first_ifd_offset,
+    })
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -135,39 +208,12 @@ pub(crate) struct Tiff<'a> {
 
 impl<'a> Tiff<'a> {
     pub(crate) fn parse(data: &'a [u8], limits: Limits) -> Result<Self, TiffError> {
-        let byte_order = match data.get(0..2) {
-            Some(b"II") => ByteOrder::Little,
-            Some(b"MM") => ByteOrder::Big,
-            _ => return Err(TiffError::InvalidByteOrder),
-        };
-        let magic = read_slice(data, 2, 2, "TIFF magic").map(|bytes| byte_order.u16(bytes))?;
-        let (variant, first_ifd_offset) = match magic {
-            CLASSIC_MAGIC | ORF_CLASSIC_MAGIC_RO | ORF_CLASSIC_MAGIC_RS | RW2_CLASSIC_MAGIC => {
-                let bytes = read_slice(data, 4, 4, "classic TIFF first IFD")?;
-                (Variant::Classic, u64::from(byte_order.u32(bytes)))
-            }
-            BIG_TIFF_MAGIC => {
-                let offset_size = byte_order.u16(read_slice(data, 4, 2, "BigTIFF offset size")?);
-                let reserved = byte_order.u16(read_slice(data, 6, 2, "BigTIFF reserved word")?);
-                if offset_size != BIG_TIFF_OFFSET_SIZE || reserved != 0 {
-                    return Err(TiffError::InvalidBigTiffHeader {
-                        offset_size,
-                        reserved,
-                    });
-                }
-                let offset = byte_order.u64(read_slice(data, 8, 8, "BigTIFF first IFD")?);
-                (Variant::BigTiff, offset)
-            }
-            _ => return Err(TiffError::InvalidMagic { actual: magic }),
-        };
-        if first_ifd_offset == 0 {
-            return Err(TiffError::MissingFirstIfd);
-        }
+        let header = parse_header(data)?;
         Ok(Self {
             data,
-            byte_order,
-            variant,
-            first_ifd_offset,
+            byte_order: header.byte_order,
+            variant: header.variant,
+            first_ifd_offset: header.first_ifd_offset,
             limits,
         })
     }
@@ -337,7 +383,7 @@ pub enum FieldType {
 }
 
 impl FieldType {
-    fn from_code(tag: u16, code: u16) -> Result<Self, TiffError> {
+    pub(crate) fn from_code(tag: u16, code: u16) -> Result<Self, TiffError> {
         match code {
             1 => Ok(Self::Byte),
             2 => Ok(Self::Ascii),
@@ -359,7 +405,28 @@ impl FieldType {
         }
     }
 
-    const fn element_width(self) -> u64 {
+    pub(crate) const fn code(self) -> u16 {
+        match self {
+            Self::Byte => 1,
+            Self::Ascii => 2,
+            Self::Short => 3,
+            Self::Long => 4,
+            Self::Rational => 5,
+            Self::Sbyte => 6,
+            Self::Undefined => 7,
+            Self::Sshort => 8,
+            Self::Slong => 9,
+            Self::Srational => 10,
+            Self::Float => 11,
+            Self::Double => 12,
+            Self::Ifd => 13,
+            Self::Long8 => 16,
+            Self::Slong8 => 17,
+            Self::Ifd8 => 18,
+        }
+    }
+
+    pub(crate) const fn element_width(self) -> u64 {
         match self {
             Self::Byte | Self::Ascii | Self::Sbyte | Self::Undefined => 1,
             Self::Short | Self::Sshort => 2,

@@ -2,6 +2,8 @@
 
 > Update 2026-12-09: текущие ворота — 324 тест-цели, 2714 passed / 0 failed / 364 ignored (`RRRAH_GPU_OPTIONAL=1 cargo test --workspace --all-targets --locked`), `cargo clippy --workspace --all-targets --locked -- -D warnings` и `RUSTDOCFLAGS=-Dwarnings cargo doc --workspace --no-deps` чисто, Python schema 30 ok / 2 skip. Из критики ниже закрыто: `cargo doc` теперь шаг CI (`ci.yml`), dependency check больше не дублируется (один `cargo-deny` + `cargo-audit` в security job), `rawler` удалён. Устарело: «нет scheduler/DNG tile backend» — есть foreground-priority `decode_gate`, bounded-очереди, generation gate и независимая сборка DNG strips/tiles. Открыто: GPU oracle не в CI (GPU-тесты `#[ignore]`), GPU residency (`P0_QUALITY_AUDIT.md`), нет `nextest`/`llvm-cov`/fuzz job.
 
+> Update 2026-12-24: paged GPU residency (`crates/rrrah-gpu/src/residency.rs` + `tests/residency_readback.rs`), `cargo-fuzz` харнес (`fuzz/`, 4 таргета: `cache_header`, `metadata_json`, `generation_token`, `dng_tile_plan`), живая телеметрия RSS/VRAM в HUD и изолированный процесс `rrrah-raw-worker` (`crates/rrrah-raw/tests/raw_worker.rs`) реализованы и проверены.
+
 Дата проверки: 2026-07-21. Этот документ фиксирует не только зелёный локальный
 `cargo test`, но и границы того, что он действительно проверяет. В проекте
 пока нет полноценного scheduler/DNG tile backend и нет GPU oracle на CI; поэтому

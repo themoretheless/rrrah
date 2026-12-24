@@ -2166,6 +2166,7 @@ impl App {
             Ok(mut telemetry) => {
                 telemetry.set_pipeline(&self.pipeline);
                 telemetry.set_cache_snapshot(self.cache_telemetry.snapshot());
+                telemetry.set_resource_snapshot(self.resource_telemetry_snapshot());
                 if let Some(view) = self.telemetry_recovery_view.take() {
                     telemetry.hud.restore_cards_view(view);
                     telemetry.rebuild_hud();
@@ -2288,6 +2289,16 @@ impl App {
             self.submit_raw_neighbours();
         }
         window.request_redraw();
+    }
+
+    pub(crate) fn resource_telemetry_snapshot(&self) -> crate::resource_telemetry::ResourceTelemetrySnapshot {
+        crate::resource_telemetry::ResourceTelemetrySnapshot::sample(
+            self.gpu
+                .as_ref()
+                .map(|gpu| (&gpu.device, gpu.adapter_name.as_str(), gpu.adapter_backend)),
+            self.upload_memory_budget.as_ref(),
+            self.gpu_budgets.shared().as_ref(),
+        )
     }
 
     pub(crate) fn set_status(&mut self, status: String) {
@@ -2416,6 +2427,7 @@ impl ApplicationHandler<WakeEvent> for App {
                     Ok(mut telemetry) => {
                         telemetry.set_pipeline(&self.pipeline);
                         telemetry.set_cache_snapshot(self.cache_telemetry.snapshot());
+                        telemetry.set_resource_snapshot(self.resource_telemetry_snapshot());
                         telemetry_window.set_minimized(true);
                         telemetry_window.set_visible(true);
                         self.telemetry_window = Some(telemetry_window);
@@ -2697,8 +2709,10 @@ impl ApplicationHandler<WakeEvent> for App {
                     }
                 }
                 WindowEvent::RedrawRequested => {
+                    let resource_snapshot = self.resource_telemetry_snapshot();
                     if let Some(telemetry) = self.telemetry.as_mut() {
                         telemetry.set_cache_snapshot(self.cache_telemetry.snapshot());
+                        telemetry.set_resource_snapshot(resource_snapshot);
                         telemetry.render();
                     }
                 }

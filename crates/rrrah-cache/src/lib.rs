@@ -45,8 +45,8 @@ pub use container_v1::{
     PayloadDigestWriter, PayloadSchema, PayloadSchemaError, object_payload_digest,
 };
 pub use disk::{
-    CacheError, CacheKey, CacheLoad, DEFAULT_MAX_DISK_CACHE_BYTES, DiskCacheUsage, DiskMosaicCache,
-    SourceFingerprint,
+    CacheError, CacheHeaderValidation, CacheKey, CacheLoad, DEFAULT_MAX_DISK_CACHE_BYTES, DiskCacheUsage,
+    DiskMosaicCache, SourceFingerprint, validate_cache_blob_bytes,
 };
 pub use key::{
     ArtifactKey, MOSAIC_ARTIFACT_DESCRIPTOR_V1_BYTES, MosaicArtifactDescriptorV1, MosaicDescriptorError,

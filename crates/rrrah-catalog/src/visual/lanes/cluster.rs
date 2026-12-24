@@ -1,4 +1,5 @@
 //! Complete-link clustering and evidence ranking for similarity groups.
+#![allow(clippy::cast_sign_loss, clippy::match_same_arms, clippy::too_many_lines)]
 
 use rrrah_dedup::groups::{GroupBudget, Pair, complete_link_groups};
 

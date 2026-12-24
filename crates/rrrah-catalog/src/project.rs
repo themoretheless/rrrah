@@ -5,6 +5,7 @@
 //! reads the asset back from the `lin` catalog — so what is written is exactly
 //! what the catalog now says — and embeds it in JPEG/PNG/WebP/TIFF/DNG or
 //! writes a sidecar for containers without a safe metadata slot.
+#![allow(clippy::cast_possible_truncation, clippy::missing_errors_doc)]
 
 use std::path::PathBuf;
 

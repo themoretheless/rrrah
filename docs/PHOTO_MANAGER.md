@@ -173,7 +173,7 @@ Apple Photos sidecar не читает, но встроенный XMP у JPEG/PN
 ## Схема каталога
 
 Каталог — это Lin-хранилище (`crates/rrrah-catalog/src/schema.rs`, версия
-схемы `6`), а не SQLite: по пути `--catalog` создаётся каталог данных
+схемы `7`), а не SQLite: по пути `--catalog` создаётся каталог данных
 (`snapshot`, `log`, `head`, `FENCE`, `LOCK`, `fts/`), а одиночный файл
 (например, `catalog/catalog.lin` из снимка бэкапа) открывается как переносимый
 backup и читается в память (правки в этом режиме не сохраняются). Коллекции:
@@ -210,15 +210,17 @@ rrrah --catalog <PATH> --verify-backup <DIR>
 
 ![Браузер библиотеки](images/library-browser.png)
 
-Браузер — отдельный бинарник в том же workspace (`crates/rrrah-manager`),
-который запускает `rrrah --library-ui` (или напрямую). Окно не трогает
-состояние просмотрщика: у него свой event loop и свой GPU-контекст.
+Браузер — встраиваемая библиотека `rrrah_manager::LibrarySession` (`crates/rrrah-manager`),
+которая в `rrrah --library-ui` запускается прямо внутри единого окна, event loop,
+`wgpu::Device` и `UnifiedAssetCache` просмотрщика (`Enter` открывает выбранный
+кадр в 1:1 вьюере, `L`/`Esc` возвращают обратно с синхронизированным выбором).
+Отдельный бинарник `rrrah-manager` оставлен тонкой CLI-обёрткой для headless-режимов
+(`--screenshot`, `--frames`).
 
 ```bash
-cargo build -p rrrah-manager
-rrrah --library-ui --catalog ~/Pictures/rrrah/catalog.sqlite
-# или
-target/debug/rrrah-manager --catalog ~/Pictures/rrrah/catalog.sqlite
+rrrah --library-ui --catalog ~/Pictures/rrrah/catalog.lin
+# или автономный CLI-режим (например, для --screenshot)
+cargo run -p rrrah-manager -- --catalog ~/Pictures/rrrah/catalog.lin --screenshot out.png
 ```
 
 Что в окне:

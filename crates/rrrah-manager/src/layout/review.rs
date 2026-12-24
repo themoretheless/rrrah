@@ -1,4 +1,9 @@
 //! Duplicate split-screen and similarity lane geometry.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss
+)]
 
 use super::{
     CAPTION_HEIGHT, DUPLICATE_BUTTON_HEIGHT, DUPLICATE_FOOTER_HEIGHT, DUPLICATE_GAP, DUPLICATE_META_HEIGHT,

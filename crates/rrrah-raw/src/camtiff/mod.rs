@@ -438,15 +438,11 @@ pub(crate) struct CameraMetadata {
     pub(crate) orientation: Orientation,
 }
 
-/// Adapts decoded camera pixels to the domain mosaic, mirroring the DNG
-/// backend's adaptation. Validates that the pixel count matches the declared
-/// geometry exactly; anything else is a typed format error.
-pub(crate) fn adapt_camera(
+/// Adapts camera metadata to domain [`RawMetadata`] without requiring pixel storage.
+fn adapt_camera_metadata(
     format: &'static str,
     metadata: CameraMetadata,
-    pixels: Vec<u16>,
-    reservation: Option<rrrah_core::Reservation>,
-) -> Result<(DecodedMosaic, AdaptTimings), DecodeError> {
+) -> Result<(RawMetadata, usize, AdaptTimings), DecodeError> {
     let total_started = Instant::now();
     let expected = usize::try_from(metadata.width)
         .ok()
@@ -456,18 +452,6 @@ pub(crate) fn adapt_camera(
                 .and_then(|height| width.checked_mul(height))
         })
         .ok_or(DecodeError::DimensionOverflow)?;
-    if pixels.len() != expected {
-        return Err(camera_error(
-            format,
-            format!(
-                "decoded {} samples, expected {} ({}x{})",
-                pixels.len(),
-                expected,
-                metadata.width,
-                metadata.height
-            ),
-        ));
-    }
 
     let layout_started = Instant::now();
     let cfa = Some(metadata.cfa);
@@ -504,15 +488,14 @@ pub(crate) fn adapt_camera(
         crop_area,
         orientation,
     };
-    let mosaic = match reservation {
-        Some(reservation) => DecodedMosaic::new(raw_metadata, reservation.try_adopt(pixels)?)?,
-        None => DecodedMosaic::new(raw_metadata, Arc::new(pixels))?,
-    };
+    raw_metadata
+        .validate()
+        .map_err(|error| camera_error(format, error.to_string()))?;
     let finalize = finalize_started.elapsed();
     let total = total_started.elapsed();
-
     Ok((
-        mosaic,
+        raw_metadata,
+        expected,
         AdaptTimings {
             layout_cfa,
             levels,
@@ -522,6 +505,41 @@ pub(crate) fn adapt_camera(
             total,
         },
     ))
+}
+
+/// Adapts decoded camera pixels to the domain mosaic, mirroring the DNG
+/// backend's adaptation. Validates that the pixel count matches the declared
+/// geometry exactly; anything else is a typed format error.
+pub(crate) fn adapt_camera(
+    format: &'static str,
+    metadata: CameraMetadata,
+    pixels: Vec<u16>,
+    reservation: Option<rrrah_core::Reservation>,
+) -> Result<(DecodedMosaic, AdaptTimings), DecodeError> {
+    let width = metadata.width;
+    let height = metadata.height;
+    let (raw_metadata, expected, mut timings) = adapt_camera_metadata(format, metadata)?;
+    if pixels.len() != expected {
+        return Err(camera_error(
+            format,
+            format!(
+                "decoded {} samples, expected {} ({}x{})",
+                pixels.len(),
+                expected,
+                width,
+                height
+            ),
+        ));
+    }
+    let finalize_started = Instant::now();
+    let mosaic = match reservation {
+        Some(reservation) => DecodedMosaic::new(raw_metadata, reservation.try_adopt(pixels)?)?,
+        None => DecodedMosaic::new(raw_metadata, Arc::new(pixels))?,
+    };
+    let finalize = finalize_started.elapsed();
+    timings.finalize = timings.finalize.saturating_add(finalize);
+    timings.total = timings.total.saturating_add(finalize);
+    Ok((mosaic, timings))
 }
 
 /// Per-format hooks plugged into the shared camera decode flow. See the
@@ -717,6 +735,53 @@ pub(crate) struct NativeCameraDecoder {
 }
 
 impl NativeCameraDecoder {
+    /// Extracts camera RAW metadata without reserving or decoding the sensor mosaic.
+    pub(crate) fn probe(&self, request: &DecodeRequest) -> Result<crate::RawMetadataProbe, DecodeError> {
+        request.check_cancelled()?;
+        if request.image_index != 0 {
+            return Err(DecodeError::UnsupportedImageIndex {
+                index: request.image_index,
+            });
+        }
+        let data = read_managed(request)?;
+        request.check_cancelled()?;
+        self.probe_source(request, data)
+    }
+
+    /// Probes camera metadata from an owned or borrowed source without decoding pixels.
+    pub(crate) fn probe_source<S: std::ops::Deref<Target = [u8]>>(
+        &self,
+        request: &DecodeRequest,
+        data: S,
+    ) -> Result<crate::RawMetadataProbe, DecodeError> {
+        request.check_cancelled()?;
+        if request.image_index != 0 {
+            return Err(DecodeError::UnsupportedImageIndex {
+                index: request.image_index,
+            });
+        }
+        let quirks = self.format.quirks();
+        let parse_started = Instant::now();
+        let container = catch_unwind(AssertUnwindSafe(|| quirks.parse_container(&data)))
+            .map_err(|_| DecodeError::DecoderPanicked)??;
+        let raw = catch_unwind(AssertUnwindSafe(|| quirks.select_raw_ifd(&container)))
+            .map_err(|_| DecodeError::DecoderPanicked)??;
+        request.check_cancelled()?;
+        let mut metadata = catch_unwind(AssertUnwindSafe(|| quirks.read_metadata(&container, raw)))
+            .map_err(|_| DecodeError::DecoderPanicked)??;
+        color::resolve(quirks.format_name(), &container, raw, &mut metadata)?;
+        drop(data);
+        let parse_elapsed = parse_started.elapsed();
+        request.check_cancelled()?;
+        let (raw_metadata, sample_count, adapt) = adapt_camera_metadata(quirks.format_name(), metadata)?;
+        Ok(crate::RawMetadataProbe {
+            metadata: raw_metadata,
+            sample_count,
+            parse_elapsed,
+            adapt_elapsed: adapt.total,
+        })
+    }
+
     /// Shared pipeline for owned managed sources and borrowed in-memory sources.
     /// Drops the source owner before metadata adaptation, preserving reservation lifetime.
     pub(crate) fn decode_source<S: std::ops::Deref<Target = [u8]>>(

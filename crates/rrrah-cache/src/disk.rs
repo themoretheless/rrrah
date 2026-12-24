@@ -952,6 +952,64 @@ fn ensure_cache_size(pixel_count: u64) -> Result<(), CacheError> {
     Ok(())
 }
 
+/// Summary returned by [`validate_cache_blob_bytes`] without allocating a pixel buffer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CacheHeaderValidation {
+    pub key: CacheKey,
+    pub pixel_count: u64,
+    pub payload_bytes: usize,
+}
+
+/// Validates an on-disk legacy-v2 mosaic cache blob header and exact length
+/// directly from a byte slice without allocating any pixel payload buffer.
+pub fn validate_cache_blob_bytes(bytes: &[u8]) -> Result<CacheHeaderValidation, CacheError> {
+    if bytes.len() < 12 {
+        return Err(CacheError::Corrupt("truncated cache header prefix"));
+    }
+    if &bytes[..8] != MAGIC {
+        return Err(CacheError::Corrupt("bad magic"));
+    }
+    let header_len = u32::from_le_bytes(
+        bytes[8..12]
+            .try_into()
+            .map_err(|_| CacheError::Corrupt("truncated cache header length"))?,
+    ) as usize;
+    if header_len > MAX_HEADER_BYTES {
+        return Err(CacheError::Corrupt("header is too large"));
+    }
+    let header_end = 12usize.checked_add(header_len).ok_or(CacheError::SizeOverflow)?;
+    if header_end > bytes.len() {
+        return Err(CacheError::Corrupt("truncated cache header body"));
+    }
+    let header: CacheHeader = serde_json::from_slice(&bytes[12..header_end])?;
+    if header.schema != LEGACY_V2_CACHE_ABI {
+        return Err(CacheError::Corrupt("unsupported cache schema"));
+    }
+    header.metadata.validate()?;
+    let expected_pixels = u64::from(header.metadata.width)
+        .checked_mul(u64::from(header.metadata.height))
+        .and_then(|value| value.checked_mul(u64::from(header.metadata.components_per_pixel)))
+        .ok_or(CacheError::SizeOverflow)?;
+    if header.pixel_count != expected_pixels || header.pixel_count > MAX_CACHED_PIXELS {
+        return Err(CacheError::Corrupt(
+            "pixel count is inconsistent or exceeds cache limit",
+        ));
+    }
+    let payload_bytes = checked_payload_bytes(header.pixel_count)?;
+    let expected_file_bytes = 12_u64
+        .checked_add(u64::try_from(header_len).map_err(|_| CacheError::SizeOverflow)?)
+        .and_then(|total| total.checked_add(u64::try_from(payload_bytes).ok()?))
+        .ok_or(CacheError::SizeOverflow)?;
+    if bytes.len() as u64 != expected_file_bytes {
+        return Err(CacheError::Corrupt("file length does not match header"));
+    }
+    Ok(CacheHeaderValidation {
+        key: header.key,
+        pixel_count: header.pixel_count,
+        payload_bytes,
+    })
+}
+
 /// Converts a validated pixel count into the byte count used by the on-disk
 /// payload. The count is read from an untrusted cache header and must never
 /// flow directly into a vector allocation without this checked conversion.
@@ -2021,5 +2079,78 @@ mod partial_payload_tests {
         assert!(
             matches!(read_payload_checked(&mut reader, &mut output, Path::new("controlled"), &mut || false), Err(CacheError::Io { source, .. }) if source.kind() == std::io::ErrorKind::UnexpectedEof)
         );
+    }
+
+    #[test]
+    fn validate_cache_blob_bytes_checks_bounds_and_accepts_valid_blob() {
+        assert!(matches!(
+            validate_cache_blob_bytes(b"short"),
+            Err(CacheError::Corrupt("truncated cache header prefix"))
+        ));
+        assert!(matches!(
+            validate_cache_blob_bytes(b"NOTMAGIC\x00\x00\x00\x00"),
+            Err(CacheError::Corrupt("bad magic"))
+        ));
+        let mut oversize = Vec::from(*MAGIC);
+        oversize.extend_from_slice(&((MAX_HEADER_BYTES as u32) + 1).to_le_bytes());
+        assert!(matches!(
+            validate_cache_blob_bytes(&oversize),
+            Err(CacheError::Corrupt("header is too large"))
+        ));
+        let metadata = RawMetadata {
+            make: "Canon".into(),
+            model: "Test".into(),
+            width: 2,
+            height: 2,
+            components_per_pixel: 1,
+            bits_per_sample: 14,
+            photometric: rrrah_core::Photometric::Cfa,
+            cfa: Some(rrrah_core::CfaPattern {
+                width: 2,
+                height: 2,
+                cells: vec![
+                    rrrah_core::CfaColor::Red,
+                    rrrah_core::CfaColor::Green,
+                    rrrah_core::CfaColor::Green,
+                    rrrah_core::CfaColor::Blue,
+                ],
+            }),
+            black_level: rrrah_core::LevelGrid {
+                width: 1,
+                height: 1,
+                components: 1,
+                values: vec![0.0],
+            },
+            white_level: rrrah_core::WhiteLevel(vec![16_383.0]),
+            white_balance: [1.0, 1.0, 1.0, 1.0],
+            xyz_to_camera: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [0.0; 3]],
+            active_area: Some(rrrah_core::Rect::new(0, 0, 2, 2)),
+            crop_area: None,
+            orientation: rrrah_core::Orientation::Normal,
+        };
+        let key = CacheKey([7u8; 32]);
+        let payload = [0u8; 8];
+        let header = CacheHeader {
+            schema: LEGACY_V2_CACHE_ABI,
+            key,
+            pixel_count: 4,
+            payload_blake3: *blake3::hash(&payload).as_bytes(),
+            metadata,
+        };
+        let json = serde_json::to_vec(&header).unwrap();
+        let mut blob = Vec::new();
+        blob.extend_from_slice(MAGIC);
+        blob.extend_from_slice(&(json.len() as u32).to_le_bytes());
+        blob.extend_from_slice(&json);
+        blob.extend_from_slice(&payload);
+        let validated = validate_cache_blob_bytes(&blob).unwrap();
+        assert_eq!(validated.key, key);
+        assert_eq!(validated.pixel_count, 4);
+        assert_eq!(validated.payload_bytes, 8);
+        blob.push(0);
+        assert!(matches!(
+            validate_cache_blob_bytes(&blob),
+            Err(CacheError::Corrupt("file length does not match header"))
+        ));
     }
 }

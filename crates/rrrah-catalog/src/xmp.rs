@@ -6,6 +6,11 @@
 //! whatever another tool had already added — a re-import never drops a
 //! keyword somebody typed in Lightroom. Unknown namespaces and foreign
 //! properties are left exactly as they are, byte for byte.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::format_push_string,
+    clippy::missing_errors_doc
+)]
 
 use std::{fs, ops::Range, path::Path};
 
@@ -31,7 +36,7 @@ const MAX_SIDECAR_BYTES: u64 = 1 << 20;
 pub fn sidecar_for(asset: &Path) -> std::path::PathBuf {
     let mut name = asset
         .file_name()
-        .map(|name| name.to_os_string())
+        .map(std::ffi::OsStr::to_os_string)
         .unwrap_or_default();
     name.push(".xmp");
     asset.with_file_name(name)
@@ -319,7 +324,7 @@ fn parse_owned(text: &str) -> Result<(Values, Vec<Range<usize>>), String> {
     }
     let mut values = Values::default();
     let mut ranges = Vec::new();
-    for node in rdf.descendants().filter(|node| node.is_element()) {
+    for node in rdf.descendants().filter(roxmltree::Node::is_element) {
         let tag = node.tag_name();
         let Some(namespace) = tag.namespace() else {
             continue;
@@ -553,7 +558,7 @@ fn escape_attr(value: &str) -> String {
     out.replace('\'', "&apos;")
 }
 
-/// `41 deg 43' 12.34" N`, the form ExifTool reads and writes.
+/// `41 deg 43' 12.34" N`, the form `ExifTool` reads and writes.
 fn gps_text(value: f64, positive: char, negative: char) -> String {
     let (hemisphere, magnitude) = if value < 0.0 {
         (negative, -value)

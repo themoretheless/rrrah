@@ -1,3 +1,5 @@
+#![allow(clippy::float_cmp)]
+
 use std::path::{Path, PathBuf};
 
 use super::*;
@@ -142,7 +144,11 @@ fn duplicates_row_is_a_tool_row_with_the_group_count() {
     assert_eq!(row.count, 1, "one exact-duplicate group");
     assert!(!row.is_header());
     assert_eq!(state.rows[3].label, "Duplicates");
-    let row_index = state.rows.iter().position(|row| row.is_duplicates()).unwrap();
+    let row_index = state
+        .rows
+        .iter()
+        .position(super::SidebarRow::is_duplicates)
+        .unwrap();
     assert!(
         state.activate_row(row_index, &catalog).unwrap(),
         "activating Duplicates filters the grid to duplicate photos only"
@@ -216,7 +222,7 @@ fn similar_row_filters_grid_to_similar_assets() {
         .unwrap();
 
     let mut state = LibraryState::new(&catalog).unwrap();
-    let row_index = state.rows.iter().position(|row| row.is_similar()).unwrap();
+    let row_index = state.rows.iter().position(super::SidebarRow::is_similar).unwrap();
     assert!(state.activate_row(row_index, &catalog).unwrap());
     assert_eq!(state.filter, Filter::Similar);
     assert_eq!(state.assets.len(), 2);
@@ -284,7 +290,7 @@ fn folders_and_rating_rows_filter_assets() {
 
     let mut state = LibraryState::new(&catalog).unwrap();
     assert!(state.rows.iter().any(|row| row.label == "FOLDERS"));
-    assert!(state.rows.iter().any(|row| row.is_add_folder()));
+    assert!(state.rows.iter().any(super::SidebarRow::is_add_folder));
     assert!(
         state
             .rows

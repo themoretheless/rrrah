@@ -3,6 +3,11 @@
 //! Every rectangle is in physical pixels, origin at the top-left, so the
 //! renderer and the hit-testing code share one geometry model. All of this is
 //! pure arithmetic and is tested without a GPU or a window.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss
+)]
 
 mod review;
 mod settings;

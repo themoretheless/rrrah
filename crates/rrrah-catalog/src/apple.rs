@@ -5,6 +5,7 @@
 //! sources (`osxphotos/photoinfo.py::_asdict_uncached`, `personinfo.py`,
 //! `albuminfo.py`, `placeinfo.py`); keys that osxphotos does not emit are
 //! never required here, so a newer payload that drops a field still parses.
+#![allow(clippy::missing_errors_doc, clippy::struct_excessive_bools)]
 
 use std::{collections::BTreeMap, fs::File, io::BufReader, path::Path};
 

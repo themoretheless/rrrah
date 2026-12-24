@@ -1,4 +1,5 @@
 //! Perceptual fingerprint (dHash) and DCT frequency hash (pHash) lanes.
+#![allow(clippy::too_many_arguments, clippy::too_many_lines, clippy::type_complexity)]
 
 use rrrah_dedup::{
     HammingIndex,

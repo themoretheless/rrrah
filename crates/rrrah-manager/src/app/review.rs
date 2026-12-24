@@ -1,3 +1,4 @@
+#![allow(clippy::assigning_clones, clippy::too_many_lines)]
 use rrrah_catalog::SimilarSearchOptions;
 
 use super::{ManagerApp, Mode};

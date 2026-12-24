@@ -3,6 +3,14 @@
 //!
 //! Run with:
 //! `cargo run --manifest-path main/Cargo.toml --release -p rrrah-catalog --example bench_dedup`
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_precision_loss,
+    clippy::many_single_char_names,
+    clippy::too_many_lines,
+    clippy::type_complexity
+)]
 
 use std::{
     hint::black_box,
@@ -248,7 +256,7 @@ fn build_dataset() -> (
 
         let stopword = i % 4 == 0;
         let pixel_digest = if (36..44).contains(&i) {
-            format!("px-pair-{}", pair_base)
+            format!("px-pair-{pair_base}")
         } else {
             format!("px-uniq-{i:05}")
         };
@@ -278,7 +286,7 @@ fn build_dataset() -> (
         });
 
         let container_digest = if (60..66).contains(&i) {
-            format!("anim:pair-{}", pair_base)
+            format!("anim:pair-{pair_base}")
         } else {
             String::new()
         };

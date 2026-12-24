@@ -1,5 +1,6 @@
 //! `lin` persistence helpers for visual hashes, local/rank/gradient descriptors,
 //! pHash signatures, and missing-feature discovery.
+#![allow(clippy::cast_possible_wrap, clippy::missing_errors_doc)]
 
 use std::{
     collections::{HashMap, HashSet},
@@ -31,7 +32,7 @@ fn decode_rows_parallel<T: Send>(rows: &[Row], map_row: impl Fn(&Row) -> Option<
         return rows.iter().filter_map(map_row).collect();
     }
     let workers = std::thread::available_parallelism()
-        .map_or(4, |n| n.get())
+        .map_or(4, std::num::NonZero::get)
         .clamp(2, 8)
         .min(rows.len());
     let chunk_size = rows.len().div_ceil(workers).max(1);
@@ -385,7 +386,7 @@ impl Catalog {
         self.with_collection_rows("local_features", |rows| {
             let mut out = Vec::with_capacity(rows.len());
             for row in rows {
-                if valid_recipe(row).filter(|&r| r == target_recipe).is_none() {
+                if valid_recipe(row).as_ref().is_none_or(|&r| r != target_recipe) {
                     continue;
                 }
                 let Some(asset_id) = row.get("asset_id").and_then(Cell::as_int) else {

@@ -41,7 +41,7 @@ fn write_atomic_inner(path: &Path, bytes: &[u8], tag: &str, durable: bool) -> Re
     let seq = TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let mut temporary_name = path
         .file_name()
-        .map(|name| name.to_os_string())
+        .map(std::ffi::OsStr::to_os_string)
         .unwrap_or_default();
     temporary_name.push(format!(".rrrah-{tag}-{}-{stamp}-{seq}", std::process::id()));
     let temporary = directory.join(temporary_name);

@@ -1,3 +1,9 @@
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::too_many_lines
+)]
 use crate::{
     duplicates::{DuplicateReview, ReviewKind},
     gpu::GridRenderer,
@@ -9,7 +15,10 @@ use crate::{
 };
 
 use super::review::evidence_label;
-use super::*;
+use super::{
+    ACCENT, ACCENT_WARM, BODY_SCALE, CAPTION, FIELD_BORDER, KEEP_BG, KEEP_BG_HOVER, MUTED, PANEL, PANEL_ALT,
+    ROW_SELECTED, SMALL_SCALE, TEXT, TITLE_SCALE, centered_text, right_text, scrollbar,
+};
 
 pub(super) fn draw_header(
     renderer: &mut GridRenderer,

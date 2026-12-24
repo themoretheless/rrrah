@@ -1,37 +1,23 @@
 //! Unified decoding façade re-exporting `rrrah-raw`, `rrrah-mesh`, `rrrah-vector`,
 //! and raster/scientific/texture decoders.
-#![allow(
-    clippy::pedantic,
-    clippy::chunks_exact_to_as_chunks,
-    clippy::collapsible_if,
-    clippy::missing_errors_doc,
-    clippy::cast_precision_loss,
-    clippy::manual_is_multiple_of,
-    clippy::manual_checked_ops,
-    clippy::too_many_arguments,
-    clippy::manual_div_ceil,
-    clippy::needless_range_loop,
-    clippy::manual_range_patterns,
-    clippy::precedence,
-    clippy::needless_borrow,
-    clippy::needless_borrows_for_generic_args,
-    clippy::type_complexity
-)]
 
 use std::path::PathBuf;
 
 pub use rrrah_raw::{
     AdaptTimings, BayReadError, BaySensorError, BaySensorLayout, DecodeError, DecodeOutput, DecodeRequest,
-    DecodeTimings, DngDecodeTimings, EipEntry, EipError, EipManifest, EipRaw, EipSensor, EpsonMakerMetadata,
-    GenerationToken, MrwLayout, NATIVE_CR3_BACKEND_ID, NATIVE_DNG_BACKEND_ID, NATIVE_DNG_MOSAIC_CONTRACT_1,
-    NATIVE_EOS_R8_MOSAIC_CONTRACT_1, NativeCr3Decoder, NativeCrwDecoder, NativeDecodeTimings,
-    NativeDngDecoder, NativeMrwDecoder, NativeRawDecoder, OPTIO_S4_SENSOR_SIZE, OptioS4SensorError,
-    PreparedCr3, RawDecoder, RawDevelopmentRecipe, RlaAlphaMode, RlaColorSpace, RlaFloatByteOrder,
-    RpfRasterInterpretation, WORKSPACE_LOCK_DIGEST, bounded_io, decode_crw_10d, decode_crw_10d_with_tables,
-    decode_eip_file_sensor, decode_eip_sensor, decode_file, decode_mef_zd_sensor, decode_mef_zd_sensor_file,
-    dng, eip_file_sensor_recipe, inspect_eip, raw_development_opcodes, read_bay_image_sensor_with_budget,
-    read_bay_sensor_with_budget, read_eip_raw, read_eip_raw_with_budget, read_erf_maker_metadata,
-    read_optio_s4_sensor_with_budget, sniff, unpack_bay_sensor, unpack_optio_s4_sensor, vc5,
+    DecodeTimings, DecodedTileRegion, DngDecodeTimings, DngStoragePlan, DngTilePlan, EipEntry, EipError,
+    EipManifest, EipRaw, EipSensor, EpsonMakerMetadata, GenerationToken, MrwLayout, NATIVE_CR3_BACKEND_ID,
+    NATIVE_DNG_BACKEND_ID, NATIVE_DNG_MOSAIC_CONTRACT_1, NATIVE_EOS_R8_MOSAIC_CONTRACT_1, NativeCr3Decoder,
+    NativeCrwDecoder, NativeDecodeTimings, NativeDngDecoder, NativeMrwDecoder, NativeRawDecoder,
+    OPTIO_S4_SENSOR_SIZE, OptioS4SensorError, PreparedCr3, RawDecoder, RawDevelopmentRecipe,
+    RawMetadataProbe, RawWorkerPolicy, RlaAlphaMode, RlaColorSpace, RlaFloatByteOrder,
+    RpfRasterInterpretation, SandboxedRawDecoder, SegmentRange, WORKSPACE_LOCK_DIGEST, bounded_io,
+    decode_crw_10d, decode_crw_10d_with_tables, decode_eip_file_sensor, decode_eip_sensor, decode_file,
+    decode_mef_zd_sensor, decode_mef_zd_sensor_file, dng, eip_file_sensor_recipe, inspect_eip, plan_dng_file,
+    plan_dng_reader, probe_dng_bytes, probe_dng_file, probe_dng_reader, probe_eip_file_sensor,
+    probe_raw_file, raw_development_opcodes, read_bay_image_sensor_with_budget, read_bay_sensor_with_budget,
+    read_eip_raw, read_eip_raw_with_budget, read_erf_maker_metadata, read_optio_s4_sensor_with_budget, sniff,
+    unpack_bay_sensor, unpack_optio_s4_sensor, vc5,
 };
 
 pub use rrrah_mesh::glb;

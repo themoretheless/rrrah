@@ -2,6 +2,7 @@
 //!
 //! The same function feeds the window and the offscreen screenshot path, so
 //! what a test renders is what the window shows.
+#![allow(clippy::cast_precision_loss, clippy::too_many_lines)]
 
 mod chrome;
 mod grid;
@@ -309,6 +310,7 @@ pub(super) fn scrollbar(renderer: &mut GridRenderer, bounds: Rect, fraction: f32
 }
 
 #[cfg(test)]
+#[allow(clippy::float_cmp)]
 mod tests {
     use super::review::*;
     use super::*;

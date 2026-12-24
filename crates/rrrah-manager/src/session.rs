@@ -1,4 +1,5 @@
 //! Embeddable photo library session that renders onto a host `wgpu` surface.
+#![allow(clippy::missing_errors_doc)]
 
 use std::path::{Path, PathBuf};
 

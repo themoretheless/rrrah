@@ -1,3 +1,14 @@
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::float_cmp,
+    clippy::items_after_statements,
+    clippy::many_single_char_names,
+    clippy::similar_names,
+    clippy::too_many_lines
+)]
 use std::path::{Path, PathBuf};
 
 use rrrah_dedup::{
@@ -48,7 +59,7 @@ fn gradient_fingerprint(w: u32, h: u32, rotated: bool, noise: bool) -> Fingerpri
                 (x * 255 / w.max(1), y * 255 / h.max(1))
             };
             let delta = if noise && ((x + y) % 13 == 0) { 8 } else { 0 };
-            let r = ((ux + uy) / 2).min(255) as u8;
+            let r = u32::midpoint(ux, uy).min(255) as u8;
             let g = ux.saturating_add(delta).min(255) as u8;
             let b = uy.min(255) as u8;
             rgba.extend_from_slice(&[r, g, b, 255]);
@@ -232,8 +243,8 @@ fn exact_pixels_and_local_crop_geometry_cluster_across_cold_reopen() {
     let id_px2 = catalog.asset_id_by_uuid("px2").unwrap().unwrap();
 
     let pixel_at = |x: u32, y: u32| -> [f32; 4] {
-        let cx = ((x / 11) ^ (y / 13)) % 5 == 0;
-        let checker = ((x / 5) + (y / 7)) % 2 == 0;
+        let cx = ((x / 11) ^ (y / 13)).is_multiple_of(5);
+        let checker = ((x / 5) + (y / 7)).is_multiple_of(2);
         let ring = (((x as i32 - 128).pow(2) + (y as i32 - 128).pow(2)) / 97) % 3 == 0;
         let r = if cx {
             0.9
@@ -359,8 +370,8 @@ fn gradient_lane_recovers_exposure_shifted_and_cropped_pair_across_reopen() {
     let id_toned = catalog.asset_id_by_uuid("toned").unwrap().unwrap();
 
     let pixel_at = |x: u32, y: u32| -> [f32; 4] {
-        let cx = ((x / 11) ^ (y / 13)) % 5 == 0;
-        let checker = ((x / 5) + (y / 7)) % 2 == 0;
+        let cx = ((x / 11) ^ (y / 13)).is_multiple_of(5);
+        let checker = ((x / 5) + (y / 7)).is_multiple_of(2);
         let ring = (((x as i32 - 128).pow(2) + (y as i32 - 128).pow(2)) / 97) % 3 == 0;
         let r = if cx {
             0.85
@@ -567,7 +578,7 @@ fn phash_lane_recovers_recompressed_or_rotated_pair_across_reopen() {
         for y in 0..h {
             for x in 0..w {
                 let (sx, sy) = if rot90 { (y, w - 1 - x) } else { (x, y) };
-                let wave = ((sx as f64 * 0.09).sin() + (sy as f64 * 0.13).cos()) * 0.5;
+                let wave = f64::midpoint((f64::from(sx) * 0.09).sin(), (f64::from(sy) * 0.13).cos());
                 let checker = if ((sx / 17) + (sy / 19)) % 2 == 0 {
                     40.0
                 } else {
@@ -764,8 +775,8 @@ fn ordinal_rank_and_container_sequence_lanes_persist_and_group() {
     let id_g2 = catalog.asset_id_by_uuid("gb").unwrap().unwrap();
 
     let pixel_at = |x: u32, y: u32| -> [f32; 4] {
-        let cx = ((x / 9) ^ (y / 11)) % 4 == 0;
-        let checker = ((x / 6) + (y / 8)) % 2 == 0;
+        let cx = ((x / 9) ^ (y / 11)).is_multiple_of(4);
+        let checker = ((x / 6) + (y / 8)).is_multiple_of(2);
         let r = if cx {
             0.88
         } else if checker {
@@ -893,8 +904,8 @@ fn reflected_gradient_and_joint_piecewise_lanes_recover_hard_pairs() {
     let id_jd = catalog.asset_id_by_uuid("j_dst").unwrap().unwrap();
 
     let pixel_at = |x: u32, y: u32| -> [f32; 4] {
-        let cx = ((x / 10) ^ (y / 14)) % 5 == 0;
-        let checker = ((x / 6) + (y / 9)) % 2 == 0;
+        let cx = ((x / 10) ^ (y / 14)).is_multiple_of(5);
+        let checker = ((x / 6) + (y / 9)).is_multiple_of(2);
         let r = if cx {
             0.88
         } else if checker {

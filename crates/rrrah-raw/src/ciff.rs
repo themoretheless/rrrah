@@ -155,6 +155,25 @@ pub(crate) fn eos_10d_metadata(
     pixels: &[u16],
     cancelled: &dyn Fn() -> bool,
 ) -> Result<rrrah_core::RawMetadata, crate::DecodeError> {
+    let black = eos_10d_black(pixels, cancelled)?;
+    eos_10d_metadata_with_black(source, black, cancelled)
+}
+
+/// Extract the qualified EOS 10D metadata without decoding Huffman sensor data.
+/// Optical-black levels reside in the compressed masked sensor columns and are
+/// reported as zeros here; full decode measures the true black levels.
+pub(crate) fn eos_10d_probe_metadata(
+    source: &[u8],
+    cancelled: &dyn Fn() -> bool,
+) -> Result<rrrah_core::RawMetadata, crate::DecodeError> {
+    eos_10d_metadata_with_black(source, [0; 4], cancelled)
+}
+
+fn eos_10d_metadata_with_black(
+    source: &[u8],
+    black: [u16; 4],
+    cancelled: &dyn Fn() -> bool,
+) -> Result<rrrah_core::RawMetadata, crate::DecodeError> {
     use rrrah_core::{
         CfaColor, CfaPattern, LevelGrid, Orientation, Photometric, RawMetadata, Rect, WhiteLevel,
     };
@@ -163,7 +182,6 @@ pub(crate) fn eos_10d_metadata(
         message: message.into(),
     };
     let gains = eos_10d_preflight(source, cancelled)?;
-    let black = eos_10d_black(pixels, cancelled)?;
     let area = Rect::new(64, 12, 3088, 2056);
     let metadata = RawMetadata {
         make: "Canon".into(),

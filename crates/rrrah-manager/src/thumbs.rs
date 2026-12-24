@@ -5,6 +5,12 @@
 //! contract: prepare to linear sRGB, sample the longest edge, encode back to
 //! sRGB for display. RAW files are developed from the sensor mosaic, never
 //! from their embedded JPEG.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::needless_pass_by_value
+)]
 
 use std::{
     collections::{HashSet, VecDeque},
@@ -470,13 +476,7 @@ impl ThumbService {
                             state = condvar.wait(state).expect("thumbnail queue poisoned");
                         }
                     };
-                    let still_desired = |uuid: &str| {
-                        queue
-                            .0
-                            .lock()
-                            .map(|state| state.is_desired(uuid))
-                            .unwrap_or(false)
-                    };
+                    let still_desired = |uuid: &str| queue.0.lock().is_ok_and(|state| state.is_desired(uuid));
                     let cancelled = || cancel.load(Ordering::Relaxed) || !still_desired(&job.uuid);
                     if let Some((_, _, thumbnail)) = load_with_source_size_cancel(&job, edge, &cancelled) {
                         if cancel.load(Ordering::Relaxed) {

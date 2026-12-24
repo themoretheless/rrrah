@@ -184,7 +184,7 @@ fn decode_tiles(
     parallel::run_units(units, workers, cancelled, &process)
 }
 
-fn decode_row(
+pub(super) fn decode_row(
     encoded: &[u8],
     output: &mut [u16],
     bits_per_sample: u8,
@@ -416,7 +416,7 @@ pub(crate) fn decode_msb_packed_bytewise(
     Ok(())
 }
 
-fn packed_row_bytes(width: usize, bits_per_sample: u8) -> Result<usize, DngError> {
+pub(super) fn packed_row_bytes(width: usize, bits_per_sample: u8) -> Result<usize, DngError> {
     width
         .checked_mul(usize::from(bits_per_sample))
         .and_then(|bits| bits.checked_add(7))
@@ -541,10 +541,7 @@ mod tests {
             ByteOrder::Little,
             Storage::Strips {
                 rows_per_strip: 2,
-                segments: vec![super::super::Segment {
-                    offset: 0,
-                    bytes: &encoded,
-                }],
+                segments: vec![super::super::Segment { bytes: &encoded }],
             },
             None,
         );
@@ -570,14 +567,8 @@ mod tests {
                 tile_width: 2,
                 tile_height: 2,
                 segments: vec![
-                    super::super::Segment {
-                        offset: 0,
-                        bytes: &left,
-                    },
-                    super::super::Segment {
-                        offset: 8,
-                        bytes: &right,
-                    },
+                    super::super::Segment { bytes: &left },
+                    super::super::Segment { bytes: &right },
                 ],
             },
             None,
@@ -600,10 +591,7 @@ mod tests {
             ByteOrder::Little,
             Storage::Strips {
                 rows_per_strip: 1,
-                segments: vec![super::super::Segment {
-                    offset: 0,
-                    bytes: &encoded,
-                }],
+                segments: vec![super::super::Segment { bytes: &encoded }],
             },
             Some(table),
         );

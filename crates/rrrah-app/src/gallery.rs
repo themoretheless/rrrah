@@ -1838,7 +1838,7 @@ mod tests {
         };
         let early = early.expect("paths waited for thumbnail source validation");
         assert_eq!(early.generation, generation);
-        assert_eq!(early.paths, [source.clone()]);
+        assert_eq!(early.paths, std::slice::from_ref(&source));
         assert!(ready.paths_already_taken);
         assert!(ready.paths.is_empty());
         assert_eq!(ready.stale_thumbnails.len(), 1);

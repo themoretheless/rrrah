@@ -1,3 +1,9 @@
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::similar_names,
+    clippy::too_many_arguments,
+    clippy::too_many_lines
+)]
 use std::collections::{HashMap, HashSet};
 
 use rrrah_catalog::AssetRecord;
@@ -9,7 +15,12 @@ use crate::{
     state::{LibraryState, ascii_label},
 };
 
-use super::*;
+use super::{
+    ACCENT, ACCENT_WARM, BACKGROUND, BODY_SCALE, CAPTION, FIELD_BORDER, HOVER, KEEP_BG, KEEP_BG_HOVER, MUTED,
+    OVERLAY_PANEL, PANEL, PANEL_ALT, QUALITY_BAD_BG, QUALITY_BAD_BORDER, QUALITY_BAD_TEXT, QUALITY_GOOD_BG,
+    QUALITY_GOOD_BORDER, QUALITY_GOOD_TEXT, ROW_SELECTED, SMALL_SCALE, TEXT, TILE_BACKGROUND, TILE_EMPTY,
+    TINY_SCALE, TITLE_SCALE, centered_text, format_bytes, right_text, scrollbar,
+};
 
 pub(super) fn draw_tile(
     renderer: &mut GridRenderer,
@@ -24,18 +35,17 @@ pub(super) fn draw_tile(
     thumb_fit: ThumbFit,
 ) {
     renderer.quad(tile, TILE_BACKGROUND);
-    match textures.get(&asset.uuid) {
-        Some(texture) => match thumb_fit {
+    if let Some(texture) = textures.get(&asset.uuid) {
+        match thumb_fit {
             ThumbFit::Cover => renderer.image_cover(*texture, thumb),
             ThumbFit::Contain => {
                 renderer.quad(thumb, TILE_EMPTY);
                 renderer.image_contain(*texture, thumb);
             }
-        },
-        None => {
-            renderer.quad(thumb, TILE_EMPTY);
-            centered_text(renderer, "LOADING", thumb, SMALL_SCALE, MUTED);
         }
+    } else {
+        renderer.quad(thumb, TILE_EMPTY);
+        centered_text(renderer, "LOADING", thumb, SMALL_SCALE, MUTED);
     }
     if let Some(badge) = state.asset_badges.get(&asset.id)
         && thumb.y + 4.0 >= crate::layout::HEADER_HEIGHT

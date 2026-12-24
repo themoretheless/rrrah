@@ -1,3 +1,4 @@
+#![allow(clippy::too_many_lines)]
 use winit::keyboard::KeyCode;
 
 use super::{ManagerApp, Mode};
@@ -44,12 +45,22 @@ impl ManagerApp {
                 self.open_settings();
                 return;
             }
-            if self.state.rows.get(row).is_some_and(|row| row.is_add_folder()) {
+            if self
+                .state
+                .rows
+                .get(row)
+                .is_some_and(super::super::state::SidebarRow::is_add_folder)
+            {
                 self.pick_and_add_folder();
                 self.request_redraw();
                 return;
             }
-            if self.state.rows.get(row).is_some_and(|row| row.is_duplicates()) {
+            if self
+                .state
+                .rows
+                .get(row)
+                .is_some_and(super::super::state::SidebarRow::is_duplicates)
+            {
                 if matches!(self.mode, Mode::Browse) && self.state.filter == state::Filter::Duplicates {
                     self.enter_duplicates_at_selected();
                     return;
@@ -57,7 +68,12 @@ impl ManagerApp {
                 self.open_duplicates_lanes();
                 return;
             }
-            if self.state.rows.get(row).is_some_and(|row| row.is_similar()) {
+            if self
+                .state
+                .rows
+                .get(row)
+                .is_some_and(super::super::state::SidebarRow::is_similar)
+            {
                 if matches!(self.mode, Mode::Browse) && self.state.filter == state::Filter::Similar {
                     self.enter_similar_at_selected();
                     return;
@@ -592,26 +608,25 @@ impl ManagerApp {
             return;
         }
         if code == KeyCode::Enter {
-            if self.host_viewer {
-                if let Some(path) = self.state.asset_path(self.state.selected)
-                    && path.exists()
-                {
-                    let mut gallery = Vec::new();
-                    let mut gallery_index = 0usize;
-                    for idx in 0..self.state.assets.len() {
-                        if let Some(candidate) = self.state.asset_path(idx) {
-                            if idx == self.state.selected {
-                                gallery_index = gallery.len();
-                            }
-                            gallery.push(candidate);
+            if self.host_viewer
+                && let Some(path) = self.state.asset_path(self.state.selected)
+                && path.exists()
+            {
+                let mut gallery = Vec::new();
+                let mut gallery_index = 0usize;
+                for idx in 0..self.state.assets.len() {
+                    if let Some(candidate) = self.state.asset_path(idx) {
+                        if idx == self.state.selected {
+                            gallery_index = gallery.len();
                         }
+                        gallery.push(candidate);
                     }
-                    if gallery.is_empty() {
-                        gallery.push(path.clone());
-                    }
-                    self.pending_open_in_viewer = Some((path, gallery, gallery_index));
-                    return;
                 }
+                if gallery.is_empty() {
+                    gallery.push(path.clone());
+                }
+                self.pending_open_in_viewer = Some((path, gallery, gallery_index));
+                return;
             }
             if self.state.selected_asset().is_some() {
                 self.mode = Mode::Lightbox;

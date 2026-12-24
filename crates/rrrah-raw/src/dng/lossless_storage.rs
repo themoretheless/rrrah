@@ -173,7 +173,7 @@ fn decode_tiles(
     parallel::run_units(units, workers, cancelled, &process)
 }
 
-fn decode_segment(
+pub(super) fn decode_segment(
     bytes: &[u8],
     index: usize,
     expected_precision: u8,
@@ -213,7 +213,7 @@ fn decode_segment(
     }
 }
 
-fn validate_segment(
+pub(super) fn validate_segment(
     index: usize,
     expected_precision: u8,
     expected_samples: usize,

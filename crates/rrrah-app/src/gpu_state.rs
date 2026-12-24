@@ -116,6 +116,7 @@ pub(crate) struct TelemetryState {
     pub(crate) hud: HudRenderer,
     pub(crate) pipeline: PipelineSnapshot,
     pub(crate) cache_snapshot: Option<CacheTelemetrySnapshot>,
+    pub(crate) resource_snapshot: Option<crate::resource_telemetry::ResourceTelemetrySnapshot>,
 }
 
 impl TelemetryState {
@@ -219,6 +220,7 @@ impl TelemetryState {
             hud,
             pipeline: PipelineSnapshot::idle(0),
             cache_snapshot: None,
+            resource_snapshot: None,
         };
         state.rebuild_hud();
         Ok(state)
@@ -238,6 +240,18 @@ impl TelemetryState {
             return;
         }
         self.cache_snapshot = Some(snapshot);
+        self.rebuild_hud();
+        self.window.request_redraw();
+    }
+
+    pub(crate) fn set_resource_snapshot(
+        &mut self,
+        snapshot: crate::resource_telemetry::ResourceTelemetrySnapshot,
+    ) {
+        if self.resource_snapshot == Some(snapshot) {
+            return;
+        }
+        self.resource_snapshot = Some(snapshot);
         self.rebuild_hud();
         self.window.request_redraw();
     }
@@ -275,7 +289,7 @@ impl TelemetryState {
             .iter()
             .find(|card| card.cache_footer)
             .map(|card| format!("{} / {} / {}", card.description, cache_current, cache_session));
-        let cards: Vec<_> = pipeline_cards
+        let mut cards: Vec<_> = pipeline_cards
             .iter()
             .map(|card| {
                 let accent = match card.state {
@@ -298,6 +312,12 @@ impl TelemetryState {
                     .with_accent(accent)
             })
             .collect();
+        let (title, headline, status, description) = self.resource_snapshot.unwrap_or_default().format_card();
+        cards.push(
+            HudCard::new(&title, &headline, &description)
+                .with_status(&status)
+                .with_accent([0.22, 0.62, 0.92, 0.96]),
+        );
         self.hud.update_cards(&self.device, &self.queue, &cards);
         #[cfg(debug_assertions)]
         {
@@ -399,6 +419,8 @@ pub(crate) struct GpuState {
     pub(crate) surface: wgpu::Surface<'static>,
     pub(crate) device: wgpu::Device,
     pub(crate) queue: wgpu::Queue,
+    pub(crate) adapter_name: String,
+    pub(crate) adapter_backend: wgpu::Backend,
     pub(crate) upload_completions: UploadCompletions,
     pub(crate) config: wgpu::SurfaceConfiguration,
     pub(crate) size: PhysicalSize<u32>,
@@ -697,6 +719,8 @@ impl GpuState {
             surface,
             device,
             queue,
+            adapter_name: info.name,
+            adapter_backend: info.backend,
             upload_completions: UploadCompletions::default(),
             config,
             size,

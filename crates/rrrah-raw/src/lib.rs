@@ -46,7 +46,7 @@ pub use crw::{NativeCrwDecoder, decode_crw_10d, decode_crw_10d_with_tables};
 mod eip;
 pub use eip::{
     EipEntry, EipError, EipManifest, EipRaw, EipSensor, decode_eip_file_sensor, decode_eip_sensor,
-    eip_file_sensor_recipe, inspect_eip, read_eip_raw, read_eip_raw_with_budget,
+    eip_file_sensor_recipe, inspect_eip, probe_eip_file_sensor, read_eip_raw, read_eip_raw_with_budget,
 };
 
 mod camtiff;
@@ -62,6 +62,8 @@ mod native_backend;
 mod native_router;
 pub mod sniff;
 pub mod vc5;
+mod worker;
+pub use worker::{RawWorkerPolicy, SandboxedRawDecoder, serve_raw_worker_once};
 pub mod x3f;
 pub use x3f::{
     X3fCamf, X3fCamfEntry, X3fCamfMatrix, X3fColorTransform, X3fEntry, X3fError, X3fImageInfo, X3fInventory,
@@ -88,9 +90,10 @@ pub const WORKSPACE_LOCK_DIGEST: [u8; 32] = [
 
 use std::{path::Path, time::Duration};
 
+pub use dng::{DecodedTileRegion, DngStoragePlan, DngTilePlan, SegmentRange};
 pub use dng_backend::{
-    NATIVE_DNG_BACKEND_ID, NATIVE_DNG_MOSAIC_CONTRACT_1, NativeDngDecoder, RawMetadataProbe, probe_dng_bytes,
-    probe_dng_file,
+    NATIVE_DNG_BACKEND_ID, NATIVE_DNG_MOSAIC_CONTRACT_1, NativeDngDecoder, RawMetadataProbe, plan_dng_file,
+    plan_dng_reader, probe_dng_bytes, probe_dng_file, probe_dng_reader,
 };
 pub use native_backend::{
     NATIVE_CR3_BACKEND_ID, NATIVE_EOS_R8_MOSAIC_CONTRACT_1, NativeCr3Decoder, PreparedCr3,
@@ -154,6 +157,12 @@ pub struct DecodeOutput {
 
 pub fn decode_file(path: impl AsRef<Path>) -> Result<DecodeOutput, DecodeError> {
     NativeRawDecoder.decode(&DecodeRequest::new(path.as_ref()))
+}
+
+/// Extracts validated RAW metadata from `path` without allocating or decoding
+/// the sensor mosaic buffer. DNG/GPR/TIFF files use seek-based metadata reads.
+pub fn probe_raw_file(path: impl AsRef<Path>) -> Result<RawMetadataProbe, DecodeError> {
+    NativeRawDecoder.probe(&DecodeRequest::new(path.as_ref()))
 }
 
 /// Retrieve development instructions independently of cached sensor samples.

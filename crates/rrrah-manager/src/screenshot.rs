@@ -1,3 +1,9 @@
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::items_after_statements,
+    clippy::needless_pass_by_value,
+    clippy::too_many_lines
+)]
 use std::{
     collections::{HashMap, HashSet},
     path::Path,
@@ -245,7 +251,7 @@ pub(crate) fn screenshot_with_settings(
         target.display().to_string(),
         state.assets.len(),
         textures.len(),
-        duplicates.map_or(0, |review| review.group_count())
+        duplicates.map_or(0, super::duplicates::DuplicateReview::group_count)
     );
     Ok(())
 }

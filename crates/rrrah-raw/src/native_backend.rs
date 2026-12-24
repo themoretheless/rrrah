@@ -174,6 +174,48 @@ impl PreparedCr3 {
 }
 
 impl NativeCr3Decoder {
+    /// Extracts CR3 metadata without running entropy decode or allocating pixels.
+    pub fn probe(&self, request: &DecodeRequest) -> Result<crate::RawMetadataProbe, DecodeError> {
+        request.check_cancelled()?;
+        if request.image_index != 0 {
+            return Err(DecodeError::UnsupportedImageIndex {
+                index: request.image_index,
+            });
+        }
+        let data = read_managed(request)?;
+        request.check_cancelled()?;
+        self.probe_source(request, data)
+    }
+
+    /// Probes CR3 metadata from an owned or borrowed source without decoding pixels.
+    pub(crate) fn probe_source<S: std::ops::Deref<Target = [u8]>>(
+        &self,
+        request: &DecodeRequest,
+        data: S,
+    ) -> Result<crate::RawMetadataProbe, DecodeError> {
+        request.check_cancelled()?;
+        if request.image_index != 0 {
+            return Err(DecodeError::UnsupportedImageIndex {
+                index: request.image_index,
+            });
+        }
+        let parse_started = Instant::now();
+        let frame = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| parse(&data)))
+            .map_err(|_| DecodeError::DecoderPanicked)?
+            .map_err(|error| DecodeError::NativeCr3(error.to_string()))?;
+        let adaptation = NativeAdaptationSummary::from_frame(frame);
+        drop(data);
+        let parse_elapsed = parse_started.elapsed();
+        request.check_cancelled()?;
+        let (metadata, sample_count, adapt) = adapt_native_metadata(&adaptation)?;
+        Ok(crate::RawMetadataProbe {
+            metadata,
+            sample_count,
+            parse_elapsed,
+            adapt_elapsed: adapt.total,
+        })
+    }
+
     /// Prepare the bounded encoded source without allocating decoded sensor pixels.
     /// The caller must still perform actual decode/admission; this size query
     /// does not validate entropy samples or reserve their eventual allocation.
@@ -381,16 +423,18 @@ fn map_parallel_error(error: ParallelDecodeError<LosslessError>) -> DecodeError 
     }
 }
 
-fn adapt_native_frame(
+fn adapt_native_metadata(
     frame: &NativeAdaptationSummary,
-    pixels: Vec<u16>,
-    reservation: Option<rrrah_core::Reservation>,
-) -> Result<(DecodedMosaic, AdaptTimings), DecodeError> {
+) -> Result<(RawMetadata, usize, AdaptTimings), DecodeError> {
     let total_started = Instant::now();
 
     let layout_started = Instant::now();
     let width = frame.width;
     let height = frame.height;
+    let sample_count = usize::try_from(width)
+        .ok()
+        .and_then(|w| usize::try_from(height).ok().and_then(|h| w.checked_mul(h)))
+        .ok_or(DecodeError::DimensionOverflow)?;
     let profile = frame.profile;
     let cfa = CfaPattern {
         width: 2,
@@ -451,15 +495,13 @@ fn adapt_native_frame(
         crop_area,
         orientation: frame.orientation,
     };
-    let mosaic = match reservation {
-        Some(reservation) => DecodedMosaic::new(metadata, reservation.try_adopt(pixels)?)?,
-        None => DecodedMosaic::new(metadata, Arc::new(pixels))?,
-    };
+    metadata.validate()?;
     let finalize = finalize_started.elapsed();
     let total = total_started.elapsed();
 
     Ok((
-        mosaic,
+        metadata,
+        sample_count,
         AdaptTimings {
             layout_cfa,
             levels,
@@ -469,6 +511,23 @@ fn adapt_native_frame(
             total,
         },
     ))
+}
+
+fn adapt_native_frame(
+    frame: &NativeAdaptationSummary,
+    pixels: Vec<u16>,
+    reservation: Option<rrrah_core::Reservation>,
+) -> Result<(DecodedMosaic, AdaptTimings), DecodeError> {
+    let (metadata, _, mut timings) = adapt_native_metadata(frame)?;
+    let finalize_started = Instant::now();
+    let mosaic = match reservation {
+        Some(reservation) => DecodedMosaic::new(metadata, reservation.try_adopt(pixels)?)?,
+        None => DecodedMosaic::new(metadata, Arc::new(pixels))?,
+    };
+    let finalize = finalize_started.elapsed();
+    timings.finalize = timings.finalize.saturating_add(finalize);
+    timings.total = timings.total.saturating_add(finalize);
+    Ok((mosaic, timings))
 }
 
 #[cfg(test)]

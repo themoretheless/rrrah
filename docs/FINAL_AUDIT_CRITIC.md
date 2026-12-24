@@ -4,6 +4,8 @@
 
 > Update 2026-12-22: пункты YELLOW по бенчмарк-харнесу закрыты: `scripts/bench-harness.py` завершается ненулевым кодом при ошибках warm-cache seed или sample (если не задан `--allow-failures`) и явно маркирует `--workers`/`--backend` через переменные окружения; `scripts/bench-report.py` считает `input_stats` (включая битые/ненулевые строки) и поддерживает `--strict` и `--expected-samples`.
 
+> Update 2026-12-24: все пункты Definition of done P0.1 из `docs/IMPLEMENTATION_AGENT_PLAN.md` и все блокеры этого аудита закрыты и проверены: seek-based metadata-only probe (`compact_tiff_metadata`, `plan_dng_reader`/`probe_dng_reader`, `NativeRawDecoder::probe`/`probe_raw_file`), независимый viewport-first ридер DNG (`DngTilePlan::decode_viewport` + oracle-тесты), paged GPU tile residency + `page_table` + persistent `StagingRing` (`residency.rs`, `residency_readback` bit-exact ниже full-frame бюджета), живая телеметрия RSS/VRAM, `cargo-fuzz` smoke (`fuzz/`), а также изоляция RAW-декодера в отдельном процессе (`rrrah-raw-worker` + `SandboxedRawDecoder` с `env_clear`, `process_group(0)` + `SIGKILL`, `RLIMIT_CORE=0`/`RLIMIT_CPU`/`RLIMIT_NOFILE`/Linux `RLIMIT_AS`, wall-time deadline, bounded stdio/`MemoryBudget` и интеграционными тестами `crates/rrrah-raw/tests/raw_worker.rs`). Опциональное платформенное усиление (seccomp/Seatbelt для запрета сетевых syscalls) остаётся за рамками P0.1.
+
 Дата: 2026-07-21  
 Область: dependency update, RustSec/cargo-deny, decoder boundary, cache stress,
 Naga/WGSL validation, benchmark harness, CI и lint. Это критический аудит

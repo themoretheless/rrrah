@@ -1,5 +1,12 @@
 //! Geometric verification, MIH candidate retrieval, piecewise mesh warping,
 //! parallel pair workers, and visual/filename comparison helpers.
+#![allow(
+    clippy::assigning_clones,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::items_after_statements,
+    clippy::too_many_lines
+)]
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -402,7 +409,7 @@ pub(super) fn mih_brief_candidate_pairs(
             let cap = doc_count
                 .saturating_mul(if allow_transforms { 32 } else { 12 })
                 .min(262_144);
-            let compact = doc_count <= usize::from(u16::MAX);
+            let compact = u16::try_from(doc_count).is_ok();
             Self {
                 state: vec![NO_DOC; 65_536],
                 offsets: vec![u32::MAX; 65_536],
@@ -775,7 +782,7 @@ where
             .collect();
     }
     let workers = std::thread::available_parallelism()
-        .map_or(4, |n| n.get())
+        .map_or(4, std::num::NonZero::get)
         .clamp(2, 8)
         .min(items.len());
     let chunk_size = items.len().div_ceil(workers).max(1);
@@ -820,7 +827,7 @@ where
         return Vec::new();
     }
     let workers = std::thread::available_parallelism()
-        .map_or(4, |n| n.get())
+        .map_or(4, std::num::NonZero::get)
         .clamp(1, 8)
         .min(pairs.len());
     let next = AtomicUsize::new(0);

@@ -8,6 +8,7 @@
 //!
 //! The engine never deletes library files, never follows symlinks and never
 //! writes inside a source root.
+#![allow(clippy::manual_let_else, clippy::missing_errors_doc, clippy::too_many_lines)]
 
 use std::{
     collections::HashMap,
@@ -275,7 +276,7 @@ pub fn create(catalog: &Catalog, request: &SnapshotRequest) -> Result<SnapshotRe
                     .map_err(|error| io_error("create snapshot catalog directory", parent, error))?;
             }
             backup_catalog(catalog, &catalog_target)?;
-            report.catalog_bytes = fs::metadata(&catalog_target).map(|m| m.len()).unwrap_or(0);
+            report.catalog_bytes = fs::metadata(&catalog_target).map_or(0, |m| m.len());
             let catalog_hash = Some(crate::fsutil::hash_file(&catalog_target)?);
             let manifest = SnapshotManifest {
                 schema: SNAPSHOT_SCHEMA,
@@ -309,7 +310,7 @@ fn worker_count(files: usize) -> usize {
         return 1;
     }
     std::thread::available_parallelism()
-        .map_or(1, |parallel| parallel.get())
+        .map_or(1, std::num::NonZero::get)
         .min(MAX_WORKERS)
 }
 

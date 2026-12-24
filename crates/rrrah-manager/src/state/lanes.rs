@@ -1,4 +1,5 @@
 //! Duplicate and similarity lane projection into flattened browser grids.
+#![allow(clippy::cast_precision_loss, clippy::too_many_lines)]
 
 use std::collections::HashMap;
 
@@ -75,21 +76,22 @@ pub(super) fn populate_duplicate_grid_into(
         }
         let lane_len = flat.len().saturating_sub(lane_start);
         if lane_len > 0 {
-            let section = if !emitted_section {
+            let section = if emitted_section {
+                None
+            } else {
                 emitted_section = true;
                 Some("LANE 1 - EXACT BYTES (IDENTICAL FILES)".to_owned())
-            } else {
-                None
             };
             let copies = group.assets.len();
-            let subtitle = bytes
-                .map(|b| {
+            let subtitle = bytes.map_or_else(
+                || "IDENTICAL BYTES".to_owned(),
+                |b| {
                     format!(
                         "SAVE {}",
                         format_bytes_short(b * (copies.saturating_sub(1) as u64))
                     )
-                })
-                .unwrap_or_else(|| "IDENTICAL BYTES".to_owned());
+                },
+            );
             lanes.push(GridLane {
                 group_index: gidx,
                 section,
@@ -309,11 +311,11 @@ pub(super) fn populate_similar_grid_into(
         }
         let lane_len = flat.len().saturating_sub(lane_start);
         if lane_len > 0 {
-            let section = if prev_lane_kind != Some(lane_kind) {
+            let section = if prev_lane_kind == Some(lane_kind) {
+                None
+            } else {
                 prev_lane_kind = Some(lane_kind);
                 Some(section_label.to_owned())
-            } else {
-                None
             };
             let copies = group.assets.len();
             let subtitle = match (group.assets[0].width, group.assets[0].height) {

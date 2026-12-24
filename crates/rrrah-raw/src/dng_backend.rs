@@ -49,6 +49,66 @@ pub struct RawMetadataProbe {
     pub adapt_elapsed: Duration,
 }
 
+/// Parses DNG container metadata and storage ranges from a seekable reader
+/// without reading sensor pixels or allocating a full-file or mosaic buffer.
+pub fn plan_dng_reader<R: std::io::Read + std::io::Seek>(
+    reader: &mut R,
+    file_len: u64,
+) -> Result<dng::DngTilePlan, DecodeError> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        dng::parse_tile_plan_reader(reader, file_len)
+    }))
+    .map_err(|_| DecodeError::DecoderPanicked)?
+    .map_err(|error| map_dng_error(&error))
+}
+
+/// Opens a DNG file and builds a [`dng::DngTilePlan`] via seek-based metadata
+/// reads without loading pixel payloads into memory.
+pub fn plan_dng_file(path: &Path) -> Result<dng::DngTilePlan, DecodeError> {
+    let mut file = std::fs::File::open(path).map_err(|source| DecodeError::Io {
+        path: path.to_owned(),
+        source,
+    })?;
+    let file_len = file
+        .metadata()
+        .map_err(|source| DecodeError::Io {
+            path: path.to_owned(),
+            source,
+        })?
+        .len();
+    plan_dng_reader_for_path(path, &mut file, file_len)
+}
+
+fn plan_dng_reader_for_path<R: std::io::Read + std::io::Seek>(
+    path: &Path,
+    reader: &mut R,
+    file_len: u64,
+) -> Result<dng::DngTilePlan, DecodeError> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        dng::parse_tile_plan_reader(reader, file_len)
+    }))
+    .map_err(|_| DecodeError::DecoderPanicked)?
+    .map_err(|error| map_dng_error_with_path(path, error))
+}
+
+/// Parses DNG container metadata from a seekable reader without reading sensor
+/// pixel payloads or allocating the sensor mosaic buffer.
+pub fn probe_dng_reader<R: std::io::Read + std::io::Seek>(
+    reader: &mut R,
+    file_len: u64,
+) -> Result<RawMetadataProbe, DecodeError> {
+    let parse_started = Instant::now();
+    let plan = plan_dng_reader(reader, file_len)?;
+    let parse_elapsed = parse_started.elapsed();
+    let (metadata, adapt) = adapt_dng_plan_metadata(&plan)?;
+    Ok(RawMetadataProbe {
+        metadata,
+        sample_count: plan.sample_count(),
+        parse_elapsed,
+        adapt_elapsed: adapt.total,
+    })
+}
+
 /// Parses DNG container metadata without allocating or decoding the sensor mosaic buffer.
 pub fn probe_dng_bytes(data: &[u8]) -> Result<RawMetadataProbe, DecodeError> {
     let parse_started = Instant::now();
@@ -65,7 +125,8 @@ pub fn probe_dng_bytes(data: &[u8]) -> Result<RawMetadataProbe, DecodeError> {
     })
 }
 
-/// Reads a DNG file boundedly and extracts [`RawMetadata`] without allocating the mosaic.
+/// Opens a DNG file and extracts [`RawMetadata`] via seek-based metadata reads
+/// without allocating the mosaic or reading pixel payloads.
 pub fn probe_dng_file(path: &Path) -> Result<RawMetadataProbe, DecodeError> {
     let request = DecodeRequest::new(path);
     NativeDngDecoder.probe(&request)
@@ -75,7 +136,8 @@ pub fn probe_dng_file(path: &Path) -> Result<RawMetadataProbe, DecodeError> {
 pub struct NativeDngDecoder;
 
 impl NativeDngDecoder {
-    /// Extracts DNG metadata without reserving or allocating the decoded sensor mosaic buffer.
+    /// Extracts DNG metadata via seek-based reads without reading pixel
+    /// payloads or reserving/allocating the decoded sensor mosaic buffer.
     pub fn probe(&self, request: &DecodeRequest) -> Result<RawMetadataProbe, DecodeError> {
         request.check_cancelled()?;
         if request.image_index != 0 {
@@ -83,8 +145,43 @@ impl NativeDngDecoder {
                 index: request.image_index,
             });
         }
-        let data = read_managed(request)?;
+        let mut file = std::fs::File::open(&request.path).map_err(|source| DecodeError::Io {
+            path: request.path.clone(),
+            source,
+        })?;
+        let file_len = file
+            .metadata()
+            .map_err(|source| DecodeError::Io {
+                path: request.path.clone(),
+                source,
+            })?
+            .len();
         request.check_cancelled()?;
+        let parse_started = Instant::now();
+        let plan = plan_dng_reader_for_path(&request.path, &mut file, file_len)?;
+        let parse_elapsed = parse_started.elapsed();
+        request.check_cancelled()?;
+        let (metadata, adapt) = adapt_dng_plan_metadata(&plan)?;
+        Ok(RawMetadataProbe {
+            metadata,
+            sample_count: plan.sample_count(),
+            parse_elapsed,
+            adapt_elapsed: adapt.total,
+        })
+    }
+
+    /// Probe an owned or borrowed source without opening a filesystem path.
+    pub(crate) fn probe_source<S: std::ops::Deref<Target = [u8]>>(
+        &self,
+        request: &DecodeRequest,
+        data: S,
+    ) -> Result<RawMetadataProbe, DecodeError> {
+        request.check_cancelled()?;
+        if request.image_index != 0 {
+            return Err(DecodeError::UnsupportedImageIndex {
+                index: request.image_index,
+            });
+        }
         probe_dng_bytes(&data)
     }
 
@@ -213,6 +310,17 @@ fn map_dng_error(error: &DngError) -> DecodeError {
     }
 }
 
+fn map_dng_error_with_path(path: &Path, error: DngError) -> DecodeError {
+    match error {
+        DngError::Cancelled { .. } => DecodeError::Cancelled,
+        DngError::Io(source) => DecodeError::Io {
+            path: path.to_owned(),
+            source,
+        },
+        other => DecodeError::NativeDng(other.to_string()),
+    }
+}
+
 fn adapt_dng(
     image: &DngImage<'_>,
     pixels: rrrah_core::PixelBuffer<u16>,
@@ -227,22 +335,36 @@ fn adapt_dng(
 }
 
 fn adapt_dng_metadata(image: &DngImage<'_>) -> Result<(RawMetadata, AdaptTimings), DecodeError> {
+    adapt_dng_metadata_fields(
+        image.width,
+        image.height,
+        image.output_bits_per_sample,
+        &image.metadata,
+    )
+}
+
+fn adapt_dng_plan_metadata(plan: &dng::DngTilePlan) -> Result<(RawMetadata, AdaptTimings), DecodeError> {
+    adapt_dng_metadata_fields(
+        plan.width,
+        plan.height,
+        plan.output_bits_per_sample,
+        &plan.metadata,
+    )
+}
+
+fn adapt_dng_metadata_fields(
+    width: u32,
+    height: u32,
+    output_bits_per_sample: u8,
+    dng_meta: &dng::DngMetadata,
+) -> Result<(RawMetadata, AdaptTimings), DecodeError> {
     let total_started = Instant::now();
 
     let layout_started = Instant::now();
     let mut cfa = CfaPattern {
-        width: u8::try_from(image.metadata.cfa.columns)
-            .map_err(|_| dng_adapt_error("CFA width exceeds 255"))?,
-        height: u8::try_from(image.metadata.cfa.rows)
-            .map_err(|_| dng_adapt_error("CFA height exceeds 255"))?,
-        cells: image
-            .metadata
-            .cfa
-            .cells
-            .iter()
-            .copied()
-            .map(map_cfa_color)
-            .collect(),
+        width: u8::try_from(dng_meta.cfa.columns).map_err(|_| dng_adapt_error("CFA width exceeds 255"))?,
+        height: u8::try_from(dng_meta.cfa.rows).map_err(|_| dng_adapt_error("CFA height exceeds 255"))?,
+        cells: dng_meta.cfa.cells.iter().copied().map(map_cfa_color).collect(),
     };
     cfa.validate()?;
     if cfa.bayer_quad().is_err()
@@ -264,20 +386,19 @@ fn adapt_dng_metadata(image: &DngImage<'_>) -> Result<(RawMetadata, AdaptTimings
         &cfa.cells,
         usize::from(cfa.width),
         usize::from(cfa.height),
-        image.metadata.active_area,
+        dng_meta.active_area,
     );
-    let rgb_plane_indices = rgb_plane_indices(&image.metadata.cfa.plane_colors)?;
+    let rgb_plane_indices = rgb_plane_indices(&dng_meta.cfa.plane_colors)?;
     let layout_cfa = layout_started.elapsed();
 
     let levels_started = Instant::now();
     let mut black_level = LevelGrid {
-        width: u8::try_from(image.metadata.black_level.repeat_columns)
+        width: u8::try_from(dng_meta.black_level.repeat_columns)
             .map_err(|_| dng_adapt_error("black-level grid width exceeds 255"))?,
-        height: u8::try_from(image.metadata.black_level.repeat_rows)
+        height: u8::try_from(dng_meta.black_level.repeat_rows)
             .map_err(|_| dng_adapt_error("black-level grid height exceeds 255"))?,
         components: 1,
-        values: image
-            .metadata
+        values: dng_meta
             .black_level
             .values
             .iter()
@@ -289,49 +410,41 @@ fn adapt_dng_metadata(image: &DngImage<'_>) -> Result<(RawMetadata, AdaptTimings
         &black_level.values,
         usize::from(black_level.width),
         usize::from(black_level.height),
-        image.metadata.active_area,
+        dng_meta.active_area,
     );
-    let white_level = WhiteLevel(
-        image
-            .metadata
-            .white_level
-            .iter()
-            .copied()
-            .map(f32::from)
-            .collect(),
-    );
+    let white_level = WhiteLevel(dng_meta.white_level.iter().copied().map(f32::from).collect());
     let levels = levels_started.elapsed();
 
     let color_started = Instant::now();
-    let white_balance = white_balance(image, rgb_plane_indices)?;
-    let xyz_to_camera = xyz_to_camera(image, rgb_plane_indices)?;
+    let white_balance = white_balance(dng_meta, rgb_plane_indices)?;
+    let xyz_to_camera = xyz_to_camera(dng_meta, rgb_plane_indices)?;
     let color = color_started.elapsed();
 
     let geometry_started = Instant::now();
-    let active = image.metadata.active_area;
+    let active = dng_meta.active_area;
     let active_area = Some(Rect::new(
         active.left,
         active.top,
         active.width(),
         active.height(),
     ));
-    let crop = image.metadata.crop;
+    let crop = dng_meta.crop;
     let crop_area = Some(Rect::new(
         exact_u32(crop.origin_x, "DefaultCropOrigin x")?,
         exact_u32(crop.origin_y, "DefaultCropOrigin y")?,
         exact_u32(crop.width, "DefaultCropSize width")?,
         exact_u32(crop.height, "DefaultCropSize height")?,
     ));
-    let orientation = map_orientation(image.metadata.orientation);
+    let orientation = map_orientation(dng_meta.orientation);
     let geometry = geometry_started.elapsed();
 
     let metadata = RawMetadata {
-        make: image.metadata.make.clone(),
-        model: image.metadata.model.clone(),
-        width: image.width,
-        height: image.height,
+        make: dng_meta.make.clone(),
+        model: dng_meta.model.clone(),
+        width,
+        height,
         components_per_pixel: 1,
-        bits_per_sample: image.output_bits_per_sample,
+        bits_per_sample: output_bits_per_sample,
         photometric: Photometric::Cfa,
         cfa: Some(cfa),
         black_level,
@@ -342,6 +455,7 @@ fn adapt_dng_metadata(image: &DngImage<'_>) -> Result<(RawMetadata, AdaptTimings
         crop_area,
         orientation,
     };
+    metadata.validate()?;
     Ok((
         metadata,
         AdaptTimings {
@@ -390,8 +504,8 @@ fn rgb_plane_indices(colors: &[dng::CfaColor]) -> Result<[usize; 3], DecodeError
     }
 }
 
-fn white_balance(image: &DngImage<'_>, indices: [usize; 3]) -> Result<[f32; 4], DecodeError> {
-    let Some(neutral) = image.metadata.as_shot_neutral.as_deref() else {
+fn white_balance(metadata: &dng::DngMetadata, indices: [usize; 3]) -> Result<[f32; 4], DecodeError> {
+    let Some(neutral) = metadata.as_shot_neutral.as_deref() else {
         return Err(dng_adapt_error(
             "missing AsShotNeutral; refusing neutral white-balance placeholder",
         ));
@@ -412,8 +526,7 @@ fn white_balance(image: &DngImage<'_>, indices: [usize; 3]) -> Result<[f32; 4], 
     Ok([gains[0], gains[1], gains[2], gains[1]])
 }
 
-fn xyz_to_camera(image: &DngImage<'_>, indices: [usize; 3]) -> Result<[[f32; 3]; 4], DecodeError> {
-    let metadata = &image.metadata;
+fn xyz_to_camera(metadata: &dng::DngMetadata, indices: [usize; 3]) -> Result<[[f32; 3]; 4], DecodeError> {
     let resolved = if metadata.neutral_matrix_compatible {
         select_xyz_to_camera_neutral(metadata)
     } else {
@@ -646,11 +759,13 @@ mod tests {
         for (wb, matrix) in [(true, true), (false, true), (true, false)] {
             let bytes = color_fixture(wb, matrix);
             let image = dng::parse(&bytes).unwrap();
-            assert_eq!(white_balance(&image, [0, 1, 2]).is_ok(), wb);
-            assert_eq!(xyz_to_camera(&image, [0, 1, 2]).is_ok(), matrix);
+            assert_eq!(white_balance(&image.metadata, [0, 1, 2]).is_ok(), wb);
+            assert_eq!(xyz_to_camera(&image.metadata, [0, 1, 2]).is_ok(), matrix);
             if wb {
                 assert_eq!(
-                    white_balance(&image, [0, 1, 2]).unwrap().map(f32::to_bits),
+                    white_balance(&image.metadata, [0, 1, 2])
+                        .unwrap()
+                        .map(f32::to_bits),
                     [2.0_f32, 1.0, 4.0, 1.0].map(f32::to_bits)
                 );
             }
@@ -671,10 +786,10 @@ mod tests {
         image.metadata.calibration_illuminant_1 = Some(3);
         image.metadata.calibration_illuminant_2 = Some(23);
         image.metadata.as_shot_neutral = Some(vec![0.463768, 1.0, 0.565121]);
-        let resolved = xyz_to_camera(&image, [0, 1, 2]).unwrap();
+        let resolved = xyz_to_camera(&image.metadata, [0, 1, 2]).unwrap();
         assert!((resolved[0][0] - 1.0443232).abs() < 1e-6);
         image.metadata.neutral_matrix_compatible = false;
-        assert_ne!(resolved, xyz_to_camera(&image, [0, 1, 2]).unwrap());
+        assert_ne!(resolved, xyz_to_camera(&image.metadata, [0, 1, 2]).unwrap());
     }
 
     #[test]
@@ -917,6 +1032,58 @@ mod tests {
                 Instant::now(),
             )
             .unwrap();
+        assert_eq!(probed.metadata, decoded.mosaic.metadata);
+    }
+
+    #[test]
+    fn probe_dng_file_uses_seek_plan_with_zero_memory_budget() {
+        struct Fixture(std::path::PathBuf);
+        impl Drop for Fixture {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_file(&self.0);
+            }
+        }
+        let width = 1024_u32;
+        let height = 512_u32; // 1 MiB pixel payload
+        let strip_bytes = (width * height * 2) as usize;
+        let mut bytes = color_fixture(true, true);
+        let strip_off = 512_u32;
+        // Patch width (256), height (257), rows_per_strip (278), strip_byte_counts (279).
+        let entry_count = usize::from(u16::from_le_bytes(bytes[8..10].try_into().unwrap()));
+        for i in 0..entry_count {
+            let at = 10 + i * 12;
+            let tag = u16::from_le_bytes(bytes[at..at + 2].try_into().unwrap());
+            let new_val = match tag {
+                256 => Some(width),
+                257 | 278 => Some(height),
+                279 => Some(strip_bytes as u32),
+                _ => None,
+            };
+            if let Some(val) = new_val {
+                bytes[at + 8..at + 12].copy_from_slice(&val.to_le_bytes());
+            }
+        }
+        bytes.resize(strip_off as usize + strip_bytes, 0);
+
+        let fixture = Fixture(std::env::temp_dir().join(format!(
+            "rrrah-dng-seek-probe-{}-{}.dng",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        )));
+        std::fs::write(&fixture.0, &bytes).unwrap();
+
+        let budget = rrrah_core::MemoryBudget::new(0);
+        let mut request = DecodeRequest::new(&fixture.0);
+        request.memory_budget = Some(budget.clone());
+        let probed = NativeDngDecoder.probe(&request).unwrap();
+        let bytes_probed = probe_dng_bytes(&bytes).unwrap();
+        let decoded = NativeDngDecoder.decode(&DecodeRequest::new(&fixture.0)).unwrap();
+        assert_eq!(budget.peak(), 0);
+        assert_eq!(probed.sample_count, (width * height) as usize);
+        assert_eq!(probed.metadata, bytes_probed.metadata);
         assert_eq!(probed.metadata, decoded.mosaic.metadata);
     }
 }

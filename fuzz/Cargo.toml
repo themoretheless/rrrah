@@ -1,0 +1,44 @@
+[package]
+name = "rrrah-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+serde_json = "1.0"
+rrrah-cache = { path = "../crates/rrrah-cache" }
+rrrah-core = { path = "../crates/rrrah-core" }
+rrrah-decode-common = { path = "../crates/rrrah-decode-common" }
+rrrah-raw = { path = "../crates/rrrah-raw" }
+
+[[bin]]
+name = "cache_header"
+path = "fuzz_targets/cache_header.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "metadata_json"
+path = "fuzz_targets/metadata_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "generation_token"
+path = "fuzz_targets/generation_token.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dng_tile_plan"
+path = "fuzz_targets/dng_tile_plan.rs"
+test = false
+doc = false
+bench = false

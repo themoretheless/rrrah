@@ -83,9 +83,12 @@ Status per item (re-verified 2026-12-09; five of six are now implemented):
   parses the lists and `rrrah-develop/src/opcodes.rs` executes them;
 * MHC/RCD quality demosaic — done for the RCD family (Rcd, RcdVng, RcdLmmse and dual
   variants in `rrrah-demosaic`); there is no separate MHC algorithm in the tree;
-* streaming GPU residency (the atlas currently uploads all decoded tiles) — still open:
-  the only path is the eager atlas bounded by `MAX_EAGER_ATLAS_BYTES`.
+* streaming GPU residency — done (2026-12-24): paged residency pool, GPU
+  `page_table` binding(3) in `crates/rrrah-gpu/shaders/raw_view.wgsl`,
+  `crates/rrrah-gpu/src/residency.rs` (`TileResidencyTable`, `StagingRing`,
+  `visible_tiles_for_view`), and `RawRenderer::{begin_paged_mosaic,
+  upload_tile_with_halo, upload_visible_tiles_from_mosaic}`, verified by
+  headless Metal readback oracle `crates/rrrah-gpu/tests/residency_readback.rs`.
 
-These are release blockers for a claim of full photographic quality, even if
-the fast path is visually useful and the RAW decode itself is lossless. After
-2026-12-09 the remaining blocker in this list is streaming GPU residency.
+All six items in this list are implemented and verified as of 2026-12-24;
+eager atlas remains available as a compatibility fallback for small frames.

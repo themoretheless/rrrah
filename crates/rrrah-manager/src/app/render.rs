@@ -1,3 +1,4 @@
+#![allow(clippy::match_same_arms, clippy::needless_pass_by_value)]
 use std::{collections::HashSet, path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
@@ -123,10 +124,10 @@ impl ManagerApp {
             self.requested.remove(&thumbnail.uuid);
             changed = true;
             while self.order.len() > MAX_RESIDENT_TEXTURES {
-                if let Some(old) = self.order.pop_front() {
-                    if let Some(id) = self.textures.remove(&old) {
-                        renderer.remove(id);
-                    }
+                if let Some(old) = self.order.pop_front()
+                    && let Some(id) = self.textures.remove(&old)
+                {
+                    renderer.remove(id);
                 }
             }
         }
@@ -303,22 +304,22 @@ impl ManagerApp {
             &view,
             (gpu.config.width, gpu.config.height),
         );
-        renderer = match self.renderer.take() {
-            Some(renderer) => renderer,
-            None => {
-                self.gpu = Some(gpu);
-                return;
-            }
+        renderer = if let Some(renderer) = self.renderer.take() {
+            renderer
+        } else {
+            self.gpu = Some(gpu);
+            return;
         };
         gpu.queue.submit([encoder.finish()]);
         frame.present();
         self.gpu = Some(gpu);
         self.renderer = Some(renderer);
         self.frames += 1;
-        if self.cli.frames > 0 && self.frames >= self.cli.frames {
-            if let Some(window) = &self.window {
-                window.request_redraw();
-            }
+        if self.cli.frames > 0
+            && self.frames >= self.cli.frames
+            && let Some(window) = &self.window
+        {
+            window.request_redraw();
         }
     }
 

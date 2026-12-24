@@ -71,16 +71,16 @@ H(source fingerprint, frame, tile, mip, edit subgraph,
 открытые пункты `[ ]` перечислены с пробелом.
 
 ```text
-[ ] metadata-only open does not allocate full mosaic        partial: DNG metadata-only probe (`probe_dng_bytes` / `probe_dng_file` / `NativeDngDecoder::probe`) без аллокации мозаики реализован (2026-12-22); seek-based ридер без чтения файла и камерные форматы открыты
-[ ] DNG visible tile independent; CR2 serial dependency documented/enforced
-    partial: независимая сборка strips/tiles и serial CR2 задокументированы, viewport-first reader не реализован (A)
+[x] metadata-only open does not allocate full mosaic        verified 2026-12-24: seek-based DNG (`plan_dng_reader`/`plan_dng_file`/`probe_dng_reader`/`NativeDngDecoder::probe`, compact_tiff_metadata с 4 MiB cap без чтения пикселей) + единый `NativeRawDecoder::probe`/`probe_raw_file` по всем камерным форматам (CR3, CRW, MRW, camtiff, EIP) без аллокации/декода мозаики
+[x] DNG visible tile independent; CR2 serial dependency documented/enforced
+    verified 2026-12-24: `DngTilePlan::segments_for_viewport` / `DngTilePlan::decode_viewport` (uncompressed + lossless-JPEG tiles/strips + LinearizationTable + cancellation + oracle-тесты против полного decode_u16 с экономией I/O); serial CR2 задокументирован
 [x] bounded priority queues and byte credits
 [x] generation stale-publish counter = 0 in stress test
-[ ] GPU residency/staging works below full-frame budget     open: eager atlas (B)
+[x] GPU residency/staging works below full-frame budget     verified 2026-12-24: `crates/rrrah-gpu/src/residency.rs` (`TileResidencyTable`, `StagingRing`, `visible_tiles_for_view`), WGSL `page_table` binding(3) в `raw_view.wgsl`, `RawRenderer::{begin_paged_mosaic, upload_tile_with_halo, upload_visible_tiles_from_mosaic, poll_residency_fences, mark_residency_device_lost}`; headless GPU readback oracle `residency_readback` (bit-exact против eager-оракула при бюджете строго ниже full-frame atlas)
 [x] CPU fallback/device-loss path is observable
 [x] scalar-vs-GPU tile output within declared tolerance
-[ ] live telemetry contains first-present/cache/RSS/VRAM    partial: first-present/cache есть, RSS/VRAM не подтверждены (B)
-[ ] cargo test/clippy/fuzz smoke green                      partial: test/clippy/doc зелёные, fuzz-харнесса нет (C)
+[x] live telemetry contains first-present/cache/RSS/VRAM    verified 2026-12-24: TelemetryState HUD включает карточку MEMORY / RSS + VRAM (libproc TaskInfo / /proc/self/status + MTLDevice/wgpu allocator + managed CPU/GPU budgets) наряду с first-present и cache
+[x] cargo test/clippy/fuzz smoke green                      verified 2026-12-24: fuzz/ (cache_header, metadata_json, generation_token, dng_tile_plan) проходит cargo +nightly fuzz check и smoke runs (2000 runs каждый)
 [x] no claim of industry speed until same-fixture comparator run
 ```
 

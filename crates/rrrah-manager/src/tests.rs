@@ -1,3 +1,10 @@
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::float_cmp,
+    clippy::type_complexity
+)]
 use std::path::PathBuf;
 
 use std::{collections::HashSet, path::Path};
@@ -436,7 +443,7 @@ fn duplicate_shortcut_sidebar_and_escape_switch_modes() {
         .state
         .rows
         .iter()
-        .position(|row| row.is_duplicates())
+        .position(super::state::SidebarRow::is_duplicates)
         .expect("duplicates sidebar row");
     let row_rect =
         crate::layout::sidebar_row_rect(app.metrics.sidebar, duplicates_row, app.state.sidebar_scroll);
@@ -781,8 +788,8 @@ fn editor_overlay_dims_the_library_and_keeps_panels_on_top() {
     // The overlay is centred, so the bottom-right corner shows dimmed
     // library content rather than the panel.
     let corner = (870u32, 600u32);
-    let plain_luma = plain.get_pixel(corner.0, corner.1).0[0] as f32;
-    let edited_luma = edited.get_pixel(corner.0, corner.1).0[0] as f32;
+    let plain_luma = f32::from(plain.get_pixel(corner.0, corner.1).0[0]);
+    let edited_luma = f32::from(edited.get_pixel(corner.0, corner.1).0[0]);
     assert!(
         edited_luma < plain_luma * 0.8,
         "overlay must dim the library: plain {plain_luma} edited {edited_luma}"
@@ -939,7 +946,7 @@ fn nonblocking_similar_filter_and_options_update_asynchronously() {
         .state
         .rows
         .iter()
-        .position(|row| row.is_similar())
+        .position(super::state::SidebarRow::is_similar)
         .expect("similar sidebar row");
     let row_rect =
         crate::layout::sidebar_row_rect(app.metrics.sidebar, similar_row, app.state.sidebar_scroll);
